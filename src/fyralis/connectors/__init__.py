@@ -19,6 +19,7 @@ from fyralis.connectors.sap_b1.extraction_v2 import (
     native_key_order_for_config_v2,
 )
 from fyralis.connectors.sap_b1.mapping import (
+    native_record_key_v2,
     require_projection_compatibility_v2,
     service_layer_projection_v2,
 )
@@ -41,6 +42,7 @@ from fyralis.connectors.sap_b1.types import (
     SapB1CredentialsV1,
     SapB1Failure,
     SapB1PageV1,
+    SapB1Resource,
     sap_b1_canonical_json,
 )
 
@@ -832,6 +834,8 @@ __all__ = [
     "METHOD_CONFIG_ADAPTER",
     "REAL_CONFIG_ADAPTER",
     "SAP_B1_RESOURCE_KEYS",
+    "native_record_key_v2",
+    "SapB1Resource",
     "AcquisitionCaptureAttemptV1",
     "AcquisitionInstallationV1",
     "AcquisitionResourceV1",

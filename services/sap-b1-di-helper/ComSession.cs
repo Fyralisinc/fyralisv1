@@ -11,7 +11,7 @@ internal sealed class ComSession : IDisposable
     readonly int expectedCompanyVersion;
     readonly ComProjection plan;
     readonly int owner = Environment.CurrentManagedThreadId;
-    internal ComWorkLedger Work { get; } = new();
+    internal ComWorkLedger Work { get; }
     readonly Dictionary<string, int> contacts = new(StringComparer.Ordinal);
     internal IReadOnlyDictionary<string, int> Contacts => contacts;
     IComCompany? company;
@@ -24,6 +24,7 @@ internal sealed class ComSession : IDisposable
     internal bool HasMore { get; private set; }
     internal ComSession(IComActivationFactory factory, CompanyConnection connection, CompanyCredentials credentials, int expectedVersion, ComProjection plan)
     {
+        Work = new(plan.RecordsetRowLimit, plan.EofLimit, plan.RecordsetOnly ? 8192 : 4096, plan.RecordsetOnly ? 128 : 64);
         if (expectedVersion <= 0) throw new DiAutomationFailure("di_profile_mismatch");
         this.factory = factory; this.connection = connection; this.credentials = credentials; expectedCompanyVersion = expectedVersion; this.plan = plan;
     }
@@ -59,7 +60,7 @@ internal sealed class ComSession : IDisposable
     });
     internal void Schema() => Source("schema", Stage.Identity, () =>
     {
-        ComMetadata.Validate(plan, ComRows.ReadAndRelease(company!.Query(QueryKind.Schema, plan.MetadataQuery), 9, 20, Work));
+        ComMetadata.Validate(plan, ComRows.ReadAndRelease(company!.Query(QueryKind.Schema, plan.MetadataQuery), 9, plan.MetadataLimit, Work));
         stage = Stage.Schema; return true;
     });
     internal void Headers(JsonElement? after) => Source("headers", Stage.Schema, () =>
@@ -83,17 +84,20 @@ internal sealed class ComSession : IDisposable
     {
         var rows = ComRows.ReadAndRelease(company!.Query(QueryKind.Children, plan.ChildQuery(Keys)), plan.ChildColumns, 129, Work);
         if (rows.Length > 128) throw new DiAutomationFailure("di_child_limit");
-        Dictionary<int, List<JsonElement>> groups = Keys.ToDictionary(key => key.GetInt32(), _ => new List<JsonElement>());
-        int previousDoc = -1, previousLine = -1;
+        var groups = Keys.ToDictionary(key => key.GetRawText(), _ => new List<JsonElement>(), StringComparer.Ordinal);
+        JsonElement? previousDoc = null, previousLine = null;
         foreach (var row in rows)
         {
             JsonElement line = plan.Project(row, true);
-            int doc = line.GetProperty("DocEntry").GetInt32(), number = line.GetProperty("LineNum").GetInt32();
-            if (!groups.TryGetValue(doc, out var lines) || doc < previousDoc || (doc == previousDoc && number <= previousLine) || lines.Count == 16)
+            JsonElement doc = line.GetProperty(plan.ChildParentKey), number = line.GetProperty(plan.ChildOrdinalKey);
+            int comparison = previousDoc is JsonElement before ? plan.CompareKeys(before, doc) : -1;
+            if (!groups.TryGetValue(doc.GetRawText(), out var lines) || comparison > 0
+                || (comparison == 0 && previousLine is JsonElement ordinal && plan.CompareOrdinals(ordinal, number) >= 0)
+                || lines.Count == 16)
                 throw new DiAutomationFailure("di_child_limit");
             lines.Add(line); previousDoc = doc; previousLine = number;
         }
-        records = records.Select(record => plan.WithLines(record, groups[plan.Key(record).GetInt32()].ToArray())).ToArray();
+        records = records.Select(record => plan.WithLines(record, groups[plan.Key(record).GetRawText()].ToArray())).ToArray();
         CheckPageBytes(); stage = Stage.Read; return true;
     });
     void CheckPageBytes()
@@ -104,6 +108,9 @@ internal sealed class ComSession : IDisposable
     {
         if (index != next || index >= records.Length) throw new DiAutomationFailure("di_phase_mismatch");
         var key = Keys[next++];
+        // The independently approved workflow profile uses the fixed, typed DI Recordset
+        // for both documents and service-owned objects such as reconciliations.
+        if (plan.RecordsetOnly) return records[index];
         // Reuse one object for all eight GetByKey calls: actual SQL RCW peak fits 64.
         business ??= company!.BusinessObject(plan.Resource);
         bool found = key.ValueKind == JsonValueKind.String ? business.GetByCode(key.GetString()!) : business.GetByEntry(key.GetInt32());

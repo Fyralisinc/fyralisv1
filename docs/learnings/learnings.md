@@ -73,6 +73,16 @@ Do not turn an inaccessible historical predecessor into ordinary readable Eviden
 warning. Initial State, current-original Q/A, refreshed State and reviewed effects need separate
 acceptance evidence. [Executed failure and correction](../reports/sap-b1-ceo-e2e-20261209.md).
 
+## 2026-12-10 — Check the HANA client and worker deadline together
+
+HANA uses its communication timeout during connection setup as well as after
+login. The earlier trial that raised only the connect and node settings still
+failed during the handshake. Allow time for all three client settings while
+keeping an independent parent deadline for each post-connect phase. After
+connection succeeded, the live IncomingPayments trace crossed the two-second
+limit while validating metadata. Phase-level traces let the supervisor allow
+more time for schema validation while keeping the data query deadline fixed.
+
 ## 2026-12-07 — Prove stable identity, complete reviews and actual gateway consumers
 
 Do not hash a serialized permission policy into installation identity. Frozenset iteration changed

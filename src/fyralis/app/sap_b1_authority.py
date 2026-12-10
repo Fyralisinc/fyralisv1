@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any
 
 from psycopg import Connection
 from psycopg.rows import dict_row
@@ -21,6 +21,7 @@ from fyralis.connectors import (
     PostgresAcquisitionState,
     SapB1AlternateConfig,
     SapB1RealConfigV2,
+    SapB1Resource,
     guard_acquisition_effects_v1,
     sap_b1_alternate_authority_digest,
     sap_b1_real_authority_digest,
@@ -125,7 +126,7 @@ def _current_sap_b1_scope_v1(
                 expected.installation_generation,
             ),
         )
-        resources: set[Literal["Items", "BusinessPartners", "Orders", "Invoices"]] = set()
+        resources: set[SapB1Resource] = set()
         for resource in cursor.fetchall():
             matches = [
                 r
@@ -277,4 +278,5 @@ def observe_sap_b1_authority_v1(
                 authority_version=root.payload.revision_order,
                 lifecycle_state="active",
             ),
+            replay_exact_history=True,
         )

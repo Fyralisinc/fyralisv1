@@ -62,6 +62,32 @@ Oversized review refusal removes this binding. No new approval store, migration,
 language executor or permission grant is introduced. Keep SAP's superseded-head visibility guard;
 the separate State-refresh defect remains an open native Reconciliation requirement. [Evidence](../reports/sap-b1-ceo-e2e-20261209.md).
 
+## 2026-12-10 — Derive HANA V2 phase budgets at runtime
+
+Apply extra time to the HANA V2 connection and schema phases and add those
+allowances to its page deadline. Source configurations keep the canonical baseline bounds
+because authority admission, cursor and extraction headers, replay and cutover all
+bind their serialized authority digest. The runtime derives the HANA V2 exception
+from the approved engine without introducing a configuration override.
+
+## 2026-12-09 — Expand the Shaurya SAP read profile
+
+Use a separate workflow profile for the wider native reads so retained core and
+Collections formats keep their keys and projections. Use the DI API's approved
+Recordset queries for the workflow profile, including service-owned internal
+reconciliations. Standard Service Layer keyed reconciliations do not establish
+enumeration coverage.
+
+## 2026-12-09 — Keep SAP Collections extraction separate from Finance admission
+
+Use the existing native capture, coverage and permissions system for the
+Invoices and IncomingPayments pair. Keep the expanded database and DI API
+projection opt-in, with its own schema and query versions. Publish Collections
+inputs through the existing reviewed file import only after paid-to-date and
+an independent Finance control agree with the gross invoice less payments at
+an explicitly declared cutoff. Support the first NPR invoice use case. Post
+dates alone cannot establish historical or intraday coverage.
+
 ## 2026-12-07 — Close native-owner Gateway V1 with exact candidate and profile boundaries
 
 P0-P7 engineering is COMPLETE for the selected full-standard OFFLINE profile. Registration binds

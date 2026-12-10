@@ -29,7 +29,7 @@ internal sealed class FixtureComFactory(string directory, ComProjection plan, Js
             document = JsonDocument.Parse(held, new JsonDocumentOptions { MaxDepth = 16 });
             root = document.RootElement;
             SapB1DiHelper.Wire.Fields(root, "company_db", "tenant_database", "company_version", "metadata", "headers", "children");
-            metadata = Rows(root.GetProperty("metadata"), 20, 9);
+            metadata = Rows(root.GetProperty("metadata"), plan.MetadataLimit, 9);
             headers = Rows(root.GetProperty("headers"), 32, plan.HeaderColumns);
             children = Rows(root.GetProperty("children"), 512, plan.HasChildren ? plan.ChildColumns : 0);
             local["fixture_bytes"] = checked((int)held.Length);
@@ -56,7 +56,7 @@ internal sealed class FixtureComFactory(string directory, ComProjection plan, Js
         {
             local["fixture_key_reads"] = local.GetValueOrDefault("fixture_key_reads") + 1;
             if (row[0] is not string value) throw new DiAutomationFailure("di_fixture_invalid");
-            JsonElement key = plan.Resource is BusinessKind.Items or BusinessKind.BusinessPartners
+            JsonElement key = plan.TextHeaderKey
                 ? JsonSerializer.SerializeToElement(value)
                 : JsonSerializer.SerializeToElement(int.Parse(value, System.Globalization.CultureInfo.InvariantCulture));
             plan.ValidateKey(key); return key;
@@ -85,12 +85,28 @@ internal sealed class FixtureComFactory(string directory, ComProjection plan, Js
                 case QueryKind.Children:
                     Exact(fixedSql, plan.ChildQuery(selected));
                     local["fixture_child_candidates"] = children.Length;
-                    var entries = selected.Select(key => key.GetInt32()).ToHashSet();
-                    data = children.Where(row => entries.Contains(Number(row[0]))).OrderBy(row => Number(row[0])).ThenBy(row => Number(row[2])).Take(129).ToArray();
+                    if (plan.TextHeaderKey)
+                    {
+                        var entries = selected.Select(key => key.GetString()!).ToHashSet(StringComparer.Ordinal);
+                        data = children.Where(row => entries.Contains(Text(row[0]).GetString()!))
+                            .OrderBy(row => Text(row[0]), Comparer<JsonElement>.Create(plan.CompareKeys))
+                            .ThenBy(row => Text(row[2]), Comparer<JsonElement>.Create(plan.CompareOrdinals))
+                            .Take(129).ToArray();
+                    }
+                    else
+                    {
+                        var entries = selected.Select(key => key.GetInt32()).ToHashSet();
+                        data = children.Where(row => entries.Contains(Number(row[0]))).OrderBy(row => Number(row[0])).ThenBy(row => Number(row[2])).Take(129).ToArray();
+                    }
                     columns = plan.ChildColumns; break;
                 default: throw new DiAutomationFailure("di_fixture_invalid");
             }
             ledger.Own(); return new Rowset(data, columns, ledger);
+        }
+        JsonElement Text(object? value)
+        {
+            local["fixture_child_key_reads"] = local.GetValueOrDefault("fixture_child_key_reads") + 1;
+            return value is string text ? JsonSerializer.SerializeToElement(text) : throw new DiAutomationFailure("di_fixture_invalid");
         }
         int Number(object? value)
         {

@@ -11,18 +11,29 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .mapping import fixed_query_v2, resource_manifest_v2
+from .mapping import (
+    COLLECTIONS_PROFILE_V1,
+    WORKFLOWS_PROFILE_V1,
+    REAL_PROFILE_V2,
+    fixed_query_v2,
+    resource_manifest_v2,
+)
 from .real_types import SapB1DatabaseConfigV2
 from .types import SapB1Failure
 
 
-def _tables(resource: str) -> tuple[dict[str, Any], ...]:
-    spec = resource_manifest_v2(resource)
+def _tables(resource: str, profile_version: str) -> tuple[dict[str, Any], ...]:
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     return (spec, spec["child"]) if "child" in spec else (spec,)
 
 
 def metadata_query_for_resource_v2(
-    resource: str, engine: str, schema: str, *, sdk_text: bool = False
+    resource: str,
+    engine: str,
+    schema: str,
+    *,
+    sdk_text: bool = False,
+    profile_version: str = REAL_PROFILE_V2,
 ) -> tuple[str, tuple[str, ...]]:
     """One shared closed template for database binding or SDK literal execution.
 
@@ -39,9 +50,8 @@ def metadata_query_for_resource_v2(
             or (sdk_text and engine == "sqlserver" and schema != "dbo")
         ):
             raise ValueError()
-        query = resource_manifest_v2(resource)["metadata_queries"][engine][
-            "sdk_text" if sdk_text else "database"
-        ]
+        spec = resource_manifest_v2(resource, profile_version=profile_version)
+        query = spec["metadata_queries"][engine]["sdk_text" if sdk_text else "database"]
         if sdk_text:
             return query.replace("{schema}", schema), ()
         return query, (schema,)
@@ -50,17 +60,21 @@ def metadata_query_for_resource_v2(
 
 
 def metadata_query_v2(config: SapB1DatabaseConfigV2) -> tuple[str, tuple[str, ...]]:
-    return metadata_query_for_resource_v2(config.resource, config.engine, config.schema_name)
+    return metadata_query_for_resource_v2(
+        config.resource, config.engine, config.schema_name, profile_version=config.profile_version
+    )
 
 
-def validate_selected_metadata_v2(resource: str, engine: str, rows: object) -> None:
+def validate_selected_metadata_v2(
+    resource: str, engine: str, rows: object, *, profile_version: str = REAL_PROFILE_V2
+) -> None:
     """Canonical 9-tuple: table,column,type,length,precision,scale,null,unique,generated."""
     try:
         if type(engine) is not str or engine not in ("sqlserver", "hana"):
             raise ValueError()
         expected = {
             (spec["table"], f["name"]): (f, spec["required_unique_key"])
-            for spec in _tables(resource)
+            for spec in _tables(resource, profile_version)
             for f in spec["fields"]
         }
         if type(rows) is not tuple or len(rows) != len(expected):
@@ -105,7 +119,9 @@ def validate_selected_metadata_v2(resource: str, engine: str, rows: object) -> N
 
 
 def validate_metadata_v2(config: SapB1DatabaseConfigV2, rows: object) -> None:
-    validate_selected_metadata_v2(config.resource, config.engine, rows)
+    validate_selected_metadata_v2(
+        config.resource, config.engine, rows, profile_version=config.profile_version
+    )
 
 
 @dataclass
@@ -151,8 +167,16 @@ class RealDatabaseSessionV2:
 
     def schema(self) -> tuple[tuple[Any, ...], ...]:
         normalized = []
+        max_metadata_rows = (
+            1 + sum(
+                len(spec["fields"])
+                for spec in _tables(self.config.resource, self.config.profile_version)
+            )
+            if self.config.profile_version == WORKFLOWS_PROFILE_V1
+            else 24 if self.config.profile_version == COLLECTIONS_PROFILE_V1 else 20
+        )
         for table, name, kind, length, precision, scale, nullable, unique, generated in self._read(
-            *metadata_query_v2(self.config), 20
+            *metadata_query_v2(self.config), max_metadata_rows
         ):
             if type(kind) is not str or type(unique) is not int or unique not in (0, 1):
                 raise SapB1Failure("database_schema_mismatch")
@@ -180,16 +204,24 @@ class RealDatabaseSessionV2:
     def select(self, sql: str, parameters: tuple[Any, ...]) -> tuple[tuple[Any, ...], ...]:
         if type(sql) is not str or type(parameters) is not tuple:
             raise SapB1Failure("database_query_not_approved")
+        encoding = "utf-16-le" if self.config.engine == "sqlserver" else "utf-16-be"
+        try:
+            keys = tuple(
+                value.decode(encoding) if type(value) is bytes else value for value in parameters
+            )
+        except UnicodeError:
+            raise SapB1Failure("database_query_not_approved") from None
         child_match = False
         try:
             if (
-                sql
+                (sql, parameters)
                 == fixed_query_v2(
                     self.config.resource,
                     self.config.engine,
                     self.config.schema_name,
-                    child_keys=parameters,
-                )[0]
+                    child_keys=keys,
+                    profile_version=self.config.profile_version,
+                )
             ):
                 child_match = True
         except SapB1Failure:
@@ -198,20 +230,21 @@ class RealDatabaseSessionV2:
             return self._read(sql, parameters, 129)
         if parameters == ():
             query = fixed_query_v2(
-                self.config.resource, self.config.engine, self.config.schema_name
+                self.config.resource,
+                self.config.engine,
+                self.config.schema_name,
+                profile_version=self.config.profile_version,
             )
         elif type(parameters) is tuple and len(parameters) == 1:
-            value = parameters[0]
             try:
-                key = (
-                    value.decode("utf-16-le" if self.config.engine == "sqlserver" else "utf-16-be")
-                    if type(value) is bytes
-                    else value
-                )
                 query = fixed_query_v2(
-                    self.config.resource, self.config.engine, self.config.schema_name, cursor=key
+                    self.config.resource,
+                    self.config.engine,
+                    self.config.schema_name,
+                    cursor=keys[0],
+                    profile_version=self.config.profile_version,
                 )
-            except (UnicodeError, SapB1Failure):
+            except SapB1Failure:
                 raise SapB1Failure("database_query_not_approved") from None
         else:
             raise SapB1Failure("database_query_not_approved")

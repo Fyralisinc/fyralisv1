@@ -68,6 +68,21 @@ def test_literal_same_ids_and_count_edit_requires_corrected_native_scan(native: 
     assert native.objects.write_count == native.broker.publish_count == 2
 
 
+def test_verified_records_returns_only_the_reconciled_retained_page(native: Native):
+    native.raw = COMPLETE
+    executor = native.executor()
+    executor.process_one(resource_id=native.resource.resource_id)
+    verifier = SapB1CoverageVerifierV1((executor,))
+    assert verifier.verified_records((control(native, ()),)) == {}
+    assert verifier.verified_records((control(native),)) == {
+        native.resource: (
+            {"ItemCode": "QA-A", "ItemName": "Alpha"},
+            {"ItemCode": "QA-B", "ItemName": "Beta"},
+        )
+    }
+    assert native.calls == ["credential", "provider"]
+
+
 def test_literal_empty_needs_affirmative_independent_zero_without_refetch(native: Native):
     native.raw = EMPTY
     executor = native.executor()

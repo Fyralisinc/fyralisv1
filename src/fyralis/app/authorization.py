@@ -92,6 +92,10 @@ class AuthorizationDecisionV1(Contract):
     decided_at: datetime
 
 
+class _StaleAuthorityVersion(ValueError):
+    pass
+
+
 class AuthorizationCoordinator:
     """Current-authority evaluator and sole governed READY writer."""
 
@@ -262,6 +266,8 @@ class AuthorizationCoordinator:
         self,
         access: ScopeAuthorizationV1,
         lifecycle: ItemLifecycleAuthorizationV1,
+        *,
+        replay_exact_history: bool = False,
     ) -> None:
         """Atomically project one snapshot's item access and lifecycle heads."""
         if (
@@ -277,39 +283,83 @@ class AuthorizationCoordinator:
         access_payload = access.model_dump(mode="json")
         access_payload["required_compartments"] = sorted(access.required_compartments)
         lifecycle_payload = lifecycle.model_dump(mode="json")
-        with self._connect() as connection, connection.transaction():
-            access_changed = self._record_head(
-                connection,
-                transition_table="ingestion.scope_authorization_transitions",
-                head_table="ingestion.scope_authorization_heads",
-                identity=(
-                    "tenant_id",
-                    "source_instance_id",
-                    "scope_kind",
-                    "reference_namespace",
-                    "reference_value",
-                ),
-                values=access_payload,
-            )
-            lifecycle_changed = self._record_head(
-                connection,
-                transition_table="ingestion.item_lifecycle_transitions",
-                head_table="ingestion.item_lifecycle_heads",
-                identity=("tenant_id", "source_instance_id", "source_item_key"),
-                values=lifecycle_payload,
-            )
-            if access_changed or lifecycle_changed:
-                self._invalidate(
-                    connection,
-                    "work.tenant_id = %s AND work.source_instance_id = %s "
-                    "AND evidence.source_item_key = %s",
+        with self._connect() as connection:
+            try:
+                with connection.transaction():
+                    access_changed = self._record_head(
+                        connection,
+                        transition_table="ingestion.scope_authorization_transitions",
+                        head_table="ingestion.scope_authorization_heads",
+                        identity=(
+                            "tenant_id",
+                            "source_instance_id",
+                            "scope_kind",
+                            "reference_namespace",
+                            "reference_value",
+                        ),
+                        values=access_payload,
+                    )
+                    lifecycle_changed = self._record_head(
+                        connection,
+                        transition_table="ingestion.item_lifecycle_transitions",
+                        head_table="ingestion.item_lifecycle_heads",
+                        identity=("tenant_id", "source_instance_id", "source_item_key"),
+                        values=lifecycle_payload,
+                    )
+                    if access_changed or lifecycle_changed:
+                        self._invalidate(
+                            connection,
+                            "work.tenant_id = %s AND work.source_instance_id = %s "
+                            "AND evidence.source_item_key = %s",
+                            (
+                                str(lifecycle.tenant_id),
+                                str(lifecycle.source_instance_id),
+                                lifecycle.source_item_key,
+                            ),
+                            reason=f"item_snapshot_changed:v{lifecycle.authority_version}",
+                        )
+            except _StaleAuthorityVersion:
+                # The transaction rolled back both changes before checking durable history.
+                if not replay_exact_history:
+                    raise
+                history = connection.execute(
+                    """
+                    SELECT access.payload_digest, lifecycle.payload_digest
+                    FROM ingestion.scope_authorization_transitions AS access
+                    JOIN ingestion.item_lifecycle_transitions AS lifecycle
+                      ON lifecycle.tenant_id = access.tenant_id
+                     AND lifecycle.source_instance_id = access.source_instance_id
+                     AND lifecycle.source_item_key = access.reference_value
+                     AND lifecycle.authority_version = access.authority_version
+                    JOIN ingestion.scope_authorization_heads AS access_head
+                      ON access_head.tenant_id = access.tenant_id
+                     AND access_head.source_instance_id = access.source_instance_id
+                     AND access_head.scope_kind = access.scope_kind
+                     AND access_head.reference_namespace = access.reference_namespace
+                     AND access_head.reference_value = access.reference_value
+                    JOIN ingestion.item_lifecycle_heads AS lifecycle_head
+                      ON lifecycle_head.tenant_id = lifecycle.tenant_id
+                     AND lifecycle_head.source_instance_id = lifecycle.source_instance_id
+                     AND lifecycle_head.source_item_key = lifecycle.source_item_key
+                    WHERE access.tenant_id = %s AND access.source_instance_id = %s
+                      AND access.scope_kind = 'item' AND access.reference_namespace = %s
+                      AND access.reference_value = %s AND access.authority_version = %s
+                      AND access_head.authority_version >= access.authority_version
+                      AND lifecycle_head.authority_version >= lifecycle.authority_version
+                    """,
                     (
-                        str(lifecycle.tenant_id),
-                        str(lifecycle.source_instance_id),
-                        lifecycle.source_item_key,
+                        access.tenant_id,
+                        access.source_instance_id,
+                        access.reference_namespace,
+                        access.reference_value,
+                        access.authority_version,
                     ),
-                    reason=f"item_snapshot_changed:v{lifecycle.authority_version}",
-                )
+                ).fetchone()
+                if history != (
+                    _authority_digest(access_payload),
+                    _authority_digest(lifecycle_payload),
+                ):
+                    raise
 
     def record_primary_lifecycle(self, item: PrimaryLifecycleAuthorizationV1) -> None:
         payload = item.model_dump(mode="json")
@@ -785,15 +835,7 @@ class AuthorizationCoordinator:
             "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
             (f"authorization-head:{head_table}:{lock_key}",),
         )
-        # A missing generation is not a new assertion. Keep pre-007 scope digests
-        # byte-compatible while the new nullable SQL column remains explicit.
-        digest = _digest(
-            {
-                key: value
-                for key, value in values.items()
-                if key != "installation_generation" or value is not None
-            }
-        )
+        digest = _authority_digest(values)
         now = self._clock.now()
         columns = (*values.keys(), "payload_digest", "recorded_at")
         placeholders = ", ".join(["%s"] * len(columns))
@@ -826,7 +868,7 @@ class AuthorizationCoordinator:
                 raise ValueError("installation generation is stale")
             current_version, current_digest = int(existing[0]), str(existing[1])
             if version < current_version:
-                raise ValueError("authority version is stale")
+                raise _StaleAuthorityVersion("authority version is stale")
             if version == current_version:
                 if digest != current_digest:
                     raise ValueError("authority version conflict")
@@ -952,6 +994,17 @@ class AuthorizationCoordinator:
                 """,
                 (now, *parameters),
             )
+
+
+def _authority_digest(values: dict[str, object]) -> str:
+    # Keep pre-007 scope digests byte-compatible with the nullable generation column.
+    return _digest(
+        {
+            key: value
+            for key, value in values.items()
+            if key != "installation_generation" or value is not None
+        }
+    )
 
 
 def _digest(value: object) -> str:

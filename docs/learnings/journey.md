@@ -131,6 +131,38 @@ Confirm through Work control. Physical delivery cutoff, same chat/principal, ove
 suppression, current authority and native idempotency remain the guards; generic free-form commands
 do not acquire approval. The renderer now explains this existing-review confirmation option.
 
+Current PR #29 follow-up: the HANA V2 worker limits connection setup to
+22 seconds, schema validation to six seconds, and the page to 40 seconds
+within the native lease. The engine-specific timing runs outside the serialized
+source configuration. The SAP item observer can acknowledge an exact historical
+authorization pair after a newer pair becomes current.
+
+## 2026-12-10 — Recover delayed SAP deliveries
+
+A replay of an already stored SAP delivery can arrive after newer item access
+and lifecycle observations. The SAP observer acknowledges that replay only
+when both historical transition digests match. Current heads and grounding
+readiness retain their existing versions. The forward-migration regression
+now applies a dependency-consistent predecessor before upgrading through the
+published manifest. The manifest and migration SQL are unchanged.
+
+## 2026-12-09 — Expand the Shaurya SAP read profile
+
+The draft now implements dispatch, credit and reconciliation, production,
+inventory, warehouse, purchasing and stores reads, including warehouse balances
+under Items and base-document and gross-profit fields. The first Collections
+calculation still requires its independent control. Runtime tests remain deferred.
+
+## 2026-12-09 — Add the first Shaurya SAP Collections ingestion slice
+
+The draft implementation adds IncomingPayments with its invoice applications
+and an opt-in invoice aging projection for SQL Server, HANA and DI API.
+Fyralis projects the existing Collections originals from an exact verified
+pair of retained live captures and a matching Finance control. The prior
+four-resource native profile and the reviewed file import are still supported.
+This change adds no persistence, provider or scheduling path. Implementation
+review precedes emulator, restart, replay and vendor qualification.
+
 ## 2026-12-07 — Complete selected-profile Gateway Core V1 engineering
 
 Current position: **P0-P7 engineering COMPLETE for the selected full-standard OFFLINE profile**.
@@ -40782,3 +40814,18 @@ A fresh blind run with the corrected signed-reply profile kept the Tamarind bank
 ## 2026-12-05 — Shared inquiry for missing workflow evidence
 
 Collections and Dispatch now admit evidence needs from reviewed source rows and use the native inquiry and inbox. A signed answer augments the same inquiry. The workflow resolves it on the matching bank export or receiving record. The signed provider-free gates check a single delivery, the reported reply, the distinct source resolution and read permissions.
+
+## 2026-12-10 — Bound SAP HANA V2 connection setup
+
+The HANA client gets 20 seconds for connect, node connect and communication during
+the tenant handshake. The parent permits 22 seconds for connect and 36 seconds
+for the page within the 60-second native lease. Each other driver phase retains
+its two-second parent cap. This change preserves the serialized authority, replay
+and capture formats, contact counts, and the SQL Server, DI API and V1 timing.
+
+## 2026-12-10 — Bound HANA V2 schema validation separately
+
+The HANA IncomingPayments schema call was still active when its two-second
+parent deadline triggered cancellation. The schema phase now has a six-second
+cap and the page has a 40-second deadline. Identity, queries and cleanup keep
+their two-second limits, and the native lease remains 60 seconds.

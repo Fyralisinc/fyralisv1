@@ -295,6 +295,8 @@ def _supervise_database_page(
     phases: tuple[str, ...],
     decode: Callable[[bytes], SapB1PageV1],
     deadline_seconds: float = 12.0,
+    connect_timeout_seconds: float = 2.0,
+    schema_timeout_seconds: float = 2.0,
     data_phases: tuple[str, ...] = ("query",),
     safe_conditions: frozenset[str] = frozenset(),
 ) -> SapB1PageV1:
@@ -309,6 +311,7 @@ def _supervise_database_page(
     )
     page: SapB1PageV1 | None = None
     counts = dict.fromkeys(phases, 0)
+    phase_timeouts = {"connect": connect_timeout_seconds, "schema": schema_timeout_seconds}
     active = ""
     outstanding = False
     try:
@@ -326,7 +329,8 @@ def _supervise_database_page(
             counts[phase] += 1
             parent.send(phase)
             outstanding = True
-            timeout = min(2.0, deadline_seconds - 1.0 - (clock.monotonic() - start))
+            phase_timeout = phase_timeouts.get(phase, 2.0)
+            timeout = min(phase_timeout, deadline_seconds - 1.0 - (clock.monotonic() - start))
             if timeout <= 0 or not parent.poll(timeout):
                 raise SapB1Failure("database_timeout")
             response = parent.recv_bytes(65539)

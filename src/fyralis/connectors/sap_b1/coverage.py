@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from fyralis.connectors.runtime import (
     AcquisitionCaptureAttemptV1,
@@ -24,6 +24,7 @@ from fyralis.connectors.runtime.types import RawCustodyReceiptV3, raw_object_key
 from .acquisition import SapB1CloudExecutorV1
 from .alternate_types import SapB1DatabaseConfigV1, SapB1DiApiConfigV1
 from .extraction_v2 import native_key_order_for_config_v2
+from .mapping import native_record_key_v2
 from .normalization import canonical
 from .real_types import SapB1DatabaseConfigV2, SapB1DiApiConfigV2
 from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure, SapB1PageV1
@@ -193,6 +194,21 @@ class SapB1CoverageVerifierV1:
     executors: tuple[SapB1CloudExecutorV1, ...]
 
     def verify(self, controls: tuple[SapB1CoverageControlV1, ...]) -> SapB1CoverageReportV1:
+        return self._verify(controls)
+
+    def verified_records(
+        self, controls: tuple[SapB1CoverageControlV1, ...]
+    ) -> dict[AcquisitionResourceV1, tuple[dict[str, Any], ...]]:
+        """Return exactly the retained records hashed by a successful coverage verification."""
+        batches: dict[AcquisitionResourceV1, tuple[dict[str, Any], ...]] = {}
+        report = self._verify(controls, batches)
+        return batches if report.verified_collection_eligible else {}
+
+    def _verify(
+        self,
+        controls: tuple[SapB1CoverageControlV1, ...],
+        batches: dict[AcquisitionResourceV1, tuple[dict[str, Any], ...]] | None = None,
+    ) -> SapB1CoverageReportV1:
         if (
             type(controls) is not tuple
             or len(controls) > 12
@@ -214,6 +230,17 @@ class SapB1CoverageVerifierV1:
             len(real) != len(self.executors) or len({e.authority_digest for e in real}) != 1
         ):
             raise AcquisitionStateConflict("SAP coverage schema bindings differ")
+        requested = {control.resource for control in controls} if batches is not None else None
+
+        def registered(executor: SapB1CloudExecutorV1) -> tuple[AcquisitionResourceV1, ...]:
+            name = executor.config.resource
+            return tuple(
+                row
+                for row in executor.state.registered_resources(executor.installation)
+                if row.resource_id in {name, name + ":live", name + ":backfill"}
+                and (requested is None or row in requested)
+            )
+
         selected: list[
             tuple[SapB1CloudExecutorV1, AcquisitionResourceV1, tuple[AcquisitionCursorV1, int]]
         ] = []
@@ -228,16 +255,7 @@ class SapB1CoverageVerifierV1:
                 or executor.installation.credential_reference != executor.config.credential_ref
             ):
                 raise AcquisitionStateConflict("SAP approved configuration differs")
-            resources = tuple(
-                row
-                for row in executor.state.registered_resources(executor.installation)
-                if row.resource_id
-                in {
-                    executor.config.resource,
-                    executor.config.resource + ":live",
-                    executor.config.resource + ":backfill",
-                }
-            )
+            resources = registered(executor)
             if not resources:
                 raise AcquisitionStateConflict("SAP coverage has no approved resource")
             selections.append((executor, resources))
@@ -259,7 +277,7 @@ class SapB1CoverageVerifierV1:
                     raise ValueError("SAP coverage control selected twice")
                 control = matches[0] if matches else None
                 selected.append((executor, resource, status))
-                reports.append(self._resource(executor, resource, status, control))
+                reports.append(self._resource(executor, resource, status, control, batches))
                 if control:
                     windows.add((control.cutoff, control.stable_extract_window))
         if len(used) > 12 or sum(report.page_count for report in reports) > 256:
@@ -273,16 +291,7 @@ class SapB1CoverageVerifierV1:
         ):
             raise AcquisitionStateConflict("SAP coverage control binding differs")
         for executor, resources in selections:
-            current = tuple(
-                row
-                for row in executor.state.registered_resources(executor.installation)
-                if row.resource_id
-                in {
-                    executor.config.resource,
-                    executor.config.resource + ":live",
-                    executor.config.resource + ":backfill",
-                }
-            )
+            current = registered(executor)
             if current != resources:
                 raise AcquisitionStateConflict("SAP coverage resource selection changed")
         # Recheck every native authority after ALL raw reads: A may change while B reads.
@@ -318,6 +327,7 @@ class SapB1CoverageVerifierV1:
         resource: AcquisitionResourceV1,
         status: tuple[AcquisitionCursorV1, int],
         control: SapB1CoverageControlV1 | None,
+        batches: dict[AcquisitionResourceV1, tuple[dict[str, Any], ...]] | None = None,
     ) -> SapB1ResourceCoverageV1:
         cursor, pending = status
         report = SapB1ResourceCoverageV1(
@@ -330,9 +340,16 @@ class SapB1CoverageVerifierV1:
         if not 1 <= len(attempts) <= 64:
             raise AcquisitionStateConflict("SAP coverage page bound differs")
         members: list[tuple[str, str]] = []
+        retained: list[dict[str, Any]] = []
         previous: str | int | None = None
         observed: list[datetime] = []
         cursor_before = ""
+        config = executor.config
+        key_name = (
+            native_record_key_v2(config.resource, config.profile_version)
+            if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+            else RESOURCE_KEYS[config.resource]
+        )
         for attempt in attempts:
             command, receipt = _retained_capture_header_v1(executor, resource, attempt)
             if observed and command.captured_at < observed[-1]:
@@ -345,8 +362,10 @@ class SapB1CoverageVerifierV1:
             except SapB1Failure:
                 return replace(report, state="unreconciled", reason="invalid_raw_page")
             cursor_before = page.cursor_after
+            if batches is not None:
+                retained.extend(page.records)
             for record in page.records:
-                key = record[RESOURCE_KEYS[executor.config.resource]]
+                key = record[key_name]
                 assert isinstance(key, (str, int))
                 if previous is not None and isinstance(
                     executor.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)
@@ -426,6 +445,8 @@ class SapB1CoverageVerifierV1:
             return replace(report, reason="extract_control_binding_differs")
         if tuple(members) != control.expected_members:
             return replace(report, reason="membership_or_content_differs")
+        if batches is not None:
+            batches[resource] = tuple(retained)
         return replace(
             report, state="verified_under_declared_controls", reason="declared_controls_match"
         )

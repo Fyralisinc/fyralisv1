@@ -28,6 +28,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from .types import (
     FINAL_CURSOR,
     RESOURCE_KEYS,
+    STRING_RESOURCE_KEYS,
     SapB1BoundsV1,
     SapB1ConfigV1,
     SapB1CredentialsV1,
@@ -36,6 +37,16 @@ from .types import (
 )
 
 _DEFAULT_BOUNDS = SapB1BoundsV1()
+_PAYMENT_FIELDS = (
+    "DocEntry",
+    "DocNum",
+    "CardCode",
+    "DocDate",
+    "DocCurrency",
+    "Cancelled",
+    "PaymentInvoices",
+)
+_PAYMENT_SELECT = ",".join(_PAYMENT_FIELDS)
 
 
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -73,8 +84,12 @@ def _json(raw: bytes) -> Any:
 def _url(config: SapB1ConfigV1, cursor: str, bounds: SapB1BoundsV1) -> str:
     root = config.service_root
     key = RESOURCE_KEYS[config.resource]
+    query_scope = {"$orderby": key}
+    if config.resource == "IncomingPayments":
+        # Read invoice applications without retrieving account, check, or card details.
+        query_scope["$select"] = _PAYMENT_SELECT
     if cursor == "":
-        return root + "/" + config.resource + "?" + urlencode({"$orderby": key})
+        return root + "/" + config.resource + "?" + urlencode(query_scope)
     if (
         len(cursor) > 4096
         or cursor == FINAL_CURSOR
@@ -109,8 +124,8 @@ def _url(config: SapB1ConfigV1, cursor: str, bounds: SapB1BoundsV1) -> str:
     query = dict(pairs)
     if (
         len(query) != len(pairs)
-        or set(query) - {"$orderby", "$skip", "$top"}
-        or query.get("$orderby") != key
+        or set(query) - (query_scope.keys() | {"$skip", "$top"})
+        or any(query.get(name) != value for name, value in query_scope.items())
         or "$skip" not in query
         or not query["$skip"].isascii()
         or not query["$skip"].isdigit()
@@ -152,10 +167,21 @@ def decode_page(
     for record in records:
         if not isinstance(record, dict):
             raise SapB1Failure("malformed_response")
+        if config.resource == "IncomingPayments":
+            applications = record.get("PaymentInvoices")
+            if (
+                not isinstance(applications, list)
+                or any(not isinstance(application, dict) for application in applications)
+                or any(
+                    field not in _PAYMENT_FIELDS and not field.startswith(("odata.", "@odata."))
+                    for field in record
+                )
+            ):
+                raise SapB1Failure("malformed_response")
         identifier = record.get(key)
         valid = (
             (isinstance(identifier, str) and bool(identifier))
-            if key != "DocEntry"
+            if key in STRING_RESOURCE_KEYS
             else (type(identifier) is int and identifier >= 0)
         )
         if not valid:

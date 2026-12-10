@@ -43,6 +43,27 @@ not newly agreed postponements or permission requests. The reviewed-export versu
 automatic canonical-SAP-to-preset bridge boundary remains explicit and unimplemented.
 [Evidence and remaining scope](../reports/sap-six-workflow-pilot-20261209.md).
 
+## 2026-12-10 — Qualify PR #29 against the populated emulator
+
+The owner resumed provider-free emulator qualification. Full native HANA and
+SQL Server checks cover acquisition, process restart and duplicate replay.
+The independent Collections control, partner SAP configuration, cross-transport
+cutover and Windows SAP SDK remain separate qualification gates.
+
+## 2026-12-09 — Expand the Shaurya SAP read profile
+
+Run emulator, restart, replay and transport qualification after this draft
+update when authorized, with Think and model calls disabled. Cross-transport
+cutover and interpretation of credit and internal reconciliation effects in
+the Collections balance still require reviewed qualification.
+
+## 2026-12-09 — Defer SAP Collections verification until the draft PR
+
+The owner deferred test execution, including emulator and restart/replay
+verification, until after the first draft PR. Keep Think and model calls
+disabled for that verification. Keep Windows SDK
+and actual SAP qualification distinct from emulator coverage.
+
 ## 2026-12-07 — Gateway engineering completed; existing outside-profile holds retained
 
 The earlier planning-only NOT STARTED checkpoint below is historical. P0-P7 engineering for the

@@ -1,7 +1,14 @@
 namespace SapB1DiHelper.V2;
 
 // Internal automation boundary, never exposed as a method/property dispatcher over IPC.
-internal enum BusinessKind { Items = 4, BusinessPartners = 2, Orders = 17, Invoices = 13 }
+internal enum BusinessKind
+{
+    Items = 4, BusinessPartners = 2, Orders = 17, Invoices = 13, IncomingPayments = 24,
+    DeliveryNotes = 15, CreditNotes = 14, InternalReconciliations = 321, ProductionOrders = 202,
+    InventoryGenEntries = 59, StockTransfers = 67, Warehouses = 64, InventoryCountings = 1470000065,
+    InventoryPostings = 10000071, PurchaseOrders = 22, PurchaseDeliveryNotes = 20,
+    PurchaseInvoices = 18, InventoryGenExits = 60,
+}
 internal enum QueryKind { Identity, Schema, Headers, Children }
 internal enum OwnedComKind { Company, BusinessObject, Recordset, Fields, Field }
 
@@ -11,7 +18,7 @@ internal sealed class DiAutomationFailure(string condition, bool cleanupRequired
     internal bool CleanupRequired { get; set; } = cleanupRequired;
 }
 
-internal sealed class ComWorkLedger
+internal sealed class ComWorkLedger(int recordsetRowLimit = 160, int eofLimit = 163, int cellLimit = 4096, int objectLimit = 64)
 {
     readonly Dictionary<string, int> counts = new(StringComparer.Ordinal);
     internal IReadOnlyDictionary<string, int> Counts => counts;
@@ -21,21 +28,21 @@ internal sealed class ComWorkLedger
         if (next > limit) throw new DiAutomationFailure("di_nested_budget");
         counts[name] = next;
     }
-    internal void Own() => Event("owned_rcws", 64);
+    internal void Own() => Event("owned_rcws", objectLimit);
     internal void Activation() => Event("activations", 1);
     internal void ErrorCode() => Event("error_code_reads", 14);
     internal void PropertyRead() => Event("identity_property_reads", 16);
     internal void PropertySet() => Event("connection_property_sets", 7);
-    internal void Row() => Event("recordset_rows", 160);
-    internal void Eof() => Event("eof_checks", 163);
-    internal void Move() => Event("move_next", 160);
-    internal void Cell() => Event("field_cells", 4096);
+    internal void Row() => Event("recordset_rows", recordsetRowLimit);
+    internal void Eof() => Event("eof_checks", eofLimit);
+    internal void Move() => Event("move_next", recordsetRowLimit);
+    internal void Cell() => Event("field_cells", cellLimit);
     internal void ColumnCount() => Event("column_count_reads", 4);
     // Called by the owning automation wrapper for EACH owned underlying RCW release.
     internal void Release(OwnedComKind kind)
     {
-        Event("release_calls", 64);
-        Event("release_" + kind, 64);
+        Event("release_calls", objectLimit);
+        Event("release_" + kind, objectLimit);
     }
 }
 

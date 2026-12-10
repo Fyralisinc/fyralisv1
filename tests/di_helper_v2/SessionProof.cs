@@ -14,7 +14,7 @@ internal static class SessionProof
         int passed = 0;
         void Case(string name, Action action) { action(); passed++; Console.WriteLine("PASS " + name); }
         foreach (string engine in new[] { "sqlserver", "hana" })
-            foreach (BusinessKind resource in Enum.GetValues<BusinessKind>())
+            foreach (BusinessKind resource in new[] { BusinessKind.Items, BusinessKind.BusinessPartners, BusinessKind.Orders, BusinessKind.Invoices })
                 Case("production-session-" + engine + "-" + resource, () =>
                 {
                     Fixture input = new(resource, engine);
@@ -35,6 +35,22 @@ internal static class SessionProof
                         Check(records[0].GetProperty("DocEntry").GetInt32() == (resource == BusinessKind.Orders ? 7 : 9));
                     }
                 });
+        foreach (string engine in new[] { "sqlserver", "hana" })
+            Case("collections-session-payment-allocation-and-on-account-" + engine, () =>
+            {
+                Fixture input = new(BusinessKind.IncomingPayments, engine);
+                using ComProjection plan = new(BusinessKind.IncomingPayments, engine, "SDK_FIXTURE_ALPHA",
+                    profileVersion: "sap-b1-real-schema-collections-v1");
+                using ComSession session = Create(new Factory(input), plan);
+                Prepare(session);
+                var first = session.Read(0);
+                Check(first.GetProperty("DocEntry").GetInt32() == 9 && first.GetProperty("DocNum").GetInt32() == 900);
+                var application = first.GetProperty("PaymentInvoices")[0];
+                Check(application.GetProperty("DocNum").GetInt32() == 9 && application.GetProperty("DocEntry").GetInt32() == 13);
+                Check(application.GetProperty("SumApplied").GetRawText() == "50.125001");
+                Check(session.Read(1).GetProperty("PaymentInvoices").GetArrayLength() == 0);
+                session.Cleanup();
+            });
         foreach (string engine in new[] { "sqlserver", "hana" })
             Case("production-session-eight-documents-128-lines-" + engine, () =>
             {
@@ -140,7 +156,7 @@ internal static class SessionProof
     {
         internal object?[][] Metadata, Headers, Children = [];
         internal object[] Keys;
-        internal int HeaderColumns;
+        internal int HeaderColumns, ChildColumns = 14;
         internal bool MissingSecond, FailDisconnect;
         internal string Tenant = "TENANT_ALPHA";
         internal bool Hana;
@@ -159,6 +175,26 @@ internal static class SessionProof
                 HeaderColumns = 10; Keys = ["C-001", "V-001"];
                 Headers = [Pairs("C-001", "ग्राहक", "C", "2026-12-06", "5"), Pairs("V-001", null, "S", null, null)];
                 Metadata = [Meta("OCRD", "CardCode", "NVARCHAR", "15", "FALSE"), Meta("OCRD", "CardName", "NVARCHAR", "200"), Meta("OCRD", "CardType", "VARCHAR", "1", "FALSE"), Meta("OCRD", "UpdateDate", date, "8"), Meta("OCRD", "UpdateTS", integer, "4")];
+            }
+            else if (resource == BusinessKind.IncomingPayments)
+            {
+                HeaderColumns = 18; ChildColumns = 12; Keys = [9, 10];
+                Headers = [
+                    Pairs("9", "900", "C", "C-001", "2026-12-06", "NPR", "N", "50.125001", "0"),
+                    Pairs("10", "901", "C", "C-001", "2026-12-06", "NPR", "N", "1.000000", "0"),
+                ];
+                Children = [Pairs("9", "0", "13", "13", "50.125001", "0")];
+                Metadata = [
+                    Meta("ORCT", "DocEntry", integer, "4", "FALSE"), Meta("ORCT", "DocNum", integer, "4"),
+                    Meta("ORCT", "DocType", "VARCHAR", "1"), Meta("ORCT", "CardCode", "NVARCHAR", "15"),
+                    Meta("ORCT", "DocDate", date, "8"), Meta("ORCT", "DocCurr", "NVARCHAR", "3"),
+                    Meta("ORCT", "Canceled", "VARCHAR", "1"), Meta("ORCT", "DocTotal", "DECIMAL", "19", "TRUE", "19", "6"),
+                    Meta("ORCT", "DocTotalFC", "DECIMAL", "19", "TRUE", "19", "6"),
+                    Meta("RCT2", "DocNum", integer, "4", "FALSE"), Meta("RCT2", "InvoiceId", integer, "4", "FALSE"),
+                    Meta("RCT2", "DocEntry", integer, "4"), Meta("RCT2", "InvType", "NVARCHAR", "20"),
+                    Meta("RCT2", "SumApplied", "DECIMAL", "19", "TRUE", "19", "6"),
+                    Meta("RCT2", "AppliedFC", "DECIMAL", "19", "TRUE", "19", "6"),
+                ];
             }
             else
             {
@@ -194,7 +230,7 @@ internal static class SessionProof
                 QueryKind.Identity => input.Hana ? new Rows(ledger, [[input.Tenant, "SDK_FIXTURE_ALPHA"]], 2) : new Rows(ledger, [["SDK_FIXTURE_ALPHA"]], 1),
                 QueryKind.Schema => new Rows(ledger, input.Metadata, 9),
                 QueryKind.Headers => new Rows(ledger, input.Headers, input.HeaderColumns),
-                QueryKind.Children => new Rows(ledger, input.Children, 14),
+                QueryKind.Children => new Rows(ledger, input.Children, input.ChildColumns),
                 _ => throw new Exception("unexpected automation query")
             };
         }

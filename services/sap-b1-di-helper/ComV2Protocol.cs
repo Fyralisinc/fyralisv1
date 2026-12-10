@@ -35,8 +35,17 @@ internal static class ComV2Protocol
             JsonElement request = Wire.Read(16384);
             Wire.Fields(request, "protocol", "command", "resource", "company_db", "server", "sld_server", "sld_port", "windows_identity_ref", "sdk_profile", "profile_version", "projection_version", "enumeration_version", "udf_policy", "consistency", "after", "projection_manifest_sha256");
             EqualsText(request, "protocol", "sap-b1-di-helper-v2"); EqualsText(request, "command", "prepareRead");
-            EqualsText(request, "profile_version", "sap-b1-real-schema-v2"); EqualsText(request, "projection_version", "sap-b1-four-resource-core-v2");
-            EqualsText(request, "enumeration_version", "sap-b1-four-resource-select-v2"); EqualsText(request, "udf_policy", "exclude_all_v2");
+            string profileVersion = Text(request, "profile_version");
+            var (projectionVersion, enumerationVersion) = profileVersion switch
+            {
+                "sap-b1-real-schema-v2" => ("sap-b1-four-resource-core-v2", "sap-b1-four-resource-select-v2"),
+                "sap-b1-real-schema-collections-v1" => ("sap-b1-collections-core-v1", "sap-b1-collections-select-v1"),
+                "sap-b1-real-schema-workflows-v1" => ("sap-b1-workflows-core-v1", "sap-b1-workflows-select-v1"),
+                _ => throw new DiAutomationFailure("di_profile_mismatch"),
+            };
+            EqualsText(request, "projection_version", projectionVersion);
+            EqualsText(request, "enumeration_version", enumerationVersion);
+            EqualsText(request, "udf_policy", "exclude_all_v2");
             EqualsText(request, "consistency", fixture ? "immutable_fixture" : "owner_stable_extract");
             if (!Enum.TryParse(Text(request, "resource"), out BusinessKind resource) || !Enum.IsDefined(resource) || resource.ToString() != Text(request, "resource")) throw new DiAutomationFailure("di_profile_mismatch");
             string company = Text(request, "company_db"), sld = Host(Text(request, "sld_server"));
@@ -56,7 +65,7 @@ internal static class ComV2Protocol
             if (version <= 0) throw new DiAutomationFailure("di_profile_mismatch");
             SdkExpectation expected = new(Text(profile, "approved_manifest_sha256"), Text(profile, "sdk_version"), Text(profile, "windows_version"), profile.GetProperty("bitness").GetInt32(), Text(request, "windows_identity_ref"));
             JsonElement? after = request.GetProperty("after").ValueKind == JsonValueKind.Null ? null : request.GetProperty("after").Clone();
-            plan = new(resource, hana ? "hana" : "sqlserver", company, Text(request, "projection_manifest_sha256"));
+            plan = new(resource, hana ? "hana" : "sqlserver", company, Text(request, "projection_manifest_sha256"), profileVersion);
             if (after is JsonElement key) plan.ValidateKey(key);
             IComActivationFactory factory;
             FixtureComFactory? automation = null;

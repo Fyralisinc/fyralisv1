@@ -10,6 +10,7 @@ from typing import Any, cast
 
 from .extraction import _pairs
 from .mapping import (
+    REAL_PROFILE_V2,
     manifest_sha256_v2,
     native_key_order_v2,
     resource_manifest_v2,
@@ -57,7 +58,7 @@ def _scope(config: SapB1RealConfigV2) -> dict[str, Any]:
         "method": config.method,
         "authority_digest": sap_b1_real_authority_digest(config),
         "resource": config.resource,
-        "manifest_sha256": manifest_sha256_v2(),
+        "manifest_sha256": manifest_sha256_v2(config.profile_version),
     }
 
 
@@ -77,8 +78,8 @@ def _binding(config: SapB1RealConfigV2) -> dict[str, Any]:
     }
 
 
-def _field_tags(resource: str) -> dict[str, Any]:
-    spec = resource_manifest_v2(resource)
+def _field_tags(resource: str, profile_version: str) -> dict[str, Any]:
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     result = {
         "key": spec["key"],
         "fields": [
@@ -97,9 +98,9 @@ def _field_tags(resource: str) -> dict[str, Any]:
     return result
 
 
-def _wire_record(resource: str, value: object) -> dict[str, Any]:
+def _wire_record(resource: str, value: object, profile_version: str) -> dict[str, Any]:
     """Only declared decimal fields may recover an exact integer JSON number token."""
-    spec = resource_manifest_v2(resource)
+    spec = resource_manifest_v2(resource, profile_version=profile_version)
     if type(value) is not dict:
         raise ValueError()
     result = value.copy()
@@ -120,17 +121,19 @@ def _wire_record(resource: str, value: object) -> dict[str, Any]:
             result[child["property"]] = [
                 decimals(child["fields"], line) if type(line) is dict else line for line in lines
             ]
-    return validate_native_record_v2(resource, result)
+    return validate_native_record_v2(resource, result, profile_version=profile_version)
 
 
-def decode_projected_record_v2(resource: str, content: str) -> dict[str, Any]:
+def decode_projected_record_v2(
+    resource: str, content: str, *, profile_version: str = REAL_PROFILE_V2
+) -> dict[str, Any]:
     try:
         if type(content) is not str:
             raise ValueError()
         raw = content.encode()
         if not 1 <= len(raw) <= 65536:
             raise ValueError()
-        record = _wire_record(resource, _json(raw))
+        record = _wire_record(resource, _json(raw), profile_version)
         if sap_b1_canonical_json(record).encode() != raw:
             raise ValueError()
         return record
@@ -156,7 +159,7 @@ def native_key_order_for_config_v2(config: SapB1RealConfigV2, key: str | int) ->
             "dst_HANADB": "hana",
         }[config.server.db_server_type]
     )
-    return native_key_order_v2(config.resource, engine, key)
+    return native_key_order_v2(config.resource, engine, key, profile_version=config.profile_version)
 
 
 def encode_native_cursor_v2(config: SapB1RealConfigV2, key: str | int) -> str:
@@ -203,11 +206,14 @@ def encode_native_extraction_v2(
 ) -> SapB1PageV1:
     try:
         config = _config(config)
-        records = validate_native_records_v2(config.resource, records)
-        key = resource_manifest_v2(config.resource)["key"][0]
+        records = validate_native_records_v2(
+            config.resource, records, profile_version=config.profile_version
+        )
+        spec = resource_manifest_v2(config.resource, profile_version=config.profile_version)
+        key = spec["key"][0]
         value = {
             **_binding(config),
-            "native_field_tags": _field_tags(config.resource),
+            "native_field_tags": _field_tags(config.resource, config.profile_version),
             "records": records,
             "ordered_native_keys": [r[key] for r in records],
             "cursor_before": cursor_before,
@@ -247,14 +253,17 @@ def decode_native_extraction_v2(
             raise ValueError()
         if any(value[k] != v for k, v in binding.items()) or sap_b1_canonical_json(
             value["native_field_tags"]
-        ) != sap_b1_canonical_json(_field_tags(config.resource)):
+        ) != sap_b1_canonical_json(_field_tags(config.resource, config.profile_version)):
             raise ValueError()
         if type(value["records"]) is not list:
             raise ValueError()
         records = validate_native_records_v2(
-            config.resource, tuple(_wire_record(config.resource, r) for r in value["records"])
+            config.resource,
+            tuple(_wire_record(config.resource, r, config.profile_version) for r in value["records"]),
+            profile_version=config.profile_version,
         )
-        key_name = resource_manifest_v2(config.resource)["key"][0]
+        spec = resource_manifest_v2(config.resource, profile_version=config.profile_version)
+        key_name = spec["key"][0]
         keys = [r[key_name] for r in records]
         incoming = value["ordered_native_keys"]
         if (
