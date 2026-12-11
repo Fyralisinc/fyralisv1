@@ -52,7 +52,7 @@ jobs:
         with:
           python-version: "3.12"
           enable-cache: true
-      - run: uv sync --frozen --all-groups
+      - run: uv sync --frozen --all-groups --extra ingestion-runtime --extra media-ingestion
       - run: npm ci --prefix plugins/whatsapp/edge --no-audit --no-fund
       - run: make test-current
 

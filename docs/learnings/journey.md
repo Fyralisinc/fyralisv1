@@ -10,7 +10,10 @@ native resume under the existing allowance. Preserve all 1,085 prior schemas; pu
 existing consumed staff-question view through the app facade. Candidate checks and final remote
 CI remain distinct from production qualification. The pushed candidate also exposes an inherited
 release-workflow grammar error; relocate exact runner paths to their consuming steps and bind
-the stronger existing path regression to static CI, preserving tag-only release admission. No merge/deployment/readiness resumption;
+the stronger existing path regression to static CI, preserving tag-only release admission. GitHub
+then passes the 253-test preservation stage and exposes missing backend optional extras; select
+the existing ingestion/media dependencies without changing target commands or timeouts. Full
+backend and frontend closure remains open. No merge/deployment/readiness resumption;
 Think/route release disabled, worker 2 CPU/2 GiB, existing data and receipts preserved.
 [Requirement/path/proof/lifecycle report](../reports/pr30-ci-repair-20261211.md).
 
@@ -41697,3 +41700,11 @@ bind the change. Keep historical failed proofs and the production-readiness paus
 upgrade test exposes a global-last-migration assumption; preserve its original assertions against
 the exact named historical bundle, then apply the complete current artifact. Full dispositions,
 executed results and exclusions are recorded in the [repair report](../reports/ingestion-architecture-boundaries-20261211.md).
+
+
+## 2026-12-11 — Complete backend CI optional prerequisite installation
+
+GitHub passes 253 preservation checks, then exposes missing Boto3 during workspace collection;
+the local native media path additionally requires PyAV. Select the two existing locked
+ingestion/media extras in backend CI, preserving all target commands and timeouts. Frozen
+installation/imports pass; the complete backend result remains open pending final-head proof.
