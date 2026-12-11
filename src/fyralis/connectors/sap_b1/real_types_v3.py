@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import hashlib
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, TypeAdapter, model_validator
 
@@ -18,7 +18,8 @@ from .alternate_types import (
     SapB1TlsProfileV1,
     SecretRef,
 )
-from .types import SapB1Resource, sap_b1_canonical_json
+from .mapping_v3 import resource_manifest_v3
+from .types import SapB1Failure, SapB1Resource, sap_b1_canonical_json
 
 Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Port = Annotated[int, Field(ge=1, le=65535)]
@@ -114,6 +115,14 @@ class _ExpandedConfigV3(Contract):
     stable_extract_id: Ref
     cutoff_ref: Ref
     consistency: Literal["owner_stable_extract", "immutable_fixture"]
+
+    @model_validator(mode="after")
+    def fixed_resource_profile(self) -> Self:
+        try:
+            resource_manifest_v3(self.resource)
+        except SapB1Failure as error:
+            raise ValueError("resource is outside the approved V3 projection") from error
+        return self
 
 
 class SapB1DatabaseConfigV3(_ExpandedConfigV3):
