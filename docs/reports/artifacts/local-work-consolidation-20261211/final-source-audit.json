@@ -1,0 +1,96 @@
+{
+  "code_head": "519486de30c3ae51b6db89d0a0eee2525708b3cf",
+  "fetched_destination": "edc79a3ea51bf6d2bdde822f35c3b3977b37e815",
+  "all_original_source_states_preserved": true,
+  "worktrees": [
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1",
+      "original_head": "38598d44413c83799e62e5e805d61296b09a8408",
+      "source_state_preserved": true
+    },
+    {
+      "path": "/home/prajwal-adhikari/.codex/worktrees/fyralis-ui-redesign/fyralis",
+      "original_head": "e87e47980efe30a827bd5cfa1b36f9c74328e40d",
+      "source_state_preserved": true
+    },
+    {
+      "path": "/home/prajwal-adhikari/.codex/worktrees/latest-fyralis-ui/fyralis",
+      "original_head": "3cd7973c54e5623d8ab09a949c246c18d333315e",
+      "source_state_preserved": true
+    },
+    {
+      "path": "/home/prajwal-adhikari/.codex/worktrees/sap-b1-expansion/fyralis",
+      "original_head": "8eb814d96a26bbdc7f286c934a2308d0d330f868",
+      "source_state_preserved": true
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-consolidated-merge-20261209",
+      "original_head": "b1dfa01f889def44dd2b4821247a13d900bf052b",
+      "source_state_preserved": true
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-gateway-core-20261207",
+      "original_head": "83d3e7e4137f56750277d03bfa1ceb631a451ce1",
+      "source_state_preserved": true
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-gateway-plan-20261207",
+      "original_head": "80743657eafefa5c25e8c9c71ca070bfe242743f",
+      "source_state_preserved": true
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-interactive-pilot-20261210",
+      "original_head": "214e6341e7b459455ff29f4d6421d2cc8fecbfe3",
+      "source_state_preserved": true
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-sap-ceo-e2e-20261209",
+      "original_head": "52e30f9c4355c658e31f6ecfef1e31940d894be0",
+      "source_state_preserved": true
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-six-workflow-pilot-20261209",
+      "original_head": "3ae656ed817fec46fd33abf244976a6650ff0e1e",
+      "source_state_preserved": true
+    }
+  ],
+  "new_donors_merged": [
+    {
+      "sha": "3e23a6bb5397edffa85900ede48d5280a3b02036",
+      "subject": "Complete Shaurya pilot follow-up workflows",
+      "merged_as_ancestor": true
+    },
+    {
+      "sha": "3cd7973c54e5623d8ab09a949c246c18d333315e",
+      "subject": "Preserve Shaurya findings and speed up the CEO brief",
+      "merged_as_ancestor": true
+    },
+    {
+      "sha": "8eb814d96a26bbdc7f286c934a2308d0d330f868",
+      "subject": "feat(ingest): expand bounded SAP B1 resource ingestion",
+      "merged_as_ancestor": true
+    },
+    {
+      "sha": "b1dfa01f889def44dd2b4821247a13d900bf052b",
+      "subject": "fix(ingest): pass SAP consolidation checks",
+      "merged_as_ancestor": true
+    },
+    {
+      "sha": "e87e47980efe30a827bd5cfa1b36f9c74328e40d",
+      "subject": "feat(web): redesign Fyralis around the personal brief",
+      "merged_as_ancestor": true
+    },
+    {
+      "sha": "dd794d8317941fd52872dd82fcdca1565ee0dc07",
+      "subject": "fix(app): explain six staff workflows in WhatsApp",
+      "merged_as_ancestor": true
+    },
+    {
+      "sha": "214e6341e7b459455ff29f4d6421d2cc8fecbfe3",
+      "subject": "fix(app): restore live WhatsApp outcome wiring",
+      "merged_as_ancestor": true
+    }
+  ],
+  "pending_lockfile_patch_sha256": "6403e24ed7dc103bd742a2591d5a5d31b8235a355f7c7dba23df9e5a88adc827",
+  "push_mode": "normal fast-forward; no force; no PR"
+}
