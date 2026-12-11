@@ -1,5 +1,57 @@
 # Implementation journey
 
+## 2026-12-10 — Merge SAP expansion into the consolidated branch with preservation checks
+
+Current position: `codex/fyralisv1-consolidated` incorporates the SAP expansion
+from `8eb814d9`, originally based on its clean `6bc41f7a` target. Integration is
+fast-forward-only; no conflicts, history rewrite, discarded dirty work, deleted
+tests, migration edits or preservation-witness refresh is used. Historical V1/V2
+formats, source authority, canonical custody, native replay and existing consumers
+remain supported. The four type-check errors and two formatting omissions exposed
+by full changed-file checks are corrected without changing runtime semantics.
+
+Preservation behavior passes 253 cases; SAP components/readers pass 609, native
+ingestion/authority/cutover passes 56, post-correction transport/attachment/admission
+passes 133 and existing State/CEO consumers pass 19. These selections overlap.
+All 30 changed runtime modules type-check and all 47 incoming Python files pass
+lint/format. A fresh corrected wheel matches 1,018 core Python/JSON files; 136
+installed profile combinations load with 597 runtime module origins outside the
+checkout. Unchanged compiled-helper results remain prior exact-source proof.
+
+Private test databases are absent and the owned PostgreSQL server is stopped;
+current company data/services and human pauses remain untouched. No source
+activation, model call, writeback, push or PR is performed. The current correction
+and records are fast-forwarded from the short-lived check-fix branch.
+[Preservation inventory, failures/corrections and check receipts](../reports/sap-b1-expansion-merge-20261210.md).
+
+## 2026-12-10 — Expand bounded SAP B1 resources through the native ingestion owners
+
+Current position: the requested richer records and all named resource families are
+implemented as 33 ordered Service Layer collections and 34 explicit database/DI V3
+native projections. InternalReconciliations is keyed-only in SAP Service Layer and
+uses the implemented OITR/ITR1 native paths for collection ingestion. Exact composite
+keys, individual child-query permits, raw replay, canonical Evidence, ordinary
+grounding and fresh authorized originals use the existing native owners. Actual
+linked Attachments2 bytes use the separately authorized same-root Service Layer
+reader; database/DI attachment manifests do not imply binary-content parity.
+
+The fixed V3 subset selects 4,638 fields across 116 official tables. Independent
+primary-key and requested-field gates caught and corrected initial child-key and
+territory/freight/open-balance/preferred-vendor omissions. V1/V2 fixed meanings and
+replay remain supported; no migration, grant, writeback, scheduler or source activation
+is added. Lossless native V2-to-V3 upgrade and exact rich native method cutover are
+supported. Unsupported rich Service Layer/native V3 semantic conversion is refused
+explicitly in both directions before persistence.
+
+Scoped provider-free transport, native PG custody/canonical/grounding/original,
+correction/recovery and installed-helper checks are recorded in the
+[implementation report](../reports/sap-b1-resource-expansion-20261210.md).
+Actual SAP/SQL Server/HANA/Windows SDK/company, partner, production, capacity and
+held CI/performance remain separate, unexecuted qualification gates. Current pilot
+services/data and historical pauses are preserved. Temporary proof resources are
+retired after their last consumer; final Git identity belongs to the closeout.
+
+
 ## 2026-12-10 — Interactive synthetic company, protected staff and real self-chat
 
 Current position: all six live-model selections and reviewed native workflow

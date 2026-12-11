@@ -13,6 +13,7 @@ from fyralis.app.sap_b1_authority import (
     ConnectionFactory,
     current_sap_b1_alternate_authority_v1,
     current_sap_b1_authority_v1,
+    current_sap_b1_expanded_authority_v3,
     current_sap_b1_real_authority_v2,
     observe_sap_b1_authority_v1,
 )
@@ -27,6 +28,11 @@ from fyralis.connectors import (
 from fyralis.connectors.runtime import AcquisitionInstallationV1, RawDeliveryV1
 from fyralis.connectors.runtime.kafka import KafkaConfirmedPublisher, KafkaNormalizationBroker
 from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1
+from fyralis.connectors.sap_b1.real_types_v3 import (
+    SapB1DatabaseConfigV3,
+    SapB1DiApiConfigV3,
+    SapB1ExpandedConfigV3,
+)
 from fyralis.connectors.sap_b1.types import SapB1ConfigV1
 from fyralis.evidence import EvidenceLedger, SourceDescriptor
 from fyralis.ingestion.coordinator import IngestionCoordinator
@@ -35,16 +41,21 @@ from fyralis.ingestion.sap_b1 import (
     SAP_GROUNDING_POLICY,
     SAP_NORMALIZER_VERSION,
     TrustedSapB1AuthorityV1,
+    sap_b1_expanded_binding_configs_v3,
     sap_b1_real_binding_configs_v2,
     sap_b1_registered_format,
     sap_b1_registered_format_v2,
+    sap_b1_registered_format_v3,
 )
 from fyralis.ingestion.types import AuthorityAssertionV1, NormalizedEnvelopeV1
 
 
 def sap_b1_raw_registration_v1(
     bindings: dict[
-        tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2, ...]
+        tuple[str, str],
+        tuple[
+            SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3, ...
+        ],
     ],
 ) -> RawNormalizerRegistrationV1:
     return RawNormalizerRegistrationV1(
@@ -52,6 +63,8 @@ def sap_b1_raw_registration_v1(
         ingress_kinds=frozenset(
             "sap_b1_poll"
             if isinstance(config, SapB1ConfigV1)
+            else sap_b1_registered_format_v3(config).ingress_kind
+            if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
             else sap_b1_registered_format_v2(config).ingress_kind
             if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
             else alternate_ingress(config)
@@ -81,7 +94,10 @@ def sap_b1_evidence_registration_v1(
     authority_connect: ConnectionFactory,
     clock: Callable[[], datetime],
     bindings: dict[
-        tuple[str, str], tuple[SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2, ...]
+        tuple[str, str],
+        tuple[
+            SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3, ...
+        ],
     ]
     | None = None,
 ) -> EvidenceCapabilityRegistrationV1:
@@ -92,11 +108,33 @@ def sap_b1_evidence_registration_v1(
     if not approved or len(approved) != len(installations):
         raise ValueError("SAP requires unique approved installations")
     alternate_configs = {}
+    expanded_configs: dict[tuple[str, str, str], tuple[SapB1ExpandedConfigV3, ...]] = {}
     real_configs: dict[tuple[str, str, str], tuple[SapB1RealConfigV2, ...]] = {}
     for installation in installations:
         configs = (bindings or {}).get(
             (str(installation.tenant_id), str(installation.source_instance_id)), ()
         )
+        expanded = tuple(
+            c for c in configs if isinstance(c, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
+        )
+        if expanded:
+            if len(expanded) != len(configs):
+                raise ValueError("SAP installation cannot mix schema versions")
+            expanded = sap_b1_expanded_binding_configs_v3(expanded)
+            if (
+                sap_b1_registered_format_v3(expanded[0]).authority_digest
+                != installation.authority_digest
+                or expanded[0].credential_ref != installation.credential_reference
+            ):
+                raise ValueError("SAP V3 installation binding differs")
+            expanded_configs[
+                (
+                    str(installation.tenant_id),
+                    str(installation.source_instance_id),
+                    installation.connector_installation_id,
+                )
+            ] = expanded
+            continue
         real = tuple(
             c for c in configs if isinstance(c, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
         )
@@ -121,7 +159,16 @@ def sap_b1_evidence_registration_v1(
         alternatives = tuple(
             c
             for c in configs
-            if not isinstance(c, (SapB1ConfigV1, SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+            if not isinstance(
+                c,
+                (
+                    SapB1ConfigV1,
+                    SapB1DatabaseConfigV2,
+                    SapB1DiApiConfigV2,
+                    SapB1DatabaseConfigV3,
+                    SapB1DiApiConfigV3,
+                ),
+            )
         )
         if alternatives:
             if (
@@ -147,6 +194,10 @@ def sap_b1_evidence_registration_v1(
         | {
             sap_b1_registered_format(c).versions.normalizer_version
             for c in alternate_configs.values()
+        }
+        | {
+            sap_b1_registered_format_v3(configs[0]).versions.normalizer_version
+            for configs in expanded_configs.values()
         }
         | {
             sap_b1_registered_format_v2(configs[0]).versions.normalizer_version
@@ -177,6 +228,15 @@ def sap_b1_evidence_registration_v1(
             or assertion.installation_generation != installation.installation_generation
         ):
             raise PermissionError("SAP delivery installation not approved")
+        expanded = expanded_configs.get(
+            (
+                str(assertion.tenant_id),
+                str(assertion.source_instance_id),
+                assertion.connector_installation_id,
+            )
+        )
+        if expanded is not None:
+            return current_sap_b1_expanded_authority_v3(authority_connect, installation, expanded)
         real = real_configs.get(
             (
                 str(assertion.tenant_id),

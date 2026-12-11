@@ -1,0 +1,12 @@
+{
+  "removed_owned_package_directory": "/tmp/fyralis-sap-expanded-package-kw50kra3",
+  "receipts_preserved": {
+    "final-package-receipt.json": "8082c4408f439071cd79771be2459cba9b884210d6b59fa2c499df91737e764b",
+    "compiled-installed-receipt.json": "5fe19e476af303423641cd8d6d516093ddfb0e4e43c5862f4ca39681466e288a",
+    "final-profile-receipt.json": "de6104e0b06a5c6f420b48a5b2a845f3762ba78b1b59a9bfeb0155c0fe65df88",
+    "check_installed_package.py": "34482a89a9d5147f89b9127bd900ba03e5c02828b4b07a704f6a1255c39846bf"
+  },
+  "free_space_before": 15978622976,
+  "directory_absent": true,
+  "free_space_after": 16097910784
+}

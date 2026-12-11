@@ -166,7 +166,9 @@ def _worker(
                         ):
                             raise SapB1Failure("database_schema_mismatch")
                         value = None
-                    elif read_phase is not None and phase in ("query", "children"):
+                    elif read_phase is not None and (
+                        phase in ("query", "children") or phase.startswith("children:")
+                    ):
                         assert session is not None
                         value = read_phase(phase, session)
                     elif phase == "query":
@@ -287,7 +289,7 @@ def _supervise_database_page(
     config: Any,
     cursor: str,
     credentials: SapB1CredentialsV1,
-    key: str | int | None,
+    key: Any,
     driver_factory: Callable[..., DatabaseSession],
     check_authority: Callable[[], None],
     *,
@@ -333,9 +335,9 @@ def _supervise_database_page(
             timeout = min(phase_timeout, deadline_seconds - 1.0 - (clock.monotonic() - start))
             if timeout <= 0 or not parent.poll(timeout):
                 raise SapB1Failure("database_timeout")
-            response = parent.recv_bytes(65539)
+            response = parent.recv_bytes(config.bounds.max_response_bytes + 3)
             outstanding = False
-            if phase == "children" and response == b"skip":
+            if (phase == "children" or phase.startswith("children:")) and response == b"skip":
                 counts[phase] = 0
             elif phase in data_phases and response.startswith(b"ok:"):
                 page = decode(response[3:])

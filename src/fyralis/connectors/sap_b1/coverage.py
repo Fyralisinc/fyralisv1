@@ -20,14 +20,19 @@ from fyralis.connectors.runtime import (
     RawCaptureCommandV3,
 )
 from fyralis.connectors.runtime.types import RawCustodyReceiptV3, raw_object_key_v3
+from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG, resource_record_key
 
 from .acquisition import SapB1CloudExecutorV1
 from .alternate_types import SapB1DatabaseConfigV1, SapB1DiApiConfigV1
 from .extraction_v2 import native_key_order_for_config_v2
+from .extraction_v3 import native_key_order_for_config_v3
 from .mapping import native_record_key_v2
+from .mapping_v3 import native_key_values_v3, native_record_key_v3
 from .normalization import canonical
 from .real_types import SapB1DatabaseConfigV2, SapB1DiApiConfigV2
-from .types import RESOURCE_KEYS, SapB1ConfigV1, SapB1Failure, SapB1PageV1
+from .real_types_v3 import SapB1DatabaseConfigV3, SapB1DiApiConfigV3
+from .resource_catalog import resource_key_values
+from .types import SapB1ConfigV1, SapB1Failure, SapB1PageV1
 
 CoverageState = Literal["incomplete", "unreconciled", "verified_under_declared_controls"]
 
@@ -211,12 +216,12 @@ class SapB1CoverageVerifierV1:
     ) -> SapB1CoverageReportV1:
         if (
             type(controls) is not tuple
-            or len(controls) > 12
+            or len(controls) > 3 * len(RESOURCE_CATALOG)
             or any(not isinstance(control, SapB1CoverageControlV1) for control in controls)
         ):
             raise ValueError("SAP coverage requires bounded control contracts")
-        if not 1 <= len(self.executors) <= 4:
-            raise ValueError("SAP coverage requires 1-4 resources")
+        if not 1 <= len(self.executors) <= len(RESOURCE_CATALOG):
+            raise ValueError("SAP coverage requires a bounded resource set")
         if any(
             executor.installation != self.executors[0].installation for executor in self.executors
         ):
@@ -224,7 +229,15 @@ class SapB1CoverageVerifierV1:
         real = tuple(
             e
             for e in self.executors
-            if isinstance(e.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+            if isinstance(
+                e.config,
+                (
+                    SapB1DatabaseConfigV2,
+                    SapB1DiApiConfigV2,
+                    SapB1DatabaseConfigV3,
+                    SapB1DiApiConfigV3,
+                ),
+            )
         )
         if real and (
             len(real) != len(self.executors) or len({e.authority_digest for e in real}) != 1
@@ -280,7 +293,10 @@ class SapB1CoverageVerifierV1:
                 reports.append(self._resource(executor, resource, status, control, batches))
                 if control:
                     windows.add((control.cutoff, control.stable_extract_window))
-        if len(used) > 12 or sum(report.page_count for report in reports) > 256:
+        if (
+            len(used) > 3 * len(RESOURCE_CATALOG)
+            or sum(report.page_count for report in reports) > 256
+        ):
             raise AcquisitionStateConflict("SAP coverage exceeds native cycle bounds")
         if any(
             not any(
@@ -341,15 +357,10 @@ class SapB1CoverageVerifierV1:
             raise AcquisitionStateConflict("SAP coverage page bound differs")
         members: list[tuple[str, str]] = []
         retained: list[dict[str, Any]] = []
-        previous: str | int | None = None
+        previous: str | int | tuple[str | int, ...] | None = None
         observed: list[datetime] = []
         cursor_before = ""
         config = executor.config
-        key_name = (
-            native_record_key_v2(config.resource, config.profile_version)
-            if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
-            else RESOURCE_KEYS[config.resource]
-        )
         for attempt in attempts:
             command, receipt = _retained_capture_header_v1(executor, resource, attempt)
             if observed and command.captured_at < observed[-1]:
@@ -365,11 +376,27 @@ class SapB1CoverageVerifierV1:
             if batches is not None:
                 retained.extend(page.records)
             for record in page.records:
-                key = record[key_name]
-                assert isinstance(key, (str, int))
+                if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)):
+                    key = record[native_record_key_v2(config.resource, config.profile_version)]
+                    assert isinstance(key, (str, int))
+                else:
+                    values = (
+                        native_key_values_v3(config.resource, record)
+                        if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3))
+                        else resource_key_values(config.resource, record)
+                    )
+                    key = values[0] if len(values) == 1 else values
                 if previous is not None and isinstance(
+                    executor.config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3)
+                ):
+                    if native_key_order_for_config_v3(
+                        executor.config, key
+                    ) <= native_key_order_for_config_v3(executor.config, previous):
+                        return replace(report, state="unreconciled", reason="member_order_differs")
+                elif previous is not None and isinstance(
                     executor.config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)
                 ):
+                    assert isinstance(key, (str, int)) and isinstance(previous, (str, int))
                     order = native_key_order_for_config_v2(executor.config, key)
                     previous_order = native_key_order_for_config_v2(executor.config, previous)
                     if not (
@@ -409,10 +436,28 @@ class SapB1CoverageVerifierV1:
                     type(key) is not type(previous)
                     or (isinstance(key, str) and isinstance(previous, str) and key <= previous)
                     or (isinstance(key, int) and isinstance(previous, int) and key <= previous)
+                    or (isinstance(key, tuple) and isinstance(previous, tuple) and key <= previous)
                 ):
                     return replace(report, state="unreconciled", reason="member_order_differs")
                 previous = key
-                members.append((str(key), hashlib.sha256(canonical(record)).hexdigest()))
+                members.append(
+                    (
+                        (
+                            native_record_key_v3(executor.config.resource, record)
+                            if isinstance(
+                                executor.config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3)
+                            )
+                            else str(
+                                record[
+                                    native_record_key_v2(config.resource, config.profile_version)
+                                ]
+                            )
+                            if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2))
+                            else resource_record_key(executor.config.resource, record)
+                        ),
+                        hashlib.sha256(canonical(record)).hexdigest(),
+                    )
+                )
         report = replace(
             report,
             state="unreconciled",

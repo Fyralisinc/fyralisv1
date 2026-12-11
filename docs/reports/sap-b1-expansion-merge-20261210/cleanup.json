@@ -1,0 +1,44 @@
+{
+  "test_databases_remaining": [],
+  "catalog": [
+    {
+      "oid": 5,
+      "name": "postgres"
+    },
+    {
+      "oid": 4,
+      "name": "template0"
+    },
+    {
+      "oid": 1,
+      "name": "template1"
+    }
+  ],
+  "other_clients": [],
+  "private_pg17_smart_stopped": true,
+  "retained_system_only_cluster": "/tmp/fyralis-sap-expansion-pg-fhe3xtwe",
+  "retention_reason": "Repository no-direct-cluster-file-deletion rule; no company/test database remains",
+  "generated_fixture_files_moved_outside_checkout": {
+    "fixture-provenance-fix/fixture-readback/L2-baseline.json": "24e34d959f6ca03d3923400dd221aeea2e38e6a5debf452f0ffa173a8e387a01",
+    "fixture-provenance-fix/fixture-readback/L4-case.json": "fba5ffa7a8323f86a863fc67180ba0a0df2f39fbdafb8466dbbff9680a76e0ca",
+    "fixture-provenance-fix/fixture-readback/L6-baseline.json": "aff64f5f077045b133386111245227a1ccf2d7db735accc4bc2f3f832388a9c8",
+    "fixture-provenance-fix/fixture-readback/L2-case.json": "f036283e782cb97193f77c9cb0cf36e80aa4a14104af161818c5cbd36963adc1",
+    "fixture-provenance-fix/fixture-readback/L1-case.json": "97b0f58a6206978e0e13c5d4df1ea375ac0c5d5e012dd6e545826344ac24b4c9",
+    "fixture-provenance-fix/fixture-readback/L1-baseline.json": "2421df24bf0c90bfac5f52e7e6615856752bf0b72b688244d7bb49ffde6d6994",
+    "fixture-provenance-fix/fixture-readback/L3-baseline.json": "a340e84ed67ed6c18d6a96a81ecea390e367ea502c3c6ed03ee46bb24649e44c",
+    "fixture-provenance-fix/fixture-readback/L5-case.json": "b76ac8c93ccb38399f662e1fcbee3967717d5d17767fefbdb2238c2aefd5ef91",
+    "fixture-provenance-fix/fixture-readback/L4-baseline.json": "2740548f8a96b0bfc16cbde380f5d2e5c76ebc73e4f898519b5058586e4a62b1",
+    "fixture-provenance-fix/fixture-readback/L5-baseline.json": "f4115eee8ac4c5b6e3339a635de1ebd03fbe60c0e0dd9a7514873ada74fb6fac",
+    "fixture-provenance-fix/fixture-readback/L6-case.json": "95b4e79688f0eb8d28fa7aa88a707cd1791fc4bbfd4b6dc21bbe47fab422cf6a",
+    "fixture-provenance-fix/fixture-readback/L3-case.json": "642a2c1932cf883f0db76087773037ecbff1d54a82207a46625a5d564ecd64cf"
+  },
+  "fixture_retention": "/tmp/fyralis-sap-merge-checks-nzr6_qqp/generated-preservation-fixtures",
+  "free_space_bytes": 15972302848,
+  "free_space_bytes_before_build_cleanup": 15972286464,
+  "removed_disposable_build_paths": [
+    "/tmp/fyralis-sap-merge-checks-nzr6_qqp/installed",
+    "/tmp/fyralis-sap-merge-checks-nzr6_qqp/wheels",
+    "/tmp/fyralis-sap-merge-checks-nzr6_qqp/mypy"
+  ],
+  "free_space_bytes_after_build_cleanup": 16070606848
+}

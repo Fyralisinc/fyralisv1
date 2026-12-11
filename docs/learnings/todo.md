@@ -1,5 +1,24 @@
 # Explicitly deferred work
 
+## 2026-12-10 — Named SAP resource expansion implemented offline
+
+The current request resumes the earlier A8 additional-resource engineering for the
+named collections, dispatch, purchasing, inventory, production, finance, pricing,
+people/service and attachment families. Their bounded read-only implementation and
+scoped offline proof are complete as documented in the
+[resource expansion report](../reports/sap-b1-resource-expansion-20261210.md).
+Historical V1/V2 replay consumers are deliberately retained; no temporary dual writer
+or newly agreed cleanup deferral is introduced.
+
+Exact SAP/engine/Windows SDK/company/partner and production/scale acceptance remains
+unexecuted under the existing holds. This is a qualification boundary, not a new
+human pause. SL collection reconciliation and rich SL/native V3 semantic cutover
+are explicit unsupported profile cases; native reconciliation ingestion is implemented.
+Native batch/serial references are preserved without human DistNumber lookup, and
+attachment binary retrieval is Service Layer only. Automatic canonical SAP-to-preset
+projection is outside this request and remains unchanged.
+
+
 ## 2026-12-10 — Interactive lab engineering and six-workflow checks completed
 
 The current user request resumes this bounded interactive lab and real self-chat

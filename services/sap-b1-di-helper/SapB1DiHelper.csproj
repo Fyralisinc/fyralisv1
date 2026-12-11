@@ -9,10 +9,14 @@
     <SapB1ManifestDirectory Condition="Exists('$(MSBuildThisFileDirectory)../../src/fyralis/connectors/sap_b1')">$(MSBuildThisFileDirectory)../../src/fyralis/connectors/sap_b1</SapB1ManifestDirectory>
     <SapB1ManifestDirectory Condition="'$(SapB1ManifestDirectory)' == ''">$(MSBuildThisFileDirectory)../connectors/sap_b1</SapB1ManifestDirectory>
     <SapB1ProjectionManifest Condition="'$(SapB1ProjectionManifest)' == ''">$(SapB1ManifestDirectory)/real_schema_v2.json</SapB1ProjectionManifest>
+    <SapB1ExpandedProjectionManifest Condition="'$(SapB1ExpandedProjectionManifest)' == '' And Exists('$(MSBuildThisFileDirectory)expanded_schema_v3.json')">$(MSBuildThisFileDirectory)expanded_schema_v3.json</SapB1ExpandedProjectionManifest>
+    <SapB1ExpandedProjectionManifest Condition="'$(SapB1ExpandedProjectionManifest)' == ''">$(SapB1ManifestDirectory)/expanded_schema_v3.json</SapB1ExpandedProjectionManifest>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(SapB1ProjectionManifest)" LogicalName="SapB1.real_schema_v2.json" />
     <EmbeddedResource Include="$(SapB1ManifestDirectory)/real_schema_collections_v1.json" LogicalName="SapB1.real_schema_collections_v1.json" />
     <EmbeddedResource Include="$(SapB1ManifestDirectory)/real_schema_workflows_v1.json" LogicalName="SapB1.real_schema_workflows_v1.json" />
+    <EmbeddedResource Include="$(SapB1ExpandedProjectionManifest)" LogicalName="SapB1.expanded_schema_v3.json" />
+    <EmbeddedResource Include="expanded_metadata_v3.json" LogicalName="SapB1.expanded_metadata_v3.json" />
   </ItemGroup>
 </Project>

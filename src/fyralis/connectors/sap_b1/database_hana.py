@@ -24,7 +24,9 @@ from typing import Any
 from .alternate_types import SapB1DatabaseConfigV1
 from .database import items_query
 from .database_metadata_v2 import RealDatabaseSessionV2
+from .database_metadata_v3 import ExpandedDatabaseSessionV3
 from .real_types import HANA_V2_CLIENT_TIMEOUT_MS, SapB1DatabaseConfigV2
+from .real_types_v3 import SapB1DatabaseConfigV3
 from .types import SapB1CredentialsV1, SapB1Failure
 
 CLIENT_VERSION = "2.28.22"
@@ -74,11 +76,12 @@ class HdbcliFactory:
     key_store_sha256: str
 
     def _local_artifacts(
-        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2
+        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2 | SapB1DatabaseConfigV3
     ) -> tuple[Path, Path, Path, dict[str, str], Path, Path]:
         if (
             sys.platform != "linux"
-            or type(config) not in (SapB1DatabaseConfigV1, SapB1DatabaseConfigV2)
+            or type(config)
+            not in (SapB1DatabaseConfigV1, SapB1DatabaseConfigV2, SapB1DatabaseConfigV3)
             or config.engine != "hana"
             or config.driver_profile.name != "hdbcli"
             or config.driver_profile.version != CLIENT_VERSION
@@ -126,13 +129,17 @@ class HdbcliFactory:
         except (OSError, ImportError, ValueError):
             raise SapB1Failure("database_driver_profile_mismatch") from None
 
-    def verify_local_artifacts(self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2) -> None:
+    def verify_local_artifacts(
+        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2 | SapB1DatabaseConfigV3
+    ) -> None:
         """Verify local pins without executing SAP code; CLIENT_IMPORT remains unproved."""
         self._local_artifacts(config)
 
     def __call__(
-        self, config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2, credentials: SapB1CredentialsV1
-    ) -> _HanaSession | RealDatabaseSessionV2:
+        self,
+        config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2 | SapB1DatabaseConfigV3,
+        credentials: SapB1CredentialsV1,
+    ) -> _HanaSession | RealDatabaseSessionV2 | ExpandedDatabaseSessionV3:
         init, root, native, pins, trust, key_store = self._local_artifacts(config)
         try:
             previous_bytecode_setting = sys.dont_write_bytecode
@@ -191,6 +198,8 @@ class HdbcliFactory:
             )
         except Exception:
             raise SapB1Failure("database_connect_failed") from None
+        if isinstance(config, SapB1DatabaseConfigV3):
+            return ExpandedDatabaseSessionV3(connection, config)
         if isinstance(config, SapB1DatabaseConfigV2):
             return RealDatabaseSessionV2(connection, config)
         return _HanaSession(connection, config)

@@ -1,0 +1,41 @@
+{
+  "checked_at": "2026-12-10T06:55:12.361211+00:00",
+  "owned_cluster": "/tmp/fyralis-sap-expansion-pg-fhe3xtwe",
+  "database_catalog": [
+    {
+      "oid": 5,
+      "database": "postgres"
+    },
+    {
+      "oid": 4,
+      "database": "template0"
+    },
+    {
+      "oid": 1,
+      "database": "template1"
+    }
+  ],
+  "remaining_test_databases": [],
+  "other_client_backends": [],
+  "shutdown": "smart",
+  "cluster_data_disposal": "not unlinked; empty system-only skeleton retained under repository no-cluster-file-deletion rule",
+  "free_space_bytes_before": 14627651584,
+  "server_stopped": true,
+  "free_space_bytes_after": 14627573760,
+  "initial_pg18_database_catalog": [
+    {
+      "oid": 5,
+      "database": "postgres"
+    },
+    {
+      "oid": 4,
+      "database": "template0"
+    },
+    {
+      "oid": 1,
+      "database": "template1"
+    }
+  ],
+  "both_pg17_and_pg18_stopped": true,
+  "retained_directory_bytes": 132002539
+}

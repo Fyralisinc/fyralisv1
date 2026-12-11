@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from fyralis.app.sap_b1_source_composition import Config, authority_digest
 from fyralis.connectors import SapB1PageV1
+from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
 from fyralis.gateway.contracts.shared import InstallationIdentity
 from fyralis.gateway.contracts.source import SourceOperation, SourceResult
 from fyralis.gateway.core import GatewayCore
@@ -35,8 +36,8 @@ class SapB1SourceAdapter:
         source_instance_id: str,
         readers: tuple[tuple[Config, PageReader], ...],
     ) -> None:
-        if not source_instance_id or not 1 <= len(readers) <= 4:
-            raise ValueError("SAP binding requires an explicit source and 1-4 resources")
+        if not source_instance_id or not 1 <= len(readers) <= len(RESOURCE_CATALOG):
+            raise ValueError("SAP binding requires an explicit source and a bounded resource set")
         self.installation = installation
         self.source_instance_id = source_instance_id
         self.method, self.profile = source_profile(readers[0][0])

@@ -1,0 +1,65 @@
+{
+  "qualification": "OFFLINE only; no live SAP, actual engines/SDK/company, model, activation or writeback",
+  "base_commit": "6bc41f7a",
+  "candidate_files_sha256": {
+    "src/fyralis/app/sap_b1_cutover.py": "447b831feb87a264070777d1b966d5ac993c2c231701f71262fd154e4c5ed71e",
+    "src/fyralis/ingestion/sap_b1.py": "02c715c8f59a89fd887c70c9de1d105c5a39eb684ae882deeaaa1271a5e92026",
+    "src/fyralis/connectors/sap_b1/expanded_schema_v3.json": "b14e2713636678a11fd93d603602309511ac544dd34b2d4f0ba3203df11ac22c"
+  },
+  "native_gate": {
+    "command": "python3.12 -m pytest -x -q tests/connectors/test_sap_b1_expanded_native.py tests/connectors/test_sap_b1_real_native_postgres.py tests/connectors/test_sap_b1_cutover_postgres.py tests/gateway/test_source_sap.py",
+    "result": "PASS",
+    "cases": 41,
+    "resource_membership": {
+      "service_layer": 33,
+      "database_v3": 34,
+      "di_api_v3": 34
+    },
+    "boundaries": [
+      "actual SourcePort active-native admission",
+      "native reserved read slot and raw custody",
+      "credential-free exact replay",
+      "independent membership/content coverage controls",
+      "canonical Evidence and ordinary grounding",
+      "issued authorized original reads",
+      "tenant/issuance/pause correction",
+      "receipt-persisted recovery without credential/source/object refetch",
+      "historical V2 native behavior",
+      "existing method cutover/rollback"
+    ]
+  },
+  "expanded_cutover_gate": {
+    "command": "python3.12 -m pytest -x -q tests/connectors/test_sap_b1_expanded_cutover.py",
+    "result": "PASS",
+    "cases": 3,
+    "boundaries": [
+      "reviewed lossless native V2-to-V3 upgrade",
+      "changed-value refusal and corrected activation",
+      "old-generation fencing",
+      "bidirectional rich SL/native V3 refusal before persistence"
+    ]
+  },
+  "component_gate": {
+    "result": "PASS",
+    "cases": 266,
+    "command": "python3.12 -m pytest -x -q tests/connectors/test_sap_b1_expanded_service_layer.py tests/connectors/test_sap_b1_service_layer.py tests/connectors/test_sap_b1_normalization.py tests/connectors/test_sap_b1_expanded_mapping_review.py tests/app/test_sap_b1_attachments.py tests/app/test_sap_b1_expanded_composition.py tests/app/test_sap_b1_projection_upgrade.py"
+  },
+  "historical_database_gate": {
+    "result": "PASS",
+    "command": "python3.12 -m pytest -x -q tests/connectors/test_sap_b1_database_v2.py tests/connectors/test_sap_b1_database_metadata_v2.py tests/connectors/test_sap_b1_database_v2_admission.py tests/connectors/test_sap_b1_database_hana.py tests/connectors/test_sap_b1_database_odbc.py tests/connectors/test_sap_b1_database_artifact_readiness.py"
+  },
+  "static_checks": {
+    "make consolidation-check": "PASS",
+    "integration_mypy_modules": 13,
+    "integration_mypy_result": "PASS",
+    "changed_file_ruff": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "failures_retained": [
+    "incorrect initial generated child primary keys and omitted requested fields corrected against independent oracle",
+    "invalid overlength fabricated keys and incorrect control references corrected without weakening guards",
+    "coverage hardcoded twelve-alias bound corrected",
+    "native parent/fresh-child contract mismatch during concurrent source edit rejected; rerun frozen source passed",
+    "unsupported V3-to-SL native-shaped proposal acceptance corrected bidirectionally"
+  ]
+}

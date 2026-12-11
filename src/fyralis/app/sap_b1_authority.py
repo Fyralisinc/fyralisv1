@@ -15,7 +15,6 @@ from fyralis.app.authorization import (
     ScopeAuthorizationV1,
 )
 from fyralis.connectors import (
-    SAP_B1_RESOURCE_KEYS,
     AcquisitionInstallationV1,
     AcquisitionLaneV1,
     PostgresAcquisitionState,
@@ -26,13 +25,21 @@ from fyralis.connectors import (
     sap_b1_alternate_authority_digest,
     sap_b1_real_authority_digest,
 )
+from fyralis.connectors.sap_b1.real_types_v3 import (
+    SapB1ExpandedConfigV3,
+    sap_b1_expanded_authority_digest,
+)
+from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
+from fyralis.connectors.sap_b1.types import SapB1Resource
 from fyralis.ingestion.sap_b1 import (
     SAP_REFERENCE_NAMESPACE,
     SAP_RESOURCES,
     TrustedSapB1AlternateAuthorityV1,
     TrustedSapB1AuthorityV1,
+    TrustedSapB1ExpandedAuthorityV3,
     TrustedSapB1RealAuthorityV2,
     sap_b1_envelope_format_matches,
+    sap_b1_expanded_binding_configs_v3,
     sap_b1_real_binding_configs_v2,
     sap_compartments,
     sap_source_prefix,
@@ -63,7 +70,7 @@ def set_sap_b1_collection_access_v1(
     """
     if expected.source_type != "sap_b1":
         raise PermissionError("SAP resource access requires a SAP installation")
-    if not isinstance(resource, str) or resource not in SAP_B1_RESOURCE_KEYS:
+    if not isinstance(resource, str) or resource not in RESOURCE_CATALOG:
         raise ValueError("SAP resource access requires an approved collection")
     PostgresAcquisitionState(connect).set_resource_access(
         expected,
@@ -181,6 +188,28 @@ def current_sap_b1_real_authority_v2(
     if not allowed:
         raise PermissionError("SAP V2 approved resources absent")
     return TrustedSapB1RealAuthorityV2(
+        **current.model_dump(mode="python", exclude={"allowed_resources"}),
+        allowed_resources=allowed,
+        approved_configs=configs,
+    )
+
+
+def current_sap_b1_expanded_authority_v3(
+    connect: ConnectionFactory,
+    expected: AcquisitionInstallationV1,
+    configs: tuple[SapB1ExpandedConfigV3, ...],
+) -> TrustedSapB1ExpandedAuthorityV3:
+    configs = sap_b1_expanded_binding_configs_v3(configs)
+    if (
+        expected.authority_digest != sap_b1_expanded_authority_digest(configs[0])
+        or expected.credential_reference != configs[0].credential_ref
+    ):
+        raise PermissionError("SAP V3 approved configuration differs")
+    current = current_sap_b1_authority_v1(connect, expected)
+    allowed = tuple(r for r in current.allowed_resources if r in {c.resource for c in configs})
+    if not allowed:
+        raise PermissionError("SAP V3 approved resources absent")
+    return TrustedSapB1ExpandedAuthorityV3(
         **current.model_dump(mode="python", exclude={"allowed_resources"}),
         allowed_resources=allowed,
         approved_configs=configs,

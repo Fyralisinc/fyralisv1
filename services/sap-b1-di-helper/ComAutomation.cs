@@ -18,8 +18,9 @@ internal sealed class DiAutomationFailure(string condition, bool cleanupRequired
     internal bool CleanupRequired { get; set; } = cleanupRequired;
 }
 
-internal sealed class ComWorkLedger(int recordsetRowLimit = 160, int eofLimit = 163, int cellLimit = 4096, int objectLimit = 64)
+internal sealed class ComWorkLedger(int recordsetRowLimit = 160, int eofLimit = 163, int cellLimit = 4096, int objectLimit = 64, bool expanded = false)
 {
+    internal bool Expanded => expanded;
     readonly Dictionary<string, int> counts = new(StringComparer.Ordinal);
     internal IReadOnlyDictionary<string, int> Counts => counts;
     void Event(string name, int limit)
@@ -28,21 +29,21 @@ internal sealed class ComWorkLedger(int recordsetRowLimit = 160, int eofLimit = 
         if (next > limit) throw new DiAutomationFailure("di_nested_budget");
         counts[name] = next;
     }
-    internal void Own() => Event("owned_rcws", objectLimit);
+    internal void Own() => Event("owned_rcws", expanded ? 524288 : objectLimit);
     internal void Activation() => Event("activations", 1);
     internal void ErrorCode() => Event("error_code_reads", 14);
     internal void PropertyRead() => Event("identity_property_reads", 16);
     internal void PropertySet() => Event("connection_property_sets", 7);
-    internal void Row() => Event("recordset_rows", recordsetRowLimit);
-    internal void Eof() => Event("eof_checks", eofLimit);
-    internal void Move() => Event("move_next", recordsetRowLimit);
-    internal void Cell() => Event("field_cells", cellLimit);
-    internal void ColumnCount() => Event("column_count_reads", 4);
+    internal void Row() => Event("recordset_rows", expanded ? 4096 : recordsetRowLimit);
+    internal void Eof() => Event("eof_checks", expanded ? 4104 : eofLimit);
+    internal void Move() => Event("move_next", expanded ? 4096 : recordsetRowLimit);
+    internal void Cell() => Event("field_cells", expanded ? 524288 : cellLimit);
+    internal void ColumnCount() => Event("column_count_reads", expanded ? 8 : 4);
     // Called by the owning automation wrapper for EACH owned underlying RCW release.
     internal void Release(OwnedComKind kind)
     {
-        Event("release_calls", objectLimit);
-        Event("release_" + kind, objectLimit);
+        Event("release_calls", expanded ? 524288 : objectLimit);
+        Event("release_" + kind, expanded ? 524288 : objectLimit);
     }
 }
 

@@ -25,8 +25,15 @@ from fyralis.connectors import (
     sap_b1_authority_digest,
     sap_b1_real_authority_digest,
 )
+from fyralis.connectors.sap_b1.real_types_v3 import (
+    EXPANDED_CONFIG_ADAPTER,
+    SapB1DatabaseConfigV3,
+    SapB1DiApiConfigV3,
+    SapB1ExpandedConfigV3,
+    sap_b1_expanded_authority_digest,
+)
 
-Config = SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2
+Config = SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3
 
 
 def parse_config(value: object) -> Config:
@@ -38,6 +45,8 @@ def parse_config(value: object) -> Config:
         "method" in value and type(value["method"]) is not str
     ):
         raise ValueError("SAP method configuration invalid")
+    if version in {"sap-b1-database-config-v3", "sap-b1-di-api-config-v3"}:
+        return EXPANDED_CONFIG_ADAPTER.validate_python(value)
     if version in {"sap-b1-database-config-v2", "sap-b1-di-api-config-v2"}:
         return REAL_CONFIG_ADAPTER.validate_python(value)
     if (
@@ -57,6 +66,8 @@ def parse_config(value: object) -> Config:
 def authority_digest(config: Config) -> str:
     if isinstance(config, SapB1ConfigV1):
         return sap_b1_authority_digest(config)
+    if isinstance(config, (SapB1DatabaseConfigV3, SapB1DiApiConfigV3)):
+        return sap_b1_expanded_authority_digest(config)
     if isinstance(config, (SapB1DatabaseConfigV2, SapB1DiApiConfigV2)):
         return sap_b1_real_authority_digest(config)
     return sap_b1_alternate_authority_digest(config)
@@ -144,7 +155,8 @@ def adapter_parameters(config: Config, value: object) -> dict[str, Any]:
 
 
 def _database_factory(
-    config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2, parameters: dict[str, Any]
+    config: SapB1DatabaseConfigV1 | SapB1DatabaseConfigV2 | SapB1DatabaseConfigV3,
+    parameters: dict[str, Any],
 ) -> Any:
     if config.engine == "sqlserver":
         from fyralis.connectors import Odbc18Factory
@@ -158,8 +170,16 @@ def _database_factory(
 def verify_local_artifacts(config: Config, adapter: object) -> None:
     """Local pin verification only: no secret, client import, process or source I/O."""
     parameters = adapter_parameters(config, adapter)
-    if isinstance(config, (SapB1DatabaseConfigV1, SapB1DatabaseConfigV2)):
+    if isinstance(config, (SapB1DatabaseConfigV1, SapB1DatabaseConfigV2, SapB1DatabaseConfigV3)):
         _database_factory(config, parameters).verify_local_artifacts(config)
+        return
+    if isinstance(config, SapB1DiApiConfigV3):
+        from fyralis.connectors.sap_b1.di_api_v3 import (
+            DiApiHelperCommandV3,
+            verify_local_helper_artifacts_v3,
+        )
+
+        verify_local_helper_artifacts_v3(config, DiApiHelperCommandV3(**parameters))
         return
     if isinstance(config, SapB1DiApiConfigV2):
         from fyralis.connectors import (
@@ -182,8 +202,14 @@ def read_source_page(
 ) -> SapB1PageV1:
     """Called only by the existing native fresh-read branch, after retained recovery."""
     parameters = adapter_parameters(config, adapter)
-    if isinstance(config, (SapB1DatabaseConfigV1, SapB1DatabaseConfigV2)):
+    if isinstance(config, (SapB1DatabaseConfigV1, SapB1DatabaseConfigV2, SapB1DatabaseConfigV3)):
         factory = _database_factory(config, parameters)
+        if isinstance(config, SapB1DatabaseConfigV3):
+            from fyralis.connectors.sap_b1.database_v3 import read_database_page_v3
+
+            return read_database_page_v3(
+                config, cursor, resolve, check_authority=check_authority, driver_factory=factory
+            )
         if isinstance(config, SapB1DatabaseConfigV2):
             from fyralis.connectors import read_database_page_v2
 
@@ -194,6 +220,16 @@ def read_source_page(
 
         return read_database_page(
             config, cursor, resolve, check_authority=check_authority, driver_factory=factory
+        )
+    if isinstance(config, SapB1DiApiConfigV3):
+        from fyralis.connectors.sap_b1.di_api_v3 import DiApiHelperCommandV3, read_di_api_page_v3
+
+        return read_di_api_page_v3(
+            config,
+            cursor,
+            resolve,
+            check_authority=check_authority,
+            helper_command=DiApiHelperCommandV3(**parameters),
         )
     if isinstance(config, SapB1DiApiConfigV2):
         from fyralis.connectors import DiApiHelperCommandV2, read_di_api_page_v2
