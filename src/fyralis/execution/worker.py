@@ -1,9 +1,9 @@
 """Explicit host-owned polling. Construction does not start a thread or scheduler."""
 
+import logging
 from collections.abc import Callable
 from contextlib import suppress
 from datetime import datetime
-import logging
 from typing import Any
 
 from psycopg import Connection

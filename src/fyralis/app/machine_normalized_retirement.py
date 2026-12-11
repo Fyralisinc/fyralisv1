@@ -39,35 +39,36 @@ from fyralis.app.source_activation_figma import _read_context
 from fyralis.app.source_activation_hibob import _checkpoint as hibob_checkpoint
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
-from fyralis.connectors import AshbyAuthorityV1, AshbyRawNormalizerV1
 from fyralis.connectors import (
+    AshbyAuthorityV1,
+    AshbyRawNormalizerV1,
     FigmaAuthorityV1,
+    FigmaControlV1,
     FigmaRawNormalizerV1,
-    figma_authority_digest as authority_digest,
-    decode_page,
-    normalize_figma_page_v1,
-    trusted_figma_authority_v1,
-)
-from fyralis.connectors import FigmaControlV1
-from fyralis.connectors import (
     GrafanaInstallationConfigV1,
     GrafanaRawPageKindV1,
-    normalize_grafana_raw_capture_v1,
-    replay_grafana_raw_page_custody_v1,
-    trusted_grafana_authority_v1,
-)
-from fyralis.connectors import HiBobInstallationV1, HiBobRawNormalizerV1
-from fyralis.connectors import (
+    HiBobInstallationV1,
+    HiBobRawNormalizerV1,
     RawCaptureCommandV2,
     RawCaptureCommandV3,
     RawCustodyReceiptV3,
     RawDeliveryV1,
     RawObjectReader,
     RawObjectReceiptV2,
+    decode_page,
     deserialize_raw_capture_message,
+    normalize_figma_page_v1,
+    normalize_grafana_raw_capture_v1,
+    raw_broker_message_bytes_v3,
+    raw_broker_message_for_capture_v2,
     raw_object_key_v2,
+    replay_grafana_raw_page_custody_v1,
+    trusted_figma_authority_v1,
+    trusted_grafana_authority_v1,
 )
-from fyralis.connectors import raw_broker_message_bytes_v3, raw_broker_message_for_capture_v2
+from fyralis.connectors import (
+    figma_authority_digest as authority_digest,
+)
 from fyralis.evidence import RevisionCapability, SourceDescriptor
 from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,

@@ -1,13 +1,16 @@
 """Issue and read explicit staff handoffs on the signed, reviewed workflow record."""
 
+from __future__ import annotations
+
 import asyncio
 import re
 from collections import defaultdict
+from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal, localcontext
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
 
-from pydantic import AwareDatetime, Field, PositiveInt, ValidationError
+from pydantic import AwareDatetime, BaseModel, Field, PositiveInt, ValidationError
 
 from fyralis.app import (
     STAFF_EXPORT_MEDIA_TYPE,
@@ -22,6 +25,7 @@ from fyralis.app import (
     IssueFollowUp,
     RecordFollowUp,
     RecordFollowUps,
+    RecordRow,
     ReviewPending,
     SharedFollowUpStatus,
     VerifiedFollowUpSource,
@@ -34,6 +38,10 @@ from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.staff_cases import _workspace_query
 from fyralis.product.workflow_workspace import WorkflowWorkspace, WorkflowWorkspaceDetail
 from fyralis.tools import ArtifactRef, ToolRejected
+
+if TYPE_CHECKING:
+    from fyralis.product.gateway_application import ASGIReceive, ASGISend
+    from fyralis.product.goals import ProductEvidenceSource
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
 
@@ -242,7 +250,9 @@ class WorkspaceFollowUps:
         self.workspace = workspace
         self.store = store
 
-    def _record(self, principal: PrincipalContext, selection: RecordSelection):
+    def _record(
+        self, principal: PrincipalContext, selection: RecordSelection
+    ) -> tuple[WorkflowWorkspaceDetail, DomainRecord]:
         detail = self.workspace.detail(
             principal,
             selection.workflow,
@@ -281,7 +291,7 @@ class WorkspaceFollowUps:
         principal: PrincipalContext,
     ) -> tuple[tuple[FollowUpView, FollowUpAttention | None], ...]:
         today = self.store.local_date()
-        visible = [
+        visible: list[tuple[FollowUpView, FollowUpAttention | None]] = [
             (self._view(principal, item, local_date=today), None)
             for item in self.store.inbox(principal)
         ]
@@ -316,7 +326,9 @@ class WorkspaceFollowUps:
             if finance_source_ids
             else frozenset()
         )
-        legacy = {}
+        legacy: dict[
+            tuple[str, tuple[str, str, int, str | None]], dict[tuple[str, ...], RecordRow]
+        ] = {}
         for item, basis, update in issued:
             selected = current.get((basis.workflow, basis.subscription_id), {}).get(basis.case_id)
             if selected is None:
@@ -346,7 +358,17 @@ class WorkspaceFollowUps:
             )
         return tuple(visible)
 
-    def _finance(self, principal, basis, record, snapshot_id, authorized, legacy):
+    def _finance(
+        self,
+        principal: PrincipalContext,
+        basis: FollowUpRecord,
+        record: DomainRecord,
+        snapshot_id: str,
+        authorized: frozenset[EvidenceId],
+        legacy: dict[
+            tuple[str, tuple[str, str, int, str | None]], dict[tuple[str, ...], RecordRow]
+        ],
+    ) -> FollowUpFinance | None:
         values = _finance_values(record) if basis.workflow == "collections" else None
         if values is None:
             return None
@@ -373,17 +395,17 @@ class WorkspaceFollowUps:
                 if previous_bank.model_dump() == bank.model_dump():
                     previous_total = current.net_posted
                 else:
-                    scope = (basis.subscription_id, _bank_revision(previous_bank))
-                    if scope not in legacy:
+                    legacy_scope = (basis.subscription_id, _bank_revision(previous_bank))
+                    if legacy_scope not in legacy:
                         try:
-                            legacy[scope] = self.workspace.historical_collection_postings(
+                            legacy[legacy_scope] = self.workspace.historical_collection_postings(
                                 principal,
                                 basis.subscription_id,
                                 previous_bank,
                             )
                         except (PermissionError, LookupError, ValueError, OSError, ToolRejected):
-                            legacy[scope] = {}
-                    original = legacy[scope].get(basis.record_key)
+                            legacy[legacy_scope] = {}
+                    original = legacy[legacy_scope].get(basis.record_key)
                     if original and original.source_rows == (previous_bank.row_numbers,):
                         previous_total = original.operands[0]
 
@@ -412,8 +434,8 @@ class WorkspaceFollowUps:
             overdue_balance=balance,
             net_posted_since_request=movement,
             remaining_promise=remaining_promise,
-            bank_source=FollowUpEvidence(**bank.model_dump(), **scope),
-            balance_source=FollowUpEvidence(**aged.model_dump(), **scope),
+            bank_source=FollowUpEvidence(**{**bank.model_dump(), **scope}),
+            balance_source=FollowUpEvidence(**{**aged.model_dump(), **scope}),
         )
 
     def _update_view(self, update: FollowUpUpdate) -> FollowUpUpdateView:
@@ -427,21 +449,21 @@ class WorkspaceFollowUps:
 
     def _view(
         self,
-        principal,
-        item,
-        selection=None,
+        principal: PrincipalContext,
+        item: RecordFollowUp,
+        selection: RecordSelection | None = None,
         *,
-        with_updates=False,
-        local_date=None,
-        share_controls=False,
-        record=None,
+        with_updates: bool = False,
+        local_date: date | None = None,
+        share_controls: bool = False,
+        record: DomainRecord | None = None,
     ) -> FollowUpView:
         updates = (
             self.store.updates(principal, item.follow_up_id)
             if with_updates and item.latest_update_id is not None
             else ()
         )
-        reviewer_choices = ()
+        reviewer_choices: tuple[FollowUpOwner, ...] = ()
         shared_with = None
         if (
             share_controls
@@ -487,7 +509,7 @@ class WorkspaceFollowUps:
     def _member(self, actor: str) -> FollowUpOwner:
         return FollowUpOwner(id=actor, label=self.store.mailbox.display_name(actor))
 
-    def context(self, principal, selection: RecordSelection) -> FollowUpContext:
+    def context(self, principal: PrincipalContext, selection: RecordSelection) -> FollowUpContext:
         owners = self.store.owners(principal)
         detail, record = self._record(principal, selection)
         item = self.store.for_record(
@@ -496,7 +518,7 @@ class WorkspaceFollowUps:
         eligible = _eligible(detail, record)
         return FollowUpContext(
             eligible=eligible,
-            snapshot_id=detail.snapshot_id,
+            snapshot_id=cast(str, detail.snapshot_id),
             owners=tuple(self._member(actor) for actor in owners) if eligible else (),
             follow_up=self._view(
                 principal,
@@ -510,7 +532,7 @@ class WorkspaceFollowUps:
             else None,
         )
 
-    def issue(self, principal, request: RequestFollowUp) -> FollowUpView:
+    def issue(self, principal: PrincipalContext, request: RequestFollowUp) -> FollowUpView:
         owners = self.store.owners(principal)
         if request.owner_id not in owners:
             raise ValueError("Choose a staff owner from the list.")
@@ -546,7 +568,7 @@ class WorkspaceFollowUps:
             share_controls=True,
         )
 
-    def read(self, principal, follow_up_id: str) -> FollowUpView:
+    def read(self, principal: PrincipalContext, follow_up_id: str) -> FollowUpView:
         item = self.store.read(principal, follow_up_id)
         selection, record = (
             self._issued_record(principal, item)
@@ -562,7 +584,9 @@ class WorkspaceFollowUps:
             record=record,
         )
 
-    def share(self, principal, follow_up_id: str, command: ShareFollowUp) -> FollowUpView:
+    def share(
+        self, principal: PrincipalContext, follow_up_id: str, command: ShareFollowUp
+    ) -> FollowUpView:
         item = self.store.read(principal, follow_up_id)
         if item.workflow != "collections":
             raise PermissionError("Only a Collections follow-up can be shared for review.")
@@ -588,7 +612,7 @@ class WorkspaceFollowUps:
         self.store.share(principal, follow_up_id, command.reviewer_id, aged, bank)
         return self._view(principal, item, selection, with_updates=True, share_controls=True)
 
-    def revoke(self, principal, follow_up_id: str) -> FollowUpView:
+    def revoke(self, principal: PrincipalContext, follow_up_id: str) -> FollowUpView:
         item = self.store.revoke(principal, follow_up_id)
         try:
             selection, _ = self._issued_record(principal, item)
@@ -663,7 +687,9 @@ class WorkspaceFollowUps:
             items=tuple(self._shared_view(item) for item in self.store.shared(principal))
         )
 
-    def _shared_record(self, principal, follow_up_id) -> SharedFollowUpStatus:
+    def _shared_record(
+        self, principal: PrincipalContext, follow_up_id: str
+    ) -> SharedFollowUpStatus:
         items = self.store.shared(principal, follow_up_id)
         if not items:
             raise LookupError("This shared follow-up is unavailable.")
@@ -724,7 +750,9 @@ class WorkspaceFollowUps:
             net_posted=net_posted,
         )
 
-    def shared_original(self, principal, follow_up_id: str, source_kind: str):
+    def shared_original(
+        self, principal: PrincipalContext, follow_up_id: str, source_kind: str
+    ) -> ProductEvidenceSource:
         item = self._shared_record(principal, follow_up_id)
         source = item.bank_source if source_kind == "bank-source" else item.source
         original = self._authorized_original(principal, source)
@@ -750,10 +778,12 @@ class WorkspaceFollowUps:
             raise LookupError("This shared original changed. Open the current follow-up.")
         return result
 
-    def accept(self, principal, follow_up_id: str) -> FollowUpView:
+    def accept(self, principal: PrincipalContext, follow_up_id: str) -> FollowUpView:
         return self._view(principal, self.store.accept(principal, follow_up_id), with_updates=True)
 
-    def add_update(self, principal, follow_up_id, command: FollowUpUpdateCommand) -> FollowUpView:
+    def add_update(
+        self, principal: PrincipalContext, follow_up_id: str, command: FollowUpUpdateCommand
+    ) -> FollowUpView:
         self.store.add_update(principal, follow_up_id, command)
         return self.read(principal, follow_up_id)
 
@@ -773,7 +803,13 @@ def _validation_message(error: ValidationError) -> str:
     return "Check the record and request details."
 
 
-async def follow_up_response(service, principal, scope, receive, send):
+async def follow_up_response(
+    service: WorkspaceFollowUps,
+    principal: PrincipalContext | None,
+    scope: Mapping[str, Any],
+    receive: ASGIReceive,
+    send: ASGISend,
+) -> None:
     respond = ProductAskHttpApp._send
     if principal is None:
         await respond(send, 401, {"error": "authentication_required"})
@@ -783,6 +819,7 @@ async def follow_up_response(service, principal, scope, receive, send):
         return
     path = scope["path"].removeprefix("/workspace/follow-ups/")
     method = scope["method"]
+    result: BaseModel
     try:
         if path == "record" and method == "GET":
             values = _workspace_query(scope, set(RecordSelection.model_fields))
@@ -826,9 +863,9 @@ async def follow_up_response(service, principal, scope, receive, send):
                 Contract.model_validate_json(body or b"{}")
                 result = await asyncio.to_thread(service.accept, principal, follow_up_id)
             else:
-                command = FollowUpUpdateCommand.model_validate_json(body)
+                update_command = FollowUpUpdateCommand.model_validate_json(body)
                 result = await asyncio.to_thread(
-                    service.add_update, principal, follow_up_id, command
+                    service.add_update, principal, follow_up_id, update_command
                 )
         else:
             await respond(send, 404, {"error": "follow_up_unavailable"})

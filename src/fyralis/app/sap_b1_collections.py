@@ -96,7 +96,7 @@ def _cancelled(record: Mapping[str, object]) -> bool:
 def _by_entry(
     records: Sequence[Mapping[str, object]],
 ) -> dict[int, Mapping[str, object]]:
-    by_entry = {}
+    by_entry: dict[int, Mapping[str, object]] = {}
     for record in records:
         entry = _key(_field(record, "DocEntry"))
         if entry in by_entry and by_entry[entry] != record:

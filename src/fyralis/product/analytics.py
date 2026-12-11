@@ -1,20 +1,25 @@
 """Signed ERP analytics queries, imports and personal preferences."""
 
+from __future__ import annotations
+
 import asyncio
 import base64
 import binascii
-from collections.abc import Mapping
-from typing import Any, Literal, cast
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING, Any, Literal, cast
 from urllib.parse import parse_qs
 
 from pydantic import AwareDatetime, Field, ValidationError
 
 from fyralis.app import PromisePreview
-from fyralis.foundation import Contract
+from fyralis.foundation import Contract, ModelProviderError, PrincipalContext
 from fyralis.product.analytics_context import AnalyticsAccess, AnalyticsAskContext, AnalyticsDomain
 from fyralis.product.ask import ProductAskHttpApp
-from fyralis.foundation import ModelProviderError
 from fyralis.tools import ToolRejected
+
+if TYPE_CHECKING:
+    from fyralis.app import AnalyticsPreferences, AnalyticsService, ReceivablesCaseEvidence
+    from fyralis.product.gateway_application import ASGIReceive, ASGISend
 
 _MAX_UPLOAD_BODY = 24 * 1024 * 1024
 
@@ -35,19 +40,21 @@ class _AnalyticsUpload(Contract):
 class ProductAnalyticsHttpApp:
     def __init__(
         self,
-        service,
-        authenticate,
+        service: AnalyticsService,
+        authenticate: Callable[[Mapping[str, str]], PrincipalContext | None],
         access: Mapping[AnalyticsDomain, AnalyticsAccess],
-        preferences=None,
-        case_evidence=None,
-    ):
+        preferences: AnalyticsPreferences | None = None,
+        case_evidence: ReceivablesCaseEvidence | None = None,
+    ) -> None:
         self.service = service
         self.authenticate = authenticate
         self.access = dict(access)
         self.preferences = preferences
         self.case_evidence = case_evidence
 
-    async def __call__(self, scope: Mapping[str, Any], receive, send) -> None:
+    async def __call__(
+        self, scope: Mapping[str, Any], receive: ASGIReceive, send: ASGISend
+    ) -> None:
         from fyralis.app import AnalyticsNotFound, AnalyticsPreferenceConflict
 
         reply = ProductAskHttpApp._send
@@ -66,6 +73,7 @@ class ProductAnalyticsHttpApp:
         domain = cast(AnalyticsDomain, path[2])
         route = path[3] if len(path) == 4 else "query"
         method = scope["method"]
+        body: bytes | bytearray | None
         try:
             if domain not in self.access:
                 raise PermissionError("The selected analytics workspace is unavailable")
@@ -93,12 +101,14 @@ class ProductAnalyticsHttpApp:
                 )
                 if domain == "receivables" and self.case_evidence is not None:
 
-                    def publish_accepted():
+                    def publish_accepted() -> None:
                         source = self.service.collection_source(
                             principal, receipt.snapshot.logical_revision
                         )
                         if source is not None:
-                            self.case_evidence.accepted_export(principal, source)
+                            cast("ReceivablesCaseEvidence", self.case_evidence).accepted_export(
+                                principal, source
+                            )
 
                     await asyncio.to_thread(publish_accepted)
                 await reply(send, 201, receipt.model_dump(mode="json"))
@@ -218,7 +228,7 @@ class ProductAnalyticsHttpApp:
         )
 
     @staticmethod
-    async def _upload_body(receive) -> bytearray | None:
+    async def _upload_body(receive: ASGIReceive) -> bytearray | None:
         body = bytearray()
         while True:
             message = await receive()

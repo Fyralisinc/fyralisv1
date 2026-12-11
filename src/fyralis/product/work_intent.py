@@ -3,10 +3,9 @@
 import re
 from datetime import datetime
 
-
 _PREFIX = (
     r"^(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?"
-    r"(?:(?:i\s+(?:want|need)\s+you\s+to|i(?:['’]d|\s+would)\s+like\s+you\s+to)\s+)?"
+    "(?:(?:i\\s+(?:want|need)\\s+you\\s+to|i(?:['\u2019]d|\\s+would)\\s+like\\s+you\\s+to)\\s+)?"
 )
 _MESSAGE = r"send|post|text|message|dm|ping|slack"
 _VERBS = (
@@ -19,7 +18,7 @@ _VERBS = (
 def _unquoted(text: str) -> str:
     return re.sub(
         r'"[^"\n]*"|“[^”\n]*”|(?<!\w)[\x27][^\x27\n]*[\x27](?!\w)|'
-        r"‘[^’\n]*’|`[^`\n]*`|^[ \t]*>[^\n]*",
+        "\u2018[^\u2019\\n]*\u2019|`[^`\\n]*`|^[ \\t]*>[^\\n]*",
         " ",
         text,
         flags=re.M,
@@ -30,7 +29,7 @@ def work_timing_blocker(message: str) -> str | None:
     """Fail closed on an explicit start restriction until a trigger is supported."""
     text = _unquoted(message)
     if re.search(
-        r"\b(?:do not|don['’]t|never)\s+(?:start|begin|run|pursue|execute)\b"
+        "\\b(?:do not|don['\u2019]t|never)\\s+(?:start|begin|run|pursue|execute)\\b"
         r"|\b(?:hold off|not yet)\b|(?:^|[.!?\n])\s*(?:please\s+)?wait (?:until|for)\b"
         r"|\b(?:start|begin|resume|continue)\b[^.!?,;\n]*"
         r"\b(?:after|until|when|if|unless|tomorrow|later|next (?:week|month))\b"
@@ -52,7 +51,7 @@ def work_timing_blocker(message: str) -> str | None:
 def assessment_only(message: str) -> bool:
     return (
         re.search(
-            r"\b(?:assessment[ -]only|(?:do not|don['’]t) (?:create|start) (?:any )?work|without creating work)\b",
+            "\\b(?:assessment[ -]only|(?:do not|don['\u2019]t) (?:create|start) (?:any )?work|without creating work)\\b",
             _unquoted(message),
             re.I,
         )

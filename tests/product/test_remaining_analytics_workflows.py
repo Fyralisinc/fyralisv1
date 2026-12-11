@@ -23,8 +23,8 @@ from tests.support.analytics_host import mount, signed_analytics_session
 from tests.support.jagadamba_cash_forecast_fixtures import cash_rows
 from tests.support.jagadamba_freight_audit_fixtures import freight_rows
 from tests.support.jagadamba_profitability_fixtures import sample_rows
-from tests.support.jagadamba_working_capital_fixtures import expected_total, rows as capital_rows
-
+from tests.support.jagadamba_working_capital_fixtures import expected_total
+from tests.support.jagadamba_working_capital_fixtures import rows as capital_rows
 
 PLUGIN = "remaining-analytics-workflows-live"
 

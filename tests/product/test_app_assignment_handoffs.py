@@ -10,10 +10,10 @@ import pytest
 from fyralis.app import GoalHostPolicy
 from fyralis.app.goal_declarations import CreateGoalRequest
 from fyralis.evidence import RevisionCapability
+from fyralis.execution.preparation_contracts import BindingProposal
 from fyralis.product.ask import ProductAskRequest
 from fyralis.providers import CodexCliConfig
 from fyralis.providers.product_ask_cli import ProductAskCliProvider, parse_product_response
-from fyralis.execution.preparation_contracts import BindingProposal
 from fyralis.semantic_loop import (
     AnswerCall,
     AnswerSegment,
@@ -342,8 +342,8 @@ def test_ordinary_ask_declares_and_optionally_pursues_one_goal(
     ("message", "passage", "outcome"),
     [
         (
-            "I’m handing this outcome over to you. See it through.",
-            "I’m handing this outcome over to you. See it through.",
+            "I\u2019m handing this outcome over to you. See it through.",
+            "I\u2019m handing this outcome over to you. See it through.",
             "admitted",
         ),
         (
@@ -374,8 +374,8 @@ def test_ordinary_ask_declares_and_optionally_pursues_one_goal(
         ),
         ("Don't start yet. See it through next week.", "See it through next week.", "clarify"),
         (
-            "I don’t want you to start yet. We need the figures first.",
-            "I don’t want you to start yet.",
+            "I don\u2019t want you to start yet. We need the figures first.",
+            "I don\u2019t want you to start yet.",
             "clarify",
         ),
         ("Have you started work on it already?", "Have you started work on it already?", "clarify"),
@@ -407,7 +407,7 @@ def test_goal_conversation_interprets_delegation_before_native_admission(
         return SemanticTurnResponse(
             calls=(
                 AnswerCall(
-                    segments=(AnswerSegment(text="I’ll start this Goal.", factual=False),),
+                    segments=(AnswerSegment(text="I\u2019ll start this Goal.", factual=False),),
                     coverage_statement="Controlled Goal delegation.",
                     message_interpretation=MessageInterpretation(
                         work_outcome="See the selected Goal through",
@@ -852,4 +852,68 @@ def test_blocked_work_assignment_shows_the_saved_handoff_before_any_job(
         assert service.read_pursuit(principal, initial.pursuit_id) == stopped
         assert effects.read_text() == "{}"
     finally:
+        client.close()
+
+
+def test_assignment_authority_recovery_checks_capacity_before_native_resume(goal_company):
+    from fyralis.execution import GoalPursuitFailure
+
+    runtime, host, principal, goal, service, seed, _ = goal_company
+    initial = service.start_pursuit(
+        principal, "authority-status", "Complete this goal.", goal.goal_id, goal.version_id
+    )
+    with service.pursuits.claim(principal, initial.pursuit_id) as token:
+        stopped = service.pursuits.change(
+            principal,
+            initial.pursuit_id,
+            token,
+            "authority-stopped",
+            "authority_denied",
+            {
+                "status": "needs_attention",
+                "failure": GoalPursuitFailure(kind="authority"),
+                "wait_reason": "PermissionError",
+                "message": "Pursuit authority changed",
+            },
+        )
+    policy = GoalHostPolicy(
+        principal=principal,
+        actor_object_id=seed.actor.object_id,
+        product_goal_owner_object_ids=frozenset({goal.owner_object_id}),
+    )
+    runtime.goal_graphs._reader_authorizer = policy.product_goal_authorizer
+    host.source_guard = lambda: None
+    client = ExplicitClient(SimpleNamespace(runtime=runtime, host=host), policy)
+    authority = host.preparation.host_authority
+    try:
+        path = "/work/assignments/" + stopped.pursuit_id
+        host.preparation.host_authority = lambda *_: None
+        denied = client.call("GET", path)
+        assert not denied.get("can_resume")
+        assert "access" in denied["blocker"]["resolution"].lower()
+        assert service.read_pursuit(principal, stopped.pursuit_id) == stopped
+
+        host.preparation.host_authority = authority
+        ready = client.call("GET", path)
+        assert ready["can_resume"] is True
+        assert "resume" in ready["blocker"]["resolution"].lower()
+        assert service.read_pursuit(principal, stopped.pursuit_id) == stopped
+        resumed = client.call(
+            "POST",
+            f"/goals/{goal.goal_id}/pursuits/{stopped.pursuit_id}/commands",
+            {
+                "command_id": "explicit-authority-resume",
+                "expected_version": stopped.version,
+                "kind": "resume",
+            },
+        )["goal_pursuit"]
+        assert resumed["status"] == "active"
+        assert resumed["allowance"] == stopped.allowance.model_dump(mode="json")
+        saved = service.read_pursuit(principal, stopped.pursuit_id)
+        assert saved.status == "active" and saved.failure == stopped.failure
+        assert saved.wait_reason is None and saved.message is None
+        assert client.call("GET", path)["assignment"]["status"] == "active"
+        assert service.read_pursuit(principal, stopped.pursuit_id) == saved
+    finally:
+        host.preparation.host_authority = authority
         client.close()

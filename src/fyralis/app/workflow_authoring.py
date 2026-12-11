@@ -39,13 +39,14 @@ from fyralis.app.workflow_qualification import (
     invoice_rows,
     workflow_method_digest,
 )
-from fyralis.connectors import CSV, read_table
 from fyralis.connectors import (
+    CSV,
     INSPECT_INVOICE,
     REPORT_INVOICE,
     REPORTS_RESOURCE,
     InvoiceReport,
     load_invoice,
+    read_table,
     resolve_invoice,
 )
 from fyralis.evidence import (
@@ -70,6 +71,7 @@ from fyralis.execution import (
     PreparationRecipe,
     QualifiedStep,
     RequestPreparationContext,
+    SlotValue,
     TrustedVerificationProfile,
     WorkflowCompilerFeedback,
     WorkflowComponent,
@@ -87,7 +89,6 @@ from fyralis.execution import (
     validate_workflow_selection,
     workflow_step_requirements,
 )
-from fyralis.execution import SlotValue
 from fyralis.foundation import (
     Contract,
     EvidenceId,
@@ -97,12 +98,12 @@ from fyralis.foundation import (
     SourceInstanceId,
 )
 from fyralis.providers import (
+    WorkflowAuthoringProposal,
     WorkflowAuthoringRequest,
     WorkflowSelectionCandidate,
     WorkflowSelectionRequest,
     WorkflowTeachingExample,
 )
-from fyralis.providers import WorkflowAuthoringProposal
 from fyralis.semantic_loop import CapabilityReference, WorkflowControlBinding
 from fyralis.tools import ArtifactRef, ToolDescription, ToolRef, canonical_json
 

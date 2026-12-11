@@ -26,6 +26,14 @@ from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime
 from fyralis.app.source_poll_runtime_environment import _object_configuration
 from fyralis.app.worker import PollingRoleRuntime, RoleProcess
 from fyralis.code_index import CodeIndexServiceV1, PinnedJinaCodeEmbedderV1
+from fyralis.connectors import (
+    GitHubAcquisitionError,
+    GitHubInstallationAuthorityV1,
+    RawObjectStoreUnavailable,
+    S3CodeObjectStore,
+    S3CodeObjectStoreConfig,
+    S3RawObjectStore,
+)
 from fyralis.connectors.github import GitHubCloudAcquisitionConfigV1
 from fyralis.connectors.github.acquisition import GitHubRuntimeCredentialV1
 from fyralis.connectors.github.auth import (
@@ -33,14 +41,6 @@ from fyralis.connectors.github.auth import (
     GitHubAppTokenExchangeConfigV1,
     GitHubInstallationTokenV1,
     mint_github_installation_token_v1,
-)
-from fyralis.connectors import GitHubAcquisitionError
-from fyralis.connectors import GitHubInstallationAuthorityV1
-from fyralis.connectors import (
-    RawObjectStoreUnavailable,
-    S3CodeObjectStore,
-    S3CodeObjectStoreConfig,
-    S3RawObjectStore,
 )
 from fyralis.foundation import Clock, SourceInstanceId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1

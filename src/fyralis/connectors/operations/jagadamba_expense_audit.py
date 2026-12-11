@@ -2,12 +2,20 @@
 
 from collections import defaultdict
 from datetime import date, datetime
+from datetime import date as Date
 from decimal import Decimal, InvalidOperation, localcontext
 from hashlib import sha256
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, Self, cast
 from zoneinfo import ZoneInfo
 
-from pydantic import Field, StringConstraints, ValidationError, field_validator, model_validator
+from pydantic import (
+    Field,
+    StringConstraints,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 from fyralis.foundation import Contract
 from fyralis.tools import canonical_json
@@ -46,14 +54,14 @@ class ExpensePosting(Contract):
     reference: _Reference | None = None
     related_id: _Identifier | None = None
     approved_amount: Decimal | None = None
-    due_date: date | None = None
+    due_date: Date | None = None
     control_kind: _Kind | None = None
     posting_count: Annotated[int, Field(ge=0, le=5000)] | None = None
     source_row: Annotated[int, Field(ge=2)]
 
     @field_validator("date", "due_date", mode="before")
     @classmethod
-    def _date(cls, value):
+    def _date(cls, value: Any) -> Any:
         if isinstance(value, str):
             if not value:
                 return None
@@ -65,7 +73,7 @@ class ExpensePosting(Contract):
 
     @field_validator("amount", "approved_amount", mode="before")
     @classmethod
-    def _amount(cls, value):
+    def _amount(cls, value: Any) -> Any:
         if value is None or value == "":
             return None
         if type(value) not in {str, Decimal, int} or len(str(value)) > 40:
@@ -78,7 +86,7 @@ class ExpensePosting(Contract):
             not amount.is_finite()
             or amount < 0
             or amount.adjusted() > 20
-            or amount.as_tuple().exponent < -12
+            or cast(int, amount.as_tuple().exponent) < -12
         ):
             raise ValueError("Accounting amounts require up to 21 whole and 12 decimal digits")
         return amount if amount else _ZERO
@@ -93,7 +101,7 @@ class ExpensePosting(Contract):
         mode="before",
     )
     @classmethod
-    def _blanks(cls, value, info):
+    def _blanks(cls, value: Any, info: ValidationInfo) -> Any:
         if value == "":
             return None
         if (
@@ -106,7 +114,7 @@ class ExpensePosting(Contract):
         return value
 
     @model_validator(mode="after")
-    def _shape(self):
+    def _shape(self) -> Self:
         fields = {
             field
             for field in (
@@ -134,7 +142,7 @@ class ExpensePosting(Contract):
         return self
 
 
-def _records(rows: list[dict]) -> list[ExpensePosting]:
+def _records(rows: list[dict[str, Any]]) -> list[ExpensePosting]:
     records = []
     source_rows = set()
     for item in rows:
@@ -158,14 +166,16 @@ def _accounts(records: list[ExpensePosting]) -> dict[tuple[str, str], list[Expen
     return accounts
 
 
-def _load_account(rows):
+def _load_account(
+    rows: list[ExpensePosting],
+) -> tuple[dict[_Kind, ExpensePosting], dict[_Kind, dict[str | None, ExpensePosting]]]:
     controls = {}
-    entries = defaultdict(dict)
+    entries: dict[_Kind, dict[str | None, ExpensePosting]] = defaultdict(dict)
     for row in rows:
         if row.kind == "control":
             if row.control_kind in controls:
                 raise ValueError("Expense data repeats a supplier and posting-type control")
-            controls[row.control_kind] = row
+            controls[cast(_Kind, row.control_kind)] = row
         else:
             if row.record_id in entries[row.kind]:
                 raise ValueError("Expense data repeats an ERP posting identity")
@@ -189,7 +199,15 @@ def _load_account(rows):
     return controls, entries
 
 
-def _posted_activity(entries):
+def _posted_activity(
+    entries: dict[_Kind, dict[str | None, ExpensePosting]],
+) -> tuple[
+    dict[str | None, ExpensePosting],
+    dict[str | None, list[ExpensePosting]],
+    dict[str | None, list[ExpensePosting]],
+    dict[str | None, list[ExpensePosting]],
+    dict[str | None, list[ExpensePosting]],
+]:
     invoice = entries["invoice"]
     payment = entries["payment"]
     credit = entries["credit"]
@@ -199,7 +217,12 @@ def _posted_activity(entries):
     applications = defaultdict(list)
     invoice_credits = defaultdict(list)
 
-    def linked(posting, by_id, identity, key):
+    def linked(
+        posting: ExpensePosting,
+        by_id: dict[str | None, ExpensePosting],
+        identity: str | None,
+        key: str,
+    ) -> ExpensePosting:
         related = by_id.get(identity)
         if related is None or related.date > posting.date:
             raise ValueError(
@@ -232,7 +255,7 @@ def _posted_activity(entries):
     return voided, paid, reversed_payments, applications, invoice_credits
 
 
-def normalize(rows: list[dict]) -> list[dict]:
+def normalize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     records = _records(rows)
     if not records:
         raise ValueError("The expense export has no controlled accounting records")
@@ -244,8 +267,8 @@ def normalize(rows: list[dict]) -> list[dict]:
     return [row.model_dump(mode="json", exclude_none=True) for row in records]
 
 
-def control_total(rows: list[dict]) -> dict[str, str]:
-    totals = defaultdict(Decimal)
+def control_total(rows: list[dict[str, Any]]) -> dict[str, str]:
+    totals: dict[str, Decimal] = defaultdict(Decimal)
     with localcontext() as arithmetic:
         arithmetic.prec = 48
         for row in _records(rows):
@@ -254,22 +277,30 @@ def control_total(rows: list[dict]) -> dict[str, str]:
     return {key: format(total, "f") for key, total in sorted(totals.items())}
 
 
-def validate_cutoff(rows: list[dict], as_of: datetime) -> None:
+def validate_cutoff(rows: list[dict[str, Any]], as_of: datetime) -> None:
     cutoff = as_of.astimezone(_KATHMANDU).date()
     if any(row.kind == "control" and row.date != cutoff for row in _records(rows)):
         raise ValueError("Use expense controls dated at the Kathmandu export cutoff")
 
 
-def _project_account(rows, cutoff, findings, resolved, projection):
+def _project_account(
+    rows: list[ExpensePosting],
+    cutoff: date,
+    findings: list[dict[str, Any]],
+    resolved: dict[str, list[int]],
+    projection: list[dict[str, Any]],
+) -> int:
     controls, entries = _load_account(rows)
     voided, paid, reversed_payments, applications, invoice_credits = _posted_activity(entries)
     supplier, currency = rows[0].supplier_id, rows[0].currency
-    active_references = {}
+    active_references: dict[str, ExpensePosting] = {}
 
-    def sources(*postings):
-        return sorted({item.source_row for row in postings for item in (row, controls[row.kind])})
+    def sources(*postings: ExpensePosting) -> list[int]:
+        return sorted(
+            {item.source_row for row in postings for item in (row, controls[cast(_Kind, row.kind)])}
+        )
 
-    def key(category, row):
+    def key(category: str, row: ExpensePosting) -> str:
         return (
             "expense-"
             + sha256(
@@ -277,7 +308,13 @@ def _project_account(rows, cutoff, findings, resolved, projection):
             ).hexdigest()
         )
 
-    def flag(category, row, amount, description, *evidence):
+    def flag(
+        category: str,
+        row: ExpensePosting,
+        amount: Decimal,
+        description: str,
+        *evidence: ExpensePosting,
+    ) -> None:
         findings.append(
             {
                 "key": key(category, row),
@@ -290,7 +327,7 @@ def _project_account(rows, cutoff, findings, resolved, projection):
             }
         )
 
-    def resolve(category, row, *evidence):
+    def resolve(category: str, row: ExpensePosting, *evidence: ExpensePosting) -> None:
         resolved[key(category, row)] = sources(row, *evidence)
 
     # A second active document for the same supplier reference is a duplicate candidate.
@@ -298,7 +335,7 @@ def _project_account(rows, cutoff, findings, resolved, projection):
     for row in sorted(
         entries["invoice"].values(), key=lambda posting: (posting.date, posting.record_id)
     ):
-        reference = " ".join(row.reference.casefold().split())
+        reference = " ".join(cast(str, row.reference).casefold().split())
         void = voided.get(row.record_id)
         if void is not None:
             resolve("duplicate_invoice", row, void)
@@ -359,17 +396,17 @@ def _project_account(rows, cutoff, findings, resolved, projection):
             }
         )
     for row in entries["credit"].values():
-        applied = applications[row.record_id]
-        valid = [item for item in applied if item.invoice_id not in voided]
+        credit_applications = applications[row.record_id]
+        valid = [item for item in credit_applications if item.invoice_id not in voided]
         usable = sum((item.amount for item in valid), _ZERO)
         proof = [
-            *applied,
-            *(entries["invoice"][item.invoice_id] for item in applied),
-            *(voided[item.invoice_id] for item in applied if item.invoice_id in voided),
+            *credit_applications,
+            *(entries["invoice"][item.invoice_id] for item in credit_applications),
+            *(voided[item.invoice_id] for item in credit_applications if item.invoice_id in voided),
         ]
         if usable == row.amount:
             resolve("unapplied_supplier_credit", row, *proof)
-        elif cutoff >= row.due_date:
+        elif cutoff >= cast(Date, row.due_date):
             flag(
                 "unapplied_supplier_credit",
                 row,
@@ -395,14 +432,18 @@ def _project_account(rows, cutoff, findings, resolved, projection):
     )
 
 
-def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict:
+def evaluate(
+    rows: list[dict[str, Any]], as_of: datetime, filters: dict[str, str]
+) -> dict[str, Any]:
     if (
         set(filters) - {"view", "supplier_id", "currency"}
         or filters.get("view", "expense_exceptions") != "expense_exceptions"
     ):
         raise ValueError("Choose the expense exceptions view or a supplier and currency filter")
     cutoff = as_of.astimezone(_KATHMANDU).date()
-    findings, resolved, projection = [], {}, []
+    findings: list[dict[str, Any]] = []
+    resolved: dict[str, list[int]] = {}
+    projection: list[dict[str, Any]] = []
     covered = missing_approvals = withheld = 0
     with localcontext() as arithmetic:
         arithmetic.prec = 48

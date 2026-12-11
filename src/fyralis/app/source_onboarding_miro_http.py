@@ -22,8 +22,7 @@ from fyralis.app.source_onboarding_machine import MachineCredentialSourceOnboard
 from fyralis.app.source_onboarding_machine_http import MachineCredentialSourceOnboardingHttpApp
 from fyralis.app.source_onboarding_miro_canary import MiroPreviewCanaryReceiptV1
 from fyralis.app.source_onboarding_miro_oauth import MiroOAuthCoordinatorV1, MiroOAuthError
-from fyralis.connectors import SourceHttpError
-from fyralis.connectors import MiroRejected
+from fyralis.connectors import MiroRejected, SourceHttpError
 
 _LOGGER = logging.getLogger(__name__)
 

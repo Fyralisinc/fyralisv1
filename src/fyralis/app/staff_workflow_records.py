@@ -357,7 +357,7 @@ def _collection(
     promises: tuple[StaffCaseProgress, ...] = ()
     if observation.case:
         settled = observation.settlement
-        progress = _observations(  # type: ignore[no-untyped-call]
+        progress = _observations(
             observation.case,
             1,
             settled.row if settled else None,
@@ -1160,7 +1160,7 @@ def workflow_work_inputs_changed(frame: WorkFrame, refs: tuple[ArtifactRef, ...]
             or result.command_id in frame.invalidated_commands
         ):
             continue
-        measures = RecordMeasurementsResult.model_validate_json(result.data_json)
+        measures = RecordMeasurementsResult.model_validate_json(cast(str, result.data_json))
         for measure in measures.results:
             for ref in measure.sources:
                 head = current.get((ref.resource_id, ref.artifact_id))

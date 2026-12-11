@@ -1,5 +1,16 @@
 # Decision record
 
+## 2026-12-11 — Share resume budget checks with the assignment status read
+
+The existing product assignment read advertises native authority recovery through a missing
+store method. Restore that read-only contract using the exact native resume budget predicates,
+shared with store control. Retain the existing unsettled/recovery/status/receipt ordering and
+completed-verification exception. A read never renews allowance or resumes work. The regression
+must pass current-authority denial, restored authority, explicit HTTP resume and saved reads;
+all exhausted model/tool/deadline/unsettled controls stay intact. Publish existing service/view
+types through the app facade, with no private cross-component type imports or new exceptions.
+[CI repair and preservation review](../reports/pr30-ci-repair-20261211.md).
+
 ## 2026-12-11 — Inject SAP decoding from its connector owner
 
 Keep normalized SAP authority/identity contracts in ingestion and move config-bound authority,

@@ -8,7 +8,6 @@ from pydantic import Field
 
 from fyralis.app import RECEIVABLES_CASE_RESOURCE as RESOURCE
 from fyralis.app import RECEIVABLES_CASE_SOURCE as SOURCE
-from fyralis.app import receivables_observation_key as observation_key
 from fyralis.app import (
     STAFF_COLLECTIONS_SOURCE,
     RuntimeApplication,
@@ -20,6 +19,7 @@ from fyralis.app import (
     staff_collection_reference,
     staff_workflow_record_reference,
 )
+from fyralis.app import receivables_observation_key as observation_key
 from fyralis.evidence import DocumentManifest
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunId
 from fyralis.objects import ObjectKind, SourceReferenceInput

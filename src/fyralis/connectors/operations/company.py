@@ -4,7 +4,7 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from http.client import RemoteDisconnected
-from typing import Annotated, Literal, cast
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import quote
 
 from pydantic import ConfigDict, Field, model_validator
@@ -19,8 +19,7 @@ from fyralis.connectors.http import (
     _closed_json_object,
 )
 from fyralis.connectors.operations.read_feedback import with_source_read_feedback
-from fyralis.foundation import NULL_IS_VALUE
-from fyralis.foundation import AccessLabel, Contract
+from fyralis.foundation import NULL_IS_VALUE, AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
     ToolContext,
@@ -28,8 +27,8 @@ from fyralis.tools import (
     ToolRejected,
     ToolResource,
     canonical_json,
+    confirmed_readback,
 )
-from fyralis.tools import confirmed_readback
 
 
 class OperationalHttpClient(SourceHttpClient):
@@ -79,7 +78,7 @@ _JIRA_COMMENT_READ_CORRECTION = (
 )
 
 
-def _jira_comment_read_modes(schema: dict[str, object]) -> None:
+def _jira_comment_read_modes(schema: dict[str, Any]) -> None:
     properties = cast(dict[str, object], schema["properties"])
     schema["description"] = _JIRA_COMMENT_READ_CORRECTION
     schema["oneOf"] = [

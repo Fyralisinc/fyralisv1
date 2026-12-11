@@ -14,12 +14,14 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
 from fyralis.app.source_transport_recovery import retryable_source_transport_failure
-from fyralis.connectors import GitHubAcquisitionUnavailable
-from fyralis.connectors import SourceHttpUnavailable
-from fyralis.connectors import JiraAcquisitionUnavailable
-from fyralis.connectors import MiroAcquisitionUnavailable
-from fyralis.connectors import NotionAcquisitionUnavailable
-from fyralis.connectors import SlackAcquisitionUnavailable
+from fyralis.connectors import (
+    GitHubAcquisitionUnavailable,
+    JiraAcquisitionUnavailable,
+    MiroAcquisitionUnavailable,
+    NotionAcquisitionUnavailable,
+    SlackAcquisitionUnavailable,
+    SourceHttpUnavailable,
+)
 
 
 class NativeAcquisitionRunnerV1(Protocol):

@@ -21,6 +21,7 @@ from fyralis.connectors import (
     PostgresGoogleDriveDocumentState,
     PostgresGoogleDriveRootCustody,
     RawBroker,
+    capture_google_drive_adaptation_v1,
     classify_google_drive_file_v1,
     custody_google_drive_document_read_v1,
     custody_google_drive_file_permission_fence_v1,
@@ -29,7 +30,6 @@ from fyralis.connectors import (
     normalize_google_drive_mixed_file_custody_v1,
     replay_google_drive_root_custody_v1,
 )
-from fyralis.connectors import capture_google_drive_adaptation_v1
 from fyralis.foundation import Contract
 
 Selection = GoogleDriveCurrentDocumentSelectionV1 | GoogleDriveCurrentFileSelectionV1

@@ -11,8 +11,11 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
 from decimal import Decimal, localcontext
-from typing import Any, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 from xml.sax.saxutils import escape
+
+if TYPE_CHECKING:
+    from openpyxl.worksheet.worksheet import Worksheet
 
 from pydantic import Field
 
@@ -27,8 +30,8 @@ from fyralis.tools import (
     ToolRejected,
     ToolResource,
     canonical_json,
+    confirmed_readback,
 )
-from fyralis.tools import confirmed_readback
 
 CSV = "text/csv"
 JSON = "application/json"
@@ -182,24 +185,24 @@ def _read_table(
         if not sheet:
             raise ValueError("Choose an explicit XLSX sheet")
         checked_zip(raw)
-        from openpyxl import load_workbook  # type: ignore[import-untyped]
+        from openpyxl import load_workbook
 
         book = load_workbook(io.BytesIO(raw), read_only=True, data_only=False, keep_links=False)
         try:
             if sheet not in book.sheetnames:
                 raise ValueError("Choose an existing XLSX sheet")
-            page = book[sheet]
+            page = cast("Worksheet", book[sheet])
             if page.max_row > 100001 or page.max_column > 128:
                 raise ValueError("Worksheet dimensions exceed table bounds")
-            values = page.iter_rows()
-            first = next(values, ())
+            sheet_rows = page.iter_rows()
+            first = next(sheet_rows, ())
             if any(c.data_type == "f" for c in first):
                 raise ValueError("Formula headers are unsupported; provide verified values")
             names = [str(c.value) if c.value is not None else "" for c in first]
             if not names or any(not n for n in names) or len(names) != len(set(names)):
                 raise ValueError("XLSX headers must be unique and nonempty")
             rows = []
-            for number, line in enumerate(values, start=2):
+            for number, line in enumerate(sheet_rows, start=2):
                 if any(c.data_type == "f" for c in line):
                     raise ValueError(
                         "Formula/cached calculated cells are unsupported; provide verified values"
@@ -239,7 +242,7 @@ def write_table(rows: list[dict[str, Any]], media_type: str) -> bytes:
         from openpyxl import Workbook
 
         book = Workbook(write_only=False)
-        page = book.active
+        page = cast("Worksheet", book.active)
         page.title = "Results"
         cells: list[list[Any]] = [list(columns), *[[row.get(k) for k in columns] for row in rows]]
         for rownum, values in enumerate(cells, 1):

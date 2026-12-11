@@ -24,8 +24,6 @@ from fyralis.connectors import (
     MiroRawNormalizerV1,
     MiroRawNormalizerV2,
     MiroRejected,
-)
-from fyralis.connectors import (
     NormalizationOutputV1,
     RawCaptureMessage,
     RawCaptureMessageV3,

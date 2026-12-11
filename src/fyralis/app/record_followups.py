@@ -3,9 +3,10 @@
 import hashlib
 from collections.abc import Callable
 from datetime import UTC, date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, cast
 from zoneinfo import ZoneInfo
 
+from psycopg import Cursor
 from psycopg.types.json import Jsonb
 from pydantic import (
     AwareDatetime,
@@ -190,7 +191,7 @@ class RecordFollowUps:
         key = [self.mailbox.tenant, workflow, subscription_id, list(record_key)]
         return hashlib.sha256(canonical_json(key).encode()).hexdigest()
 
-    def _receipt(self, cur, fid: str, actor: str) -> RecordFollowUp | None:
+    def _receipt(self, cur: Cursor[dict[str, Any]], fid: str, actor: str) -> RecordFollowUp | None:
         cur.execute(
             _RECEIPT
             + """ WHERE r.tenant_id=%s AND r.follow_up_id=%s
@@ -283,7 +284,7 @@ class RecordFollowUps:
                    WHERE tenant_id=%s AND requested_by=%s AND command_id=%s""",
                 (tenant, actor, command.command_id),
             )
-            if cur.fetchone()["follow_up_id"] != fid:
+            if cast(dict[str, Any], cur.fetchone())["follow_up_id"] != fid:
                 raise FollowUpConflict("This request ID already belongs to another record.")
             return receipt
 
@@ -309,17 +310,21 @@ class RecordFollowUps:
                 raise PermissionError("This follow-up is unavailable.")
             return FollowUpRecord.model_validate_json(row["basis"])
 
-    def _shareable(self, cur, follow_up_id: str, actor: str) -> RecordFollowUp:
+    def _shareable(
+        self, cur: Cursor[dict[str, Any]], follow_up_id: str, actor: str
+    ) -> RecordFollowUp:
         receipt = self._receipt(cur, follow_up_id, actor)
         if receipt is None or receipt.requested_by != actor or receipt.workflow != "collections":
             raise PermissionError("Only the Collections requester may share this follow-up.")
         return receipt
 
-    def _share_lock(self, cur, follow_up_id: str) -> None:
+    def _share_lock(self, cur: Cursor[dict[str, Any]], follow_up_id: str) -> None:
         key = canonical_json(["follow-up-share", self.mailbox.tenant, follow_up_id])
         cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key,))
 
-    def _shared_reviewer(self, cur, follow_up_id: str, actor: str) -> str | None:
+    def _shared_reviewer(
+        self, cur: Cursor[dict[str, Any]], follow_up_id: str, actor: str
+    ) -> str | None:
         cur.execute(
             """SELECT reviewer_id FROM tool_execution.record_follow_up_shares
                WHERE tenant_id=%s AND follow_up_id=%s AND requested_by=%s""",
@@ -459,7 +464,7 @@ class RecordFollowUps:
                         update_id=receipt.latest_update_id,
                         author_id=author_id,
                         text=update_text,
-                        posted_at=receipt.updated_at,
+                        posted_at=cast(datetime, receipt.updated_at),
                     )
                     if receipt.latest_update_id is not None
                     else None
@@ -543,7 +548,7 @@ class RecordFollowUps:
                    WHERE tenant_id=%s AND author_id=%s AND command_id=%s""",
                 (tenant, actor, command.command_id),
             )
-            row = cur.fetchone()
+            row = cast(dict[str, Any], cur.fetchone())
             if row.pop("follow_up_id") != follow_up_id or row["text"] != command.text:
                 raise FollowUpConflict("This update was already sent with different details.")
             return FollowUpUpdate.model_validate(row)

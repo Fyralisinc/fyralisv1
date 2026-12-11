@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
 from fyralis.product.work_assignments import read_assignment
+from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
 from tests.execution.test_goal_completion import goal_company as goal_company
 from tests.support.goal_work_loop import advance_until, install_world
 

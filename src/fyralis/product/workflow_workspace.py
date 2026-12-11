@@ -5,11 +5,11 @@ from __future__ import annotations
 import hashlib
 import re
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from contextlib import nullcontext
 from datetime import date, datetime
 from decimal import Decimal
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 from zoneinfo import ZoneInfo
 
 from pydantic import AwareDatetime, Field
@@ -61,8 +61,22 @@ from fyralis.tools import ArtifactRef, ToolRejected, canonical_json
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from fyralis.app import CompanyWorkInstallation, PresetSource, StaffQuestion
-    from fyralis.execution import WorkFrame
+    from fyralis.app import (
+        CompanyWorkInstallation,
+        PresetSource,
+        RecordResult,
+        RecordRow,
+        StaffCaseSubscription,
+        StaffQuestion,
+    )
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.execution import WorkFrame, WorkWait
+    from fyralis.product.goals import ProductEvidenceSource
+    from fyralis.product.staff_preset_setup import StaffPresetSetup
+    from fyralis.product.workflow_workspace_analytics import (
+        WorkflowAnalyticsOriginal,
+        WorkflowAnalyticsRecords,
+    )
 
 _KIND_LABELS: dict[StaffPresetName, str] = {
     "collections": "Collections",
@@ -226,7 +240,7 @@ def _digest(*values: object) -> str:
 def _kind(name: str) -> StaffPresetName:
     if name not in _KIND_LABELS:
         raise LookupError("This workspace is unavailable.")
-    return cast(StaffPresetName, name)
+    return name
 
 
 def _kind_from_authoring(authoring_id: str) -> StaffPresetName:
@@ -284,7 +298,7 @@ def _ask_candidates(
         case.case_id: position for position, case in enumerate(cases) if case.status == "open"
     }
 
-    def rank(record: DomainRecord):
+    def rank(record: DomainRecord) -> tuple[int, bool, bool, Decimal, int, tuple[str, ...]]:
         outstanding = next(
             (cell.value for cell in record.cells if cell.id == "overdue_balance"),
             None,
@@ -328,7 +342,9 @@ def _row_evidence(
     )
 
 
-def _work_frames(service: StaffCaseService, p: PrincipalContext, case: StaffCase):
+def _work_frames(
+    service: StaffCaseService, p: PrincipalContext, case: StaffCase
+) -> Iterator[WorkFrame]:
     for work_id in case.work_ids:
         try:
             frame = service.host.work.read_saved(p, work_id)
@@ -355,7 +371,7 @@ def _waiting_question(
             or result.command_id in frame.invalidated_commands
         ):
             continue
-        receipt = SentQuestion.model_validate_json(result.data_json)
+        receipt = SentQuestion.model_validate_json(cast(str, result.data_json))
         if receipt.case_id != case.case_id:
             continue
         try:
@@ -371,11 +387,19 @@ def _waiting_question(
     return None
 
 
-def _waiting_actor(service, principal, case, frames, current_refs, *, may_remain_open=True):
+def _waiting_actor(
+    service: StaffCaseService,
+    principal: PrincipalContext,
+    case: StaffCase,
+    frames: Sequence[WorkFrame],
+    current_refs: tuple[ArtifactRef, ...],
+    *,
+    may_remain_open: bool = True,
+) -> tuple[str | None, bool]:
     if not frames or frames[-1].status != "waiting" or frames[-1].wait is None:
         return None, False
     frame = frames[-1]
-    if frame.wait.reason == "human_decision" and case.status == "open":
+    if cast("WorkWait", frame.wait).reason == "human_decision" and case.status == "open":
         return str(principal.principal_id), False
     question = _waiting_question(service, principal, case, frame)
     if question is None:
@@ -407,7 +431,7 @@ class WorkflowWorkspace:
         self.installation = installation or (cases.host if cases is not None else None)
         self.management_available = management_available or (lambda _principal: False)
 
-    def setup(self, principal: PrincipalContext, kind: str):
+    def setup(self, principal: PrincipalContext, kind: str) -> StaffPresetSetup:
         from fyralis.product.staff_preset_setup import read_preset_setup
 
         name = _kind(kind)
@@ -458,7 +482,7 @@ class WorkflowWorkspace:
         grouped: dict[StaffPresetName, list[WorkspaceSubscription]] = defaultdict(list)
         service = self.cases
         use_native = False
-        setup = frozenset()
+        setup: frozenset[str] = frozenset()
         if service is not None:
             try:
                 owned, setup = service.workspace_presets(
@@ -505,7 +529,14 @@ class WorkflowWorkspace:
                 )
         return WorkflowWorkspaceIndex(workflows=tuple(entries))
 
-    def _selected(self, principal, kind, subscription_id, *, with_cases=False):
+    def _selected(
+        self,
+        principal: PrincipalContext,
+        kind: str,
+        subscription_id: str,
+        *,
+        with_cases: bool = False,
+    ) -> tuple[StaffCaseSubscription, CapabilityBindingRef, bool, tuple[StaffCase, ...], bool]:
         service = self._native()
         spec, pin, paused, entries, read_only = service.workspace_read_subscription(
             principal,
@@ -553,29 +584,33 @@ class WorkflowWorkspace:
         principal: PrincipalContext,
         source_ids: tuple[EvidenceId, ...],
     ) -> frozenset[EvidenceId]:
-        return self._native().host.evidence.visible_ids(principal.tenant_id, source_ids, principal)
+        return cast("EvidenceLedger", self._native().host.evidence).visible_ids(
+            principal.tenant_id, source_ids, principal
+        )
 
     def historical_collection_postings(
         self,
         principal: PrincipalContext,
         sid: str,
         source: FollowUpSource,
-    ):
+    ) -> dict[tuple[str, ...], RecordRow]:
         service = self._native()
         spec, _, _, _, _ = self._selected(principal, "collections", sid)
         return historical_workflow_collection_postings(service, principal, spec, source)
 
     def _detail(
         self,
-        principal,
-        kind,
-        subscription_id,
-        case_id,
-        offset=0,
+        principal: PrincipalContext,
+        kind: str,
+        subscription_id: str | None,
+        case_id: str | None,
+        offset: int = 0,
         *,
-        follow_up_selectors=frozenset(),
+        follow_up_selectors: Collection[str] = frozenset(),
         ask_message: str | None = None,
-    ):
+    ) -> tuple[
+        WorkflowWorkspaceDetail, tuple[ArtifactRef, ...], dict[str, tuple[DomainRecord, str]]
+    ]:
         name = _kind(kind)
         if offset < 0:
             raise ValueError("Choose a nonnegative case offset.")
@@ -699,12 +734,12 @@ class WorkflowWorkspace:
             for subscription in workflows.get(kind, ()):
                 sid = subscription.subscription_id
                 try:
-                    spec, pin, _, _, read_only = self._selected(  # type: ignore[no-untyped-call]
+                    spec, pin, _, _, read_only = self._selected(
                         principal,
                         kind,
                         sid,
                     )
-                    results = service._results(principal, spec, now=now)  # type: ignore[no-untyped-call]
+                    results = service._results(principal, spec, now=now)
                     observations = read_preset_observations(
                         service,
                         principal,
@@ -785,19 +820,21 @@ class WorkflowWorkspace:
 
     def _snapshot(
         self,
-        principal,
-        kind,
-        sid,
-        spec,
-        pin,
-        entries,
-        case_id,
-        overview,
+        principal: PrincipalContext,
+        kind: StaffPresetName,
+        sid: str,
+        spec: StaffCaseSubscription,
+        pin: CapabilityBindingRef,
+        entries: tuple[StaffCase, ...],
+        case_id: str | None,
+        overview: dict[str, Any],
         *,
-        follow_up_selectors,
-        ask_message,
-        read_only,
-    ):
+        follow_up_selectors: Collection[str],
+        ask_message: str | None,
+        read_only: bool,
+    ) -> tuple[
+        WorkflowWorkspaceDetail, tuple[ArtifactRef, ...], dict[str, tuple[DomainRecord, str]]
+    ]:
         service = self._native()
         now = service.host.clock.now().astimezone(self.timezone)
         monitor = None if read_only else monitor_view(service, principal, sid)
@@ -810,7 +847,7 @@ class WorkflowWorkspace:
         stale = bool(results) and any(
             case.sources and set(case.sources) != set(refs) for case in entries
         )
-        coverage = (
+        coverage: Literal["current", "stale", "unknown"] = (
             "stale"
             if stale
             else "current"
@@ -920,12 +957,14 @@ class WorkflowWorkspace:
                 )
         cases_by_id = {row.case_id: row for row in projected}
 
-        def select_case(selector, selected_record):
+        def select_case(
+            selector: str | None, selected_record: DomainRecord | None
+        ) -> WorkflowWorkspaceCase | None:
             native_id = selected_record.native_case_id if selected_record else selector
-            chosen = cases_by_id.get(native_id)
+            chosen = cases_by_id.get(cast(str, native_id))
             if chosen is not None and kind == "collections" and self.understanding is not None:
-                selector = spec.opening.sources[0]
-                key = dict(zip(selector.keys, chosen.key, strict=True))
+                opening_source = spec.opening.sources[0]
+                key = dict(zip(opening_source.keys, chosen.key, strict=True))
                 if spec.collections_cutoff is not None and {"account", "bill"} <= key.keys():
                     chosen = WorkflowWorkspaceCase(
                         **chosen.model_dump(exclude={"understanding"}),
@@ -960,7 +999,7 @@ class WorkflowWorkspace:
                     )
             return chosen
 
-        record = records.get(case_id)
+        record = records.get(cast(str, case_id))
         chosen = select_case(case_id, record) if case_id is not None else None
         if case_id is not None and chosen is None and record is None:
             if stale:
@@ -980,8 +1019,14 @@ class WorkflowWorkspace:
         )
         source_revision = _digest(*(ref.model_dump(mode="json") for ref in refs)) if refs else None
 
-        def sign_snapshot(selector, selected_record, selected_case):
-            snapshot_cases = (selected_case,) if selected_case else ()
+        def sign_snapshot(
+            selector: str | None,
+            selected_record: DomainRecord | None,
+            selected_case: WorkflowWorkspaceCase | None,
+        ) -> str:
+            snapshot_cases: Sequence[WorkflowWorkspaceCase] = (
+                (selected_case,) if selected_case else ()
+            )
             snapshot_domain = None
             if selected_record is not None:
                 # Exact original hashes already pin the optional posting display fields.
@@ -1063,7 +1108,9 @@ class WorkflowWorkspace:
         )
         return detail, refs, selected_records
 
-    def _reviewed_promise_sources_visible(self, principal, entry):
+    def _reviewed_promise_sources_visible(
+        self, principal: PrincipalContext, entry: StaffCase
+    ) -> bool:
         host = self._native().host
         promise, progress = entry.collection_promise, entry.progress
         if promise is None or progress is None or len(progress.baseline_sources) != 2:
@@ -1080,7 +1127,13 @@ class WorkflowWorkspace:
         except (PermissionError, OSError, LookupError, ValueError):
             return False
 
-    def _case_custody(self, principal, entry, frames, refs):
+    def _case_custody(
+        self,
+        principal: PrincipalContext,
+        entry: StaffCase,
+        frames: Sequence[WorkFrame],
+        refs: tuple[ArtifactRef, ...],
+    ) -> StaffCase:
         service = self._native()
         mailbox = service.host.staff_questions
         reports = []
@@ -1130,8 +1183,17 @@ class WorkflowWorkspace:
         )
 
     @staticmethod
-    def _case_view(service, principal, case, frames, results, monitor, refs, remains_open):
-        rows = []
+    def _case_view(
+        service: StaffCaseService,
+        principal: PrincipalContext,
+        case: StaffCase,
+        frames: Sequence[WorkFrame],
+        results: tuple[RecordResult, RecordResult] | None,
+        monitor: MonitorView | None,
+        refs: tuple[ArtifactRef, ...],
+        remains_open: bool,
+    ) -> WorkflowWorkspaceCase:
+        rows: list[tuple[RecordRow | None, tuple[ArtifactRef, ...]]] = []
         measures = []
         if case.sources and results:
             rows.extend(((case.opening, results[0].sources), (case.settlement, results[1].sources)))
@@ -1237,7 +1299,7 @@ class WorkflowWorkspace:
                             kind=entry.kind,
                             observed_at=observed_at,
                             finance_reporting_cutoff=detail.finance_reporting_cutoff,
-                            workflow_coverage=detail.coverage,
+                            workflow_coverage=cast(Literal["current", "unknown"], detail.coverage),
                             record=record,
                             scope=WorkspaceAskScope(
                                 subscription_id=subscription.subscription_id,
@@ -1296,7 +1358,7 @@ class WorkflowWorkspace:
             kind=kind,
             scope=scope,
             record=record,
-            workflow_coverage=detail.coverage,
+            workflow_coverage=cast(Literal["current", "unknown"], detail.coverage),
             observed_at=detail.as_of or service.host.clock.now().astimezone(self.timezone),
             finance_reporting_cutoff=detail.finance_reporting_cutoff,
         )
@@ -1325,16 +1387,21 @@ class WorkflowWorkspace:
 
     def metric(
         self,
-        principal,
-        kind,
-        sid,
-        snapshot_id,
-        metric_id,
+        principal: PrincipalContext,
+        kind: str,
+        sid: str,
+        snapshot_id: str,
+        metric_id: str,
         *,
-        offset=0,
-        record_id=None,
-        operation=None,
-        evidence_id=None,
+        offset: int = 0,
+        record_id: str | None = None,
+        operation: str | None = None,
+        evidence_id: str | None = None,
+    ) -> (
+        WorkflowAnalyticsRecords
+        | WorkflowAnalyticsOriginal
+        | WorkspaceMetricUnderstanding
+        | ProductEvidenceSource
     ):
         name = _kind(kind)
         self._selected(principal, name, sid)
@@ -1372,7 +1439,15 @@ class WorkflowWorkspace:
             )
         raise LookupError("This metric record operation is unavailable.")
 
-    def case_evidence(self, principal, kind, sid, snapshot_id, case_id, evidence_id):
+    def case_evidence(
+        self,
+        principal: PrincipalContext,
+        kind: str,
+        sid: str,
+        snapshot_id: str,
+        case_id: str | None,
+        evidence_id: str,
+    ) -> ProductEvidenceSource:
         detail, refs, _ = self._detail(principal, kind, sid, case_id)
         if (
             detail.stale
@@ -1388,7 +1463,7 @@ class WorkflowWorkspace:
 
         case = detail.selected_case
         record = detail.selected_record
-        row_groups = []
+        row_groups: list[tuple[int, ...]] = []
         if ref is not None and case is not None and detail.coverage == "current":
             row_groups.extend(
                 item.rows
@@ -1430,7 +1505,14 @@ class WorkflowWorkspace:
             return read_workflow_case_evidence(self.understanding, principal, case, evidence_id)
         raise LookupError("This workflow evidence is unavailable.")
 
-    def _accepted_original(self, principal, ref, positions, *, require_current=True):
+    def _accepted_original(
+        self,
+        principal: PrincipalContext,
+        ref: ArtifactRef,
+        positions: frozenset[int] | None,
+        *,
+        require_current: bool = True,
+    ) -> ProductEvidenceSource:
         from fyralis.product.goals import ProductEvidenceSource
 
         host = self._native().host
@@ -1451,7 +1533,9 @@ class WorkflowWorkspace:
 
         if require_current and not host.artifacts.is_current(principal, ref):
             raise ReviewPending("The original source changed. Open the current records.")
-        original = host.evidence.get(principal.tenant_id, EvidenceId(source_id), principal)
+        original = cast("EvidenceLedger", host.evidence).get(
+            principal.tenant_id, EvidenceId(source_id), principal
+        )
         if original is None or original.stable_payload_digest != ref.payload_digest:
             raise LookupError("This workflow evidence is unavailable.")
         source = ProductEvidenceSource.from_evidence(original)

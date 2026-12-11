@@ -10,12 +10,14 @@ from pydantic import (
     model_validator,
 )
 
-from fyralis.foundation import Contract, HandleKind, RunHandle
 from fyralis.foundation import (
     GOAL_EXECUTION_BINDINGS,
     GOAL_MANAGED_DESTINATIONS,
     GOAL_NEXT_BASIS,
     GOAL_RELATED_CANDIDATES,
+    Contract,
+    HandleKind,
+    RunHandle,
 )
 from fyralis.semantic_loop.capabilities import CapabilityReference
 from fyralis.semantic_loop.decisions import DecisionOption, DecisionScope

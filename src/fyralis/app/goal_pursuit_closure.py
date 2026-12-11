@@ -3,7 +3,7 @@
 import json
 import re
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 from psycopg import Connection
 
@@ -14,9 +14,7 @@ from fyralis.foundation import PrincipalContext
 if TYPE_CHECKING:
     from fyralis.app.goal_pursuit import GoalPursuitCoordinator
 
-from fyralis.answering import QuestionInputsChanged
-from fyralis.answering import gap_principal_digest
-from fyralis.answering import GapAssessment
+from fyralis.answering import GapAssessment, QuestionInputsChanged, gap_principal_digest
 from fyralis.app.goal_work_proof import (
     is_work_verification,
     verified_native_results,
@@ -26,6 +24,7 @@ from fyralis.execution import WorkConflict
 from fyralis.foundation import EvidenceId, RunId
 from fyralis.semantic_loop import (
     GoalDisposition,
+    GoalMeasurementBound,
     GoalOperation,
     GoalVersion,
     RunCapability,
@@ -35,7 +34,6 @@ from fyralis.semantic_loop import (
     SemanticRunOutcome,
     SemanticRunRequest,
 )
-from fyralis.semantic_loop import GoalMeasurementBound
 
 
 class GoalAchievementEvidenceMissing(QuestionInputsChanged):
@@ -85,7 +83,9 @@ def _require_no_measured_contradiction(
     if metric in {"failure", "failures"}:
         keys.add("failure_rate")
     comparison = GoalMeasurementBound(
-        path="/measurement", relation=relation, value=Decimal(bound["target"])
+        path="/measurement",
+        relation=cast(Literal["at_least", "at_most", "above", "below"], relation),
+        value=Decimal(bound["target"]),
     )
     for original in observations:
         for value in _MEASURED_PERCENT.finditer(original.candidate.content):
@@ -166,7 +166,8 @@ def review_criteria(
         and (not is_work_verification(item) or item.evidence_id in verified)
     }
     admitted_observations = tuple(observations[e] for e in admitted if e in observations)
-    statuses, witnesses = {}, {}
+    statuses: dict[str, str] = {}
+    witnesses: dict[str, Evidence] = {}
     for criterion in goal.success_criteria:
         condition = conditions.get(criterion.key)
         if condition is None or condition.completion_statement != criterion.statement:

@@ -13,8 +13,8 @@ from typing import Any
 
 from .mapping import (
     COLLECTIONS_PROFILE_V1,
-    WORKFLOWS_PROFILE_V1,
     REAL_PROFILE_V2,
+    WORKFLOWS_PROFILE_V1,
     fixed_query_v2,
     resource_manifest_v2,
 )

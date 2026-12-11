@@ -4,10 +4,13 @@ import json
 from typing import TYPE_CHECKING
 
 from fyralis.evidence import Evidence
-from fyralis.execution import WorkFrame, WorkNotFound
-from fyralis.execution import GoalPursuit
-from fyralis.execution import json_pointer
-from fyralis.execution import verified_write_for_check
+from fyralis.execution import (
+    GoalPursuit,
+    WorkFrame,
+    WorkNotFound,
+    json_pointer,
+    verified_write_for_check,
+)
 from fyralis.foundation import EvidenceId, PrincipalContext
 from fyralis.semantic_loop import GoalSuccessCriterion, GoalWorkProof, GoalWorkReadProof
 from fyralis.tools import ToolInvocation, ToolRejected, ToolResult, canonical_json

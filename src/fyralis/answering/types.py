@@ -15,6 +15,7 @@ from fyralis.retrieval import BootstrapRequest, ReconciliationCoverageInput, Ret
 from fyralis.semantic_loop import (
     AssignmentQuestionContext,
     CapabilityView,
+    GoalAssessmentContext,
     GoalFeedbackContext,
     GoalGapAnswerDetails,
     GoalGapRejection,
@@ -31,7 +32,6 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     WorkflowControlBinding,
 )
-from fyralis.semantic_loop import GoalAssessmentContext
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 

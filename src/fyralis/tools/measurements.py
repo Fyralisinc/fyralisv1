@@ -3,11 +3,11 @@
 from datetime import date
 from decimal import Decimal, localcontext
 from fractions import Fraction
-from typing import Annotated, Literal
+from typing import Annotated, Literal, cast
 
 from pydantic import Field, model_validator
-from fyralis.foundation import Contract
 
+from fyralis.foundation import Contract
 
 Decision = Literal["open", "hold", "recover", "unknown"]
 
@@ -120,10 +120,13 @@ class Measurement(Contract):
     def values(self) -> tuple[str, str]:
         with localcontext() as arithmetic:
             arithmetic.prec = 128
-            return tuple(
-                f"{amount:f}" if divisor == 1 else f"{amount / divisor:.2f}"
-                for amount, divisor in (
-                    (self.observed, self.observed_divisor),
-                    (self.baseline, self.baseline_divisor),
-                )
+            return cast(
+                tuple[str, str],
+                tuple(
+                    f"{amount:f}" if divisor == 1 else f"{amount / divisor:.2f}"
+                    for amount, divisor in (
+                        (self.observed, self.observed_divisor),
+                        (self.baseline, self.baseline_divisor),
+                    )
+                ),
             )

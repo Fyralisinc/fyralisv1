@@ -330,7 +330,6 @@ def test_qualified_learning_closes_at_native_checkpoint_and_resumes_without_mode
 ):
     import asyncio
     import http.client
-    import json
     from datetime import UTC, datetime, timedelta
     from types import SimpleNamespace
     from urllib.parse import urlsplit

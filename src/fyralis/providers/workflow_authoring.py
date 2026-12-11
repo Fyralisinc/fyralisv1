@@ -9,40 +9,35 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import Field, JsonValue, TypeAdapter, ValidationError, model_validator
 
 from fyralis.execution import (
-    InvoiceConversationIntent as InvoiceConversationIntent,
-    PromiseReading,
-)
-from fyralis.execution import (
     BindingProposal,
     BindingRequest,
     CapabilityBindingRef,
-    WorkflowComponent,
-    WorkflowDraft,
-    WorkflowSelection,
-    validate_workflow_selection,
-)
-from fyralis.execution import CompletionCheckTemplate, ResourceSelector
-from fyralis.execution import (
+    CompletionCheckTemplate,
+    PromiseReading,
+    ResourceSelector,
     TrustedVerificationProfile,
     WorkflowCheckCoverage,
     WorkflowChecks,
+    WorkflowComponent,
+    WorkflowDraft,
     WorkflowMethod,
+    WorkflowSelection,
+    validate_workflow_selection,
 )
-from fyralis.foundation import Contract
-from fyralis.foundation import GOAL_STEP_ORIGINALS
-from fyralis.foundation import PursuitAllowanceView
+from fyralis.execution import (
+    InvoiceConversationIntent as InvoiceConversationIntent,
+)
+from fyralis.foundation import GOAL_STEP_ORIGINALS, Contract, PursuitAllowanceView
 from fyralis.providers.codex_cli import CodexCliProvider
 from fyralis.providers.codex_transport import CodexCliConfig, ProcessRunner
 from fyralis.providers.workflow_composition import GUIDANCE as COMPOSITION_GUIDANCE
-from fyralis.semantic_loop import GoalNextRecommendation
-from fyralis.semantic_loop import GoalVersion
+from fyralis.semantic_loop import GoalNextRecommendation, GoalVersion
 from fyralis.tools import ArtifactRef, ToolDescription, canonical_json
-
 
 Key = Annotated[str, Field(min_length=1, max_length=200)]
 Text = Annotated[str, Field(min_length=1, max_length=16000)]
@@ -261,7 +256,7 @@ class _BindingWire(Contract):
     question: Text | None
 
 
-def _strict_schema(contract: type[Contract]) -> dict[str, object]:
+def _strict_schema(contract: type[Contract]) -> dict[str, Any]:
     """Close only this lane's fixed wire; native drafts retain arbitrary typed literal values."""
     schema = contract.model_json_schema()
 
@@ -486,13 +481,13 @@ class _VerificationSelection(Contract):
     rule_keys: tuple[Key, ...] = Field(default=(), max_length=64)
 
 
-_VERIFICATION_SELECTIONS = TypeAdapter(
+_VERIFICATION_SELECTIONS: TypeAdapter[tuple[_VerificationSelection, ...]] = TypeAdapter(
     Annotated[tuple[_VerificationSelection, ...], Field(min_length=1, max_length=24)]
 )
 _VERIFICATION_PROFILES = TypeAdapter(tuple[TrustedVerificationProfile, ...])
 
 
-def _authoring_draft_schema() -> dict:
+def _authoring_draft_schema() -> dict[str, Any]:
     """Reuse the saved draft shape, replacing only its host-built verification fields."""
     schema = WorkflowDraft.model_json_schema()
     selections = _VERIFICATION_SELECTIONS.json_schema()
@@ -512,7 +507,9 @@ def _authoring_draft_schema() -> dict:
     return schema
 
 
-def _build_verification(proposed: dict, profiles: tuple[TrustedVerificationProfile, ...]) -> None:
+def _build_verification(
+    proposed: dict[str, Any], profiles: tuple[TrustedVerificationProfile, ...]
+) -> None:
     """Build the canonical check and coverage from installed meaning and selected scope."""
     preparation = proposed.get("preparation")
     if "checks" in proposed or not isinstance(preparation, dict):
@@ -552,7 +549,8 @@ def _build_verification(proposed: dict, profiles: tuple[TrustedVerificationProfi
             )
         )
 
-    coverage = []
+    coverage: list[WorkflowCheckCoverage] = []
+    choices: tuple[_VerificationSelection, ...]
     for rule in method.rules:
         if rule.enforcement == "check":
             if rule.target not in selected:
@@ -631,7 +629,7 @@ class CodexWorkflowAuthoringModel:
         self,
         *,
         message: str,
-        context: dict,
+        context: dict[str, Any],
     ) -> InvoiceConversationIntent:
         raw = self.provider._run_structured_stage(
             prompt=(

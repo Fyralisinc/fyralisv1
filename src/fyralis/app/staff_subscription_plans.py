@@ -6,7 +6,7 @@ import csv
 import io
 from collections.abc import Callable, Sequence
 from datetime import timedelta
-from typing import TYPE_CHECKING, get_args
+from typing import TYPE_CHECKING, Any, get_args
 
 from pydantic import Field, JsonValue
 
@@ -90,7 +90,7 @@ def bind_check(check: ProposedCheck, tables: Sequence[IssuedTable]) -> RecordChe
 
 
 def _tables(ref: ArtifactRef, raw: bytes) -> list[IssuedTable]:
-    def table(sheet, fields):
+    def table(sheet: str | None, fields: Sequence[Any]) -> IssuedTable:
         if not fields or any(not isinstance(name, str) or not name for name in fields):
             raise ValueError("The selected source needs text column headings")
         if len(fields) != len(set(fields)):
@@ -105,7 +105,7 @@ def _tables(ref: ArtifactRef, raw: bytes) -> list[IssuedTable]:
     checked_zip(raw)
     book = load_workbook(io.BytesIO(raw), read_only=True, data_only=False, keep_links=False)
     try:
-        tables = []
+        tables: list[IssuedTable] = []
         for sheet in book.worksheets:
             if sheet.max_column is None or sheet.max_column > 128 or len(tables) >= 64:
                 raise ValueError("Use bounded worksheets when planning a workflow")

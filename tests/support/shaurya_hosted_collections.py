@@ -56,6 +56,7 @@ from tests.support.shaurya_tamarind_blind_learning import (
     configure_roster,
     publish_original,
 )
+from tests.support.shaurya_tamarind_learning_live import _source_identity
 from tests.support.shaurya_tamarind_qualification import (
     BANK,
     BANK_SOURCE,
@@ -80,7 +81,6 @@ from tests.support.shaurya_tamarind_qualification import (
     upload,
 )
 from tests.support.staff_workflow_host import PREVIEW, TENANT
-from tests.support.shaurya_tamarind_learning_live import _source_identity
 
 ROOT = Path(__file__).resolve().parents[2]
 HUMAN = "/api/human-questions"

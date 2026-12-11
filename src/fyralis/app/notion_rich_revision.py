@@ -19,26 +19,25 @@ from fyralis.app.notion_single_operator_authorization import (
 )
 from fyralis.app.notion_visibility_observation import load_notion_delivery_custody_v1
 from fyralis.connectors import (
+    NOTION_DOCUMENT_POLICY_V1 as _NOTION_DOCUMENT_POLICY_V1,
+)
+from fyralis.connectors import (
     AcquisitionInstallationV1,
+    ManagedNotionAuthorityV2,
+    ManagedNotionDocumentAdaptationV2,
+    ManagedNotionDocumentAdaptationV3,
+    NotionCaptureWindowChanged,
     RawCaptureMessageV3,
     RawCustodyReceiptV3,
     RawDeliveryV1,
     deserialize_raw_capture_message,
+    normalize_notion_document_v1,
     raw_broker_message_bytes_v3,
 )
-from fyralis.connectors import NotionCaptureWindowChanged
 from fyralis.connectors import (
-    ManagedNotionDocumentAdaptationV2,
-    ManagedNotionDocumentAdaptationV3,
-)
-from fyralis.connectors import ManagedNotionAuthorityV2
-from fyralis.connectors import (
-    NOTION_DOCUMENT_POLICY_V1 as _NOTION_DOCUMENT_POLICY_V1,
     notion_revision_microseconds as _microseconds,
-    normalize_notion_document_v1,
 )
-from fyralis.evidence import DocumentOccurrence
-from fyralis.evidence import DocumentRevisionConflict
+from fyralis.evidence import DocumentOccurrence, DocumentRevisionConflict
 from fyralis.ingestion import AuthorityAssertionV1
 
 _PREFIX = "notion_rich_"

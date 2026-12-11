@@ -1,14 +1,12 @@
 """Management briefings over authorized Analytics findings and their native follow-ups."""
 
 from collections.abc import Callable, Iterable, Mapping
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field
 
-from fyralis.execution import (
-    ManagementBriefPolicy as ManagementBriefPolicy,
-)
 from fyralis.app.analytics_preferences import (
     AnalyticsPreferences,
     AnalyticsPreferenceView,
@@ -19,6 +17,9 @@ from fyralis.app.jagadamba_analytics import (
     AnalyticsDomain,
     AnalyticsNotFound,
     AnalyticsService,
+)
+from fyralis.execution import (
+    ManagementBriefPolicy as ManagementBriefPolicy,
 )
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ArtifactRef
@@ -84,11 +85,14 @@ def _magnitude(amount: str | None) -> Decimal:
     return value.copy_abs() if value.is_finite() else Decimal(0)
 
 
-def _priority(entry: ManagementFinding, priority: str) -> tuple:
+def _priority(
+    entry: ManagementFinding, priority: str
+) -> tuple[str | int | float | bool | Decimal, ...]:
     recency = -entry.changed_at.timestamp()
     severity = _RANK.get(entry.severity.casefold(), 3)
     # Group by unit before comparing size. Exposure is ranked within each unit.
     size = (entry.unit is None, entry.unit or "", _magnitude(entry.amount).copy_negate())
+    order: tuple[str | int | float | bool | Decimal, ...]
     if priority == "exposure":
         order = (*size, severity, recency)
     elif priority == "severity":
@@ -167,20 +171,20 @@ class ManagementBriefing:
         }
 
         def project(
-            finding_id,
-            category,
-            severity,
-            description,
-            amount,
-            unit,
-            finding_source,
-            rows,
-            changed_at,
+            finding_id: str,
+            category: str,
+            severity: str,
+            description: str,
+            amount: str | None,
+            unit: str | None,
+            finding_source: ArtifactRef,
+            rows: tuple[int, ...],
+            changed_at: datetime,
             *,
-            checking=False,
-        ):
+            checking: bool = False,
+        ) -> ManagementFinding:
             known = visible.get(finding_id)
-            state = (
+            state: Literal["current", "stale", "checking"] = (
                 "stale"
                 if current.stale
                 else "checking"
@@ -260,7 +264,7 @@ class ManagementBriefing:
     def show(self, principal: PrincipalContext, policy: ManagementBriefPolicy) -> ManagementBrief:
         self.validate_policy(principal, policy)
         sources = []
-        findings = []
+        findings: list[ManagementFinding] = []
         for domain in policy.domains:
             source, scoped = self._workspace(principal, domain)
             sources.append(source)

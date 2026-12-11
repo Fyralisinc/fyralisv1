@@ -1,30 +1,39 @@
 """Ask drafts approved follow-ups. Explicit confirmation issues the native command."""
 
 from hashlib import sha256
-from typing import Literal
+from typing import Literal, TypedDict, cast
 
 from pydantic import Field
 
 from fyralis.app import (
-    AnalyticsPreferenceConflict,
     AnalyticsDomain as AnalyticsPreferenceDomain,
+)
+from fyralis.app import (
+    AnalyticsPreferenceConflict,
     AnalyticsPreferences,
     LogTaughtFollowUp,
     PublishFollowUp,
     StartTaughtFollowUp,
 )
-from fyralis.execution import RuleValidation, validation_examples, verify_examples
 from fyralis.execution import (
     FollowUpDefinition,
     FollowUpIntent,
     LogFollowUp,
     Note,
     ReadFollowUps,
+    RuleValidation,
     StartFollowUp,
     TeachFollowUp,
+    validation_examples,
+    verify_examples,
 )
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ArtifactRef
+
+
+class _CommandBasis(TypedDict):
+    expected_revision: int
+    command_id: str
 
 
 class FollowUpPreview(Contract):
@@ -125,6 +134,7 @@ class FollowUpAsk:
         if isinstance(intent, ReadFollowUps):
             return self.status(principal, domain)
         view, visible = self.preferences.follow_up_context(principal, domain)
+        definition: FollowUpDefinition | None
         if isinstance(intent, TeachFollowUp):
             definition = FollowUpDefinition.model_validate(intent.model_dump(exclude={"operation"}))
             self.preferences.check_follow_up_method(domain, definition)
@@ -228,7 +238,9 @@ class FollowUpAsk:
             ),
         )
 
-    def validate(self, principal, prior: FollowUpReply, expected: tuple[str, ...]) -> FollowUpReply:
+    def validate(
+        self, principal: PrincipalContext, prior: FollowUpReply, expected: tuple[str, ...]
+    ) -> FollowUpReply:
         preview = prior.preview
         if (
             preview is None
@@ -246,7 +258,7 @@ class FollowUpAsk:
             validation = RuleValidation(
                 snapshot=preview.validation_source,
                 rule=preview.intent.comparison_rule,
-                expected=expected,
+                expected=cast(tuple[Literal["open", "hold", "recover"], ...], expected),
             )
             verify_examples(validation, source)
         except ValueError as error:
@@ -259,15 +271,19 @@ class FollowUpAsk:
             }
         )
 
-    def confirm(self, principal, prior: FollowUpReply, request_id: str) -> FollowUpReply:
+    def confirm(
+        self, principal: PrincipalContext, prior: FollowUpReply, request_id: str
+    ) -> FollowUpReply:
         pending = prior.preview
         if pending is None:
             raise ValueError("Open a current preview before confirming.")
         intent = pending.intent
-        common = {
+        common: _CommandBasis = {
             "expected_revision": pending.expected_revision,
             "command_id": "ask-followup:" + sha256(request_id.encode()).hexdigest(),
         }
+        command: PublishFollowUp | StartTaughtFollowUp | LogTaughtFollowUp
+        phase: Literal["published", "saved"]
         if isinstance(intent, TeachFollowUp):
             if intent.comparison_rule is not None and pending.validation is None:
                 return prior.model_copy(

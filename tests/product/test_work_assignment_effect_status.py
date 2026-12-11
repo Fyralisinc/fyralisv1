@@ -10,6 +10,8 @@ from tests.product.test_goal_work_recovery_journey import (
     COMMENT,
     POST,
     BrowserRoutes,
+)
+from tests.product.test_goal_work_recovery_journey import (
     test_goal_ask_recovers_and_verifies_on_original_assignment as run_journey,
 )
 

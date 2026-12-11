@@ -7,18 +7,15 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from fyralis.connectors import (
+    GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE,
+    GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2,
     DocumentNormalizationPolicy,
     GoogleCalendarActorReferenceV1,
     GoogleCalendarAttachmentReferenceAssertionV1,
     GoogleCalendarEventDocumentV1,
     normalize_document,
 )
-from fyralis.connectors import (
-    GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE,
-    GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2,
-)
-from fyralis.evidence import DocumentIngestReceipt, EvidenceLedger
-from fyralis.evidence import DocumentHeadConflict
+from fyralis.evidence import DocumentHeadConflict, DocumentIngestReceipt, EvidenceLedger
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext
 from fyralis.objects import (
     BindEvidenceRequest,

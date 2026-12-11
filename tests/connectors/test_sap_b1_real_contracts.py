@@ -23,7 +23,6 @@ from fyralis.connectors.sap_b1.real_types import (
     SapB1DiApiConfigV2,
     sap_b1_real_authority_digest,
 )
-
 from fyralis.connectors.sap_b1.service_layer import decode_page
 from fyralis.connectors.sap_b1.types import FINAL_CURSOR, SapB1ConfigV1, SapB1Failure
 

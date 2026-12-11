@@ -17,7 +17,8 @@ from fyralis.providers import CodexCliConfig
 from fyralis.providers.product_ask_cli import ProductAskCliProvider
 from scripts.serve_company_preview import AskCalls
 from tests.product.test_management_commitment_probe import INPUT_DIR
-from tests.product.test_public_commitment_trial import INPUT as PUBLIC_INPUT, PDFS, RECEIVED
+from tests.product.test_public_commitment_trial import INPUT as PUBLIC_INPUT
+from tests.product.test_public_commitment_trial import PDFS, RECEIVED
 from tests.support.jagadamba_photo_rehearsal import _deny_remote, _one_pass, _save, _sha
 from tests.support.management_commitment_rehearsal import MODEL, REASONING_EFFORT, ROOT, scope
 

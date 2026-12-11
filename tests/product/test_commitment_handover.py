@@ -309,7 +309,7 @@ def run_browser(browser, host, source, out, now, maya_id, service, issuer):
                 "do": "type",
                 "within": panel,
                 "role": "textbox",
-                "name": "What proves it’s done?",
+                "name": "What proves it\u2019s done?",
                 "value": PROOF,
             }
         )

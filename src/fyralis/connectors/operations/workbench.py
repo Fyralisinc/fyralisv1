@@ -6,7 +6,7 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 from pydantic import Field
 
@@ -22,12 +22,12 @@ from fyralis.tools import (
     ToolRef,
     ToolRejected,
     ToolResource,
+    confirmed_readback,
 )
-from fyralis.tools import confirmed_readback
 
 MAX_BYTES = 16 * 1024 * 1024
 PROTECTED = {".git", ".fyralis-managed", ".fyralis-artifacts.lock"}
-FILE_REVISION_SCHEMA = {HANDOFF_ROLE: "workspace-file-revision"}
+FILE_REVISION_SCHEMA: dict[str, Any] = {HANDOFF_ROLE: "workspace-file-revision"}
 
 
 class ArtifactList(Contract):

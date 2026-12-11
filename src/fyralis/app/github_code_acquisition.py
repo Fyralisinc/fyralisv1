@@ -24,20 +24,37 @@ from psycopg.types.json import Jsonb
 
 from fyralis.app.github_code_custody import github_workspace_tree_digest_v1
 from fyralis.connectors import (
-    GitHubRuntimeCredentialV1,
-    assert_current_github_authority as _assert_current_authority,
-    parse_closed_github_json as _closed_json,
     GitHubAcquisitionConfigurationV1 as _GitHubAcquisitionConfigurationV1,
+)
+from fyralis.connectors import (
+    GitHubAcquisitionConflict,
+    GitHubAcquisitionError,
+    GitHubCapabilityV1,
+    GitHubInstallationAuthorityV1,
+    GitHubNativeCodeSnapshotV1,
+    GitHubRuntimeCredentialV1,
+    RawCaptureCommandV3,
+    RawObjectStore,
+    raw_object_key_v3,
+)
+from fyralis.connectors import (
     GitHubReadOnlyClientV1 as _GitHubReadOnlyClientV1,
+)
+from fyralis.connectors import (
+    assert_current_github_authority as _assert_current_authority,
+)
+from fyralis.connectors import (
     github_acquisition_object as _object,
+)
+from fyralis.connectors import (
     github_acquisition_positive_integer as _positive_integer,
+)
+from fyralis.connectors import (
     github_acquisition_text as _text,
 )
-from fyralis.connectors import GitHubNativeCodeSnapshotV1
-from fyralis.connectors import GitHubAcquisitionConflict, GitHubAcquisitionError
-from fyralis.connectors import GitHubCapabilityV1, GitHubInstallationAuthorityV1
-from fyralis.connectors import RawObjectStore
-from fyralis.connectors import RawCaptureCommandV3, raw_object_key_v3
+from fyralis.connectors import (
+    parse_closed_github_json as _closed_json,
+)
 from fyralis.foundation import Clock
 
 COVERAGE_POLICY = "github-code-coverage-v1:regular-file-metadata;content-at-most-1000000-bytes"

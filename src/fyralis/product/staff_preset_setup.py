@@ -1,7 +1,9 @@
 """Guide staff through the exact accepted originals of an installed routine."""
 
+from __future__ import annotations
+
 from collections.abc import Mapping
-from typing import Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 from pydantic import Field
 
@@ -17,9 +19,19 @@ from fyralis.app import (
     inspect_staff_export,
 )
 from fyralis.execution import CapabilityBindingRef
-from fyralis.foundation import Contract
-from fyralis.product.staff_cases import Key, _issue_preview
+from fyralis.foundation import Contract, PrincipalContext
+from fyralis.product.staff_cases import Key, StaffCasePreview, _issue_preview
 from fyralis.tools import ArtifactRef, ToolInvocation, ToolRef, canonical_json
+
+if TYPE_CHECKING:
+    from fyralis.app import (
+        ActivationReviews,
+        CompanyWorkInstallation,
+        StaffCaseService,
+        StaffPresetRuntime,
+        StaffQuestions,
+        StaffWorkflowPreset,
+    )
 
 _UPLOAD = ToolRef(tool_id="artifact.upload", version=1)
 _EFFECTS = {
@@ -97,7 +109,9 @@ class PresetSetupReviewRequest(Contract):
     sources: dict[Key, ArtifactRef] = Field(min_length=1, max_length=8)
 
 
-def authorize_preset_setup(cases, principal, preset: str) -> None:
+def authorize_preset_setup(
+    cases: StaffCaseService, principal: PrincipalContext, preset: str
+) -> None:
     if cases.presets is None or cases.host.saved_reads_only:
         raise PermissionError("This installation does not allow routine setup.")
     cases.authoring.operator(principal, "author")
@@ -113,7 +127,7 @@ def authorize_preset_setup(cases, principal, preset: str) -> None:
         raise PermissionError("Routine setup requires read access to the exact configured exports.")
 
 
-def _upload_resources(host, principal) -> frozenset[str]:
+def _upload_resources(host: CompanyWorkInstallation, principal: PrincipalContext) -> frozenset[str]:
     if host.saved_reads_only:
         return frozenset()
     return frozenset(
@@ -123,7 +137,9 @@ def _upload_resources(host, principal) -> frozenset[str]:
     )
 
 
-def _mapped_columns(preset, sources: Mapping[str, PresetSource]) -> dict[str, tuple[str, ...]]:
+def _mapped_columns(
+    preset: StaffWorkflowPreset, sources: Mapping[str, PresetSource]
+) -> dict[str, tuple[str, ...]]:
     # The installed checks declare the mapping even before any original is present.
     # These placeholders are used only to read those declarations.
     refs = {
@@ -153,7 +169,13 @@ def _mapped_columns(preset, sources: Mapping[str, PresetSource]) -> dict[str, tu
     return {key: tuple(columns[ref]) for key, ref in refs.items()}
 
 
-def _can_import(host, principal, resource_id: str, artifact_id: str, revision: int | None) -> bool:
+def _can_import(
+    host: CompanyWorkInstallation,
+    principal: PrincipalContext,
+    resource_id: str,
+    artifact_id: str,
+    revision: int | None,
+) -> bool:
     intent = UploadIntent(
         resource_id=resource_id,
         artifact_id=artifact_id,
@@ -176,7 +198,14 @@ def _can_import(host, principal, resource_id: str, artifact_id: str, revision: i
     return True
 
 
-def _export_view(host, principal, key, source, columns, may_upload):
+def _export_view(
+    host: CompanyWorkInstallation,
+    principal: PrincipalContext,
+    key: str,
+    source: PresetSource,
+    columns: tuple[str, ...],
+    may_upload: bool,
+) -> SetupExport:
     store = host.artifacts
     details = {
         **source.model_dump(),
@@ -211,7 +240,9 @@ def _export_view(host, principal, key, source, columns, may_upload):
     )
 
 
-def read_preset_setup(cases, principal, preset: str) -> StaffPresetSetup:
+def read_preset_setup(
+    cases: StaffCaseService, principal: PrincipalContext, preset: str
+) -> StaffPresetSetup:
     if cases.presets is None or cases.host.saved_reads_only:
         raise PermissionError("This installation does not allow routine setup.")
     runtime = cases.presets
@@ -273,7 +304,7 @@ def read_preset_setup(cases, principal, preset: str) -> StaffPresetSetup:
             SetupRecipient(
                 role=role,
                 principal_id=config.staff[role],
-                name=names.get(mailbox.resource_id(config.staff[role])),
+                name=names.get(cast("StaffQuestions", mailbox).resource_id(config.staff[role])),
                 question=question,
             )
             for role, question in questions
@@ -286,7 +317,10 @@ def read_preset_setup(cases, principal, preset: str) -> StaffPresetSetup:
 
 
 def authorize_importer_setup(
-    installation, principal, preset: str, configured_sources: Mapping[str, PresetSource]
+    installation: CompanyWorkInstallation,
+    principal: PrincipalContext,
+    preset: str,
+    configured_sources: Mapping[str, PresetSource],
 ) -> dict[str, PresetSource]:
     definition = STAFF_WORKFLOW_PRESETS.get(preset)
     if definition is None or set(configured_sources) != set(definition.sources):
@@ -306,7 +340,10 @@ def authorize_importer_setup(
 
 
 def read_importer_setup(
-    installation, principal, preset: str, configured_sources: Mapping[str, PresetSource]
+    installation: CompanyWorkInstallation,
+    principal: PrincipalContext,
+    preset: str,
+    configured_sources: Mapping[str, PresetSource],
 ) -> StaffPresetSetup:
     authorized = authorize_importer_setup(installation, principal, preset, configured_sources)
     definition = STAFF_WORKFLOW_PRESETS[preset]
@@ -332,7 +369,13 @@ def read_importer_setup(
     )
 
 
-def review_preset_setup(cases, reviews, principal, preset: str, body: bytes):
+def review_preset_setup(
+    cases: StaffCaseService,
+    reviews: ActivationReviews,
+    principal: PrincipalContext,
+    preset: str,
+    body: bytes,
+) -> StaffCasePreview:
     authorize_preset_setup(cases, principal, preset)
     request = PresetSetupReviewRequest.model_validate_json(body)
     setup = read_preset_setup(cases, principal, preset)
@@ -353,5 +396,7 @@ def review_preset_setup(cases, reviews, principal, preset: str, body: bytes):
         "guided:" + request.request_id,
         setup.method.capability_id,
         canonical_json(request.model_dump(mode="json", exclude={"request_id"})),
-        lambda: cases.presets._plan(setup.method.capability_id, request.sources),
+        lambda: cast("StaffPresetRuntime", cases.presets)._plan(
+            setup.method.capability_id, request.sources
+        ),
     )

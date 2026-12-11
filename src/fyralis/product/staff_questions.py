@@ -1,13 +1,28 @@
 """Signed staff inbox and simulator. Work issues the questions."""
 
+from __future__ import annotations
+
 import asyncio
 import re
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
 
 from fyralis.app import ReplyCommand, StaffQuestionClosed
+from fyralis.foundation import PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 
+if TYPE_CHECKING:
+    from fyralis.app import StaffQuestions
+    from fyralis.product.gateway_application import ASGIReceive, ASGISend
 
-async def staff_question_response(service, principal, scope, receive, send):
+
+async def staff_question_response(
+    service: StaffQuestions | None,
+    principal: PrincipalContext | None,
+    scope: Mapping[str, Any],
+    receive: ASGIReceive,
+    send: ASGISend,
+) -> None:
     respond = ProductAskHttpApp._send
     if principal is None:
         await respond(send, 401, {"error": "authentication_required"})
@@ -24,6 +39,7 @@ async def staff_question_response(service, principal, scope, receive, send):
     if path[:2] != ["work", route]:
         await respond(send, 404, {"error": "unknown_staff_question_route"})
         return
+    payload: dict[str, Any]
     try:
         if len(path) == 2 and method == "GET":
             items = await asyncio.to_thread(service.inbox, principal)

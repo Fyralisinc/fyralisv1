@@ -46,6 +46,7 @@ from fyralis.execution import (
     PreparationCommand,
     PreparationRecipe,
     WorkConflict,
+    WorkDecision,
     WorkFrame,
     WorkModel,
     WorkRunner,
@@ -70,8 +71,10 @@ from fyralis.tools import (
     ArtifactOutput,
     ArtifactQualificationService,
     ArtifactRef,
+    ConfirmedReadback,
     PostgresActionExecutor,
     PostgresToolAuthority,
+    Reconciliation,
     TabularFixture,
     ToolBinding,
     ToolConnection,
@@ -84,14 +87,16 @@ from fyralis.tools import (
     ToolRejected,
     ToolResource,
     ToolResult,
+    UnknownReadback,
     canonical_json,
+    confirmed_readback,
     qualification_bindings,
 )
-from fyralis.tools import ConfirmedReadback, Reconciliation, UnknownReadback, confirmed_readback
 
 if TYPE_CHECKING:
     from fyralis.app.compose import RuntimeApplication
     from fyralis.app.goal_work import GoalWorkService
+    from fyralis.app.staff_cases import StaffCaseService
     from fyralis.app.staff_preset_runtime import StaffPresetInputs, StaffPresetRuntime
     from fyralis.app.staff_question_work import StaffQuestionIntake
     from fyralis.app.staff_questions import StaffQuestions
@@ -149,7 +154,7 @@ class CompanyWorkInstallation:
         workflow_workspace_readers: frozenset[str] = frozenset(),
         workflow_workspace_owner: PrincipalContext | None = None,
         import_targets: frozenset[tuple[str, str]] | None = None,
-        deferred_jobs: tuple["DeferredJobRoute", ...] = (),
+        deferred_jobs: tuple[DeferredJobRoute, ...] = (),
         goal_completion_scope: str | None = None,
         goal_completion_approvals: Mapping[str, str] | None = None,
         pursuit_gate: Callable[[], None] | None = None,
@@ -174,7 +179,7 @@ class CompanyWorkInstallation:
         self.profiles, self.probes, self.modules = profiles or {}, probes, modules
         self.gap_recipe = gap_recipe
         self.new_work_limits: tuple[int, int] | None = None
-        self.staff_cases = None
+        self.staff_cases: StaffCaseService | None = None
         self.workflow_authoring_policy = workflow_authoring_policy
         self.workflow_authoring_model = workflow_authoring_model
         self.workflow_qualify = workflow_qualify
@@ -915,7 +920,9 @@ class CompanyWorkInstallation:
                     self.preparation.staff_case_recipe = self.staff_cases.preset_recipe
                     self.preparation.staff_case_authority = self.staff_cases.preset_authority
 
-                    def next_staff_workflow(_principal, frame):
+                    def next_staff_workflow(
+                        _principal: PrincipalContext, frame: WorkFrame
+                    ) -> WorkDecision | None:
                         request = frame.request
                         capability_id = request.capability_id
                         if capability_id is None or not capability_id.startswith(
@@ -935,9 +942,11 @@ class CompanyWorkInstallation:
                     self.work.runner.issued_decision = next_staff_workflow
                 previous_write_guard = self.work.validate_fresh_write
 
-                def check_subscribed_case(p, work, invocation):
+                def check_subscribed_case(
+                    p: PrincipalContext, work: WorkFrame, invocation: ToolInvocation
+                ) -> None:
                     previous_write_guard(p, work, invocation)
-                    self.staff_cases.validate_write(p, work, invocation)
+                    cast("StaffCaseService", self.staff_cases).validate_write(p, work, invocation)
 
                 self.work.validate_fresh_write = check_subscribed_case
         return replace(runtime, work_installation=self, workflow_authoring=workflow_authoring)

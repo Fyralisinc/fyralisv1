@@ -33,9 +33,9 @@ from fyralis.connectors import (
     RawCustodyReceiptV3,
     RawDeliveryV1,
     RawObjectReader,
+    raw_broker_message_bytes_v3,
     raw_object_key_v3,
 )
-from fyralis.connectors import raw_broker_message_bytes_v3
 from fyralis.evidence import RevisionCapability, SourceDescriptor
 from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,
@@ -667,9 +667,12 @@ def _managed_original_outputs(
     )
     from fyralis.app.discord_gateway_ingestion import DiscordGatewayControlV2
     from fyralis.app.discord_gateway_runtime import discord_gateway_selection_digest_v1
-    from fyralis.connectors import DiscordNativeControlV1, DiscordRawNormalizerV1
-    from fyralis.connectors import parse_json_object_v1
-    from fyralis.connectors import NormalizationOutputKindV1
+    from fyralis.connectors import (
+        DiscordNativeControlV1,
+        DiscordRawNormalizerV1,
+        NormalizationOutputKindV1,
+        parse_json_object_v1,
+    )
     from fyralis.ingestion import AuthorityAssertionV1, RawLineageV1
 
     lineage = value.raw_lineage

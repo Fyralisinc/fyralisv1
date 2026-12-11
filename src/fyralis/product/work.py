@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, Literal
 from urllib.parse import parse_qs, unquote
 
-from pydantic import Field, ValidationError, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from fyralis.answering import PostgresProductRequests
 from fyralis.app import DecisionService, WorkflowAuthoringService
@@ -94,6 +94,8 @@ class ProductWorkHttpApp:
         if self.service is None:
             await reply(send, 503, {"error": "work_unavailable"})
             return
+        page: BaseModel
+        result: BaseModel
         try:
             if method == "GET" and path == "/work/management-delegations":
                 assert self.management_requests is not None

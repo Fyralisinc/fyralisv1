@@ -10,8 +10,8 @@ from zoneinfo import ZoneInfo
 from pydantic import Field, field_validator, model_validator
 
 from fyralis.connectors.operations.jagadamba_sales import last_complete_month as period
-from fyralis.tools import Measurement
 from fyralis.foundation import Contract
+from fyralis.tools import Measurement
 
 _NEPAL = ZoneInfo("Asia/Kathmandu")
 _Id = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")]

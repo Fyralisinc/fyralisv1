@@ -172,7 +172,7 @@ def test_management_brief_follows_a_real_signed_off_source_through_omission_and_
 
 
 def test_management_policy_uses_explicit_scope_and_bounds(tmp_path):
-    service, management, permitted, now = _operations(tmp_path)
+    service, management, _permitted, _now = _operations(tmp_path)
     _publish(service, STALE, FIRST)
     with pytest.raises(ValueError, match="duplicate"):
         ManagementBriefPolicy(domains=("inventory", "inventory"), max_items=2, priority="severity")

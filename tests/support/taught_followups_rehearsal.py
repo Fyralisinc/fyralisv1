@@ -18,10 +18,10 @@ import fyralis
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from scripts.serve_company_preview import AskCalls
 from tests.product import test_dealer_sales_teaching as dealer_sales
+from tests.product import test_management_brief_ask as management_brief
+from tests.product import test_remaining_analytics_workflows as remaining_workflows
 from tests.product import test_taught_procurement_rules as procurement_rules
 from tests.product import test_taught_sales_rules as sales_rules
-from tests.product import test_remaining_analytics_workflows as remaining_workflows
-from tests.product import test_management_brief_ask as management_brief
 from tests.product.test_taught_followups import MODEL_MESSAGES, PLUGIN
 from tests.support.jagadamba_model import MODEL, REASONING_EFFORT
 from tests.support.jagadamba_photo_rehearsal import _deny_remote, _one_pass, _save, _sha

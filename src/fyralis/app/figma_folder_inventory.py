@@ -12,9 +12,8 @@ from fyralis.app.figma_authority import (
     CurrentApprovedFigmaAuthorityV1,
     _assert_current_figma_installation,
 )
+from fyralis.connectors import FigmaControlV1, RawCustodyReceiptV3
 from fyralis.connectors import figma_authority_digest as authority_digest
-from fyralis.connectors import FigmaControlV1
-from fyralis.connectors import RawCustodyReceiptV3
 
 ConnectionFactory = Callable[[], Connection[Any]]
 

@@ -43,20 +43,18 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.app.source_connection_postgres import SourceConnectionStaleWriterError
 from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
 from fyralis.app.source_transport_recovery import retryable_source_transport_failure
-from fyralis.connectors import DiscordOnboardingRestClientV1
-from fyralis.connectors import DISCORD_API_BASE
 from fyralis.connectors import (
-    SourceAuthenticationError,
-    SourceHttpLimitsV1,
-    SourceHttpUnavailable,
-    SourceMalformedResponse,
-)
-from fyralis.connectors import (
+    DISCORD_API_BASE,
     AcquisitionStateConflict,
+    DiscordOnboardingRestClientV1,
     PostgresAcquisitionState,
     RawBroker,
     RawObjectReader,
     RawObjectStore,
+    SourceAuthenticationError,
+    SourceHttpLimitsV1,
+    SourceHttpUnavailable,
+    SourceMalformedResponse,
 )
 
 type Selection = CurrentDiscordSelectionV1

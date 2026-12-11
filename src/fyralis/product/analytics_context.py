@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import AwareDatetime, Field
 
-from fyralis.app import AnalyticsDomain
+from fyralis.app import AnalyticsDomain as AnalyticsDomain
 from fyralis.foundation import Contract
 
 AnalyticsAccess = Literal["read", "import"]

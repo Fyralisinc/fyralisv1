@@ -21,29 +21,28 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_native_runner import durable_cycle_complete_probe_v1
-from fyralis.connectors import SourceRuntimeCredentialV1
 from fyralis.connectors import (
+    AcquisitionInstallationV1,
+    ManagedNotionAuthorityV2,
+    ManagedNotionInstallationConfigV2,
+    ManagedNotionResourceClientV2,
     NotionAcquisitionError,
     NotionGovernedAcquisitionWorker,
+    NotionGovernedResourceClient,
     NotionInstallationAuthorityV1,
     NotionProviderFreeAcquisitionConfigV1,
+    NotionRawCustody,
     NotionResourceClientV1,
     NotionRuntimeCredentialV1,
+    PostgresAcquisitionState,
+    RawBroker,
+    SourceRuntimeCredentialV1,
+    managed_notion_acquisition_installation_v2,
+    managed_notion_authority_v2,
+    managed_notion_selected_resources_v2,
     notion_acquisition_installation_v1,
     notion_selected_page_resources_v1,
 )
-from fyralis.connectors import NotionGovernedResourceClient, NotionRawCustody
-from fyralis.connectors import (
-    ManagedNotionResourceClientV2,
-    managed_notion_acquisition_installation_v2,
-    managed_notion_selected_resources_v2,
-)
-from fyralis.connectors import (
-    ManagedNotionAuthorityV2,
-    ManagedNotionInstallationConfigV2,
-    managed_notion_authority_v2,
-)
-from fyralis.connectors import AcquisitionInstallationV1, PostgresAcquisitionState, RawBroker
 
 LoadNotionConfigurationV1 = Callable[[], NotionInstallationConfiguration | None]
 LoadNotionLifecycleV1 = Callable[

@@ -18,13 +18,13 @@ from threading import Timer
 from typing import Any, NoReturn
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
-from websockets.exceptions import (  # type: ignore[import-not-found]
+from websockets.exceptions import (
     ConnectionClosed,
     InvalidHandshake,
     InvalidStatus,
     WebSocketException,
 )
-from websockets.sync.client import ClientConnection, connect  # type: ignore[import-not-found]
+from websockets.sync.client import ClientConnection, connect
 
 from fyralis.connectors import SourceHttpUnavailable
 
@@ -45,7 +45,7 @@ class DiscordGatewayTransportClosed(Exception):
         super().__init__("Discord Gateway connection closed")
 
 
-class _NoRedirectConnection(ClientConnection):  # type: ignore[misc]
+class _NoRedirectConnection(ClientConnection):
     def handshake(self, *args: Any, **kwargs: Any) -> None:
         try:
             super().handshake(*args, **kwargs)

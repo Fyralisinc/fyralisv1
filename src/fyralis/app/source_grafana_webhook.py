@@ -15,12 +15,12 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
 from fyralis.connectors import (
     GrafanaInstallationConfigV1,
+    GrafanaWebhookReplayGuard,
     RawBroker,
     RawObjectStore,
     capture_grafana_webhook_v1,
     verify_grafana_webhook_v1,
 )
-from fyralis.connectors import GrafanaWebhookReplayGuard
 
 
 class GrafanaWebhookCustodyHandlerV1:

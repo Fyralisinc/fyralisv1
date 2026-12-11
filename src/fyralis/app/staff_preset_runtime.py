@@ -313,7 +313,7 @@ class StaffPresetRuntime:
                 raise ValueError(
                     f"Import the reviewed original {name} before previewing this workflow."
                 )
-            refs[name] = self.cases._accepted(p, head)  # type: ignore[no-untyped-call]
+            refs[name] = self.cases._accepted(p, head)
         return self._plan(authoring_id, refs)
 
     def validate_plan(

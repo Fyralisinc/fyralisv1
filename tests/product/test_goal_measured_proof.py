@@ -108,6 +108,8 @@ def test_prose_goal_closure_distinguishes_a_prior_revision_from_a_current_confli
                 _require_no_measured_contradiction(target, conflicting)
 
     audit("onboarding-qa", "current-comparison", 3, 3)
-    with psycopg.connect(postgres_database_url) as connection:
-        with pytest.raises(GoalAchievementEvidenceMissing, match="cited observation changed"):
-            _current_closure_observations(connection, viewer, (earlier, latest, distinct))
+    with (
+        psycopg.connect(postgres_database_url) as connection,
+        pytest.raises(GoalAchievementEvidenceMissing, match="cited observation changed"),
+    ):
+        _current_closure_observations(connection, viewer, (earlier, latest, distinct))

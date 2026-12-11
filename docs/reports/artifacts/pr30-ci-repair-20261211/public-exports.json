@@ -1,0 +1,48 @@
+[
+  {
+    "component": "app",
+    "previous_entries_retained": 239,
+    "removed": [],
+    "added_consumed_types": [
+      "CommitmentTracking",
+      "InvoiceReconciliation",
+      "RecordResult",
+      "RecordRow",
+      "StaffPresetRuntime",
+      "StaffQuestionView",
+      "StaffQuestions",
+      "StaffWorkflowPreset",
+      "UploadRequest"
+    ]
+  },
+  {
+    "component": "connectors",
+    "previous_entries_retained": 1099,
+    "removed": [],
+    "added_consumed_types": []
+  },
+  {
+    "component": "execution",
+    "previous_entries_retained": 179,
+    "removed": [],
+    "added_consumed_types": []
+  },
+  {
+    "component": "foundation",
+    "previous_entries_retained": 52,
+    "removed": [],
+    "added_consumed_types": []
+  },
+  {
+    "component": "tools",
+    "previous_entries_retained": 101,
+    "removed": [],
+    "added_consumed_types": []
+  },
+  {
+    "component": "semantic_loop",
+    "previous_entries_retained": 439,
+    "removed": [],
+    "added_consumed_types": []
+  }
+]

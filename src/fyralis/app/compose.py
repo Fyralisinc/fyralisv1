@@ -537,7 +537,9 @@ def compose_runtime(
     unified_goals = callable(
         getattr(scientific_learning_model, "run_goal_reasoning_with_tools", None)
     )
-    paged_next_model = scientific_learning_model if unified_goals else None
+    paged_next_model: ScientificLearningModel | SemanticModel | None = (
+        scientific_learning_model if unified_goals else None
+    )
     if (
         not unified_goals
         and company_work_installation is not None

@@ -14,11 +14,12 @@ from fyralis.app.notion_installation_authority import (
     notion_authority_digest_v1,
 )
 from fyralis.connectors import (
+    ManagedNotionAuthorityV2,
     NotionDataSourceAuthorityV1,
     NotionInstallationAuthorityV1,
     canonical_notion_object_id,
+    managed_notion_scope_ids_v2,
 )
-from fyralis.connectors import ManagedNotionAuthorityV2, managed_notion_scope_ids_v2
 from fyralis.evidence import DocumentEntitlement, EntitlementCapability
 from fyralis.foundation import Contract, PrincipalContext, PrincipalId, TenantId
 

@@ -1,6 +1,18 @@
 # Implementation journey
 
-## Current position — 2026-12-11 — SAP dependency and public API repair for PR 30
+## Current position — 2026-12-11 — Repair PR 30 CI without weakening gates
+
+The owner authorizes fixing the existing CI failures and checking the backend before canonical
+merge. Repair formatting, strict lint/types and the missing backend edge prerequisites; retain
+all 111 guarantees and all 1,229 bound witness/setup bodies. The assignment status path also
+requires its missing read-only capacity check, with current authority feedback and explicit
+native resume under the existing allowance. Preserve all 1,085 prior schemas; publish the
+existing consumed staff-question view through the app facade. Candidate checks and final remote
+CI remain distinct from production qualification. No merge/deployment/readiness resumption;
+Think/route release disabled, worker 2 CPU/2 GiB, existing data and receipts preserved.
+[Requirement/path/proof/lifecycle report](../reports/pr30-ci-repair-20261211.md).
+
+## 2026-12-11 — SAP dependency and public API repair for PR 30
 
 Remove the 78 unbaselined architecture findings from the integrated foundation/canonical candidate.
 Keep normalized contracts below connector decoding; inject the existing SAP adapter at app

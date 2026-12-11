@@ -2,11 +2,11 @@
 
 import asyncio
 import json
+from itertools import pairwise
 
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.semantic_loop.goal_next import GoalNextOperations, GoalNextTool
-
 from tests.providers.test_goal_context_pagination import SavedPort, connection
 from tests.providers.test_goal_next_answer import request
 from tests.support.native_mcp import client
@@ -191,7 +191,7 @@ def test_execution_next_fits_compacts_hydrates_and_corrects_at_native_submit():
         schema = json.loads(schema_raw)
         assert len(prompt) + len(schema_raw) <= turn.max_input_characters
         for feature in ("code_mode", "code_mode_only"):
-            assert ("--disable", feature) in tuple(zip(command, command[1:]))
+            assert ("--disable", feature) in tuple(pairwise(command))
         packet = json.JSONDecoder().raw_decode(prompt.split("CURRENT EXECUTION NEXT\n", 1)[1])[0]
         packets.append(packet)
         current, past = packet["originals"]

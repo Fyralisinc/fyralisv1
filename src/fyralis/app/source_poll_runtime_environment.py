@@ -142,29 +142,32 @@ from fyralis.app.trial_onboarding_oauth import (
 )
 from fyralis.app.worker import RoleProcess, compose_ingestion_role_process
 from fyralis.connectors import (
+    AshbyAuthorityV1,
+    AwsBootstrapCredentialsV1,
+    AwsInstallationV1,
     Boto3AwsSdkV1,
+    DiscordOnboardingRestClientV1,
+    FigmaAuthorityV1,
+    FirefliesInstallationConfigV1,
+    FirefliesTranscriptCustodyStoreV1,
+    GitHubInstallationAuthorityV1,
+    GoogleDrivePermissionPolicyV1,
+    GoogleDriveProviderFreeConfigV1,
+    GoogleWorkspaceDwdTokenIssuerV1,
+    GrafanaInstallationConfigV1,
+    HiBobInstallationV1,
+    JiraCloudTrialInstallationConfigV1,
+    JiraSecretReferenceV1,
     KafkaConfirmedPublisher,
     KafkaRuntimeConfig,
+    MiroInstallationV1,
     PostgresAcquisitionState,
     S3RawObjectStore,
     S3RawObjectStoreConfig,
+    SlackInstallationConfigV1,
+    SourceAuthenticationError,
     SourceRuntimeCredentialV1,
 )
-from fyralis.connectors import AshbyAuthorityV1
-from fyralis.connectors import AwsBootstrapCredentialsV1, AwsInstallationV1
-from fyralis.connectors import DiscordOnboardingRestClientV1
-from fyralis.connectors import FigmaAuthorityV1
-from fyralis.connectors import FirefliesInstallationConfigV1
-from fyralis.connectors import FirefliesTranscriptCustodyStoreV1
-from fyralis.connectors import GitHubInstallationAuthorityV1
-from fyralis.connectors import GoogleDrivePermissionPolicyV1, GoogleDriveProviderFreeConfigV1
-from fyralis.connectors import GoogleWorkspaceDwdTokenIssuerV1
-from fyralis.connectors import GrafanaInstallationConfigV1
-from fyralis.connectors import HiBobInstallationV1
-from fyralis.connectors import SourceAuthenticationError
-from fyralis.connectors import JiraCloudTrialInstallationConfigV1, JiraSecretReferenceV1
-from fyralis.connectors import MiroInstallationV1
-from fyralis.connectors import SlackInstallationConfigV1
 from fyralis.foundation import Clock
 
 _MAX_ARTIFACT_BYTES = 1_048_576

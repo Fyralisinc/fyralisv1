@@ -186,7 +186,7 @@ class StaffWorkflowEvidence:
                     tuple(ref for result in results for ref in result.sources),
                 ).values()
             )
-            evidence = self.host.evidence.on_connection(conn)
+            evidence = cast("EvidenceLedger", self.host.evidence).on_connection(conn)
             evidence.register_source(
                 SourceDescriptor(
                     tenant_id=principal.tenant_id,
@@ -335,7 +335,7 @@ class StaffWorkflowEvidence:
                     lines.append(need.statement())
                     need_attributes = need.attributes(principal)
                 reported = self._staff_lines(principal, observation.case)
-                attributes = (
+                attributes: tuple[tuple[str, str], ...] = (
                     ("staff_observation_scope", scope),
                     ("staff_subscription_id", subscription_id),
                     ("staff_workflow_kind", kind),
@@ -443,7 +443,7 @@ class StaffWorkflowEvidence:
             )
             if source is None:
                 return
-            invoice_source = self.cases._accepted(principal, source)  # type: ignore[no-untyped-call]
+            invoice_source = self.cases._accepted(principal, source)
             refs = (demand_source, invoice_source)
             if not all(self.host.artifacts.is_current(principal, ref) for ref in refs):
                 return

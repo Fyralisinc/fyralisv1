@@ -19,9 +19,8 @@ from fyralis.connectors.runtime import (
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.ingestion import (
     TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2 as TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2,
-    telegram_managed_digest_v2,
-    telegram_managed_revision_key_v2,
-    telegram_managed_source_item_key_v2,
+)
+from fyralis.ingestion import (
     AccessAssertionV1,
     AuthorityAssertionV1,
     EvidenceSnapshotEnvelopeV1,
@@ -32,6 +31,9 @@ from fyralis.ingestion import (
     derive_evidence_append_command_assertion_v1,
     deserialize_normalized_envelope,
     serialize_normalized_envelope_v1,
+    telegram_managed_digest_v2,
+    telegram_managed_revision_key_v2,
+    telegram_managed_source_item_key_v2,
 )
 
 from .lifecycle import TelegramLifecycleMutationV1

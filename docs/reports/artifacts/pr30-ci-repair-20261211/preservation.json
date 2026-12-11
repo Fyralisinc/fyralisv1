@@ -1,0 +1,215 @@
+{
+  "full_body_setup_checks": 1229,
+  "body_changes": [],
+  "setup_changes": [],
+  "reviewed_input_files": {
+    "tests/semantic_loop/test_learning_pass_work.py": {
+      "before": "5fcd334f802b17e9370b8b89968fc55356baf319a7956d392adafbedbe3d7c7e",
+      "after": "ebe3e90f4dedd44d6002cda21d19515b17bb7e6d9787d7ef924d1bfcaf327bed"
+    },
+    "tests/providers/test_learning_operational_invariants.py": {
+      "before": "09bb18275baf0147581b0857d8dab14022fa62304bbdd3c904d16cdd23da28c1",
+      "after": "63e3e958e1c74814d9eb894b569267126bcc1aca9358eee81eae461db75cf581"
+    },
+    "tests/providers/test_goal_gap_answer.py": {
+      "before": "c709d503adbdcaeb16f2111446362c6904767c3aba6e9493534c339396ec60ca",
+      "after": "e058949969893d7ba026c64cb910a435a544dd0e329dbd96a5a89dfeef2f6c64"
+    },
+    "tests/providers/test_learning_semantic_publication.py": {
+      "before": "e7d0cef6a57c16fb6025d3e31bb5decf4ba8e42059ccb10b11ebe3011cd9db26",
+      "after": "2005cf41cef153e73c447caf54b896735bfde0176bcab60e07ac99f993c706ab"
+    },
+    "tests/providers/test_model_host_ownership.py": {
+      "before": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+      "after": "36826658b1be61e54a4a3b68ef397409ee42accbeb8fe3254c09bb1ecc5eaff8"
+    },
+    "src/fyralis/answering/service.py": {
+      "before": "44ed36e118da0f13fad1b1b0fd3156100b955dc2b7dd2d238d8e9bd3077a0c76",
+      "after": "33ac9bda0b8d326a398d8da5389356e6ed505bd4756207fefacc8897f62f000c"
+    },
+    "src/fyralis/app/goal_next.py": {
+      "before": "c8a634261a688dee9ae2ff25698f8263683abe9273be123bd12834ff349816c9",
+      "after": "f74fa0d591ee71b80ab7092f7640065d254b1d5346301eed44ee54141175b19f"
+    },
+    "src/fyralis/providers/codex_cli.py": {
+      "before": "aa6694d132ef31d3bc693cffd3f127df6115cdfeb0d198dea8a78203e64ebd67",
+      "after": "f365c140fc455805bae6c58dadfa793abb992eeb1f89c34ca13f3df513f8f319"
+    },
+    "src/fyralis/providers/learning_material.py": {
+      "before": "ff7de217420f19e44629ee2a8edca4a62350e6b55e18fd7613b32a6f0c11584b",
+      "after": "5dd99f0ed7d50df7f865edc769659d6d6efa9c98528da467a631e01bc7ec8bec"
+    },
+    "src/fyralis/providers/learning_wire.py": {
+      "before": "bc300f3e503a5c026e3744dfa48a4e23c5c4416e5224616a3b7f31442df1a8a1",
+      "after": "acbb0604ffb86fcf04f096a80d3f66def04eef80af895bb46d8c3bfade3ca43d"
+    },
+    "src/fyralis/semantic_loop/capability_inquiries.py": {
+      "before": "15e6ed3afaf65f5a63edf2bc4c58bcf4964ca7d43ab46656327f2adf17482046",
+      "after": "dbad941d4b67c957ddf7b9938f383950da522ecf40e5f1cfc6d223aea86ba9c9"
+    },
+    "src/fyralis/semantic_loop/runtime.py": {
+      "before": "ce37462e6beb8cfaa061eadadf3d4ce90f4da576c8abbd457302f882a139541a",
+      "after": "74335b3655cdebce7a171b8dbc957378f191efe567de626b3975332d94bea8ef"
+    },
+    "src/fyralis/semantic_loop/scientific_learning.py": {
+      "before": "59190190141cc4a149c4adb80c43f338c7cd2f62c01dd29b7aa0ccdc694eb2d8",
+      "after": "1efb07d9aabf6315f259c6d7f9b1620704eea425769918561b3286bc3842e7d5"
+    },
+    "tests/goals/test_goal_next_core.py": {
+      "before": "407f3f83ef8e44a469d7a1542e2128d6c7079e2ef33f4015c02a19cab25c0bab",
+      "after": "7c2814abfd7c02b26cff7902e5be6ef8ee717da2c145c239154baca8d91334b4"
+    },
+    "tests/providers/test_goal_context_pagination.py": {
+      "before": "42df02c1d6f2839f5df5e30b260ff7364abdb3934d82986f983821f4ad78e21e",
+      "after": "b776baddfc647655dbed9432e43fb28bebd8759844ee53e6435b4db0d750a7be"
+    },
+    "src/fyralis/objects/postgres.py": {
+      "before": "9eca0b396ba0ec04d1b714b01330ed7dd08aa49a671008d3f289c96fe6061a44",
+      "after": "70abe82276697def0a5e0d147fb1ff6c9894f37a497871f52ff39ce1b8ac7a62"
+    },
+    "src/fyralis/app/learning_worker.py": {
+      "before": "e87eb5f8818e487a4e47dafdba704729c2b6be6d1e89f507fffaece95025024c",
+      "after": "ccb2b60dc4224f40f866953c9a73af57462eaa2528fae3c0db8b81aad67e86fa"
+    },
+    "src/fyralis/providers/codex_transport.py": {
+      "before": "228003239c49d1801987935ea3731c5a20a22d5e37389674bed76611004554ce",
+      "after": "07b8a1f48c4d2fe3ac306a7b9e5dc22dbc093ffe78f25476674f86fd2d90e747"
+    },
+    "src/fyralis/app/compose.py": {
+      "before": "244cf7c24de2bcc29afc7f7e3ba9c19bbe9f83c92ad5968f07843b8b7cb446bf",
+      "after": "f0261c797152a0dda991e8bbe147076ddb308cf7ac73c710b5bf1fa8cd7de2c9"
+    },
+    "scripts/serve_company_preview.py": {
+      "before": "26e1e6e019f0f31b1c2e689207a5bbff637c89ba2f9b2fad82bf3e483a8b2ae7",
+      "after": "977964dae11c8603dd40ceac9bc61cd9bf065df1e3e9d63ed799b76857c12c07"
+    },
+    "src/fyralis/app/goal_gaps.py": {
+      "before": "e1ee79bf5215d96652335893b6240521432df67da98d40e59cfc4a6d670454a4",
+      "after": "d2550610768ef41424e5d1ea4a679566f26ad8e026ffc1e62923cbe85dc96b51"
+    },
+    "src/fyralis/app/capability_inquiries.py": {
+      "before": "cee3ebf25a940ce9ae3e9a36f3bba8fb1d3a874ca0eac14c2e4ac80cf9d14d79",
+      "after": "5fa380d5465678e3995b5ab8654ce6878490e439c3d1a163dcb2966a1863c2db"
+    },
+    "src/fyralis/app/capability_execution.py": {
+      "before": "a077b6eea3bcdbbad0ea1ab35797ca577e5ef5ca00847ab430b35e8f84a7492a",
+      "after": "8eea20c6bcfcb5e7e341d502c24f7d9be9ebcbdb6a54f371ea929fb2f7632108"
+    },
+    "tests/providers/test_goal_next_answer.py": {
+      "before": "d2cf1b874b94920c65099f3353ec91e197720099f73250a170e685ab661c7807",
+      "after": "5b7cfe48810de80d26bc1cb8be5dc62fea802b2b4da10672a5cdbe7d9b779202"
+    },
+    "src/fyralis/semantic_loop/capability_store.py": {
+      "before": "f772c3fd49c1ec332a3da5fb36b253e32915b2135499ec0d593124f806dac8da",
+      "after": "6b77c8ac915694f25aa51e9658199f16527876afb5e8b8a623f3c299e22603c3"
+    },
+    "src/fyralis/providers/product_ask_cli.py": {
+      "before": "1daafc06b39b10ffdcb7d779ff1ae5e1af7e5a67a764fa5d8dacc1c128fb60fe",
+      "after": "44274a3aa82ab2af30555db6577a29be19696cb572b412e93eb0e75c89f6396b"
+    },
+    "tests/support/ask_turn_wire.py": {
+      "before": "cd397f96b3a243a9f5c06a6059096fba0a5065aed08d04ca0de213211d783445",
+      "after": "17cb16d4491a671a8f2ed9d9ca55032da278bf9e988795b17f15542a18d0796c"
+    },
+    "src/fyralis/answering/goal_gap_store.py": {
+      "before": "2e683f0f2f146bbd02fb0e049c3d3eee8148219c6a2a8d35a69604b3373be093",
+      "after": "7ca85a7fd7cb8aa036bb5d0026965028281dfee866e792a124f100d8fd0a9439"
+    },
+    "src/fyralis/semantic_loop/investigations.py": {
+      "before": "14a2d1a5b1a0859e67701df3043f5f4c12e4d94a208daea74e8b2fe6f048594c",
+      "after": "70035b0ff649781e5a444642e78e7f3bf2fedf77e9653cdedfe33e02d7426f37"
+    },
+    "tests/goals/test_goal_store.py": {
+      "before": "4c5152714270414ac4e0c95abb8615fff20100a58fed61075b3018ff9529db2c",
+      "after": "0c61f9de0cc042c90e417811a32dd857be4a3b85adeef40b6bc4c32c172ecc10"
+    },
+    "src/fyralis/answering/product_requests.py": {
+      "before": "958430f3eddb6a4f4d75f477389d84e7e4fde84ce9a196d1a474618f6debefe9",
+      "after": "aee652ff8615022e2d404ad5190d7a56708d811210d382e006599b48f9c25fc8"
+    },
+    "src/fyralis/product/ask.py": {
+      "before": "4c6886740f02875e0ef04bd7fe44d7d3798524dea2d8ef61169d6cd89af3ae0a",
+      "after": "2281b8392038617f937ae8cfb8642a09412fe2d08c42e5474ed04b73e658a8ba"
+    },
+    "src/fyralis/semantic_loop/types.py": {
+      "before": "8eb03345b2d071ac8a457a7ed4ef1e8c33685e7f9973c1f7f150c9c20d024dc8",
+      "after": "ac61ad25adea57e83783f2b71b7ac858f7ae0393c50268790f3ae52c4e9890fb"
+    },
+    "tests/support/pilot_cli_journey.py": {
+      "before": "1444a229d5285b1886c790421d7c66fe6aae4f8577f2c70ded2baf8164b1a756",
+      "after": "dda7ac27ab113b069bc907a16849be39cff0b8ab39a55e1670d583abb6b8ac24"
+    },
+    "tests/semantic_loop/test_state_discovery.py": {
+      "before": "b7de05e3a965da90b1ac2d58c07d19a8741d4756e532accde5aa1709be28ca38",
+      "after": "2f3f6962155a47a1a4d876e049b77b5e087fbea5679b6cbba9938f40d50e1d8a"
+    },
+    "src/fyralis/answering/types.py": {
+      "before": "c092897b073949343e9f7ee9db0861822d1ad24ec3c70972e0f9c5fb8041710a",
+      "after": "9938e68fdedfb069b4c41710960ff79af812d3ce67eaa6face41b1ca4b7fda4c"
+    },
+    "src/fyralis/product/goals.py": {
+      "before": "f942bd190ce7b9875131371533efc72146b33fb4c537534b4d9d178f8b6273ed",
+      "after": "d0590c5c8b7f227e17e5d972e4ec8a916ba5a713b7e06613ae0ba0bd180d86a1"
+    },
+    "src/fyralis/app/__init__.py": {
+      "before": "f8fd640b1e3772bd8c8c4add4950c1f42437217fd29e006fea936e58ae70fc7c",
+      "after": "7a78a9df0d4bee78075e548b4ae3f9be358e1501aa70a2be3674ed6994b789ae"
+    },
+    "src/fyralis/semantic_loop/__init__.py": {
+      "before": "f1a84d25c2cf4bd4cc03d97c9d255025b99ef831fb3a78784a33738faf4326c0",
+      "after": "0097362598b9f0fb16ec7d62b35c8b1d8470ade2c764fa810465e8e0e5d04ccf"
+    },
+    "src/fyralis/app/goal_next_acceptance.py": {
+      "before": "8489ee9b92cb60b158a9064d84ea78821cbdf6f7c79ea2590f6b0cba7b0d8862",
+      "after": "0d9976d013c820def8a0ae9fc30bbd47cdf1dea504d2421896a8648a28a359c6"
+    },
+    "tests/semantic_loop/test_question_inquiry_authorization_work.py": {
+      "before": "1506e92f154f92f48c3f8d81656f18364aaee0ada2e4186d3f77e56523366df2",
+      "after": "847ec3121ce41095870b52427f2dc7db023de616d1b02cc615095979efeb26a9"
+    },
+    "tests/goals/test_goal_change_scan_work.py": {
+      "before": "bbc19ac82e6d9ececadb557d350955265a17647675de44e9dc7daf890b0ac412",
+      "after": "483b71586a84c52e197b418121607406ab7ac65ad1586a289a501b21d415b12e"
+    },
+    "tests/semantic_loop/test_inquiry_admission_authorization_work.py": {
+      "before": "a5efd7dcbf46e861360d76cf1d401c494936e9d9fb2670192b9a2f5ebf4bb221",
+      "after": "bb7a6f2249b7bbfdc4449ec54d706341dc040cac84c58cb78789752115cb9034"
+    },
+    "src/fyralis/workflows/reconcile.py": {
+      "before": "196fd015f77ba955244244b4af2671e7596ac0cd22bbef4ab730888f7c1b2d63",
+      "after": "d2118934b8edd70e1299d360d32cf453f974bc91a3bd22e9cdfbbb9c606c19cb"
+    },
+    "tests/app/test_learning_deadline_continuation.py": {
+      "before": "db3128609a9c10bbeba22fd639f586a987927012b1e11f5e4a8042ae5abc14a0",
+      "after": "a3b89f68d3a4d2e012ac73a189d247ac425a8530ba2462a3597ada48caffa9dc"
+    },
+    "tests/providers/test_learning_accounting_handoff.py": {
+      "before": "b5799b6006038d562807cc865208c6913ed9ced0840fb03e238f25a70a8f3d01",
+      "after": "ccf76af1b73d4c647c668e7d430d120f502d5ba93e4af0321568a4c2d501eb72"
+    },
+    "src/fyralis/providers/assimilation_handles.py": {
+      "before": "f3d4c88272797b5e90635f8534b9c7efc73d318f976f658482a5ffddec9372cc",
+      "after": "84b7e2c24cfdbad5e0dd1cccc73e7755548043f238e5b02a95d65402a50467f1"
+    },
+    "src/fyralis/providers/evidence_navigation.py": {
+      "before": "ef498155b7769ef316a688785c09471135545ea1d79db65bf79d7aa88ec40563",
+      "after": "bc13de48b8535c5ee054950c6cc0be14d0ed9174cd8e3a6718a6a45d3770164d"
+    },
+    "tests/support/simulated_founder_journey.py": {
+      "before": "068286006557f3b97169211e05a17798044a7b8edd4a6febeabd07529415dfff",
+      "after": "40f3719cfccdfcab291bb6a884f58fb5deb8e7cc93d25c79ab6703ed625af509"
+    },
+    "tests/capabilities/test_human_inquiry_loop.py": {
+      "before": "1a598779d7510a173fd3d1f43115acc605c9668539c658130d5b9132570cee08",
+      "after": "2cc136d72ecee6b120fff9a91602b2e81d99817e94bc8a968e7351e89bea035c"
+    },
+    "Makefile": {
+      "before": "12e11dc734bd33a93fbc9111121bd5843f72557ec4766ba5ee873fa9a5c47a56",
+      "after": "dd4e4d36efcf2ce99a143a81f8da08b1c134d673e5135aefaba7557e8446358c",
+      "review": "Exact baseline content retained; append only the native assignment recovery test and four parameterized capacity cases to the existing test-gateway-boundaries command. No original target or command removed, reordered or relaxed."
+    }
+  },
+  "required_ids": 111,
+  "raw_fingerprint_occurrences_updated": 1711,
+  "review": "Full original witness/setup bodies and parameterization identical; raw input changes reviewed against baseline. No assertion, implementation, test gate, historical incoming fingerprint or guarantee removed."
+}

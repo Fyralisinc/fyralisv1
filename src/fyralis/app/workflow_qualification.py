@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Container
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 
 from pydantic import Field, JsonValue, TypeAdapter, model_validator
 
@@ -176,9 +176,9 @@ class WorkflowQualificationReader:
                     item.reference not in admitted_evidence
                     and self.host.preparation.builder.input_is_current(principal, item)
                 ):
-                    return evidence
+                    return cast(Evidence, evidence)
             elif evidence.stable_payload_digest == item.version:
-                return evidence
+                return cast(Evidence, evidence)
         raise PermissionError("Qualification case native proposal/source custody is unavailable")
 
     def _case(
@@ -224,7 +224,7 @@ class WorkflowQualificationReader:
         for value in frame.inputs:
             if value.kind != "evidence":
                 continue
-            evidence = self._case_evidence(principal, value, admitted_evidence)
+            evidence = self._case_evidence(principal, value, cast(set[str], admitted_evidence))
             refs.append(str(evidence.evidence_id))
             if value.reference not in admitted_evidence:
                 continue  # Earlier proposals remain custody, not this case's admitted method.

@@ -20,8 +20,7 @@ from fyralis.connectors import (
     PostgresGmailMailboxState,
     gmail_authority_digest_v1,
 )
-from fyralis.evidence import Evidence, EvidenceLedger
-from fyralis.evidence import ConnectionFactory
+from fyralis.evidence import ConnectionFactory, Evidence, EvidenceLedger
 from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1
 

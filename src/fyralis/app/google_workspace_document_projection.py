@@ -24,28 +24,24 @@ from fyralis.app.google_workspace_ingestion_capability import (
     google_calendar_raw_normalizer_registration_v1,
     google_drive_raw_normalizer_registration_v1,
 )
-from fyralis.connectors import decode_document_projection_v1
-from fyralis.connectors import GmailInstallationConfigV1, gmail_authority_digest_v1
-from fyralis.connectors import GmailMessageDocumentV1
-from fyralis.connectors import (
-    GoogleCalendarInstallationConfigV1,
-    google_calendar_authority_digest_v1,
-)
 from fyralis.connectors import (
     GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE,
     GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2,
+    GmailInstallationConfigV1,
+    GmailMessageDocumentV1,
     GoogleCalendarEventDocumentV1,
-)
-from fyralis.connectors import (
+    GoogleCalendarInstallationConfigV1,
     GoogleDriveDocumentAdaptationV1,
     GoogleDriveInstallationAuthorityV1,
     GoogleDriveMixedContentAdaptationV1,
     GoogleDriveOnboardingTemplateV1,
     GoogleDriveProviderFreeConfigV1,
+    RawDeliveryV1,
+    decode_document_projection_v1,
+    gmail_authority_digest_v1,
+    google_calendar_authority_digest_v1,
 )
-from fyralis.connectors import RawDeliveryV1
-from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
-from fyralis.evidence import ConnectionFactory
+from fyralis.evidence import ConnectionFactory, EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import PrincipalContext, PrincipalId
 from fyralis.ingestion import (
     AuthorityAssertionV1,

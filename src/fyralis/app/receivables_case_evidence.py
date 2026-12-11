@@ -2,6 +2,9 @@
 
 import hashlib
 import json
+from collections.abc import Callable
+from datetime import datetime
+from typing import cast
 
 from fyralis.app.collection_promises import CollectionProgress, CollectionSource
 from fyralis.connectors import normalize_document
@@ -11,23 +14,28 @@ from fyralis.evidence import (
     DocumentCommandConflict,
     DocumentEntitlement,
     DocumentHeadConflict,
+    DocumentIngestReceipt,
+    DocumentManifest,
     DocumentOccurrence,
     DocumentRevisionConflict,
     EntitlementCapability,
+    Evidence,
     EvidenceLedger,
+    NormalizedDocumentRevision,
     RevisionCapability,
     SourceDescriptor,
 )
-from fyralis.foundation import EvidenceId, PrincipalContext, SourceInstanceId
+from fyralis.foundation import AccessLabel, EvidenceId, PrincipalContext, SourceInstanceId
 from fyralis.objects import (
     BindEvidenceRequest,
     Mention,
     NativeIdentityClaim,
     ObjectKind,
+    ObjectRegistry,
     SourceReferenceInput,
     admit_native_identity,
 )
-from fyralis.tools import ToolRef
+from fyralis.tools import PostgresToolAuthority, ToolRef
 
 SOURCE = SourceInstanceId("fyralis:jagadamba-receivables-case:v1")
 RESOURCE = "erp-receivables"
@@ -39,7 +47,13 @@ def observation_key(case_key: str, case_revision: str) -> str:
 
 
 class ReceivablesCaseEvidence:
-    def __init__(self, ledger: EvidenceLedger, authority, clock, objects):
+    def __init__(
+        self,
+        ledger: EvidenceLedger,
+        authority: PostgresToolAuthority,
+        clock: Callable[[], datetime],
+        objects: ObjectRegistry,
+    ) -> None:
         self.ledger = ledger
         self.authority = authority
         self.clock = clock
@@ -63,7 +77,7 @@ class ReceivablesCaseEvidence:
             and connection.generation == grant.connection_generation
         )
 
-    def receipt(self, principal: PrincipalContext, identifier: str):
+    def receipt(self, principal: PrincipalContext, identifier: str) -> Evidence:
         if not self._can_publish(principal):
             raise PermissionError(
                 "An active receivables source grant is required to link a receipt."
@@ -83,7 +97,7 @@ class ReceivablesCaseEvidence:
         case: CollectionProgress,
         source: CollectionSource,
         preference_revision: int,
-    ):
+    ) -> DocumentIngestReceipt | None:
         if source.label is None or not self._can_publish(principal):
             return None
         if source.original.resource_id != RESOURCE or case.source != source.original:
@@ -193,7 +207,9 @@ class ReceivablesCaseEvidence:
             dealer, currency, invoice = json.loads(key)
             self.publish_invoice(principal, source, (dealer, currency, invoice))
 
-    def publish_invoice(self, principal, source, identity):
+    def publish_invoice(
+        self, principal: PrincipalContext, source: CollectionSource, identity: tuple[str, str, str]
+    ) -> DocumentIngestReceipt | None:
         dealer, currency, invoice = identity
         key = json.dumps(identity, separators=(",", ":"))
         title = f"Invoice {invoice} for {dealer} in {currency}. Accepted ERP export"
@@ -245,17 +261,17 @@ class ReceivablesCaseEvidence:
 
     def _write(
         self,
-        principal,
-        source,
-        key,
-        title,
-        locator,
-        blocks,
-        preference_revision,
+        principal: PrincipalContext,
+        source: CollectionSource,
+        key: str,
+        title: str,
+        locator: str,
+        blocks: tuple[DocumentBlock, ...],
+        preference_revision: int,
         *,
-        erp=False,
-        identity=None,
-    ):
+        erp: bool = False,
+        identity: tuple[str, str, str] | None = None,
+    ) -> DocumentIngestReceipt | None:
         digest = hashlib.sha256(
             json.dumps([block.model_dump(mode="json") for block in blocks], sort_keys=True).encode()
         ).hexdigest()
@@ -293,13 +309,13 @@ class ReceivablesCaseEvidence:
                 tenant_id=principal.tenant_id,
                 source_instance_id=SOURCE,
                 document_key=key,
-                revision_key=revision,
+                revision_key=cast(str, revision),
                 predecessor_revision_key=prior,
                 revision_order=sequence,
                 title=title,
                 source_locator=locator,
                 mime_type="text/plain",
-                access=source.label,
+                access=cast(AccessLabel, source.label),
                 entitlement=DocumentEntitlement(
                     capability=EntitlementCapability.FINE_GRAINED,
                     tenant_visible=erp,
@@ -323,12 +339,13 @@ class ReceivablesCaseEvidence:
                                 prior,
                             ),
                         ),
-                        "receivables-case:" + hashlib.sha256((key + revision).encode()).hexdigest(),
+                        "receivables-case:"
+                        + hashlib.sha256((key + cast(str, revision)).encode()).hexdigest(),
                     )
                 if not erp:
                     # A superseded current view may disappear while its dated observation
                     # remains valid as the original basis for an explicit State revision.
-                    history_key = observation_key(key, revision)
+                    history_key = observation_key(key, cast(str, revision))
                     historical = normalize_document(
                         occurrence.model_copy(
                             update={
@@ -355,7 +372,9 @@ class ReceivablesCaseEvidence:
                         raise PermissionError(
                             "The signed invoice observation is unavailable for identity admission."
                         )
-                    self._bind_observation(principal, identity, historical, manifest)
+                    self._bind_observation(
+                        principal, cast(tuple[str, str, str], identity), historical, manifest
+                    )
                 return accepted
             except (DocumentCommandConflict, DocumentHeadConflict, DocumentRevisionConflict):
                 continue
@@ -363,7 +382,13 @@ class ReceivablesCaseEvidence:
             "The collections case changed while publishing. Read the current case again."
         )
 
-    def _bind_observation(self, principal, identity, normalized, manifest):
+    def _bind_observation(
+        self,
+        principal: PrincipalContext,
+        identity: tuple[str, str, str],
+        normalized: NormalizedDocumentRevision,
+        manifest: DocumentManifest,
+    ) -> None:
         dealer, currency, invoice = identity
         name = f"Invoice {invoice} for {dealer} in {currency}"
         ref = SourceReferenceInput(

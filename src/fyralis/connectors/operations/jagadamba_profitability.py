@@ -3,14 +3,15 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
-from typing import Annotated, Literal
+from datetime import date as Date
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
+from typing import Annotated, Any, Literal, Self, cast
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 
 from fyralis.connectors.operations.jagadamba_sales import last_complete_month
-from fyralis.tools import Measurement
 from fyralis.foundation import Contract
+from fyralis.tools import Measurement
 
 _Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")]
 _Dimensions = tuple[str, str, str]
@@ -40,12 +41,12 @@ class ProfitabilityEntry(Contract):
 
     @field_validator("date", mode="before")
     @classmethod
-    def _iso_date(cls, value):
+    def _iso_date(cls, value: Any) -> Any:
         return date.fromisoformat(value) if isinstance(value, str) else value
 
     @field_validator("tonnes", *_COMPONENTS, "target_npr_per_tonne", mode="before")
     @classmethod
-    def _exact_decimal(cls, value):
+    def _exact_decimal(cls, value: Any) -> Any:
         if value is None or value == "":
             return None
         if type(value) not in {str, int, Decimal} or len(str(value)) > 36:
@@ -54,13 +55,17 @@ class ProfitabilityEntry(Contract):
             parsed = Decimal(value)
         except InvalidOperation:
             raise ValueError("Use exact decimal amounts from the NPR export") from None
-        if not parsed.is_finite() or parsed.adjusted() > 20 or parsed.as_tuple().exponent < -12:
+        if (
+            not parsed.is_finite()
+            or parsed.adjusted() > 20
+            or cast(int, parsed.as_tuple().exponent) < -12
+        ):
             raise ValueError("The amount exceeds the supported ERP precision")
         return parsed
 
     @field_validator("posting_id", "order_id", "posting_count", mode="before")
     @classmethod
-    def _blanks(cls, value, info):
+    def _blanks(cls, value: Any, info: ValidationInfo) -> Any:
         if value == "":
             return None
         if (
@@ -74,7 +79,7 @@ class ProfitabilityEntry(Contract):
         return value
 
     @model_validator(mode="after")
-    def _posting_contract(self):
+    def _posting_contract(self) -> Self:
         if self.kind == "control":
             if self.posting_id or self.order_id or self.posting_count is None or self.date.day != 1:
                 raise ValueError("Use a monthly Finance control without a posting or order ID")
@@ -103,7 +108,7 @@ class ProfitabilityEntry(Contract):
         return self.dealer_id, self.product_id, self.region_id
 
     @property
-    def month(self) -> date:
+    def month(self) -> Date:
         return self.date.replace(day=1)
 
     @property
@@ -170,17 +175,17 @@ def _checked_periods(entries: list[ProfitabilityEntry]) -> tuple[_PeriodGroup, .
     return tuple(groups)
 
 
-def _read(rows: list[dict]) -> list[ProfitabilityEntry]:
+def _read(rows: list[dict[str, Any]]) -> list[ProfitabilityEntry]:
     return [ProfitabilityEntry.model_validate(row) for row in rows]
 
 
-def normalize(rows: list[dict]) -> list[dict]:
+def normalize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     entries = _read(rows)
     _checked_periods(entries)
     return [entry.model_dump(mode="json") for entry in entries]
 
 
-def control_total(rows: list[dict]) -> dict[str, Decimal]:
+def control_total(rows: list[dict[str, Any]]) -> dict[str, Decimal]:
     """Reconcile the independently supplied signed gross sales total in NPR."""
     groups = _checked_periods(_read(rows))
     with localcontext() as arithmetic:
@@ -192,7 +197,7 @@ def period(as_of: datetime) -> date:
     return last_complete_month(as_of)
 
 
-def validate_cutoff(rows: list[dict], as_of: datetime) -> None:
+def validate_cutoff(rows: list[dict[str, Any]], as_of: datetime) -> None:
     latest = period(as_of)
     if any(date.fromisoformat(row["date"]).replace(day=1) > latest for row in rows):
         raise ValueError("Contribution evidence must cover completed Kathmandu calendar months")
@@ -204,7 +209,11 @@ def _net_and_contribution(
     gross, discount = amounts["gross_npr"], amounts["discount_npr"]
     net = None if gross is None or discount is None else gross - discount
     costs = tuple(amounts[name] for name in _COSTS)
-    contribution = None if net is None or None in costs else net - sum(costs, Decimal(0))
+    contribution = (
+        None
+        if net is None or None in costs
+        else net - sum(cast(tuple[Decimal, ...], costs), Decimal(0))
+    )
     return net, contribution
 
 
@@ -212,7 +221,7 @@ def _source_rows(group: _PeriodGroup, postings: tuple[ProfitabilityEntry, ...]) 
     return tuple(sorted((group.control.source_row, *(row.source_row for row in postings))))
 
 
-def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
+def measurements(rows: list[dict[str, Any]], as_of: datetime) -> tuple[Measurement, ...]:
     latest = period(as_of)
     output = []
     with localcontext() as arithmetic:
@@ -244,7 +253,9 @@ def _display(value: Decimal | None) -> str | None:
     return None if value is None else format(value, "f")
 
 
-def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict:
+def evaluate(
+    rows: list[dict[str, Any]], as_of: datetime, filters: dict[str, str]
+) -> dict[str, Any]:
     view = filters.get("view", "contribution_margin")
     if set(filters) - {"view", *_DIMENSION_FIELDS, "order_id"} or view not in {
         "contribution_margin",
@@ -262,7 +273,7 @@ def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict
                 filters.get(key, value) != value for key, value in dimensions.items()
             ):
                 continue
-            selected = {None: group.postings}
+            selected: dict[str | None, tuple[ProfitabilityEntry, ...]] = {None: group.postings}
             if view == "orders" or "order_id" in filters:
                 orders = defaultdict(list)
                 for posting in group.postings:

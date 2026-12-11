@@ -16,14 +16,17 @@ from fyralis.app import (
     HumanFeedbackRequest,
 )
 from fyralis.evidence import EvidenceLedger
-from fyralis.execution import WorkConflict, WorkNotFound, WorkPreparationNeeded, WorkService
-from fyralis.execution import GoalPursuitAuthorityError
 from fyralis.execution import (
     AskPreparationContext,
     DecisionReply,
+    GoalPursuitAuthorityError,
     PreparationCommand,
     PreparationFeedback,
+    WorkConflict,
     WorkKind,
+    WorkNotFound,
+    WorkPreparationNeeded,
+    WorkService,
 )
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext
 from fyralis.product.work_intent import (
@@ -35,7 +38,6 @@ from fyralis.product.work_intent import (
 )
 from fyralis.semantic_loop import HumanReplyTarget, MessageInterpretation
 from fyralis.tools import ToolRef
-
 
 _SLACK_SEND_TOOLS = frozenset({ToolRef(tool_id="slack.message.post", version=1)})
 
@@ -729,7 +731,7 @@ def _creation_requested(kind: str, message: str, passage: str) -> bool:
         return False
     prefix = (
         r"^(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?"
-        r"(?:(?:i\s+(?:want|need)\s+you\s+to|i(?:['’]d|\s+would)\s+like\s+you\s+to)\s+)?"
+        "(?:(?:i\\s+(?:want|need)\\s+you\\s+to|i(?:['\u2019]d|\\s+would)\\s+like\\s+you\\s+to)\\s+)?"
         r"(?:create|draft|add|set|make|turn|build|define|save|write|register|start)\b"
     )
     noun = (
@@ -739,7 +741,9 @@ def _creation_requested(kind: str, message: str, passage: str) -> bool:
 
 
 def _new_goal_pursuit_requested(passage: str) -> bool:
-    if re.search(r"\b(?:don't|don’t|do not|without|after approval|if approved)\b", passage, re.I):
+    if re.search(
+        "\\b(?:don't|don\u2019t|do not|without|after approval|if approved)\\b", passage, re.I
+    ):
         return False
     directive = re.search(
         r"\b(?:and|then)\s+(?:please\s+)?(?:pursue|start\s+(?:pursuing|working|work)"
@@ -819,10 +823,10 @@ def _goal_delegation_requested(message: str, passage: str) -> bool:
     preceding = text[:offset].rstrip()
     if preceding and not preceding.endswith((".", "!", "?")):
         return False
-    if directive.startswith(('"', "'", "“", "‘", "\x60", ">")) or any(
+    if directive.startswith(('"', "'", "“", "\u2018", "\x60", ">")) or any(
         quote.start() <= offset < quote.end()
         for quote in re.finditer(
-            r'"[^"]*"|“[^”]*”|‘[^’]*’|(?<!\w)\'[^\'\n]*\'(?!\w)|'
+            "\"[^\"]*\"|“[^”]*”|\u2018[^\u2019]*\u2019|(?<!\\w)\\'[^\\'\\n]*\\'(?!\\w)|"
             r"\x60[^\x60]*\x60|^[ \t]*>[^\n]*",
             text,
             re.M,
@@ -831,8 +835,8 @@ def _goal_delegation_requested(message: str, passage: str) -> bool:
         return False
     non_directive = (
         r"^(?:please\s+)?(?:if|unless|imagine|suppose|hypothetically|"
-        r"never|do\s+not|don['’]t|hold\s+off|"
-        r"i\s+(?:do\s+not|don['’]t)\s+(?:want|need)\s+you\s+to)\b"
+        "never|do\\s+not|don['\u2019]t|hold\\s+off|"
+        "i\\s+(?:do\\s+not|don['\u2019]t)\\s+(?:want|need)\\s+you\\s+to)\\b"
     )
     information_request = (
         r"^(?:(?:can|could|would|will)\s+you\s+)?(?:please\s+)?"

@@ -281,6 +281,8 @@ def test_pause_resume_never_replenishes_capacity(goal_company, bound):
     initial = service.start_pursuit(
         p, "bounds", "Complete this goal.", goal.goal_id, goal.version_id
     )
+    assert service.pursuits.require_resume_capacity(initial) is None
+    assert service.read_pursuit(p, initial.pursuit_id) == initial
     allowance = initial.allowance.model_copy(
         update={
             **({"model_calls": initial.allowance.model_limit} if bound == "model" else {}),
@@ -299,6 +301,9 @@ def test_pause_resume_never_replenishes_capacity(goal_company, bound):
         expected_version=current.version,
         kind="pause",
     )
+    with pytest.raises(PursuitStopped):
+        service.pursuits.require_resume_capacity(paused)
+    assert service.read_pursuit(p, initial.pursuit_id) == paused
     with pytest.raises(PursuitStopped):
         service.control_pursuit(
             p,

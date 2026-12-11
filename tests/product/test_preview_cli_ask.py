@@ -11,8 +11,8 @@ from tests.goals.test_goal_next_maintenance import maintained as maintained
 from tests.product.test_browser_product_e2e import invoke
 from tests.product.test_unified_ask import request
 from tests.providers.test_product_ask_cli import output
-from tests.support.ask_turn_wire import answer_ask_turn, ask_turn_packet
 from tests.support.answer_basis import authored_answer
+from tests.support.ask_turn_wire import answer_ask_turn, ask_turn_packet
 
 
 def test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration(

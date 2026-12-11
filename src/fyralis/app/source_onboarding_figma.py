@@ -28,13 +28,13 @@ from fyralis.connectors import (
     FigmaCanaryV1,
     FigmaClientV1,
     FigmaFolderDiscoveryV1,
+    FigmaQuotaBlocked,
     FigmaReadV1,
     FigmaWebhookClientV1,
     RawBroker,
     RawObjectStore,
     discover_figma_folders_v1,
 )
-from fyralis.connectors import FigmaQuotaBlocked
 from fyralis.foundation import SourceInstanceId, TenantId
 
 ResolveSecret = Callable[[SourceSecretReferenceV1], SecretStr]

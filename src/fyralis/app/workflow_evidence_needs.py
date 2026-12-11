@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable
 from hashlib import sha256
 from typing import TYPE_CHECKING, Any, cast
@@ -25,11 +24,11 @@ from fyralis.semantic_loop import (
     CapabilityHumanQuestion,
     HumanInquiryNeed,
     HumanQuestionValue,
-    LearningDiscoveryRequest,
-    NativeLearningQuestion,
     LearningDiscoveryOutput,
+    LearningDiscoveryRequest,
     LearningObservation,
     LearningSeedProposal,
+    NativeLearningQuestion,
     ObjectLocalStateFormationContext,
     PostgresScientificLearningLoop,
     RunCapability,
@@ -450,10 +449,13 @@ def process_workflow_evidence_needs(
         ("workflow-evidence-need", principal.tenant_id, principal.principal_id, source)
     )
     with app.connect() as connection, connection.transaction():
-        (claimed,) = connection.execute(
-            "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0))",
-            (lock,),
-        ).fetchone()
+        (claimed,) = cast(
+            tuple[Any, ...],
+            connection.execute(
+                "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0))",
+                (lock,),
+            ).fetchone(),
+        )
         if not claimed:
             return
         candidates = connection.execute(

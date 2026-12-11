@@ -16,7 +16,6 @@ from fyralis.app.commitment_tracking import (
 )
 from tests.product.test_management_commitment_probe import (
     INPUT_DIR,
-    NOW,
     _intake,
 )
 from tests.support.analytics_host import mount, signed_analytics_session

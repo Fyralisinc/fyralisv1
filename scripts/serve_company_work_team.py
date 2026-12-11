@@ -5,6 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 
+import uvicorn
+
 from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
 from fyralis.app.pilot_worker import PilotAutomationLoop
 from fyralis.app.runtime_settings import (
@@ -13,9 +15,6 @@ from fyralis.app.runtime_settings import (
     RuntimeSettings,
     RuntimeSettingsService,
 )
-
-import uvicorn
-
 from fyralis.app.staff_collections_evidence import STAFF_COLLECTIONS_SOURCE
 from fyralis.app.staff_preset_runtime import PresetSource
 from fyralis.app.staff_workflow_evidence import STAFF_WORKFLOW_RECORD_SOURCE

@@ -102,7 +102,9 @@ test-gateway-boundaries: consolidation-check
 	  tests/gateway/test_web.py \
 	  tests/gateway/test_whatsapp.py tests/gateway/test_work_review.py \
 	  tests/product/test_ask_http.py tests/product/test_ask_threads.py \
-	  tests/product/test_ask_delivery_authority.py tests/product/test_browser_session.py
+	  tests/product/test_ask_delivery_authority.py tests/product/test_browser_session.py \
+	  tests/product/test_app_assignment_handoffs.py::test_assignment_authority_recovery_checks_capacity_before_native_resume \
+	  tests/execution/test_goal_pursuit_execution_contract.py::test_pause_resume_never_replenishes_capacity
 
 # Retained current native gates run once as shared Make prerequisites. The new
 # boundary gate avoids duplicating the original 89-case/four-edge obligation.

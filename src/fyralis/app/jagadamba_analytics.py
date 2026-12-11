@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 from importlib import import_module
+from types import ModuleType
 from typing import Annotated, Any, Literal
 
 from pydantic import Field, JsonValue
@@ -165,7 +166,7 @@ class _AcceptedAnalyticsExport(Contract):
     control_total_verified: bool = False
 
 
-def _workflow_adapter(domain: AnalyticsDomain):
+def _workflow_adapter(domain: AnalyticsDomain) -> ModuleType:
     # Names come from the reviewed catalog. An export or Ask message cannot select a module.
     return import_module(f"fyralis.connectors.operations.jagadamba_{domain}")
 

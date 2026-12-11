@@ -2,24 +2,31 @@
 
 import hashlib
 import json
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, Protocol, cast
 from zoneinfo import ZoneInfo
 
+from psycopg import Connection, Cursor
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from pydantic import Field, StringConstraints, TypeAdapter
 
+from fyralis.app.whatsapp_intake_review import MeetingSource, WhatsAppIntakeReviewApi
 from fyralis.execution import (
     CommitmentDescription as Description,
+)
+from fyralis.execution import (
     CommitmentName as Name,
+)
+from fyralis.execution import (
     CommitmentReading as CommitmentReading,
+)
+from fyralis.execution import (
     SuggestedCommitment as SuggestedCommitment,
 )
-from fyralis.app.whatsapp_intake_review import MeetingSource, WhatsAppIntakeReviewApi
-from fyralis.foundation import Contract, PrincipalContext, TenantId
-from fyralis.foundation import PostgresSessionLocks
+from fyralis.foundation import Contract, PostgresSessionLocks, PrincipalContext, TenantId
 
 Key = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 EvidenceNote = Annotated[
@@ -90,17 +97,23 @@ def _digest(*values: str) -> str:
     return hashlib.sha256(json.dumps(values).encode()).hexdigest()
 
 
+class _InterpretCommitments(Protocol):
+    def __call__(
+        self, *, text: str, local_date: date, instructions: str | None
+    ) -> tuple[SuggestedCommitment, ...]: ...
+
+
 class CommitmentTracking:
     def __init__(
         self,
-        connect,
+        connect: Callable[[], Connection[Any]],
         tenant: TenantId,
         intake: WhatsAppIntakeReviewApi,
         members: tuple[CommitmentMember, ...],
-        interpret,
+        interpret: _InterpretCommitments,
         *,
-        clock=lambda: datetime.now(UTC),
-        locks=None,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        locks: PostgresSessionLocks | None = None,
     ) -> None:
         self.connect, self.tenant, self.intake = connect, tenant, intake
         self.members = {member.principal_id: member for member in members}
@@ -117,19 +130,19 @@ class CommitmentTracking:
         self.locks = locks or PostgresSessionLocks(connect)
         self.zone = ZoneInfo("Asia/Kathmandu")
 
-    def member(self, p: PrincipalContext, *, lead=False) -> CommitmentMember:
+    def member(self, p: PrincipalContext, *, lead: bool = False) -> CommitmentMember:
         member = self.members.get(str(p.principal_id)) if p.tenant_id == self.tenant else None
         if member is None or (lead and not member.lead):
             raise PermissionError("Meeting commitments are unavailable to this account")
         return member
 
     @contextmanager
-    def _db(self):
+    def _db(self) -> Iterator[Cursor[dict[str, Any]]]:
         with self.connect() as db, db.transaction(), db.cursor(row_factory=dict_row) as cur:
             cur.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (str(self.tenant),))
             yield cur
 
-    def _draft(self, row) -> CommitmentDraft:
+    def _draft(self, row: dict[str, Any]) -> CommitmentDraft:
         return CommitmentDraft(
             draft_id=row["draft_id"],
             event_id=row["event_id"],
@@ -145,7 +158,14 @@ class CommitmentTracking:
             raise LookupError("No readable meeting note matched")
         return sources[0]
 
-    def _draft_for_source(self, cur, p: PrincipalContext, source: MeetingSource, *, lock=False):
+    def _draft_for_source(
+        self,
+        cur: Cursor[dict[str, Any]],
+        p: PrincipalContext,
+        source: MeetingSource,
+        *,
+        lock: bool = False,
+    ) -> dict[str, Any] | None:
         lock_clause = " FOR UPDATE OF draft" if lock else ""
         if source.recording_digest is None:
             row = cur.execute(
@@ -178,7 +198,7 @@ class CommitmentTracking:
                 raise CommitmentConflict("The meeting source changed")
         return row
 
-    def sources(self, p: PrincipalContext) -> dict:
+    def sources(self, p: PrincipalContext) -> dict[str, Any]:
         self.member(p, lead=True)
         sources = self.intake.meeting_sources(p)
         return {
@@ -242,9 +262,11 @@ class CommitmentTracking:
                         Jsonb(reading.model_dump(mode="json")["items"]),
                     ),
                 ).fetchone()
-                return self._draft(row)
+                return self._draft(cast(dict[str, Any], row))
 
-    def confirm(self, p: PrincipalContext, draft_id: str, command: ConfirmCommitments) -> dict:
+    def confirm(
+        self, p: PrincipalContext, draft_id: str, command: ConfirmCommitments
+    ) -> dict[str, Any]:
         self.member(p, lead=True)
         identities = {
             (item.principal_id, " ".join(item.action.casefold().split()), item.due_date)
@@ -301,12 +323,14 @@ class CommitmentTracking:
             ).fetchall()
             return {"tasks": [self._task(row) for row in rows]}
 
-    def _task(self, row) -> dict:
+    def _task(self, row: dict[str, Any]) -> dict[str, Any]:
         owner = self.members.get(row["assignee_id"])
         today = self.clock().astimezone(self.zone).date()
-        status = "verified" if row["verified_at"] else "reported" if row["reported_at"] else "open"
+        status: Literal["open", "reported", "verified"] = (
+            "verified" if row["verified_at"] else "reported" if row["reported_at"] else "open"
+        )
         due = row["due_date"]
-        reminder = None
+        reminder: Literal["upcoming", "due", "overdue"] | None = None
         if status != "verified":
             reminder = "due" if due == today else "overdue" if due < today else "upcoming"
         return CommitmentTask(
@@ -316,7 +340,7 @@ class CommitmentTracking:
             reminder=reminder,
         ).model_dump(mode="json")
 
-    def tasks(self, p: PrincipalContext) -> dict:
+    def tasks(self, p: PrincipalContext) -> dict[str, Any]:
         member = self.member(p)
         with self._db() as cur:
             rows = cur.execute(
@@ -331,7 +355,9 @@ class CommitmentTracking:
             "principal_id": member.principal_id,
         }
 
-    def settle(self, p: PrincipalContext, task_id: str, review: VerifyCommitment | None) -> dict:
+    def settle(
+        self, p: PrincipalContext, task_id: str, review: VerifyCommitment | None
+    ) -> dict[str, Any]:
         member = self.member(p, lead=review is not None)
         with self._db() as cur:
             row = cur.execute(
@@ -366,4 +392,4 @@ class CommitmentTracking:
                         WHERE tenant_id=%s AND task_id=%s RETURNING {_TASK_COLUMNS}""",
                     (self.clock(), member.principal_id, review.evidence, str(self.tenant), task_id),
                 ).fetchone()
-            return self._task(row)
+            return self._task(cast(dict[str, Any], row))

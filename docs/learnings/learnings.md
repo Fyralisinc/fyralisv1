@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## LRN-20261211-CI-PREREQUISITES — Validate the complete declared CI target
+
+An earlier green preservation stage did not establish backend CI success: the same Make target
+then built a Node edge fixture whose dependencies the job had never installed. Inventory the
+actual target closure and supply its locked prerequisites. Formatting can reveal inherited
+strict typing debt; correct native contracts instead of widening ignores, skipping checks or
+refreshing fingerprints blindly. Compare full bound test/setup bodies and actual inputs before
+raw-file fingerprint changes. Keep existing reviewed failure baselines visible in green-check
+claims. A type failure can also expose a missing runtime method: exercise its successful native
+interaction and durable read, not only its rejection branch.
+[Executed evidence and limits](../reports/pr30-ci-repair-20261211.md).
+
 ## LRN-20261211-IMPORT-OWNERS — Public exports must preserve dependency direction
 
 Exporting provider helpers does not remove a reverse dependency. Keep provider decoding above

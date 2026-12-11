@@ -1,15 +1,22 @@
 """Persist the exact plan put before the operator for a staff case subscription."""
 
+from __future__ import annotations
+
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from hashlib import sha256
+from typing import TYPE_CHECKING, Any, cast
 
+from psycopg import Connection
 from psycopg.types.json import Jsonb
 from pydantic import AwareDatetime, JsonValue
 
 from fyralis.execution import CapabilityBindingRef
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import canonical_json
+
+if TYPE_CHECKING:
+    from fyralis.app.staff_cases import StaffCaseService
 
 
 class ActivationReview(Contract):
@@ -24,7 +31,9 @@ class ReviewPending(ValueError):
 
 
 class ActivationReviews:
-    def __init__(self, connect, clock: Callable[[], datetime]):
+    def __init__(
+        self, connect: Callable[[], Connection[Any]], clock: Callable[[], datetime]
+    ) -> None:
         self.connect = connect
         self.clock = clock
 
@@ -33,7 +42,9 @@ class ActivationReviews:
         return sha256(canonical_json(data).encode()).hexdigest()
 
     @staticmethod
-    def _scope(conn, principal: PrincipalContext, token: str):
+    def _scope(
+        conn: Connection[Any], principal: PrincipalContext, token: str
+    ) -> tuple[str, str, str]:
         tenant = str(principal.tenant_id)
         actor = str(principal.principal_id)
         conn.execute(
@@ -113,7 +124,9 @@ class ActivationReviews:
             raise PermissionError("The activation review no longer matches this session.")
         return review
 
-    def confirm(self, principal: PrincipalContext, token: str, cases):
+    def confirm(
+        self, principal: PrincipalContext, token: str, cases: StaffCaseService
+    ) -> tuple[str, CapabilityBindingRef]:
         """Keep the reviewed token's durable canonical installation receipt."""
         from fyralis.app.staff_cases import StaffCaseSubscription
 
@@ -130,8 +143,8 @@ class ActivationReviews:
             if row is None or row[2] != review.model_dump(mode="json"):
                 raise PermissionError("The activation review changed. Request a fresh review.")
 
-            def check_review():
-                if row[1] <= self.clock():
+            def check_review() -> None:
+                if cast(tuple[Any, ...], row)[1] <= self.clock():
                     raise PermissionError("The activation review is unavailable or expired.")
 
             sid, method = cases.activate_review(
@@ -150,7 +163,9 @@ class ActivationReviews:
             )
             return sid, method
 
-    def acknowledgement(self, principal: PrincipalContext, token: str):
+    def acknowledgement(
+        self, principal: PrincipalContext, token: str
+    ) -> tuple[str, CapabilityBindingRef]:
         """Authorize a saved receipt without activating or changing an installation."""
         review = self.read(principal, token)
         with self.connect() as conn:

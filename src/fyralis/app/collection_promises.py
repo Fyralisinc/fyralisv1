@@ -1,18 +1,20 @@
 """Payment promises are staff updates. Verification comes from controlled ERP postings."""
 
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from decimal import Decimal, localcontext
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from pydantic import AwareDatetime, Field
 
+from fyralis.connectors import ReceivableRow, overdue_invoice_key
 from fyralis.execution import (
-    PromiseAmount,
+    PromiseAmount as PromiseAmount,
+)
+from fyralis.execution import (
     PromiseReading as PromiseReading,
 )
-from fyralis.connectors import ReceivableRow, overdue_invoice_key
 from fyralis.foundation import AccessLabel, Contract, EvidenceId
 from fyralis.tools import ArtifactRef
 
@@ -110,7 +112,7 @@ def collection_progress(
         if row.kind == "payment_control" and row.date <= today
     }
     previous = frozenset(promise.prior_allocations)
-    support = set()
+    support: set[int] = set()
     uncertain_day = False
     with localcontext() as arithmetic:
         arithmetic.prec = 48
@@ -132,6 +134,7 @@ def collection_progress(
                 continue
             verified += row.amount
             support.update((row.source_row, controls[row.date]))
+    state: Literal["awaiting_payment", "checking_erp", "missed", "part_paid", "paid"]
     if verified >= Decimal(promise.amount):
         state = "paid"
     elif verified:

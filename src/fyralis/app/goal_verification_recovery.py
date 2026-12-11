@@ -5,18 +5,26 @@ from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import ValidationError
 
-from fyralis.execution import CompletionCheck, WorkConflict, WorkFrame, WorkRequest
-from fyralis.execution import InvocationInputReference
-from fyralis.execution import GoalPursuit, GoalVerificationContinuation, pursuit_digest
-from fyralis.execution import json_pointer, materialize_handoffs
 from fyralis.execution import (
-    matches_completion_check as _matches_check,
+    CompletionCheck,
+    GoalPursuit,
+    GoalStepBasis,
+    GoalVerificationContinuation,
+    InvocationInputReference,
+    WorkConflict,
+    WorkFrame,
+    WorkRequest,
     completion_satisfied,
+    json_pointer,
+    materialize_handoffs,
+    pursuit_digest,
     require_step_ready,
     settle_exact_checks,
 )
-from fyralis.foundation import PrincipalContext, PursuitDispatchDenied
-from fyralis.foundation import declared_null_is_value
+from fyralis.execution import (
+    matches_completion_check as _matches_check,
+)
+from fyralis.foundation import PrincipalContext, PursuitDispatchDenied, declared_null_is_value
 from fyralis.providers import current_pursuit_id
 from fyralis.tools import ToolInvocation, ToolRejected, ToolResult, canonical_json
 
@@ -467,13 +475,13 @@ def advance_verification(
         guard()
     # Apply exactly the predecessor's completion rule to the independent result.
     checks = verified_read_checks(frame, proof, result)
-    step = frame.request.goal_step.model_copy(
+    step = cast(GoalStepBasis, frame.request.goal_step).model_copy(
         update={
             "pursuit_id": state.pursuit_id,
             "approval_bindings": {},
             "required_results": tuple(
                 req.model_copy(update={"producer_step": None})
-                for req in frame.request.goal_step.required_results
+                for req in cast(GoalStepBasis, frame.request.goal_step).required_results
                 if req.tool == invocation.tool
             ),
         }

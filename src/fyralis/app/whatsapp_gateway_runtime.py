@@ -16,6 +16,7 @@ import psycopg
 from fyralis.answering import QuestionAnsweringService
 from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.media_reading import CliMediaReader
+from fyralis.app.release_profile import WHATSAPP_INTAKE_ONLY
 from fyralis.app.whatsapp_gateway import (
     WHATSAPP_ACK_TOPIC_V1,
     WHATSAPP_DLQ_TOPIC_V1,
@@ -36,7 +37,6 @@ from fyralis.app.whatsapp_questions import (
     WhatsAppQuestionWorkerV1,
 )
 from fyralis.connectors import (
-    Boto3AwsSdkV1,
     KafkaConfirmedPublisher,
     KafkaManualConsumer,
     KafkaRuntimeConfig,
@@ -47,7 +47,6 @@ from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
 from fyralis.product import ProductQuestionCoordinator
 from fyralis.providers import CodexCliConfig, CodexMediaTransport, LocalSpeechTransport
-from fyralis.app.release_profile import WHATSAPP_INTAKE_ONLY
 
 
 def _required(name: str) -> str:

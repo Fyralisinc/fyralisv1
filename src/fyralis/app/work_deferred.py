@@ -4,20 +4,25 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from psycopg import sql
 from pydantic import Field
 
-from fyralis.execution import InvocationInputReference, WorkFrame, WorkWait, settle_result
-from fyralis.execution import materialize_handoffs
 from fyralis.execution import (
-    prerequisite_step_keys as _prerequisite_keys,
+    InvocationInputReference,
+    WorkConflict,
+    WorkFrame,
+    WorkWait,
+    materialize_handoffs,
     operation_id,
     require_step_ready,
     settle_deferred_waits,
+    settle_result,
 )
-from fyralis.execution import WorkConflict
+from fyralis.execution import (
+    prerequisite_step_keys as _prerequisite_keys,
+)
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ToolFeedback, ToolInvocation, ToolRef, ToolRejected, ToolResult
 
@@ -271,7 +276,7 @@ class DeferredJobIntake:
             if row["version"] != frame.version or (
                 row["lease_until"] is not None and row["lease_until"] > self.host.clock.now()
             ):
-                return row["frame"]
+                return cast(WorkFrame, row["frame"])
             return work.store._write(conn, principal, row, updated, "deferred_wait_recovered")
 
     def outside_approval_basis(self, frame: WorkFrame, result: ToolResult) -> bool:

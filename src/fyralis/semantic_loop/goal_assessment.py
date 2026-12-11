@@ -4,8 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from fyralis.foundation import Contract, EvidenceId, HandleKind, RunHandle
-from fyralis.foundation import GOAL_ASSESSMENT_SOURCES
+from fyralis.foundation import GOAL_ASSESSMENT_SOURCES, Contract, EvidenceId, HandleKind, RunHandle
 from fyralis.semantic_loop.decisions import DecisionVersion
 from fyralis.semantic_loop.goals import GoalSuccessCriterion, GoalVersion
 from fyralis.tools import ToolInvocation

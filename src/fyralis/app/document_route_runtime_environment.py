@@ -20,10 +20,12 @@ from fyralis.app.source_connection_postgres import PostgresSourceConnectionStore
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
 from fyralis.app.source_poll_runtime_environment import load_current_notion_configuration_v1
 from fyralis.app.worker import PollingRoleRuntime, RoleProcess
-from fyralis.connectors import GoogleDriveInstallationAuthorityV1
-from fyralis.connectors import FirefliesInstallationConfigV1
-from fyralis.connectors import GmailInstallationConfigV1
-from fyralis.connectors import GoogleCalendarInstallationConfigV1
+from fyralis.connectors import (
+    FirefliesInstallationConfigV1,
+    GmailInstallationConfigV1,
+    GoogleCalendarInstallationConfigV1,
+    GoogleDriveInstallationAuthorityV1,
+)
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock, TenantId
 from fyralis.workflows import DocumentRouteCoordinator

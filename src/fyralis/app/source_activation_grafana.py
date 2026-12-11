@@ -15,17 +15,19 @@ from fyralis.app.source_native_runner import (
     durable_cycle_complete_probe_v1,
 )
 from fyralis.connectors import (
+    AcquisitionLaneV1,
     GrafanaAcquisitionError,
     GrafanaGovernedAcquisitionWorker,
     GrafanaInstallationConfigV1,
     GrafanaRawCustody,
     GrafanaReadOnlyClientV1,
+    PostgresAcquisitionState,
+    RawBroker,
+    SourceRuntimeCredentialV1,
     grafana_acquisition_installation_v1,
     grafana_annotation_scope_resource_id_v1,
     grafana_poll_resource_v1,
 )
-from fyralis.connectors import SourceRuntimeCredentialV1
-from fyralis.connectors import AcquisitionLaneV1, PostgresAcquisitionState, RawBroker
 
 LoadGrafanaConfigurationV1 = Callable[[], GrafanaInstallationConfigV1 | None]
 LoadGrafanaLifecycleV1 = Callable[[GrafanaInstallationConfigV1], SourceConnectionLifecycleV1 | None]

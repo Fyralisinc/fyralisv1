@@ -11,8 +11,8 @@ from types import SimpleNamespace
 
 from psycopg_pool import ConnectionPool
 
-from fyralis.app.work_artifacts import WorkArtifactService
 from fyralis.app import analytics_preferences, jagadamba_analytics
+from fyralis.app.work_artifacts import WorkArtifactService
 from fyralis.connectors.operations.local_formats import CSV, write_table
 from fyralis.foundation import AccessLabel
 from fyralis.providers import CodexCliConfig, CodexCliProvider

@@ -23,11 +23,10 @@ from fyralis.app.source_activation_discord import (
     discord_acquisition_installation_v1,
     read_discord_capture_context_v1,
 )
-from fyralis.connectors import DiscordGatewayCursorV1
-from fyralis.connectors import DiscordNativeControlV1, DiscordRawNormalizerV1
-from fyralis.connectors import parse_gateway_dispatch_v1, parse_json_object_v1
-from fyralis.connectors import SourceHttpUnavailable, SourceMalformedResponse
 from fyralis.connectors import (
+    DiscordGatewayCursorV1,
+    DiscordNativeControlV1,
+    DiscordRawNormalizerV1,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     RawCaptureCommandV3,
@@ -37,11 +36,15 @@ from fyralis.connectors import (
     RawDeliveryV1,
     RawObjectReader,
     RawObjectReceiptV3,
+    SourceHttpUnavailable,
+    SourceMalformedResponse,
     deserialize_raw_capture_message,
+    parse_gateway_dispatch_v1,
+    parse_json_object_v1,
     raw_broker_message_bytes_v3,
+    raw_broker_message_for_capture_v3,
     raw_object_key_v3,
 )
-from fyralis.connectors import raw_broker_message_for_capture_v3
 from fyralis.foundation import Contract
 from fyralis.ingestion import AuthorityAssertionV1, RawLineageV1, TrustedNativeChatAuthorityV1
 

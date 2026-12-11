@@ -28,18 +28,16 @@ from fyralis.app.telegram_session_ownership import (
     TelegramSessionBusyError,
 )
 from fyralis.connectors import (
+    TelegramAcquisitionError,
     TelegramAuthorizationStateKindV1,
     TelegramChatKindV1,
     TelegramDialogSelectionPolicyV1,
     TelegramInstallationConfigV1,
-)
-from fyralis.connectors import TelegramAcquisitionError
-from fyralis.connectors import (
     TelegramOwnerDiagnosticError,
     TelegramOwnerFailureCodeV1,
     TelegramOwnerPhaseV1,
+    validate_history_cap_v1,
 )
-from fyralis.connectors import validate_history_cap_v1
 from fyralis.foundation import PrincipalId
 
 _MAX_FORM_BYTES = 1_048_576

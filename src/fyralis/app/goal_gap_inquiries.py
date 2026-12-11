@@ -16,17 +16,18 @@ from fyralis.retrieval import make_run_handle
 from fyralis.semantic_loop import (
     CurrentInquiry,
     GoalGapInquiryProposal,
+    GoalInquiryAnswer,
     GoalNextQuestion,
     InvestigationCapacityExceeded,
+    InvestigationDecisionEffect,
+    InvestigationDisposition,
+    InvestigationDurability,
     InvestigationOpenEffect,
     InvestigationStoreConflict,
     PostgresInvestigationStore,
     SemanticExecutionConfig,
     normalize_investigation_question,
 )
-from fyralis.semantic_loop import GoalInquiryAnswer
-from fyralis.semantic_loop import InvestigationDecisionEffect
-from fyralis.semantic_loop import InvestigationDisposition, InvestigationDurability
 
 
 class GapSupportingQuestion(Contract):

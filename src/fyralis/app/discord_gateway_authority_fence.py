@@ -7,8 +7,7 @@ from datetime import datetime
 from typing import Literal
 
 from fyralis.app.discord_sourceauthority import CurrentDiscordSelectionV1
-from fyralis.connectors import discord_authority_digest_v1
-from fyralis.connectors import SourceAuthenticationError
+from fyralis.connectors import SourceAuthenticationError, discord_authority_digest_v1
 from fyralis.foundation import Contract
 from fyralis.ingestion import AuthorityAssertionV1
 

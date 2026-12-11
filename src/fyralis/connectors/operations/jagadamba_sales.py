@@ -3,13 +3,13 @@
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation, localcontext
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, cast
 from zoneinfo import ZoneInfo
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 
-from fyralis.tools import Measurement
 from fyralis.foundation import Contract
+from fyralis.tools import Measurement
 
 _NEPAL = ZoneInfo("Asia/Kathmandu")
 _Dealer = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")]
@@ -26,25 +26,29 @@ class SalesEntry(Contract):
 
     @field_validator("date", mode="before")
     @classmethod
-    def iso_date(cls, value):
+    def iso_date(cls, value: Any) -> Any:
         return date.fromisoformat(value) if isinstance(value, str) else value
 
     @field_validator("tonnes", mode="before")
     @classmethod
-    def exact_amount(cls, value):
+    def exact_amount(cls, value: Any) -> Any:
         if type(value) not in {str, int, Decimal} or len(str(value)) > 36:
             raise ValueError("Use exact posted metric tonnes.")
         try:
             amount = Decimal(value)
         except InvalidOperation:
             raise ValueError("Use exact posted metric tonnes.") from None
-        if not amount.is_finite() or amount.adjusted() > 20 or amount.as_tuple().exponent < -12:
+        if (
+            not amount.is_finite()
+            or amount.adjusted() > 20
+            or cast(int, amount.as_tuple().exponent) < -12
+        ):
             raise ValueError("Posted tonnes are outside the supported precision.")
         return amount
 
     @field_validator("posting_id", "posting_count", mode="before")
     @classmethod
-    def blanks(cls, value, info):
+    def blanks(cls, value: Any, info: ValidationInfo) -> Any:
         if value == "":
             return None
         if (
@@ -68,7 +72,7 @@ class SalesEntry(Contract):
         return self
 
 
-def _periods(rows: list[dict]) -> dict[tuple[str, date], tuple[Decimal, tuple[int, ...]]]:
+def _periods(rows: list[dict[str, Any]]) -> dict[tuple[str, date], tuple[Decimal, tuple[int, ...]]]:
     postings = defaultdict(list)
     controls = {}
     identities = set()
@@ -105,12 +109,12 @@ def _periods(rows: list[dict]) -> dict[tuple[str, date], tuple[Decimal, tuple[in
     return result
 
 
-def normalize(rows: list[dict]) -> list[dict]:
+def normalize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     _periods(rows)
     return [SalesEntry.model_validate(row).model_dump(mode="json") for row in rows]
 
 
-def control_total(rows: list[dict]) -> dict[str, str]:
+def control_total(rows: list[dict[str, Any]]) -> dict[str, str]:
     with localcontext() as arithmetic:
         arithmetic.prec = 48
         return {"t": format(sum((item[0] for item in _periods(rows).values()), Decimal(0)), "f")}
@@ -120,14 +124,14 @@ def last_complete_month(as_of: datetime) -> date:
     return (as_of.astimezone(_NEPAL).date().replace(day=1) - timedelta(days=1)).replace(day=1)
 
 
-def validate_cutoff(rows: list[dict], as_of: datetime) -> None:
+def validate_cutoff(rows: list[dict[str, Any]], as_of: datetime) -> None:
     if any(
         date.fromisoformat(row["date"]).replace(day=1) > last_complete_month(as_of) for row in rows
     ):
         raise ValueError("Sales evidence must cover completed Kathmandu calendar months.")
 
 
-def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
+def measurements(rows: list[dict[str, Any]], as_of: datetime) -> tuple[Measurement, ...]:
     periods = _periods(rows)
     latest = last_complete_month(as_of)
     result = []
@@ -149,7 +153,9 @@ def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
     return tuple(result)
 
 
-def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict:
+def evaluate(
+    rows: list[dict[str, Any]], as_of: datetime, filters: dict[str, str]
+) -> dict[str, Any]:
     if (
         set(filters) - {"view", "dealer_id"}
         or filters.get("view", "dealer_sales") != "dealer_sales"

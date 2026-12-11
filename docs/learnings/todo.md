@@ -1,5 +1,14 @@
 # Explicitly deferred work
 
+## 2026-12-11 — PR 30 CI repair resumed by the owner
+
+RESUMED the formatting/lint/type and backend prerequisite failures that previously stopped the
+named checks. Preserve the seven existing architecture baseline findings and the exact 25
+frontend failure entries as separate open product debt; this CI repair authorizes no baseline
+expansion or deletion of assertions. Final local/remote check results belong to the
+[CI repair report](../reports/pr30-ci-repair-20261211.md) and PR 30. Production readiness, live
+SAP/model/performance qualification, deployment and paused source campaigns remain held.
+
 ## 2026-12-11 — Foundation integration preserves the readiness hold
 
 COMPLETED local preservation/conflict resolution and scoped native correction for foundation plus

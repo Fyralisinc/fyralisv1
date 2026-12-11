@@ -3,13 +3,13 @@
 from calendar import monthrange
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation, localcontext
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, cast
 from zoneinfo import ZoneInfo
 
 from pydantic import Field, field_validator, model_validator
 
-from fyralis.tools import Measurement
 from fyralis.foundation import Contract
+from fyralis.tools import Measurement
 
 _NEPAL = ZoneInfo("Asia/Kathmandu")
 _DORMANT_DAYS = 90
@@ -39,14 +39,14 @@ class CapitalRow(Contract):
 
     @field_validator("month", "last_outbound_on", mode="before")
     @classmethod
-    def parse_date(cls, value):
+    def parse_date(cls, value: Any) -> Any:
         if value == "":
             return None
         return date.fromisoformat(value) if isinstance(value, str) else value
 
     @field_validator("carrying_value_npr", "holding_limit_npr", mode="before")
     @classmethod
-    def exact_value(cls, value):
+    def exact_value(cls, value: Any) -> Any:
         if value is None or value == "":
             return None
         if type(value) not in {str, int, Decimal} or len(str(value)) > 36:
@@ -59,7 +59,7 @@ class CapitalRow(Contract):
             not amount.is_finite()
             or amount < 0
             or amount.adjusted() > 20
-            or amount.as_tuple().exponent < -9
+            or cast(int, amount.as_tuple().exponent) < -9
         ):
             raise ValueError("Inventory valuation is outside the supported NPR precision.")
         return amount
@@ -78,7 +78,7 @@ class CapitalRow(Contract):
         return self
 
 
-def _records(rows: list[dict]) -> list[CapitalRow]:
+def _records(rows: list[dict[str, Any]]) -> list[CapitalRow]:
     records = [CapitalRow.model_validate(row) for row in rows]
     if not any(row.record_type == "stock" for row in records):
         raise ValueError("The working-capital export requires at least one month-end stock row.")
@@ -88,11 +88,11 @@ def _records(rows: list[dict]) -> list[CapitalRow]:
     return records
 
 
-def normalize(rows: list[dict]) -> list[dict]:
+def normalize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [row.model_dump(mode="json") for row in _records(rows)]
 
 
-def control_total(rows: list[dict]) -> dict[str, str]:
+def control_total(rows: list[dict[str, Any]]) -> dict[str, str]:
     """Sum closing valuations for comparison with independent monthly Finance totals."""
     totals: dict[date, Decimal] = {}
     with localcontext() as arithmetic:
@@ -103,13 +103,13 @@ def control_total(rows: list[dict]) -> dict[str, str]:
     return {month.isoformat(): format(value, "f") for month, value in sorted(totals.items())}
 
 
-def validate_cutoff(rows: list[dict], as_of: datetime) -> None:
+def validate_cutoff(rows: list[dict[str, Any]], as_of: datetime) -> None:
     latest = period(as_of)
     if any(row.month > latest for row in _records(rows)):
         raise ValueError("Working-capital values must cover completed Kathmandu calendar months.")
 
 
-def _by_subject(rows: list[dict]) -> dict[tuple[str, str, date], dict[str, CapitalRow]]:
+def _by_subject(rows: list[dict[str, Any]]) -> dict[tuple[str, str, date], dict[str, CapitalRow]]:
     subjects: dict[tuple[str, str, date], dict[str, CapitalRow]] = {}
     for row in _records(rows):
         subjects.setdefault((row.plant_id, row.sku, row.month), {})[row.record_type] = row
@@ -127,7 +127,7 @@ def _matched(
     )
 
 
-def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
+def measurements(rows: list[dict[str, Any]], as_of: datetime) -> tuple[Measurement, ...]:
     latest = period(as_of)
     result = []
     for (plant, sku, month), sides in sorted(_by_subject(rows).items()):
@@ -148,7 +148,9 @@ def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
     return tuple(result)
 
 
-def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict:
+def evaluate(
+    rows: list[dict[str, Any]], as_of: datetime, filters: dict[str, str]
+) -> dict[str, Any]:
     if (
         set(filters) - {"view", "plant_id", "sku"}
         or filters.get("view", "inventory_capital") != "inventory_capital"
@@ -156,7 +158,7 @@ def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict
         raise ValueError("Choose the inventory capital view or filter by plant and SKU.")
     latest = period(as_of)
     close = _month_end(latest)
-    records = []
+    records: list[dict[str, Any]] = []
     total = Decimal(0)
     dormant = Decimal(0)
     with localcontext() as arithmetic:

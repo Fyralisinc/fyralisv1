@@ -12,13 +12,14 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
-from fyralis.connectors import FigmaAuthorityV1, custody_figma_webhook_v1
 from fyralis.connectors import (
     AcquisitionLaneV1,
     AcquisitionResourceV1,
+    FigmaAuthorityV1,
     PostgresAcquisitionState,
     RawBroker,
     RawObjectStore,
+    custody_figma_webhook_v1,
 )
 
 

@@ -5,8 +5,8 @@ import asyncio
 import pytest
 from psycopg_pool import ConnectionPool
 
-from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app import staff_workflow_records
+from fyralis.app.database_scope import reset_pool_connection
 from tests.product.test_staff_workflow_presets import NoModel
 from tests.support.shaurya_ceo_workflow_qualification import _record_path
 from tests.support.shaurya_sunday_ceo import (

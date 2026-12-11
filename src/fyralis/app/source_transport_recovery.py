@@ -7,14 +7,16 @@ from psycopg.conninfo import make_conninfo
 from psycopg.pq import PGconn, Ping
 
 from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialRefreshTransientError
-from fyralis.connectors import GitHubAcquisitionUnavailable
-from fyralis.connectors import SourceHttpUnavailable
-from fyralis.connectors import JiraAcquisitionUnavailable
-from fyralis.connectors import MiroAcquisitionUnavailable
-from fyralis.connectors import NotionAcquisitionUnavailable
-from fyralis.connectors import KafkaTransportUnavailable
-from fyralis.connectors import RawObjectStoreUnavailable
-from fyralis.connectors import SlackAcquisitionUnavailable
+from fyralis.connectors import (
+    GitHubAcquisitionUnavailable,
+    JiraAcquisitionUnavailable,
+    KafkaTransportUnavailable,
+    MiroAcquisitionUnavailable,
+    NotionAcquisitionUnavailable,
+    RawObjectStoreUnavailable,
+    SlackAcquisitionUnavailable,
+    SourceHttpUnavailable,
+)
 
 
 def retryable_source_transport_failure(

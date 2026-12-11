@@ -26,18 +26,23 @@ from fyralis.evidence import (
     RevisionCapability,
     SourceDescriptor,
 )
-from fyralis.execution import WorkConflict, WorkFrame, WorkInput, WorkNotFound, WorkWait
-from fyralis.execution import GoalCompletionBasis, GoalCriterion
-from fyralis.execution import PreparationRecipe
 from fyralis.execution import (
     CompletionCheckTemplate,
+    GoalCompletionBasis,
     GoalCompletionPreparationContext,
+    GoalCriterion,
     LiteralValue,
     PreparationCommand,
     PreparationFeedback,
+    PreparationRecipe,
     PreparationSlot,
     PreparationTemplate,
     ResourceSelector,
+    WorkConflict,
+    WorkFrame,
+    WorkInput,
+    WorkNotFound,
+    WorkWait,
 )
 from fyralis.foundation import (
     AccessLabel,

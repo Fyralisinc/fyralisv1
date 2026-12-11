@@ -1,0 +1,9 @@
+{
+  "previous_unchanged": 1085,
+  "current": 1086,
+  "changed_or_removed": [],
+  "newly_public_existing_models": [
+    "fyralis.app.staff_questions.StaffQuestionView"
+  ],
+  "reason": "StaffQuestions.view already returns StaffQuestionView; the typed product consumer now uses that existing model through the app public facade. No model fields, validators or serialization changed."
+}

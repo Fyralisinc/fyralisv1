@@ -2210,9 +2210,8 @@ class ProductAskApplication:
             # source/Goal authorization is not performed or caught here.
             with suppress(PermissionError):
                 existing = await asyncio.to_thread(self._questions.read, principal, conversation_id)
-            if existing is not None:
-                if existing["body_digest"] != digest:
-                    raise QuestionNotAnswered("Request ID already belongs to a different question")
+            if existing is not None and existing["body_digest"] != digest:
+                raise QuestionNotAnswered("Request ID already belongs to a different question")
         goal_selector = self._question_goal_selector if store is not None else None
         if (
             existing is None

@@ -11,8 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from fyralis.tools import Measurement
-from fyralis.tools import canonical_json
+from fyralis.tools import Measurement, canonical_json
 
 _BUSINESS_ZONE = ZoneInfo("Asia/Kathmandu")
 _CENTS = Decimal("0.01")

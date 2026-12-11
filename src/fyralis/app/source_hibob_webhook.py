@@ -15,13 +15,14 @@ from fyralis.app.webhook_ingress import (
     WebhookIngressRequestV1,
     WebhookIngressResponseV1,
 )
-from fyralis.connectors import HiBobInstallationV1, capture_employee_wakeup
 from fyralis.connectors import (
     AcquisitionLaneV1,
     AcquisitionResourceV1,
+    HiBobInstallationV1,
     PostgresAcquisitionState,
     RawBroker,
     RawObjectStore,
+    capture_employee_wakeup,
 )
 
 _PING_BODIES = frozenset((b"Ping test", b'{"text":"Ping test"}'))

@@ -530,7 +530,7 @@ class WhatsAppQuestionStoreV1:
                 published_at=previous[2] if previous else None,
                 cutoff=cutoff,
                 verify_native_receipt=lambda: self.confirmed_delivery_before(
-                    connection, previous[3], cutoff
+                    connection, cast(tuple[Any, ...], previous)[3], cutoff
                 ),
             )
             context["parent_request_id"] = (

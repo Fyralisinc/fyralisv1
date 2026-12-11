@@ -13,8 +13,7 @@ from pydantic import Field, JsonValue, model_validator
 from fyralis.execution.decisions import DecisionRequirementTemplate
 from fyralis.execution.goal_completion import GoalCompletionBasis
 from fyralis.execution.goal_pursuit import GoalStepBasis
-from fyralis.foundation import PursuitAllowanceView
-from fyralis.foundation import Contract
+from fyralis.foundation import Contract, PursuitAllowanceView
 from fyralis.tools import ToolRef, canonical_json
 
 if TYPE_CHECKING:

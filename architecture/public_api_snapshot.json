@@ -96788,6 +96788,123 @@
       "sent_at"
     ]
   },
+  "fyralis.app.staff_questions.StaffQuestionView": {
+    "$defs": {
+      "StaffReply": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "default": "simulated_whatsapp",
+            "enum": [
+              "simulated_whatsapp",
+              "web"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "message_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "text",
+          "received_at"
+        ],
+        "title": "StaffReply",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Case Id",
+        "type": "string"
+      },
+      "channel": {
+        "default": "simulated_whatsapp",
+        "enum": [
+          "simulated_whatsapp",
+          "web"
+        ],
+        "title": "Channel",
+        "type": "string"
+      },
+      "closed": {
+        "default": false,
+        "title": "Closed",
+        "type": "boolean"
+      },
+      "owner_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Owner Id",
+        "type": "string"
+      },
+      "question": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Question",
+        "type": "string"
+      },
+      "question_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Question Id",
+        "type": "string"
+      },
+      "recipient": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Recipient",
+        "type": "string"
+      },
+      "replies": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StaffReply"
+        },
+        "title": "Replies",
+        "type": "array"
+      },
+      "sent_at": {
+        "format": "date-time",
+        "title": "Sent At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "question_id",
+      "case_id",
+      "owner_id",
+      "recipient",
+      "question",
+      "sent_at"
+    ]
+  },
   "fyralis.app.staff_workflow_records.DomainProjection": {
     "$defs": {
       "DomainCell": {

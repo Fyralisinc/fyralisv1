@@ -4,7 +4,6 @@ import json
 from dataclasses import asdict, dataclass
 from threading import Lock
 
-
 SETTLED_NATIVE_CLI_DELIVERY_LOSS = "SettledNativeCliDeliveryLoss"
 
 

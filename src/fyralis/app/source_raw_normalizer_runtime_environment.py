@@ -87,22 +87,22 @@ from fyralis.app.telegram_current import load_current_telegram_configuration_v2
 from fyralis.app.telegram_normalized_retirement import TELEGRAM_NORMALIZED_PRODUCER_VERSIONS_V2
 from fyralis.app.worker import RoleProcess
 from fyralis.connectors import (
+    AshbyAuthorityV1,
+    AwsInstallationV1,
+    FigmaAuthorityV1,
     FirefliesInstallationConfigV1,
     GoogleDriveProviderFreeConfigV1,
+    HiBobInstallationV1,
+    MiroInstallationV1,
     NormalizationOutputV1,
     PostgresAcquisitionState,
     RawCaptureMessage,
     RawDeliveryV1,
     RawNormalizer,
     RawObjectReader,
+    TelegramManagedRawNormalizerV2,
     normalize_grafana_raw_capture_v1,
 )
-from fyralis.connectors import AshbyAuthorityV1
-from fyralis.connectors import AwsInstallationV1
-from fyralis.connectors import FigmaAuthorityV1
-from fyralis.connectors import HiBobInstallationV1
-from fyralis.connectors import MiroInstallationV1
-from fyralis.connectors import TelegramManagedRawNormalizerV2
 from fyralis.ingestion import ProducerVersionsV1
 
 

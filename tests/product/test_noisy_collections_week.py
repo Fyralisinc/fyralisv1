@@ -3,8 +3,8 @@
 import asyncio
 import json
 import re
-from contextlib import nullcontext
 from base64 import b64encode
+from contextlib import nullcontext
 from datetime import datetime
 from decimal import Decimal
 from hashlib import sha256
@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 from jsonschema import Draft202012Validator
 
+from fyralis.app.receivables_case_evidence import SOURCE, observation_key
 from fyralis.app.whatsapp_gateway import (
     WHATSAPP_INBOUND_TOPIC_V1,
     WhatsAppGatewayCoreV1,
@@ -23,7 +24,6 @@ from fyralis.app.whatsapp_gateway import (
     WhatsAppGatewayStoreV1,
 )
 from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi
-from fyralis.app.receivables_case_evidence import SOURCE, observation_key
 from fyralis.app.whatsapp_media_runtime import (
     WhatsAppMediaBridgeV1,
     WhatsAppMediaJobStoreV1,
@@ -34,7 +34,6 @@ from fyralis.connectors.runtime import RawDeliveryV1
 from fyralis.connectors.runtime.fakes import InMemoryRawObjectStore
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import PrincipalContext, PrincipalId
-from fyralis.objects import SourceReferenceInput
 from fyralis.ingestion import (
     MediaFragment,
     MediaInterpretation,
@@ -42,15 +41,16 @@ from fyralis.ingestion import (
     MediaUnitReading,
     MediaUsage,
 )
+from fyralis.objects import SourceReferenceInput
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import (
     NoChangeCall,
+    ObjectLocalStateRevisionSupportMode,
     RunMode,
     SemanticExecutionConfig,
     SemanticTurnResponse,
     StateEntryAdd,
     StateEntryEpistemicForm,
-    ObjectLocalStateRevisionSupportMode,
     StateEntryRevision,
     UpdateObjectStateCall,
 )
@@ -338,7 +338,10 @@ def _photo_intake(connect, installation, clock, live):
 
 def test_noisy_signed_collections_week(tmp_path, connection_factory, pytestconfig):
     now = datetime.fromisoformat("2026-12-07T09:00:00+05:45")
-    clock = lambda: now
+
+    def clock():
+        return now
+
     live = pytestconfig.pluginmanager.get_plugin(PLUGIN)
     case_proof = pytestconfig.pluginmanager.get_plugin(CASE_PROOF_PLUGIN)
     model = live.assimilation_model if live else CollectionStateModel()

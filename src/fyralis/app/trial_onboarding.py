@@ -27,6 +27,7 @@ from fyralis.app.trial_onboarding_oauth import (
     TrialSecretStore,
 )
 from fyralis.connectors import (
+    ManagedNotionInstallationConfigV2,
     NotionAcquisitionError,
     NotionDiscoveryClientV1,
     NotionDiscoveryConfigV1,
@@ -39,7 +40,6 @@ from fyralis.connectors import (
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
 )
-from fyralis.connectors import ManagedNotionInstallationConfigV2
 from fyralis.foundation import Contract, TenantId
 
 _MAX_CONFIGURATION_BYTES = 1_048_576

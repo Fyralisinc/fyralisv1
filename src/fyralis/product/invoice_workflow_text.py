@@ -3,28 +3,25 @@
 import re
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, JsonValue
 
-from fyralis.app import WorkflowAuthoringService, WorkflowCommand
-from fyralis.app import intent_digest
-from fyralis.app import invoice_rows
+from fyralis.app import WorkflowAuthoringService, WorkflowCommand, intent_digest, invoice_rows
+from fyralis.execution import AskPreparationContext, InvoiceConversationIntent, PreparationCommand
+from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import (
     ERP_RESOURCE,
     REPORT_INVOICE,
     REPORTS_RESOURCE,
+    ArtifactRef,
     InvoiceChoice,
     InvoiceReport,
     InvoiceReportRow,
+    canonical_json,
     invoice_facts,
     list_invoices,
 )
-from fyralis.execution import PreparationCommand
-from fyralis.execution import AskPreparationContext
-from fyralis.foundation import Contract, PrincipalContext
-from fyralis.execution import InvoiceConversationIntent
-from fyralis.tools import ArtifactRef, canonical_json
 
 _INVOICE = r"[\w.:/@-]+"
 _INVOICE_MENTION = re.compile(r"(?:erp\s+)?invoice\s+(" + _INVOICE + r")", re.I)
@@ -122,7 +119,7 @@ def plan_invoice_workflow(
     previous: InvoiceWorkflowTurn | None = None,
     interpreted: InvoiceConversationIntent | None = None,
     *,
-    observed: dict | None = None,
+    observed: dict[str, Any] | None = None,
 ) -> InvoiceWorkflowTurn | None:
     text = re.sub(r"^please\s+", "", text.strip(), flags=re.I)
     question = text.endswith("?")
@@ -237,6 +234,16 @@ def plan_invoice_workflow(
         "can_promote"
     ]:
         raise ValueError("Your current role cannot validate or publish invoice workflows.")
+    operation: Literal[
+        "advance",
+        "answer",
+        "revise_case",
+        "revise_method",
+        "approve_trial",
+        "qualify_case",
+        "save_method",
+        "cancel",
+    ]
     payload: dict[str, JsonValue] = {}
     if confirm:
         assert pending is not None
@@ -333,8 +340,8 @@ def model_invoice_message(message: str) -> str:
 
 
 def _report_context(
-    current: dict,
-) -> tuple[dict | None, dict | None, InvoiceWorkflowReadback | None]:
+    current: dict[str, Any],
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, InvoiceWorkflowReadback | None]:
     comparison = current.get("invoice_comparison")
     report = comparison["report"] if comparison else current.get("invoice_report")
     if not report:
@@ -368,8 +375,8 @@ def _report_context(
 
 
 def invoice_conversation_context(
-    current: dict | None, previous: InvoiceWorkflowTurn | None
-) -> dict:
+    current: dict[str, Any] | None, previous: InvoiceWorkflowTurn | None
+) -> dict[str, Any]:
     if current is None:
         return {
             "phase": "no_active_workflow",
@@ -439,7 +446,7 @@ def invoice_conversation_context(
 
 
 def _pending_preview(
-    current: dict, previous: InvoiceWorkflowTurn | None
+    current: dict[str, Any], previous: InvoiceWorkflowTurn | None
 ) -> InvoiceValidationPreview | None:
     preview = previous.preview if previous else None
     if preview is None or (
@@ -452,7 +459,7 @@ def _pending_preview(
 
 
 def _workflow_reply(
-    current: dict | None,
+    current: dict[str, Any] | None,
     previous: InvoiceWorkflowTurn | None,
     intent: InvoiceConversationIntent,
     *,
@@ -481,7 +488,7 @@ def _workflow_reply(
     )
 
 
-def _report_request(work: dict) -> InvoiceReport:
+def _report_request(work: dict[str, Any]) -> InvoiceReport:
     result = next(
         entry
         for entry in work["results"]
@@ -496,7 +503,7 @@ def _report_request(work: dict) -> InvoiceReport:
     return InvoiceReport.model_validate_json(invocation["arguments_json"])
 
 
-def _report_cutoff(current: dict) -> datetime:
+def _report_cutoff(current: dict[str, Any]) -> datetime:
     if current["phase"] != "save_review" or not current["invoice_report"]:
         raise ValueError("Finish the first invoice run before testing a different invoice.")
     return _report_request(current["trial_work"]).as_of
@@ -505,7 +512,7 @@ def _report_cutoff(current: dict) -> datetime:
 def _check_preview(
     service: WorkflowAuthoringService,
     principal: PrincipalContext,
-    current: dict,
+    current: dict[str, Any],
     preview: InvoiceValidationPreview,
 ) -> None:
     if (
@@ -523,7 +530,7 @@ def _check_preview(
 def _validation_preview(
     service: WorkflowAuthoringService,
     principal: PrincipalContext,
-    current: dict,
+    current: dict[str, Any],
     invoice: ArtifactRef,
     *,
     include_deadline: bool,
@@ -540,8 +547,8 @@ def _validation_preview(
     facts = invoice_facts(service.host.artifacts, principal, invoice, cutoff)
     if facts.invoice_id == current["invoice_report"]["invoice_id"]:
         raise ValueError("Choose a different ERP invoice for independent validation.")
-    overdue = []
-    boundary = []
+    overdue: list[InvoiceReportRow] = []
+    boundary: list[InvoiceReportRow] = []
     for line in facts.lines:
         if Decimal(line.gap) <= 0 or line.grace_deadline > cutoff:
             continue
@@ -589,7 +596,7 @@ def _validation_preview(
 
 
 def _qualification_payload(
-    current: dict,
+    current: dict[str, Any],
     request_id: str,
     invoice: ArtifactRef,
     rows: list[dict[str, JsonValue]],
@@ -621,7 +628,7 @@ def _invoice(
     name = name.casefold().strip().rstrip(".")
     mention = _INVOICE_MENTION.fullmatch(name)
     labels = {name, mention[1]} if mention else {name}
-    matches = []
+    matches: list[InvoiceChoice] = []
     offset = 0
     while True:
         page = list_invoices(service.host.artifacts, principal, ERP_RESOURCE, offset=offset)

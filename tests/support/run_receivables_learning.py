@@ -21,9 +21,9 @@ from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 from fyralis.app.receivables_case_evidence import SOURCE
 from fyralis.foundation import EvidenceId, ObjectId, RunId
+from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop import ScientificLearningFrontierRequest, ScientificLearningSeedRequest
-from fyralis.providers import CodexCliConfig, CodexCliProvider
 from scripts.migrate import apply_migrations
 from scripts.serve_company_preview import AskCalls
 from tests.product.test_receivables_learning import CASES, LIVE_PLUGIN

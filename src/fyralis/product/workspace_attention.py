@@ -1,21 +1,33 @@
 """Signed personal inbox derived from native requests and source-backed cases."""
 
+from __future__ import annotations
+
 import asyncio
 import hashlib
 import re
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import nullcontext
 from datetime import date
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
 
 from pydantic import AwareDatetime, Field
 
 from fyralis.app import StaffChannel
 from fyralis.execution import StaffPresetName, WorkFrame
-from fyralis.foundation import Contract, PrincipalContext
+from fyralis.foundation import Contract, ObjectId, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.dealer_order_journeys import DealerOrderJourney
 from fyralis.product.record_followups import FollowUpAttention
 from fyralis.tools import canonical_json
+
+if TYPE_CHECKING:
+    from psycopg import Connection
+
+    from fyralis.app import DecisionService, StaffQuestions
+    from fyralis.execution import WorkService
+    from fyralis.product.gateway_application import ASGIReceive, ASGISend
+    from fyralis.product.record_followups import FollowUpView
+    from fyralis.product.workflow_workspace import WorkflowWorkspace
 
 
 class DecisionTarget(Contract):
@@ -87,11 +99,11 @@ class AttentionRead(Contract):
     unread: Literal[False] = False
 
 
-def _digest(parts):
+def _digest(parts: object) -> str:
     return hashlib.sha256(canonical_json(parts).encode()).hexdigest()
 
 
-def _item_id(kind, *parts):
+def _item_id(kind: str, *parts: object) -> str:
     return _digest([kind, *parts])
 
 
@@ -99,15 +111,18 @@ class WorkspaceAttention:
     def __init__(
         self,
         *,
-        connect,
-        actor_object_id,
-        decisions,
-        staff_questions,
-        work,
-        workspace=None,
-        web_staff_questions=None,
-        record_followups=None,
-    ):
+        connect: Callable[[], Connection[Any]],
+        actor_object_id: ObjectId | None,
+        decisions: DecisionService | None,
+        staff_questions: StaffQuestions | None,
+        work: WorkService | None,
+        workspace: WorkflowWorkspace | None = None,
+        web_staff_questions: StaffQuestions | None = None,
+        record_followups: Callable[
+            [PrincipalContext], tuple[tuple[FollowUpView, FollowUpAttention | None], ...]
+        ]
+        | None = None,
+    ) -> None:
         self.connect = connect
         self.actor_object_id = actor_object_id
         self.decisions = decisions
@@ -116,7 +131,7 @@ class WorkspaceAttention:
         self.record_followups = record_followups
         self.mailboxes = tuple(m for m in (web_staff_questions, staff_questions) if m is not None)
 
-    def _questions(self, principal):
+    def _questions(self, principal: PrincipalContext) -> Iterator[AttentionItem]:
         for mailbox in self.mailboxes:
             threads = mailbox.attention_threads(principal)
             reply_events = {
@@ -155,7 +170,7 @@ class WorkspaceAttention:
                         state="reply_received" if reply_ids else "unresolved",
                     )
 
-    def _follow_ups(self, principal):
+    def _follow_ups(self, principal: PrincipalContext) -> Iterator[AttentionItem]:
         if self.record_followups is None:
             return
         rows = sorted(
@@ -168,13 +183,15 @@ class WorkspaceAttention:
         )
         for row, follow_up in rows:
             received = row.owner_id == str(principal.principal_id)
-            direction = "received" if received else "sent"
+            direction: Literal["received", "sent"] = "received" if received else "sent"
             accepted = row.status == "accepted"
             latest_update = row.latest_update_id if not received else None
             # Each new acknowledgement or update is unread for the requester.
             # Keep the owner's original read receipt throughout the conversation.
             event = "issued" if received or not accepted else "accepted"
-            state = "follow_up_accepted" if accepted else "follow_up_requested"
+            state: Literal["follow_up_accepted", "follow_up_requested", "follow_up_updated"] = (
+                "follow_up_accepted" if accepted else "follow_up_requested"
+            )
             detail = f"Requested by {row.requester_label}"
             if latest_update:
                 event = "update:" + latest_update
@@ -202,7 +219,9 @@ class WorkspaceAttention:
                 follow_up=follow_up,
             )
 
-    def _cases(self, principal):
+    def _cases(
+        self, principal: PrincipalContext
+    ) -> Iterator[tuple[AttentionItem, tuple[str, ...]]]:
         if self.workspace is None:
             return
         index = self.workspace.index(principal)
@@ -235,16 +254,22 @@ class WorkspaceAttention:
                         case.work_ids,
                     )
 
-    def _work_items(self, principal, visible_decisions):
+    def _work_items(
+        self, principal: PrincipalContext, visible_decisions: set[str]
+    ) -> Iterator[tuple[AttentionItem | None, str]]:
         if self.work is None:
             return
         now = self.work.runner.clock.now()
         for status in ("waiting", "needs_attention"):
             cursor = None
             while True:
-                page = self.work.list(principal, status=status, cursor=cursor, saved_only=True)
+                page = cast(
+                    dict[str, Any],
+                    self.work.list(principal, status=status, cursor=cursor, saved_only=True),
+                )
                 for raw in page["items"]:
                     work = WorkFrame.model_validate_json(canonical_json(raw))
+                    revision: str | int
                     wait = work.wait
                     if work.status == "waiting":
                         if (
@@ -283,7 +308,9 @@ class WorkspaceAttention:
                 if cursor is None:
                     break
 
-    def _recorded_choice(self, principal, decision_id):
+    def _recorded_choice(
+        self, principal: PrincipalContext, decision_id: str
+    ) -> AttentionItem | None:
         if self.actor_object_id is None or self.decisions is None:
             return None
         try:
@@ -299,7 +326,7 @@ class WorkspaceAttention:
             state="decision_recorded",
         )
 
-    def _items(self, principal):
+    def _items(self, principal: PrincipalContext) -> tuple[AttentionItem, ...]:
         items = []
         visible_decisions = set()
         if self.actor_object_id is not None and self.decisions is not None:
@@ -320,9 +347,14 @@ class WorkspaceAttention:
         items.extend(
             item
             for item in follow_ups
-            if item.state == "follow_up_requested" and item.target.direction == "received"
+            if item.state == "follow_up_requested"
+            and cast(RecordFollowUpTarget, item.target).direction == "received"
         )
-        items.extend(item for item in follow_ups if item.target.direction == "sent")
+        items.extend(
+            item
+            for item in follow_ups
+            if cast(RecordFollowUpTarget, item.target).direction == "sent"
+        )
         questions = tuple(self._questions(principal))
         items.extend(item for item in questions if item.state == "unresolved")
         work_ids = set()
@@ -338,7 +370,8 @@ class WorkspaceAttention:
         items.extend(
             item
             for item in follow_ups
-            if item.state == "follow_up_accepted" and item.target.direction == "received"
+            if item.state == "follow_up_accepted"
+            and cast(RecordFollowUpTarget, item.target).direction == "received"
         )
         items.extend(item for item in questions if item.state == "reply_received")
         return tuple({item.item_id: item for item in items}.values())
@@ -384,13 +417,20 @@ class WorkspaceAttention:
         return AttentionRead(item_id=item_id)
 
 
-async def attention_response(attention, principal, scope, receive, send):
+async def attention_response(
+    attention: WorkspaceAttention,
+    principal: PrincipalContext | None,
+    scope: Mapping[str, Any],
+    receive: ASGIReceive,
+    send: ASGISend,
+) -> None:
     respond = ProductAskHttpApp._send
     if principal is None:
         await respond(send, 401, {"error": "authentication_required"})
         return
     method, path = scope["method"], scope["path"]
     match = re.fullmatch(r"/workspace/attention/([a-f0-9]{64})/read", path)
+    result: AttentionInbox | AttentionRead
     try:
         if path == "/workspace/attention" and method == "GET":
             result = await asyncio.to_thread(attention.read, principal)

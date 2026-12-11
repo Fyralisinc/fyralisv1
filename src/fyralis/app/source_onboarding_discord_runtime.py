@@ -43,9 +43,9 @@ from fyralis.connectors import (
     SourceHttpLimitsV1,
     parse_json_array_v1,
     parse_json_object_v1,
+    parse_message_v1,
     validate_trial_base_url,
 )
-from fyralis.connectors import parse_message_v1
 from fyralis.foundation import Contract
 
 _ROOT_CHANNEL_KINDS = {0: "text", 5: "announcement", 15: "forum", 16: "media"}

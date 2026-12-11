@@ -6,8 +6,7 @@ from typing import Annotated, cast
 from pydantic import Field, model_validator
 
 from fyralis.evidence import Evidence, EvidenceLedger
-from fyralis.execution import WorkFrame
-from fyralis.execution import operation_id
+from fyralis.execution import WorkFrame, operation_id
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext, RunId
 from fyralis.memory import MemoryLedger, Proposition
 from fyralis.retrieval import (

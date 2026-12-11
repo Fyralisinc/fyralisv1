@@ -701,7 +701,7 @@ class PostgresInvestigationStore:
                     cursor, principal.tenant_id, principal, rows, None, include_focus=True
                 )
             }
-        result = []
+        result: list[tuple[CurrentInquiry, tuple[EvidenceId, ...]]] = []
         for identifier in identifiers:
             row = visible.get(identifier)
             if row is None:

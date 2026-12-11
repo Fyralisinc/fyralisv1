@@ -21,14 +21,14 @@ from fyralis.app.source_onboarding_notion_canary import (
 from fyralis.app.source_onboarding_slack_canary import capture_slack_onboarding_canary_v1
 from fyralis.app.trial_onboarding_oauth import TrialOAuthProvider
 from fyralis.connectors import (
+    ManagedNotionInstallationConfigV2,
     NotionAcquisitionError,
     NotionInstallationConfigV1,
     SlackAcquisitionError,
     SlackInstallationConfigV1,
     SourceRuntimeCredentialV1,
+    TrialCustodyError,
 )
-from fyralis.connectors import ManagedNotionInstallationConfigV2
-from fyralis.connectors import TrialCustodyError
 from fyralis.foundation import Contract
 
 ResolveOnboardingSecret = Callable[[str], SecretStr]

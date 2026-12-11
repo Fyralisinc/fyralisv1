@@ -28,8 +28,7 @@ from fyralis.execution import (
     WorkRequest,
 )
 from fyralis.foundation import AccessLabel, PrincipalContext
-from fyralis.semantic_loop import CapabilityReference, GoalNextQuestion
-from fyralis.semantic_loop import GoalNextRecommendation
+from fyralis.semantic_loop import CapabilityReference, GoalNextQuestion, GoalNextRecommendation
 
 if TYPE_CHECKING:
     from fyralis.app.capability_request_work import CapabilityRequestWorkService

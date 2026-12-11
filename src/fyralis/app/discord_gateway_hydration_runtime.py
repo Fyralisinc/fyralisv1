@@ -26,13 +26,6 @@ from fyralis.app.source_activation_discord import (
     read_discord_capture_context_v1,
 )
 from fyralis.app.source_activation_supervisor import NativeAcquisitionRunnerV1
-from fyralis.connectors import discord_snowflake as _snowflake
-from fyralis.connectors import DiscordNativeIngestionError, parse_json_object_v1
-from fyralis.connectors import (
-    SourceAuthenticationError,
-    SourceHttpUnavailable,
-    SourceMalformedResponse,
-)
 from fyralis.connectors import (
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
@@ -40,6 +33,7 @@ from fyralis.connectors import (
     AcquisitionLeaseV1,
     AcquisitionResourceV1,
     AcquisitionStateConflict,
+    DiscordNativeIngestionError,
     NormalizationDlqReasonV1,
     NormalizationOutputV1,
     NormalizationRejected,
@@ -53,11 +47,16 @@ from fyralis.connectors import (
     RawObjectMissing,
     RawObjectReader,
     RawObjectStore,
+    SourceAuthenticationError,
+    SourceHttpUnavailable,
+    SourceMalformedResponse,
     capture_and_advance_raw_page_v3,
     deserialize_raw_capture_message,
+    parse_json_object_v1,
     raw_broker_message_bytes_v3,
     raw_object_key_v3,
 )
+from fyralis.connectors import discord_snowflake as _snowflake
 from fyralis.foundation import Contract
 
 type Connect = Callable[[], Connection[Any]]

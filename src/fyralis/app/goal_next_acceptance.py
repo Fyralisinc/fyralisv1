@@ -1,7 +1,8 @@
 """Short-transaction fences and privacy checks for accepting a saved Next proposal."""
 
+from collections.abc import Generator
 from contextlib import closing
-from typing import Any
+from typing import Any, cast
 
 from psycopg import Connection
 from psycopg.errors import LockNotAvailable
@@ -87,15 +88,18 @@ def input_change_ids(
     with (
         connection.cursor(row_factory=tuple_row) as cursor,
         closing(
-            cursor.stream(
-                """
+            cast(
+                Generator[tuple[Any, ...], None, None],
+                cursor.stream(
+                    """
         SELECT change_id,watch_keys FROM semantic_runs.goal_gap_changes
         WHERE tenant_id=%s
           AND producer_xid >= txid_snapshot_xmin(%s::txid_snapshot)
           AND NOT txid_visible_in_snapshot(producer_xid,%s::txid_snapshot)
         ORDER BY change_id
         """,
-                (tenant, change_snapshot, change_snapshot),
+                    (tenant, change_snapshot, change_snapshot),
+                ),
             )
         ) as recent,
     ):
@@ -112,8 +116,8 @@ def input_change_ids(
                     raise GoalNextConflict("Input change check exceeds its bound; reassess")
     if not matched:
         return ()
-    with connection.cursor(row_factory=dict_row) as cursor:
-        cursor.execute(
+    with connection.cursor(row_factory=dict_row) as visible_cursor:
+        visible_cursor.execute(
             """
             SELECT change_id,required_compartments,access_scope_digest,event_kind,producer_key,
                    origin_run_id,evidence_ids,object_ids,identity_alias_key,identity_reference_id,
@@ -123,10 +127,12 @@ def input_change_ids(
             """,
             (view_id, tenant, matched),
         )
-        changes = cursor.fetchall()
+        changes = visible_cursor.fetchall()
         visible = []
         for change in changes:
-            if goal_change_visible(cursor, principal, change, capability_reader=capability_reader):
+            if goal_change_visible(
+                visible_cursor, principal, change, capability_reader=capability_reader
+            ):
                 visible.append(change["change_id"])
                 if first_only:
                     break

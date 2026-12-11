@@ -303,7 +303,7 @@ def test_saved_plan_recovery_keeps_original_assignment_and_obtains_exact_approva
     tmp_path,
     monkeypatch,
 ):
-    runtime, host, p, goal, service, state, _, effects, _ = completed_approved_intervention(
+    runtime, _host, p, goal, service, state, _, effects, _ = completed_approved_intervention(
         goal_company,
         tmp_path,
         reuse_plan=True,

@@ -7,8 +7,7 @@ from typing import Annotated, Literal
 from pydantic import Field, JsonValue
 
 from fyralis.evidence import Evidence
-from fyralis.execution import WorkConflict, WorkInput
-from fyralis.execution import pursuit_digest
+from fyralis.execution import WorkConflict, WorkInput, pursuit_digest
 from fyralis.foundation import Contract
 from fyralis.tools import ToolRef, canonical_json
 

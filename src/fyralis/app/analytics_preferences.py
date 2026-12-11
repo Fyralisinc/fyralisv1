@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterable
 from contextlib import AbstractContextManager
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from typing import Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
 
 from psycopg import Connection
 from psycopg.types.json import Jsonb
@@ -25,17 +25,22 @@ from fyralis.app.collection_promises import (
     UpdateNote,
     collection_progress,
 )
-from fyralis.app.jagadamba_analytics import AnalyticsDomain, WORKFLOW_ANALYTICS
+from fyralis.app.jagadamba_analytics import WORKFLOW_ANALYTICS, AnalyticsDomain
 from fyralis.execution import (
     ComparisonSource,
+    FollowUpCase,
+    FollowUpDefinition,
+    FollowUpProgress,
     Measurement,
     RuleValidation,
     replay_rule,
     verify_examples,
 )
-from fyralis.execution import FollowUpCase, FollowUpDefinition, FollowUpProgress
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.tools import ArtifactRef
+
+if TYPE_CHECKING:
+    from fyralis.app.receivables_case_evidence import ReceivablesCaseEvidence
 
 AnalyticsPreferenceDomain = AnalyticsDomain
 Identifier = Annotated[str, Field(min_length=1, max_length=160, pattern=r"^\S+$")]
@@ -291,7 +296,7 @@ class AnalyticsPreferences:
         ]
         | None = None,
         interpret_promise: Callable[..., PromiseReading] | None = None,
-        case_evidence=None,
+        case_evidence: ReceivablesCaseEvidence | None = None,
     ) -> None:
         self._connect = connect
         self._access = access
@@ -324,7 +329,14 @@ class AnalyticsPreferences:
         )
         return self._project_collections(principal, domain, revision, state, visible), visible
 
-    def _project_collections(self, principal, domain, revision, state, visible):
+    def _project_collections(
+        self,
+        principal: PrincipalContext,
+        domain: AnalyticsPreferenceDomain,
+        revision: int,
+        state: _PreferenceState,
+        visible: dict[str, PreferenceFinding],
+    ) -> AnalyticsPreferenceView:
         ledger = self._ledger(principal, domain, state)
         view = self._project(domain, revision, state, visible, self._clock(), ledger)
         if ledger is not None and self._case_evidence is not None:
@@ -356,7 +368,7 @@ class AnalyticsPreferences:
             )
 
     @staticmethod
-    def follow_up_preset_options(domain: AnalyticsPreferenceDomain) -> dict[str, dict]:
+    def follow_up_preset_options(domain: AnalyticsPreferenceDomain) -> dict[str, dict[str, Any]]:
         return {
             key: {
                 "label": preset.label,
@@ -538,9 +550,8 @@ class AnalyticsPreferences:
         visible = {finding.finding_id: finding for finding in self._access(principal, domain)}
         if isinstance(command, PublishFollowUp):
             self.check_follow_up_method(domain, command.definition)
-        elif isinstance(command, (_Watch, _Unwatch)):
-            if command.preset not in _PRESETS[domain]:
-                raise ValueError("Choose an approved monitoring preset for this workspace")
+        elif isinstance(command, (_Watch, _Unwatch)) and command.preset not in _PRESETS[domain]:
+            raise ValueError("Choose an approved monitoring preset for this workspace")
         comparisons = self._comparisons(principal, domain)
         scope = (principal.tenant_id, principal.principal_id, domain)
         excluded = (
@@ -768,7 +779,7 @@ class AnalyticsPreferences:
                 else None,
             )
         else:
-            promise = current.promise
+            promise = cast(CollectionPromise, current.promise)
             if promise is None or collection_progress(promise, ledger, now).state == "paid":
                 raise ValueError("Choose a promise with an open follow-up.")
             if command.receipt_evidence_id is not None:
@@ -850,7 +861,11 @@ class AnalyticsPreferences:
         elif isinstance(command, _Snooze):
             snoozed_until = command.until.astimezone(UTC) if command.until else None
         else:
-            remind_at = command.at.astimezone(UTC) if command.at else None
+            remind_at = (
+                cast(datetime, cast(_Reminder, command).at).astimezone(UTC)
+                if cast(_Reminder, command).at
+                else None
+            )
         if (
             note is None
             and snoozed_until is None

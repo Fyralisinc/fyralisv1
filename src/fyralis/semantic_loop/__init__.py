@@ -503,6 +503,44 @@ from .capability_inquiries import (
 from .capability_store import PostgresCapabilityStore
 from .inquiry_view import CurrentInquiry
 
+# isort: split
+
+from fyralis.semantic_loop.object_states import (
+    ConnectionFactory,
+)
+
+# isort: split
+
+# isort: split
+
+
+# isort: split
+
+from fyralis.semantic_loop.errors import SemanticQuestionInputsChanged
+from fyralis.semantic_loop.goal_assessment import (
+    GoalAssessmentContext,
+    GoalAssessmentSource,
+    NativeGoalPursuitReceipt,
+)
+from fyralis.semantic_loop.goal_gap import GoalInquiryAnswer
+from fyralis.semantic_loop.goal_next import (
+    GoalNextAssignmentHistory,
+    GoalNextOperations,
+    GoalNextRecommendation,
+    GoalNextTool,
+    GoalNextVerification,
+)
+from fyralis.semantic_loop.goal_next_admission import validate_goal_next_execution_choice
+from fyralis.semantic_loop.goals import GoalMeasurementBound, GoalWorkProof, GoalWorkReadProof
+from fyralis.semantic_loop.question_intent import (
+    EARLIER_SAVED_CONVERSATION,
+    NATIVE_CONVERSATION_HISTORY,
+    linked_source_question,
+    without_conversation_history,
+)
+
+# isort: split
+
 __all__ = [
     "CAPABILITY_GUIDANCE",
     "GOAL_LEARNING_GUIDANCE",
@@ -659,8 +697,10 @@ __all__ = [
     "InlineSearchExecutor",
     "InlineSearchQuestions",
     "InlineSearchResult",
+    "InquiryNextAction",
     "InquiryReadReceipt",
     "InquiryReviewRequired",
+    "InvalidInquiryAction",
     "InvestigateCall",
     "InvestigationActivation",
     "InvestigationActivationRoute",
@@ -792,7 +832,6 @@ __all__ = [
     "ScientificLearningSeedRequest",
     "SearchCall",
     "SearchResultBundle",
-    "make_run_handle",
     "SemanticAdmissionError",
     "SemanticCall",
     "SemanticConversation",
@@ -872,6 +911,7 @@ __all__ = [
     "learning_source_progress",
     "make_object_local_state_entry_effect",
     "make_object_local_state_entry_mutation",
+    "make_run_handle",
     "new_request",
     "normalize_investigation_question",
     "parse_memory_tool_call",
@@ -903,8 +943,6 @@ __all__ = [
     "turn_request_digest",
     "unsupported_quote_feedback",
     "validate_capability_need_result",
-    "InquiryNextAction",
-    "InvalidInquiryAction",
     "validate_capability_review",
     "validate_goal_graph",
     "validate_goal_next",
@@ -917,11 +955,8 @@ __all__ = [
     "waiting_on_user",
 ]
 
-from fyralis.semantic_loop.object_states import (
-    ConnectionFactory,
-)
-
 __all__ += ["ConnectionFactory"]
+
 __all__ += [
     "CAPABILITY_NEED_GUIDANCE",
     "InvestigationLookupItem",
@@ -932,33 +967,11 @@ __all__ += [
     "raw_question",
 ]
 
-__all__ += ["HumanInquiryNeed", "HUMAN_INQUIRY_GUIDANCE"]
-
-from fyralis.semantic_loop.errors import SemanticQuestionInputsChanged
-from fyralis.semantic_loop.goal_assessment import (
-    GoalAssessmentContext,
-    GoalAssessmentSource,
-    NativeGoalPursuitReceipt,
-)
-from fyralis.semantic_loop.goal_gap import GoalInquiryAnswer
-from fyralis.semantic_loop.goal_next import (
-    GoalNextAssignmentHistory,
-    GoalNextOperations,
-    GoalNextRecommendation,
-    GoalNextTool,
-    GoalNextVerification,
-)
-from fyralis.semantic_loop.goal_next_admission import validate_goal_next_execution_choice
-from fyralis.semantic_loop.goals import GoalMeasurementBound, GoalWorkProof, GoalWorkReadProof
-from fyralis.semantic_loop.question_intent import (
-    EARLIER_SAVED_CONVERSATION,
-    NATIVE_CONVERSATION_HISTORY,
-    linked_source_question,
-    without_conversation_history,
-)
+__all__ += ["HUMAN_INQUIRY_GUIDANCE", "HumanInquiryNeed"]
 
 __all__ += [
     "EARLIER_SAVED_CONVERSATION",
+    "NATIVE_CONVERSATION_HISTORY",
     "GoalAssessmentContext",
     "GoalAssessmentSource",
     "GoalInquiryAnswer",
@@ -970,7 +983,6 @@ __all__ += [
     "GoalNextVerification",
     "GoalWorkProof",
     "GoalWorkReadProof",
-    "NATIVE_CONVERSATION_HISTORY",
     "NativeGoalPursuitReceipt",
     "SemanticQuestionInputsChanged",
     "linked_source_question",

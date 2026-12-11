@@ -8,10 +8,18 @@ from pydantic import Field
 from fyralis.foundation import Contract
 from fyralis.tools import (
     ArtifactRef,
-    ComparisonBand as ComparisonBand,
     MeasurementComparisonRule,
+)
+from fyralis.tools import (
+    ComparisonBand as ComparisonBand,
+)
+from fyralis.tools import (
     Decision as Decision,
+)
+from fyralis.tools import (
     Measurement as Measurement,
+)
+from fyralis.tools import (
     UpperComparisonRule as UpperComparisonRule,
 )
 
@@ -57,7 +65,7 @@ def verify_examples(validation: RuleValidation, source: ComparisonSource) -> Non
     if validation.expected != actual:
         differences = [
             f"{row.subject} calculates {outcome}"
-            for row, expected, outcome in zip(examples, validation.expected, actual)
+            for row, expected, outcome in zip(examples, validation.expected, actual, strict=False)
             if expected != outcome
         ]
         raise ValueError(
@@ -82,7 +90,9 @@ def replay_rule(
     """A neutral reading preserves state only across continuous comparable periods."""
     if not history or history[-1].period != latest:
         return "unknown"
-    state = "open" if started is not None else "clear"
+    state: Literal["open", "recovered", "unknown", "clear"] = (
+        "open" if started is not None else "clear"
+    )
     previous = None
     for measurement in history:
         period = measurement.period

@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 from psycopg import Connection
@@ -140,7 +140,7 @@ class GoalPursuitStore:
                 ),
             ).fetchone()
         assert row is not None
-        return row
+        return cast(tuple[bool, int, int], row)
 
     def find(self, p: PrincipalContext, goal_id: str, goal_version: str) -> GoalPursuit | None:
         with self.connect() as connection:
@@ -407,7 +407,7 @@ class GoalPursuitStore:
                 return None
             payload = row[0]
             if kind != "achieved" or "receipt" in payload:
-                return payload
+                return cast(dict[str, Any], payload)
             if payload["closure_version"] != pursuit.closure_version:
                 raise WorkConflict("Goal event does not identify the committed closure")
             receipt = connection.execute(
@@ -458,6 +458,24 @@ class GoalPursuitStore:
                     raise
                 retries_remaining -= 1
 
+    def require_resume_capacity(self, state: GoalPursuit) -> None:
+        """Read-only status uses the same retained allowance fences as resume."""
+        if state.allowance.unsettled:
+            raise PursuitStopped("Settle unknown requests before resuming", reason="unsettled")
+        self._require_resume_budget(state, replay_completed_phase=False)
+
+    def _require_resume_budget(self, state: GoalPursuit, *, replay_completed_phase: bool) -> None:
+        if state.allowance.deadline <= self.clock.now():
+            raise PursuitStopped("Resume cannot extend the deadline", reason="deadline")
+        if state.allowance.model_calls >= state.allowance.model_limit:
+            raise PursuitStopped("Resume cannot replenish model calls", reason="model_limit")
+        if (
+            not state.assessment_only
+            and state.allowance.tool_calls >= state.allowance.tool_limit
+            and not (state.phase == "verify" and replay_completed_phase)
+        ):
+            raise PursuitStopped("Resume cannot replenish tool calls", reason="tool_limit")
+
     def control(
         self,
         p: PrincipalContext,
@@ -496,18 +514,7 @@ class GoalPursuitStore:
                     "Use " + old.failure.recovery + " with the current failure feedback"
                 )
             if kind == "resume":
-                if old.allowance.deadline <= self.clock.now():
-                    raise PursuitStopped("Resume cannot extend the deadline", reason="deadline")
-                if old.allowance.model_calls >= old.allowance.model_limit:
-                    raise PursuitStopped(
-                        "Resume cannot replenish model calls", reason="model_limit"
-                    )
-                if (
-                    not old.assessment_only
-                    and old.allowance.tool_calls >= old.allowance.tool_limit
-                    and not (old.phase == "verify" and _replay_completed_phase)
-                ):
-                    raise PursuitStopped("Resume cannot replenish tool calls", reason="tool_limit")
+                self._require_resume_budget(old, replay_completed_phase=_replay_completed_phase)
             if kind == "resume" and old.status not in {"paused", "needs_attention"}:
                 raise WorkConflict("Resume requires a pause or explicit correction")
             if kind == "resume" and old.status == "paused" and old.paused_from_status is None:

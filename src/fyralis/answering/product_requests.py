@@ -9,6 +9,7 @@ import json
 import logging
 import time
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from typing import TYPE_CHECKING, Any, cast
 
 from psycopg import Connection
@@ -177,7 +178,9 @@ class PostgresProductRequests:
             raise QuestionNotAnswered("Conversation history exceeds the supported read limit")
         return {**row, "request_ids": ids}
 
-    def thread_workspace_scope(self, principal: PrincipalContext, thread_id: str) -> dict | None:
+    def thread_workspace_scope(
+        self, principal: PrincipalContext, thread_id: str
+    ) -> dict[str, Any] | None:
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT draft_context->'workspace_scope' FROM product_private.ask_threads "
@@ -447,7 +450,9 @@ class PostgresProductRequests:
             pending_control=True,
         )
 
-    def ask_turn_lock(self, principal: PrincipalContext, request_id: str):
+    def ask_turn_lock(
+        self, principal: PrincipalContext, request_id: str
+    ) -> AbstractContextManager[bool]:
         return self._session_locks.try_lock(json.dumps([str(principal.tenant_id), request_id]))
 
     def advance_ask_turn(
@@ -661,6 +666,7 @@ class PostgresProductRequests:
             )
             if request.thread_id:
                 if previous_request is None and not previous and request.parent_request_id:
+                    thread = cast(tuple[Any, ...], thread)
                     origin_id = request.parent_request_id or thread[2]
                     if (
                         request.workspace_scope is not None
@@ -872,6 +878,7 @@ class PostgresProductRequests:
                     stored_answer,
                 )
 
+                answer: GroundedAnswer | None
                 prepare_ms = synthesis_ms = 0.0
                 if row["answer"] is not None:
                     answer = self._saved_answer(service, principal, row)

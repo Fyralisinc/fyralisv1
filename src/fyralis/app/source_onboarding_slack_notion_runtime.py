@@ -82,13 +82,17 @@ from fyralis.app.trial_onboarding_oauth import (
     slack_access_token_from_bundle,
     slack_token_bundle_expiration,
 )
-from fyralis.connectors import EnvironmentSecretReferenceV1, SourceRuntimeCredentialV1
-from fyralis.connectors import NotionDiscoveryAuthenticationError
-from fyralis.connectors import notion_acquisition_installation_v1
-from fyralis.connectors import managed_notion_acquisition_installation_v2
-from fyralis.connectors import ManagedNotionInstallationConfigV2, managed_notion_authority_v2
-from fyralis.connectors import NotionInstallationAuthorityV1
-from fyralis.connectors import SlackDiscoveryAuthenticationError
+from fyralis.connectors import (
+    EnvironmentSecretReferenceV1,
+    ManagedNotionInstallationConfigV2,
+    NotionDiscoveryAuthenticationError,
+    NotionInstallationAuthorityV1,
+    SlackDiscoveryAuthenticationError,
+    SourceRuntimeCredentialV1,
+    managed_notion_acquisition_installation_v2,
+    managed_notion_authority_v2,
+    notion_acquisition_installation_v1,
+)
 from fyralis.foundation import Contract, TenantId
 
 

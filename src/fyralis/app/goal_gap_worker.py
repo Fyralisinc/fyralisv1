@@ -13,15 +13,15 @@ from psycopg.rows import dict_row
 from fyralis.answering import PostgresGoalGapStore, gap_principal_digest
 from fyralis.app.goal_gaps import GoalGapDenied, GoalGapService
 from fyralis.foundation import (
-    EvidenceId,
+    GOAL_DISCOVERY_LEADS,
     Clock,
     Contract,
+    EvidenceId,
     FyralisError,
     PrincipalContext,
     SystemClock,
     TenantId,
 )
-from fyralis.foundation import GOAL_DISCOVERY_LEADS
 from fyralis.semantic_loop import PostgresCapabilityStore, state_access_scope_digest
 
 if TYPE_CHECKING:

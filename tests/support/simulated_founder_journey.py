@@ -49,7 +49,7 @@ from tests.support import pilot_cli_journey as wire
 from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.native_mcp import client
 from tests.support.simulated_founder_sources import CORPUS, FOUNDER, NOW, TENANT, digest, ingest
-from tests.system.test_connected_company_flow import LEARNED_QUESTION, RESOLUTION, ConnectedAuthor
+from tests.system.test_connected_company_flow import ConnectedAuthor
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = {

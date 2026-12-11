@@ -58,7 +58,9 @@ class ResumableFinanceReview(HumanLearning):
         saved = kwargs.get("resume_seed_ids")
         if follow and saved is not None:
             self.resumed = saved
-            select = lambda _result: saved
+
+            def select(_result):
+                return saved
 
         def wrap(seed_id):
             tool = prepare(seed_id)

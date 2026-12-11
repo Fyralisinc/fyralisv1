@@ -44,10 +44,10 @@ from fyralis.providers.capability_wire import compact_author_schema
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer, NativeToolUsage
 from fyralis.providers.codex_transport import (
     CodexCliConfig,
-    CodexCliExecutionError,
-    CodexCliProtocolError,
     CodexCliDeliveryInterrupted,
+    CodexCliExecutionError,
     CodexCliInputReservation,
+    CodexCliProtocolError,
     CodexCliTimeout,
     CodexCliUnavailable,
     NativeStageComplete,
@@ -103,11 +103,10 @@ from fyralis.providers.learning_wire import (
     learning_hypothesis_schema as _learning_hypothesis_schema,
 )
 from fyralis.providers.wire_references import IssuedReferenceError, resolve_handles
-from fyralis.semantic_loop import LearningSourcePage as SourceReadPage
 from fyralis.semantic_loop import (
     GOAL_REVIEW_PROMPT,
-    IDENTITY_REVIEW_PROMPT,
     HUMAN_INQUIRY_GUIDANCE,
+    IDENTITY_REVIEW_PROMPT,
     INLINE_SEARCH_GUIDANCE,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     INQUIRY_SELECTION_GUIDANCE,
@@ -196,6 +195,7 @@ from fyralis.semantic_loop import (
     resolve_initial_state,
     validate_learning_hypothesis_batch_output,
 )
+from fyralis.semantic_loop import LearningSourcePage as SourceReadPage
 
 InlineCodeSearchExecutorV2Factory = Callable[[SemanticTurnRequest], InlineCodeSearchExecutorV2]
 
@@ -2844,8 +2844,8 @@ treat an existing Object as new.
             ASK_WORKSPACE_DISCOVERY_GUIDANCE,
             ASK_WORKSPACE_GUIDANCE,
             AskTurnIntent,
-            FollowUpIntent,
             FollowUpDraftReading,
+            FollowUpIntent,
             FollowUpUpdateReading,
             ask_turn_schema,
             follow_up_draft_schema,

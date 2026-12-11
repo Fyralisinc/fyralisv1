@@ -33,7 +33,7 @@ OWNER = "Deputy Chief Executive / Finance Director"
 ACTION = "Present the proposed external auditor appointment process to the Council of Governors"
 PROOF = "A dated Council meeting record showing the process was presented"
 EVIDENCE = (
-    "14 December Council minutes, COG/12/2020/9.1–9.1.2, record the presentation "
+    "14 December Council minutes, COG/12/2020/9.1\u20139.1.2, record the presentation "
     "and note the process. See https://www.hdft.nhs.uk/wp-content/uploads/2021/03/"
     "CoG-meeting-3-March-2021-PUBLIC-PAPERS-FINAL-V.pdf#page=11"
 )

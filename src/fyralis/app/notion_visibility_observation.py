@@ -17,28 +17,27 @@ from fyralis.app.notion_installation_authority import (
 from fyralis.app.notion_single_operator_authorization import (
     PostgresNotionSingleOperatorAuthorizationStore,
 )
-from fyralis.connectors import notion_resource_kind_v1, notion_row_parent_changed_v1
-from fyralis.connectors import managed_notion_row_document_key_v2
-from fyralis.connectors import ManagedNotionAuthorityV2
-from fyralis.connectors import load_notion_v3_capture_receipts
-from fyralis.connectors import (
-    NotionDataSourceAuthorityV1,
-    NotionInstallationAuthorityV1,
-    canonical_notion_object_id,
-)
-from fyralis.connectors import NotionAccessObservationV1
 from fyralis.connectors import (
     AcquisitionInstallationV1,
+    ManagedNotionAuthorityV2,
+    NotionAccessObservationV1,
+    NotionDataSourceAuthorityV1,
+    NotionInstallationAuthorityV1,
     RawCaptureCommandV3,
     RawCaptureMessageV3,
     RawCustodyReceiptV3,
     RawDeliveryV1,
     RawObjectReader,
     RawObjectReceiptV3,
+    canonical_notion_object_id,
+    load_notion_v3_capture_receipts,
+    managed_notion_row_document_key_v2,
+    notion_resource_kind_v1,
+    notion_row_parent_changed_v1,
     raw_broker_message_bytes_v3,
+    raw_broker_message_for_capture_v3,
     raw_object_key_v3,
 )
-from fyralis.connectors import raw_broker_message_for_capture_v3
 from fyralis.evidence import (
     DocumentEntitlement,
     DocumentEvidenceWriter,
