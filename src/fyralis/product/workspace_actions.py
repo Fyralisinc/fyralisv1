@@ -162,6 +162,15 @@ class WorkspaceActions:
         else:
             raise ValueError("Unsupported workspace operation; ask for capabilities")
         envelope = {"operation": operation, "request_id": request_id, "result": _json(result)}
+        if operation == "preset.confirm":
+            # Keep the canonical native acknowledgement unchanged across channels.
+            # Display context is separately fenced against the exact reviewed plan.
+            preview = self._owner("presets").read(principal, arguments["token"])
+            envelope["staff_case_confirmation"] = {
+                "plan": _json(preview.plan),
+                "title": preview.title,
+                "activation_reused": result["subscription_id"] != arguments["token"],
+            }
         if operation == "workspace.detail":
             from fyralis.answering import WorkspaceAskScope
             from fyralis.product.workflow_workspace import WorkflowWorkspaceDetail
@@ -483,7 +492,20 @@ class WorkspaceActions:
                 if operation == "preset.confirm":
                     sid, method = owner.reviews.acknowledgement(principal, token)
                     if result["result"] != {"subscription_id": sid, "method": _json(method)}:
-                        raise PermissionError("The activation receipt identifies a different installation")
+                        raise PermissionError(
+                            "The activation receipt identifies a different installation"
+                        )
+                    display = result.get("staff_case_confirmation")
+                    # Historical saved receipts lack display context; their native
+                    # acknowledgement still passes the original exact receipt fence.
+                    if display is not None and display != {
+                        "plan": current["plan"],
+                        "title": current.get("title"),
+                        "activation_reused": sid != token,
+                    }:
+                        raise PermissionError(
+                            "The activation display differs from its reviewed plan"
+                        )
                 elif current != result["result"]:
                     raise PermissionError("Preset review changed")
             elif operation in {"preset.choices", "preset.setup"}:

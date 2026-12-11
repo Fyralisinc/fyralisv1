@@ -1,5 +1,24 @@
 # Engineering learnings
 
+## 2026-12-11 — Readable messages need the real producer-to-notification path
+
+A formatter unit test can pass while routine confirmations never acquire any
+outcome reference. Prove confirmation → native subscription → admitted Work →
+durable notification without a manual status read, including several Work under
+one routine. Suppression must include Work identity once one origin can track
+several Work; a version number alone is not enough.
+
+A fixed rendering-refusal reply is also an undisplayed review. Treat it like the
+existing oversized-review sentinel at the common publication boundary: remove the
+pending approval, then prove a fresh readable review can still be confirmed through
+the native owner. Guidance text must not silently retain approval authority.
+
+Native measurement operands are unweighted source totals. A weighted comparison
+value does not make its first operand the weighted threshold: calculate that
+display value from the exact source weight and assert the actual baseline,
+threshold and gap. Likewise, keep check time distinct from source dates, and make
+staff-response waits distinct from requests for a CEO decision.
+
 ## 2026-12-10 — Source-labelled workflows need a durable staff audience
 
 A roster identity and a read grant do not establish that a destination can receive

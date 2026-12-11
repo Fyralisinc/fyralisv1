@@ -1,0 +1,352 @@
+Provider-free synthetic examples, rendered on 2026-12-11.
+No live model, real staff, handset delivery or deployment is represented.
+Proposal and outcome examples use different declared fixture clocks.
+Outcome check time is not source as-of time.
+
+=== collections: proposal (1087 chars) ===
+Review: Cash collections
+
+Scope: all eligible records in the reviewed overdue invoices and bank allocations (aged-bills.csv, bank-allocations.csv), grouped by account, bill.
+
+Open a case when invoices are at least 15 days overdue with more than NPR 100,000 remaining after posted NPR allocations.
+
+Staff follow-up: the assigned staff's web inboxes.
+
+Sales will be asked: For [account], invoice [bill], NPR [case amount or quantity] remains overdue. Which amounts and dates did the customer promise, and why is it late?
+
+Close when the remaining overdue balance is at most NPR 0. A cleared balance does not by itself prove cash was received.
+
+Closure needs current source evidence; a staff reply alone is not proof. Missing or invalid evidence leaves the case unverified.
+
+Follow up every 1 day while a case is open.
+
+Limits: 10 cases total and 20 task runs total, including follow-ups. These are not daily allowances.
+
+Workflow ends at: 28 Dec 2026 at 14:15:00 Asia/Kathmandu.
+
+This review expires at: 11 Dec 2026 at 14:35:00 Asia/Kathmandu.
+
+Reply confirm to activate this exact review.
+
+=== collections: reused confirmation (312 chars) ===
+Existing installation confirmed: Cash collections; no second copy created.
+
+Scope: all eligible records in the reviewed overdue invoices and bank allocations (aged-bills.csv, bank-allocations.csv), grouped by account, bill.
+
+A paused workflow stays paused. Check current workflow status for progress and results.
+
+=== orders: proposal (1235 chars) ===
+Review: Sales order fulfilment
+
+Scope: all eligible records in the reviewed order demand and signed acceptances (demand-book.csv, signed-acceptances.csv), grouped by dealer, request, line.
+
+Open a case when requested bags exceed signed accepted bags. Use receipts only within the credit-approved and requested quantities, in matching units.
+
+Staff follow-up: the assigned staff's web inboxes.
+
+Sales will be asked: Forward the original order from [dealer] for [request], line [line], and confirm grade, price, destination and requested date.
+
+Finance will be asked: How many bags can Finance clear for [dealer], order [request], line [line], under the current credit limit?
+
+Close when no more than 0 requested bags remain without signed acceptance. Arrival alone does not close the case.
+
+Closure needs current source evidence; a staff reply alone is not proof. Missing or invalid evidence leaves the case unverified.
+
+Follow up every 1 day while a case is open.
+
+Limits: 10 cases total and 20 task runs total, including follow-ups. These are not daily allowances.
+
+Workflow ends at: 28 Dec 2026 at 14:15:00 Asia/Kathmandu.
+
+This review expires at: 11 Dec 2026 at 14:35:00 Asia/Kathmandu.
+
+Reply confirm to activate this exact review.
+
+=== orders: reused confirmation (327 chars) ===
+Existing installation confirmed: Sales order fulfilment; no second copy created.
+
+Scope: all eligible records in the reviewed order demand and signed acceptances (demand-book.csv, signed-acceptances.csv), grouped by dealer, request, line.
+
+A paused workflow stays paused. Check current workflow status for progress and results.
+
+=== lost_sales: proposal (1162 chars) ===
+Review: Dealer sales recovery
+
+Scope: all eligible records in the reviewed outlet sales history and later trading (outlet-months.csv, later-trading.csv), grouped by outlet, territory.
+
+Open a case when review-period sales fall below 75% of the 6-period average.
+
+Staff follow-up: the assigned staff's web inboxes.
+
+Sales will be asked: What did outlet [outlet] in [territory] report about the sales decline, local demand and competitors' terms?
+
+Commercial will be asked: What follow-up do you approve for [outlet] in [territory] under the existing prices and credit terms?
+
+Close when later posted sales bring the gap to that recovery level to at most 0 tonnes. A staff sales promise alone does not close the case.
+
+Closure needs current source evidence; a staff reply alone is not proof. Missing or invalid evidence leaves the case unverified.
+
+Follow up every 1 day while a case is open.
+
+Limits: 10 cases total and 20 task runs total, including follow-ups. These are not daily allowances.
+
+Workflow ends at: 28 Dec 2026 at 14:15:00 Asia/Kathmandu.
+
+This review expires at: 11 Dec 2026 at 14:35:00 Asia/Kathmandu.
+
+Reply confirm to activate this exact review.
+
+=== lost_sales: reused confirmation (322 chars) ===
+Existing installation confirmed: Dealer sales recovery; no second copy created.
+
+Scope: all eligible records in the reviewed outlet sales history and later trading (outlet-months.csv, later-trading.csv), grouped by outlet, territory.
+
+A paused workflow stays paused. Check current workflow status for progress and results.
+
+=== dispatch: proposal (1268 chars) ===
+Review: Dispatch and receipt reconciliation
+
+Scope: all eligible records in the reviewed gate loads and receiving notes (gate-loads.csv, receiver-notes.csv), grouped by shipment, product line.
+
+Open a case when shipped quantity exceeds signed accepted quantity. Use matching units and valid receipts within the shipped quantity.
+
+Staff follow-up: the assigned staff's web inboxes.
+
+Dispatch will be asked: What does the carrier report about the [case amount or quantity] bags still open for shipment [shipment], line [product line]? Include any signed evidence.
+
+Receiving will be asked: For shipment [shipment], line [product line], how many additional bags can Receiving sign for, and which bags remain disputed?
+
+Close when the quantity awaiting signed acceptance is at most 0. Unloading alone does not close the case.
+
+Closure needs current source evidence; a staff reply alone is not proof. Missing or invalid evidence leaves the case unverified.
+
+Follow up every 1 day while a case is open.
+
+Limits: 10 cases total and 20 task runs total, including follow-ups. These are not daily allowances.
+
+Workflow ends at: 28 Dec 2026 at 14:15:00 Asia/Kathmandu.
+
+This review expires at: 11 Dec 2026 at 14:35:00 Asia/Kathmandu.
+
+Reply confirm to activate this exact review.
+
+=== dispatch: reused confirmation (331 chars) ===
+Existing installation confirmed: Dispatch and receipt reconciliation; no second copy created.
+
+Scope: all eligible records in the reviewed gate loads and receiving notes (gate-loads.csv, receiver-notes.csv), grouped by shipment, product line.
+
+A paused workflow stays paused. Check current workflow status for progress and results.
+
+=== management: proposal (1241 chars) ===
+Review: Electricity cost investigation
+
+Scope: all eligible records in the reviewed electricity bills and plant output (meter-bills.csv, plant-output.csv), grouped by site.
+
+Open a case when current electricity use per posted tonne is greater than 0 kWh/t. This rule does not require a rise in cost or electricity use.
+
+Staff follow-up: the assigned staff's web inboxes.
+
+Finance will be asked: Confirm the prior and current electricity bills and tariffs for [site].
+
+Production will be asked: Confirm the posted tonnes for [site] in both billing periods.
+
+Engineering will be asked: What may explain the change in electricity use per tonne at [site]? Share signed measurements and the cost of any proposed investigation.
+
+Close when current electricity use per posted tonne is at most 0 kWh/t.
+
+Closure needs current source evidence; a staff reply alone is not proof. Missing or invalid evidence leaves the case unverified.
+
+Follow up every 1 day while a case is open.
+
+Limits: 10 cases total and 20 task runs total, including follow-ups. These are not daily allowances.
+
+Workflow ends at: 28 Dec 2026 at 14:15:00 Asia/Kathmandu.
+
+This review expires at: 11 Dec 2026 at 14:35:00 Asia/Kathmandu.
+
+Reply confirm to activate this exact review.
+
+=== management: reused confirmation (311 chars) ===
+Existing installation confirmed: Electricity cost investigation; no second copy created.
+
+Scope: all eligible records in the reviewed electricity bills and plant output (meter-bills.csv, plant-output.csv), grouped by site.
+
+A paused workflow stays paused. Check current workflow status for progress and results.
+
+=== daily: proposal (1122 chars) ===
+Review: Daily stock reconciliation
+
+Scope: all eligible records in the reviewed yard movements and physical surveys (yard-movements.csv, physical-survey.csv), grouped by yard, cutoff.
+
+Open a case when ledger stock exceeds the physical count for the same yard and cutoff. The ledger must include exactly one opening movement.
+
+Staff follow-up: the assigned staff's web inboxes.
+
+Stores will be asked: The ledger for [yard] at [cutoff] differs from the count by [case amount or quantity] tonnes. Where might they have gone, and is there a signed transfer for this yard and cutoff?
+
+Close when ledger stock minus the physical count is at most 0 tonnes for that yard and cutoff.
+
+Closure needs current source evidence; a staff reply alone is not proof. Missing or invalid evidence leaves the case unverified.
+
+Follow up every 1 day while a case is open.
+
+Limits: 10 cases total and 20 task runs total, including follow-ups. These are not daily allowances.
+
+Workflow ends at: 28 Dec 2026 at 14:15:00 Asia/Kathmandu.
+
+This review expires at: 11 Dec 2026 at 14:35:00 Asia/Kathmandu.
+
+Reply confirm to activate this exact review.
+
+=== daily: reused confirmation (322 chars) ===
+Existing installation confirmed: Daily stock reconciliation; no second copy created.
+
+Scope: all eligible records in the reviewed yard movements and physical surveys (yard-movements.csv, physical-survey.csv), grouped by yard, cutoff.
+
+A paused workflow stays paused. Check current workflow status for progress and results.
+
+=== collections: waiting ===
+Cash collections — Waiting for input.
+Records checked at 23 Oct 2026, 5:45 AM Nepal time; report verification is not yet confirmed.
+Check time is not the date of the source records.
+Case: Cobalt / F-73.
+Overdue bills: NPR 235,000; bank allocations: NPR 0; outstanding balance: NPR 235,000.
+A balance of zero or less closes the balance exception; it does not prove cash was collected.
+Wait for the addressed employee's reply.
+Staff response due by 23 Oct 2026, 6:45 AM Nepal time.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== collections: completed ===
+Cash collections — Investigation complete.
+Report saved and checked against its source records at 23 Oct 2026, 5:46 AM Nepal time.
+Check time is not the date of the source records.
+Case: Cobalt / F-73.
+Overdue bills: NPR 235,000; bank allocations: NPR 0; outstanding balance: NPR 235,000.
+A balance of zero or less closes the balance exception; it does not prove cash was collected.
+Completing this investigation does not establish that the business exception is resolved.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== orders: waiting ===
+Sales order fulfilment — Waiting for input.
+Records checked at 23 Oct 2026, 5:45 AM Nepal time; report verification is not yet confirmed.
+Check time is not the date of the source records.
+Case: Sora / N-47 / 3.
+Requested: 88 bags; Finance approved: 61; signed acceptance: 41; original demand still unfulfilled: 47 bags.
+Arrived bags: 58.
+Available stock in bags: 125.
+Wait for the addressed employee's reply.
+Staff response due by 23 Oct 2026, 6:45 AM Nepal time.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== orders: completed ===
+Sales order fulfilment — Investigation complete.
+Report saved and checked against its source records at 23 Oct 2026, 5:46 AM Nepal time.
+Check time is not the date of the source records.
+Case: Sora / N-47 / 3.
+Requested: 88 bags; Finance approved: 61; signed acceptance: 41; original demand still unfulfilled: 47 bags.
+Arrived bags: 58.
+Available stock in bags: 125.
+Completing this investigation does not establish that the business exception is resolved.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== lost_sales: waiting ===
+Dealer sales recovery — Waiting for input.
+Records checked at 23 Oct 2026, 5:45 AM Nepal time; report verification is not yet confirmed.
+Check time is not the date of the source records.
+Case: Oriel / North.
+Six-month average: 84 tonnes; review sales: 51 tonnes; gap to the recovery threshold: 12 tonnes.
+Recovery threshold: 75% of the six-month average, or 63 tonnes.
+A positive gap flags sales below the threshold; recovery requires later posted trading.
+Decline from the six-month average: 33 tonnes.
+Later posted contribution: 0 NPR.
+Wait for the addressed employee's reply.
+Staff response due by 23 Oct 2026, 6:45 AM Nepal time.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== lost_sales: completed ===
+Dealer sales recovery — Investigation complete.
+Report saved and checked against its source records at 23 Oct 2026, 5:46 AM Nepal time.
+Check time is not the date of the source records.
+Case: Oriel / North.
+Six-month average: 84 tonnes; review sales: 51 tonnes; gap to the recovery threshold: 12 tonnes.
+Recovery threshold: 75% of the six-month average, or 63 tonnes.
+A positive gap flags sales below the threshold; recovery requires later posted trading.
+Decline from the six-month average: 33 tonnes.
+Later posted contribution: 0 NPR.
+Completing this investigation does not establish that the business exception is resolved.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== dispatch: waiting ===
+Dispatch and receipt reconciliation — Waiting for input.
+Records checked at 23 Oct 2026, 5:45 AM Nepal time; report verification is not yet confirmed.
+Check time is not the date of the source records.
+Case: W52 / 4.
+Shipped: 173 bags; signed acceptance: 165; awaiting signed acceptance: 8 bags.
+Unloading alone does not establish signed acceptance.
+Unloaded bags: 173.
+Wait for the addressed employee's reply.
+Staff response due by 23 Oct 2026, 6:45 AM Nepal time.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== dispatch: completed ===
+Dispatch and receipt reconciliation — Investigation complete.
+Report saved and checked against its source records at 23 Oct 2026, 5:46 AM Nepal time.
+Check time is not the date of the source records.
+Case: W52 / 4.
+Shipped: 173 bags; signed acceptance: 165; awaiting signed acceptance: 8 bags.
+Unloading alone does not establish signed acceptance.
+Unloaded bags: 173.
+Completing this investigation does not establish that the business exception is resolved.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== management: waiting ===
+Electricity cost investigation — Waiting for input.
+Records checked at 23 Oct 2026, 5:45 AM Nepal time; report verification is not yet confirmed.
+Check time is not the date of the source records.
+Case: Larch.
+Current electricity: 6,160 kWh; posted production: 280 tonnes; electricity use: 22 kWh per tonne.
+The investigation trigger is positive current kWh per tonne; no cost-rise threshold is applied.
+Prior electricity use per tonne: 20 kWh per tonne.
+Change in billed amount: 17,040 NPR.
+Tariff effect at current use: 6,160 NPR.
+Remaining change in billed amount: 10,880 NPR.
+Wait for the addressed employee's reply.
+Staff response due by 23 Oct 2026, 6:45 AM Nepal time.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== management: completed ===
+Electricity cost investigation — Investigation complete.
+Report saved and checked against its source records at 23 Oct 2026, 5:46 AM Nepal time.
+Check time is not the date of the source records.
+Case: Larch.
+Current electricity: 6,160 kWh; posted production: 280 tonnes; electricity use: 22 kWh per tonne.
+The investigation trigger is positive current kWh per tonne; no cost-rise threshold is applied.
+Prior electricity use per tonne: 20 kWh per tonne.
+Change in billed amount: 17,040 NPR.
+Tariff effect at current use: 6,160 NPR.
+Remaining change in billed amount: 10,880 NPR.
+Completing this investigation does not establish that the business exception is resolved.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== daily: waiting ===
+Daily stock reconciliation — Waiting for input.
+Records checked at 23 Oct 2026, 5:45 AM Nepal time; report verification is not yet confirmed.
+Check time is not the date of the source records.
+Case: Rewa / D9.
+Posted ledger stock: 377 tonnes; physical count: 363; difference: 14 tonnes.
+Cutoff: D9.
+The ledger includes exactly one opening-balance entry for this yard and cutoff.
+Wait for the addressed employee's reply.
+Staff response due by 23 Oct 2026, 6:45 AM Nepal time.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}
+
+=== daily: completed ===
+Daily stock reconciliation — Investigation complete.
+Report saved and checked against its source records at 23 Oct 2026, 5:46 AM Nepal time.
+Check time is not the date of the source records.
+Case: Rewa / D9.
+Posted ledger stock: 377 tonnes; physical count: 363; difference: 14 tonnes.
+Cutoff: D9.
+The ledger includes exactly one opening-balance entry for this yard and cutoff.
+Completing this investigation does not establish that the business exception is resolved.
+Open the current review: /workspace work.read {"work_id": "case-private-native-id"}

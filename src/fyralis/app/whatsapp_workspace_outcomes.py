@@ -6,7 +6,9 @@ import hashlib
 import json
 import logging
 from datetime import UTC, datetime
+from decimal import Decimal, InvalidOperation
 from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo
 
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
@@ -19,7 +21,13 @@ from fyralis.app.whatsapp_gateway import (
     _chat_partition_key,
 )
 from fyralis.app.whatsapp_questions import _authorize_workspace_sender
-from fyralis.connectors import NormalizationOutputKindV1, NormalizationOutputV1
+from fyralis.connectors import (
+    NormalizationOutputKindV1,
+    NormalizationOutputV1,
+    RecordMeasurements,
+    RecordMeasurementsResult,
+)
+from fyralis.connectors.operations.workflow_records import RecordProof, RecordVerification
 from fyralis.execution import WorkNotFound
 from fyralis.foundation import Contract
 
@@ -61,6 +69,183 @@ class WhatsAppWorkOutcomeV1(Contract):
         return self
 
 
+def _staff_number(value: str | None) -> str:
+    if value is None:
+        return "unknown"
+    try:
+        number = Decimal(value)
+        if not number.is_finite():
+            return "unknown"
+        rendered = format(number, ",f")
+        return rendered.rstrip("0").rstrip(".") if "." in rendered else rendered
+    except InvalidOperation:
+        return value
+
+
+def _staff_time(value: datetime) -> str:
+    return value.astimezone(ZoneInfo("Asia/Kathmandu")).strftime("%-d %b %Y, %-I:%M %p Nepal time")
+
+
+def _staff_summary(frame: Any) -> list[str] | None:
+    """Describe native facts without equating a completed report with settlement."""
+    from fyralis.app.jagadamba_staff_presets import PRESETS
+
+    capability = frame.request.capability_id or ""
+    kind = capability.removeprefix("jagadamba-staff:")
+    if capability != "jagadamba-staff:" + kind or kind not in PRESETS:
+        return None
+    phase = {
+        "completed": "Investigation complete.",
+        "waiting": "Waiting for input.",
+        "needs_attention": "Needs attention.",
+        "failed": "Investigation could not be completed.",
+        "cancelled": "Investigation cancelled.",
+    }.get(frame.status, "Investigation in progress.")
+    lines = [PRESETS[kind].label + " — " + phase]
+    completed = [
+        r
+        for r in frame.results
+        if r.status == "completed" and r.command_id not in frame.invalidated_commands
+    ]
+    invocations = {i.command_id: i for i in frame.invocations}
+    measures, measured, measurement_request = None, None, None
+    for result in completed:
+        if result.tool.tool_id == "records.measure":
+            measures = RecordMeasurementsResult.model_validate_json(result.data_json)
+            measured = result
+            invocation = invocations.get(result.command_id)
+            measurement_request = (
+                RecordMeasurements.model_validate_json(invocation.arguments_json)
+                if invocation is not None
+                else None
+            )
+    verified = False
+    for result in completed:
+        if result.tool.tool_id != "records.verify":
+            continue
+        proof = RecordProof.model_validate_json(result.data_json)
+        invocation = invocations.get(result.command_id)
+        request = (
+            RecordVerification.model_validate_json(invocation.arguments_json)
+            if invocation is not None
+            else None
+        )
+        if (
+            proof.valid
+            and proof.complete
+            and request is not None
+            and measurement_request is not None
+            and request.request == measurement_request.checks[0]
+            and result.command_id in frame.verified_checks.values()
+        ):
+            verified = True
+            lines.append(
+                "Report saved and checked against its source records at "
+                + _staff_time(result.observed_at)
+                + "."
+            )
+            break
+    if measures is not None and measured is not None:
+        if not verified:
+            lines.append(
+                "Records checked at "
+                + _staff_time(measured.observed_at)
+                + "; report verification is not yet confirmed."
+            )
+        lines.append("Check time is not the date of the source records.")
+        for row in measures.results[0].rows[:4]:
+            lines.append("Case: " + " / ".join(row.key) + ".")
+            lines.extend(_staff_row_facts(kind, row, measures, measurement_request))
+        if len(measures.results[0].rows) > 4:
+            lines.append("More cases are available in the full review.")
+    else:
+        lines.append("Objective: " + frame.request.outcome[:800])
+    if frame.status == "completed":
+        lines.append(
+            "Completing this investigation does not establish that the business exception is resolved."
+        )
+    return lines
+
+
+def _staff_row_facts(
+    kind: str,
+    row: Any,
+    measures: RecordMeasurementsResult,
+    request: RecordMeasurements | None,
+) -> list[str]:
+    from fyralis.app.jagadamba_staff_presets import PRESETS
+
+    if row.status == "unknown" or row.value is None:
+        return ["The source records do not establish this measurement. " + (row.reason or "")]
+
+    def operand(index: int) -> str:
+        return _staff_number(row.operands[index]) if index < len(row.operands) else "unknown"
+
+    value = _staff_number(row.value)
+    lines: list[str] = []
+    if kind == "collections":
+        lines.append(
+            f"Overdue bills: NPR {operand(0)}; bank allocations: NPR {operand(1)}; outstanding balance: NPR {value}."
+        )
+        lines.append(
+            "A balance of zero or less closes the balance exception; it does not prove cash was collected."
+        )
+    elif kind == "orders":
+        lines.append(
+            f"Requested: {operand(0)} bags; Finance approved: {operand(1)}; signed acceptance: {operand(2)}; original demand still unfulfilled: {value} bags."
+        )
+    elif kind == "dispatch":
+        lines.append(
+            f"Shipped: {operand(0)} bags; signed acceptance: {operand(2)}; awaiting signed acceptance: {value} bags."
+        )
+        lines.append("Unloading alone does not establish signed acceptance.")
+    elif kind == "lost_sales":
+        lines.append(
+            f"Six-month average: {operand(0)} tonnes; review sales: {operand(1)} tonnes; gap to the recovery threshold: {value} tonnes."
+        )
+        if request is not None and row.operands[0] is not None:
+            weight = Decimal(request.checks[0].sources[0].weight)
+            threshold = Decimal(row.operands[0]) * weight
+            lines.append(
+                f"Recovery threshold: {_staff_number(str(weight * 100))}% of the six-month average, or {_staff_number(str(threshold))} tonnes."
+            )
+        lines.append(
+            "A positive gap flags sales below the threshold; recovery requires later posted trading."
+        )
+    elif kind == "management":
+        lines.append(
+            f"Current electricity: {operand(0)} kWh; posted production: {operand(1)} tonnes; electricity use: {value} kWh per tonne."
+        )
+        lines.append(
+            "The investigation trigger is positive current kWh per tonne; no cost-rise threshold is applied."
+        )
+    elif kind == "daily":
+        lines.append(
+            f"Posted ledger stock: {operand(0)} tonnes; physical count: {operand(1)}; difference: {value} tonnes."
+        )
+        lines.append(
+            "Cutoff: " + row.key[1] + "." if len(row.key) > 1 else "Use the exact source cutoff."
+        )
+        if row.anchor_rows and row.anchor_rows[0] == 1:
+            lines.append(
+                "The ledger includes exactly one opening-balance entry for this yard and cutoff."
+            )
+        else:
+            lines.append("An opening-balance anchor is required for this yard and cutoff.")
+    for index, (label, result) in enumerate(
+        zip(PRESETS[kind].measurement_labels, measures.results[1:], strict=False)
+    ):
+        match = next((r for r in result.rows if r.key == row.key), None)
+        if match is not None:
+            unit = ""
+            if kind == "management":
+                unit = " kWh per tonne" if index == 0 else " NPR"
+            elif kind == "lost_sales":
+                unit = " tonnes" if index == 0 else " NPR"
+            lines.append(label + ": " + _staff_number(match.value) + unit + ".")
+    return lines
+
+
 class WhatsAppWorkspaceOutcomeWorker:
     """Poll native references; journal and publish immutable transport outcomes only."""
 
@@ -74,11 +259,13 @@ class WhatsAppWorkspaceOutcomeWorker:
         clock: Any,
         trusted_sender_identity_digest: str | None = None,
         delivery: Any = None,
+        staff_cases: Any = None,
     ) -> None:
         self.store, self.work, self.publisher = store, work, publisher
         self.principal, self.clock = principal, clock
         self.trusted_sender_identity_digest = trusted_sender_identity_digest
         self.delivery = delivery
+        self.staff_cases = staff_cases
 
     @classmethod
     def from_question_worker(cls, worker: Any) -> WhatsAppWorkspaceOutcomeWorker | None:
@@ -96,6 +283,12 @@ class WhatsAppWorkspaceOutcomeWorker:
             clock=worker.clock,
             trusted_sender_identity_digest=worker.trusted_sender_identity_digest,
             delivery=getattr(worker, "delivery", None),
+            staff_cases=(
+                worker.workspace_actions.presets.cases
+                if worker.workspace_actions is not None
+                and worker.workspace_actions.presets is not None
+                else None
+            ),
         )
 
     def _scope(self, connection: Any) -> None:
@@ -116,7 +309,8 @@ class WhatsAppWorkspaceOutcomeWorker:
                       AND q.installation_generation=%s
                       AND q.status IN ('reply_published','terminal_suppressed')
                       AND q.principal_digest=%s AND q.workspace_context IS NOT NULL
-                      AND q.workspace_outcome->>'work_id' IS NOT NULL
+                      AND (q.workspace_outcome->>'work_id' IS NOT NULL OR
+                        q.workspace_outcome->'action_receipt'->>'operation'='preset.confirm')
                     ORDER BY q.workspace_outcome_polled_at NULLS FIRST,q.created_at,q.event_id
                     LIMIT %s FOR UPDATE OF q SKIP LOCKED""",
                     (
@@ -163,13 +357,60 @@ class WhatsAppWorkspaceOutcomeWorker:
         _authorize_workspace_sender(message, self.trusted_sender_identity_digest)
         if row["principal_digest"] != gap_principal_digest(self.principal):
             raise PermissionError("Outcome principal changed")
+        sid = self._subscription_id(row)
+        if sid is not None and row["workspace_outcome"]["work_id"] not in self._subscription_work(
+            row, sid
+        ):
+            raise PermissionError("Work no longer belongs to the confirmed workflow")
         frame = self.work.read(self.principal, row["workspace_outcome"]["work_id"])
         if frame.request.command_id != row["workspace_outcome"]["work_id"]:
             raise PermissionError("Native Work reader returned another request")
         return message, frame
 
     @staticmethod
-    def _text(frame: Any) -> str:
+    def _subscription_id(row: dict[str, Any]) -> str | None:
+        receipt = row["workspace_outcome"].get("action_receipt") or {}
+        if receipt.get("operation") == "preset.confirm":
+            sid = receipt["result"]["subscription_id"]
+            if not isinstance(sid, str):
+                raise PermissionError("The activation receipt has no workflow identity")
+            return sid
+        return None
+
+    def _subscription_work(self, row: dict[str, Any], sid: str) -> tuple[str, ...]:
+        if self.staff_cases is None:
+            raise PermissionError("Staff workflow outcome access is unavailable")
+        spec, method, _, cases = self.staff_cases.workspace_subscription(
+            self.principal, sid, with_cases=True
+        )
+        receipt = row["workspace_outcome"]["action_receipt"]
+        if method.model_dump(mode="json") != receipt["result"]["method"]:
+            raise PermissionError("The confirmed workflow method changed")
+        display = receipt.get("staff_case_confirmation")
+        if display is not None and spec.model_dump(mode="json") != display["plan"]:
+            raise PermissionError("The confirmed workflow plan changed")
+        return tuple(dict.fromkeys(wid for case in cases for wid in case.work_ids))
+
+    def _sources(self, row: dict[str, Any]) -> tuple[dict[str, Any], ...]:
+        sid = self._subscription_id(row)
+        if sid is None:
+            return (row,)
+        # No scheduler or Work submission occurs here. Native cases discover only
+        # existing admitted Work, and _read repeats this authority at publication.
+        return tuple(
+            {
+                **row,
+                "workspace_outcome": {
+                    **row["workspace_outcome"],
+                    "work_id": wid,
+                    "work_version": 0,
+                },
+            }
+            for wid in self._subscription_work(row, sid)
+        )
+
+    @staticmethod
+    def _native_text(frame: Any) -> str:
         lines = [f"Work {frame.request.command_id} · version {frame.version}: {frame.status}."]
         lines.append("Requested objective: " + frame.request.outcome[:800])
         if frame.outcome is not None:
@@ -225,50 +466,113 @@ class WhatsAppWorkspaceOutcomeWorker:
             )
         return "\n".join(lines)[:8192]
 
+    @staticmethod
+    def _text(frame: Any) -> str:
+        lines = _staff_summary(frame)
+        if lines is None:
+            return WhatsAppWorkspaceOutcomeWorker._native_text(frame)
+        if frame.wait is not None:
+            lines.append(frame.wait.question)
+            if frame.wait.reason == "external_event":
+                deadline_label = "Staff response due by "
+            elif frame.wait.reason == "human_decision":
+                deadline_label = "Your reply or decision needed by "
+            else:
+                deadline_label = "Wait expires at "
+            lines.append(deadline_label + _staff_time(frame.wait.expires_at) + ".")
+            if frame.wait.reason == "human_decision":
+                lines.append(
+                    "Open the current review below before deciding; it contains the full evidence and proposed action."
+                )
+            if frame.wait.reason == "human_decision" and (
+                frame.wait.decision is None and frame.wait.native_decision_id is None
+            ):
+                command = {
+                    "work_id": frame.request.command_id,
+                    "expected_version": frame.version,
+                    "kind": "reply",
+                    "wait_key": frame.wait.key,
+                    "message": "YOUR REPLY",
+                }
+                lines.append(
+                    "Replace YOUR REPLY and send /workspace work.control " + json.dumps(command)
+                )
+        if frame.status in {"waiting", "needs_attention", "failed"}:
+            for result in frame.results[-2:]:
+                if result.feedback is not None:
+                    lines.append("Action needed: " + result.feedback.message[:700])
+        review = "Open the current review: /workspace work.read " + json.dumps(
+            {"work_id": frame.request.command_id}
+        )
+        text = "\n".join([*lines, review])
+        if len(text) > 8192:
+            return "\n".join(
+                [
+                    lines[0],
+                    "Open the full review for all evidence, questions and required decisions.",
+                    review,
+                ]
+            )
+        return text
+
     def run_once(self, *, limit: int = 10) -> int:
         if not 1 <= limit <= 100:
             raise ValueError("Outcome poll limit must be between 1 and 100")
         published = 0
-        for row in self._rows(limit):
+        for origin in self._rows(limit):
             try:
-                message, frame = self._read(row)
-                self._suppress_prior_versions(row, frame.version)
-                baseline = row["workspace_outcome"].get("work_version")
-                if type(baseline) is not int or frame.version <= baseline:
-                    continue
-                if frame.status not in {
-                    "waiting",
-                    "needs_attention",
-                    "completed",
-                    "failed",
-                    "cancelled",
-                }:
-                    continue
-                reply = WhatsAppWorkOutcomeV1(
-                    reply_id=work_outcome_reply_id(
-                        message.event_id, frame.request.command_id, frame.version
-                    ),
-                    event_id=message.event_id,
-                    tenant_id=message.tenant_id,
-                    installation_id=message.installation_id,
-                    installation_generation=message.installation_generation,
-                    provider_message_id=message.provider_message_id,
-                    chat_jid=message.chat_jid,
-                    product_ask_request_id=row["product_ask_request_id"],
-                    work_id=frame.request.command_id,
-                    work_version=frame.version,
-                    work_status=frame.status,
-                    reply_text=self._text(frame),
-                    produced_at=self.clock(),
-                )
-                published += self._publish(row, reply)
+                sources = self._sources(origin)
             except (PermissionError, WorkNotFound):
-                # Current native authority wins over retained reply bytes.
-                self._suppress(row, "native_authority_denied")
+                self._suppress(origin, "native_authority_denied")
+                continue
             except Exception:
-                # Kafka may have accepted bytes before its response was lost. Keep
-                # the committed exact outbox; the edge owns send ambiguity/dedup.
-                logging.getLogger(__name__).exception("WhatsApp native outcome publication failed")
+                logging.getLogger(__name__).exception("WhatsApp workflow outcome discovery failed")
+                continue
+            for row in sources:
+                published += self._notify(row)
+        return published
+
+    def _notify(self, row: dict[str, Any]) -> int:
+        published = 0
+        try:
+            message, frame = self._read(row)
+            self._suppress_prior_versions(row, frame.version)
+            baseline = row["workspace_outcome"].get("work_version")
+            if type(baseline) is not int or frame.version <= baseline:
+                return 0
+            if frame.status not in {
+                "waiting",
+                "needs_attention",
+                "completed",
+                "failed",
+                "cancelled",
+            }:
+                return 0
+            reply = WhatsAppWorkOutcomeV1(
+                reply_id=work_outcome_reply_id(
+                    message.event_id, frame.request.command_id, frame.version
+                ),
+                event_id=message.event_id,
+                tenant_id=message.tenant_id,
+                installation_id=message.installation_id,
+                installation_generation=message.installation_generation,
+                provider_message_id=message.provider_message_id,
+                chat_jid=message.chat_jid,
+                product_ask_request_id=row["product_ask_request_id"],
+                work_id=frame.request.command_id,
+                work_version=frame.version,
+                work_status=frame.status,
+                reply_text=self._text(frame),
+                produced_at=self.clock(),
+            )
+            published += self._publish(row, reply)
+        except (PermissionError, WorkNotFound):
+            # Current native authority wins over retained reply bytes.
+            self._suppress(row, "native_authority_denied")
+        except Exception:
+            # Kafka may have accepted bytes before its response was lost. Keep
+            # the committed exact outbox; the edge owns send ambiguity/dedup.
+            logging.getLogger(__name__).exception("WhatsApp native outcome publication failed")
         return published
 
     def _stage(self, source: dict[str, Any], reply: WhatsAppWorkOutcomeV1) -> str:
@@ -306,8 +610,14 @@ class WhatsAppWorkspaceOutcomeWorker:
                 """UPDATE connector_runtime.whatsapp_workspace_outcomes
                 SET suppressed_at=clock_timestamp(),suppression_reason=%s
                 WHERE tenant_id=%s AND installation_id=%s AND installation_generation=%s
-                  AND event_id=%s AND published_at IS NULL AND suppressed_at IS NULL""",
-                (reason, *self._identity(source)),
+                  AND event_id=%s AND published_at IS NULL AND suppressed_at IS NULL
+                  AND (%s::text IS NULL OR reply_payload->>'work_id'=%s)""",
+                (
+                    reason,
+                    *self._identity(source),
+                    source["workspace_outcome"].get("work_id"),
+                    source["workspace_outcome"].get("work_id"),
+                ),
             )
 
     def _suppress_prior_versions(self, source: dict[str, Any], version: int) -> None:
@@ -318,8 +628,9 @@ class WhatsAppWorkspaceOutcomeWorker:
                 SET suppressed_at=clock_timestamp(),suppression_reason='native_version_changed'
                 WHERE tenant_id=%s AND installation_id=%s AND installation_generation=%s
                   AND event_id=%s AND published_at IS NULL AND suppressed_at IS NULL
+                  AND reply_payload->>'work_id'=%s
                   AND reply_payload->>'work_version'<>%s""",
-                (*self._identity(source), str(version)),
+                (*self._identity(source), source["workspace_outcome"]["work_id"], str(version)),
             )
 
     def _publish(self, source: dict[str, Any], reply: WhatsAppWorkOutcomeV1) -> int:

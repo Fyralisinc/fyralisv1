@@ -1,5 +1,32 @@
 # Implementation journey
 
+## 2026-12-11 — Explain all six staff routines in WhatsApp
+
+Current position: proposals and brief confirmations use validated reviewed plans
+for Collections, Orders, Lost Sales, Dispatch, Management and Daily Reconciliation.
+They state the full reviewed-input scope, opening and closure rules, actual staff
+questions, channel, follow-up, expiry and total limits. Standard domain wording is
+used only after exact native rule-structure comparison; changed rules retain their
+actual detail. Native approval tokens and canonical activation receipts remain.
+
+Automatic outcome polling now follows the confirmed owner's native subscription
+to its existing Work, without scheduling or submitting anything. Fresh native
+membership, plan/method and Work reads fence publication; delivery identities remain
+per thread, Work and version. Synchronous staff status and asynchronous updates
+share readable measurements and preserve the full native decision-review path.
+Report completion is explicitly separate from business settlement. No schema,
+runtime promotion, paid/model call or physical message is introduced.
+
+Scoped proof and final lifecycle accounting are recorded in
+[the message report](../reports/whatsapp-staff-messages-20261211.md).
+The 78 component checks and 37 native checks pass, including all six automatic
+confirmation-origin outcome journeys, multiple-case publication isolation and
+unreadable-review correction through fresh explicit activation. Static lint and
+preservation checks pass; strict typing retains one reproduced pre-existing
+optional-tuple finding. Both native runner catalogs are unchanged, with zero
+other clients and successful owned test-cluster smart stop. The app was not
+restarted or promoted.
+
 ## 2026-12-10 — Interactive synthetic company, protected staff and real self-chat
 
 Current position: all six live-model selections and reviewed native workflow
