@@ -38,7 +38,9 @@ def approved_collections_cutoff(
     now: datetime,
 ) -> datetime:
     expected = latest_collections_cutoff(now, cutoff)
-    if any(timestamp != expected for timestamp in collections_source_cutoffs(store, principal, refs)):
+    if any(
+        timestamp != expected for timestamp in collections_source_cutoffs(store, principal, refs)
+    ):
         raise ValueError("Both Collections originals must cover the current business cutoff.")
     return expected
 

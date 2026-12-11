@@ -25,8 +25,8 @@ from fyralis.app.source_onboarding_credential_custody import (
     MountedKubernetesSourceCredentialResolverV1,
     SourceCredentialProjectionPendingError,
 )
-from fyralis.connectors import write_trial_file_atomically as _atomic_write
 from fyralis.connectors import TelegramOnboardingAuthorityV1
+from fyralis.connectors import write_trial_file_atomically as _atomic_write
 from fyralis.foundation import Contract, SystemClock
 
 if TYPE_CHECKING:

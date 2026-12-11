@@ -4,7 +4,7 @@ import hashlib
 import json
 from collections.abc import Callable
 from datetime import datetime, timedelta
-from typing import Protocol
+from typing import Protocol, cast
 
 from pydantic import JsonValue, ValidationError
 
@@ -932,11 +932,11 @@ class WorkRunner:
             (step.key, step.depends_on) for step in plan_steps
         ):
             return None
-        for step in plan_steps:
-            if _step_results(frame, step.key):
+        for planned_step in plan_steps:
+            if _step_results(frame, planned_step.key):
                 continue
             try:
-                require_step_ready(frame, step.key)
+                require_step_ready(frame, planned_step.key)
             except ToolRejected:
                 return None
             decided = self._apply_decision(
@@ -944,8 +944,8 @@ class WorkRunner:
                 frame,
                 WorkDecision(
                     kind="invoke",
-                    step_key=step.key,
-                    invocation=calls[step.key],
+                    step_key=planned_step.key,
+                    invocation=calls[planned_step.key],
                 ),
                 guard,
             )
@@ -1439,7 +1439,9 @@ class WorkRunner:
                 )
         return frame.model_copy(update=changes)
 
-    def resume_rejected_destination(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
+    def resume_rejected_destination(
+        self, principal: PrincipalContext, frame: WorkFrame
+    ) -> WorkFrame:
         """An explicit resume may retry a pre-dispatch denial, retaining its history.
 
         Never invalidate an action that reached the effect owner. The next attempt
@@ -1523,7 +1525,7 @@ class WorkRunner:
                 update={
                     "status": "needs_attention",
                     "messages": (*frame.messages, message),
-                    "write_connection_hold": frame.pending.command_id,
+                    "write_connection_hold": cast(ToolInvocation, frame.pending).command_id,
                 }
             )
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Container
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 
 from pydantic import Field, JsonValue, TypeAdapter, model_validator
 
@@ -89,9 +89,7 @@ def invoice_rows(rows: object) -> list[dict[str, JsonValue]]:
     return [row.model_dump(mode="json") for row in sorted(parsed, key=lambda row: row.line_id)]
 
 
-def invoice_row_differences(
-    expected: object, actual: object
-) -> tuple[InvoiceRowDifference, ...]:
+def invoice_row_differences(expected: object, actual: object) -> tuple[InvoiceRowDifference, ...]:
     left = {str(row["line_id"]): row for row in invoice_rows(expected)}
     right = {str(row["line_id"]): row for row in invoice_rows(actual)}
     return tuple(
@@ -151,9 +149,13 @@ class WorkflowQualificationReader:
             )
         value = self._json_source(principal, item, current=True)
         if isinstance(value, dict) and value.get("kind") == "workflow_invoice_qualification_case":
-            if invoice_labels is None or value.get("qualification_label_digest") != hashlib.sha256(
-                canonical_json(invoice_labels.model_dump(mode="json")).encode()
-            ).hexdigest():
+            if (
+                invoice_labels is None
+                or value.get("qualification_label_digest")
+                != hashlib.sha256(
+                    canonical_json(invoice_labels.model_dump(mode="json")).encode()
+                ).hexdigest()
+            ):
                 raise ValueError("Signed qualification does not match its private invoice labels")
             return invoice_labels
         if isinstance(value, dict) and value.get("kind") == "workflow_qualification_case":
@@ -174,9 +176,9 @@ class WorkflowQualificationReader:
                     item.reference not in admitted_evidence
                     and self.host.preparation.builder.input_is_current(principal, item)
                 ):
-                    return evidence
+                    return cast(Evidence, evidence)
             elif evidence.stable_payload_digest == item.version:
-                return evidence
+                return cast(Evidence, evidence)
         raise PermissionError("Qualification case native proposal/source custody is unavailable")
 
     def _case(
@@ -222,7 +224,7 @@ class WorkflowQualificationReader:
         for value in frame.inputs:
             if value.kind != "evidence":
                 continue
-            evidence = self._case_evidence(principal, value, admitted_evidence)
+            evidence = self._case_evidence(principal, value, cast(set[str], admitted_evidence))
             refs.append(str(evidence.evidence_id))
             if value.reference not in admitted_evidence:
                 continue  # Earlier proposals remain custody, not this case's admitted method.
@@ -314,9 +316,10 @@ class WorkflowQualificationReader:
                 raise ValueError(
                     f"Qualification output {expectation.artifact_id} is absent or changed"
                 )
-            if case.invoice is not None and case.invoice not in self.host.artifacts.manifest(
-                principal, output
-            ).sources:
+            if (
+                case.invoice is not None
+                and case.invoice not in self.host.artifacts.manifest(principal, output).sources
+            ):
                 raise ValueError("The held-out report did not use the exact approved invoice")
             raw = self.host.artifacts.read(principal, output)
             if expectation.format == "csv":

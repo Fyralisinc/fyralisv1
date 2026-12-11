@@ -197,7 +197,9 @@ class AssimilationHandles:
                     result[field] = result[field].replace(canonical, reference)
         return result
 
-    def tool_result(self, payload: dict[str, Any], *, feedback_only: bool = False) -> dict[str, Any]:
+    def tool_result(
+        self, payload: dict[str, Any], *, feedback_only: bool = False
+    ) -> dict[str, Any]:
         """Project native draft feedback without issuing references from rejected proposals."""
         draft_status = payload.get("draft_status")
         payload = {key: value for key, value in payload.items() if key != "draft_status"}
@@ -210,8 +212,11 @@ class AssimilationHandles:
                     if key in packet:
                         self.issue({key: packet[key]})
         rejected = (
-            feedback_only or payload.get("error") or payload.get("code")
-            or payload.get("status") == "rejected" or payload.get("settled") is False
+            feedback_only
+            or payload.get("error")
+            or payload.get("code")
+            or payload.get("status") == "rejected"
+            or payload.get("settled") is False
         )
         result: dict[str, Any] = self.feedback(payload) if rejected else self.issue(payload)
         if isinstance(draft_status, dict):

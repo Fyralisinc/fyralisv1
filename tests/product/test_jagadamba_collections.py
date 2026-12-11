@@ -45,11 +45,16 @@ def test_signed_receivables_promise_to_posted_payment(tmp_path, connection_facto
         bearer = "Bearer " + secret.get_secret_value()
         app = preview_host(
             ProductGoalBrowserHttpApp(
-                runtime, policy=policy, bearer_secret=secret, origin=ORIGIN,
-                secure_cookie=False, require_session_context=True,
+                runtime,
+                policy=policy,
+                bearer_secret=secret,
+                origin=ORIGIN,
+                secure_cookie=False,
+                require_session_context=True,
                 analytics_access=installation.access[role],
             ),
-            tmp_path, analytics_writes=True,
+            tmp_path,
+            analytics_writes=True,
         )
         headers = [(b"origin", ORIGIN.encode()), (b"authorization", bearer.encode())]
 
@@ -62,20 +67,31 @@ def test_signed_receivables_promise_to_posted_payment(tmp_path, connection_facto
             async def send(event):
                 events.append(event)
 
-            asyncio.run(app({
-                "type": "http", "method": method, "path": route, "headers": headers,
-                "query_string": b"",
-            }, receive, send))
+            asyncio.run(
+                app(
+                    {
+                        "type": "http",
+                        "method": method,
+                        "path": route,
+                        "headers": headers,
+                        "query_string": b"",
+                    },
+                    receive,
+                    send,
+                )
+            )
             assert events[0]["status"] == status, events[1]["body"]
             return json.loads(events[1]["body"]), dict(events[0]["headers"])
 
         session_data, cookie = request("POST", "/api/session", status=201)
         headers.pop()
-        headers.extend([
-            (b"cookie", cookie[b"set-cookie"].split(b";", 1)[0]),
-            (b"x-fyralis-csrf", session_data["csrf_token"].encode()),
-            (b"x-fyralis-session-context", session_data["session_context"].encode()),
-        ])
+        headers.extend(
+            [
+                (b"cookie", cookie[b"set-cookie"].split(b";", 1)[0]),
+                (b"x-fyralis-csrf", session_data["csrf_token"].encode()),
+                (b"x-fyralis-session-context", session_data["session_context"].encode()),
+            ]
+        )
         return request
 
     finance, sales = session("importer"), session("executive-1")
@@ -84,13 +100,31 @@ def test_signed_receivables_promise_to_posted_payment(tmp_path, connection_facto
     def export(revision, balance, *, payments=(), day_controls=(), status=201):
         day = now.date().isoformat()
         rows = [
-            row("balance", day, "D1", "NPR", str(balance), invoice="I1",
-                issued="2026-11-01", due="2026-11-15"),
+            row(
+                "balance",
+                day,
+                "D1",
+                "NPR",
+                str(balance),
+                invoice="I1",
+                issued="2026-11-01",
+                due="2026-11-15",
+            ),
             row("control", day, "D1", "NPR", str(balance)),
         ]
         rows.extend(
-            dict(row("allocation", posted[:10], "D1", "NPR", amount,
-                     invoice=invoice, allocation=allocation), posted_at=posted if "T" in posted else "")
+            dict(
+                row(
+                    "allocation",
+                    posted[:10],
+                    "D1",
+                    "NPR",
+                    amount,
+                    invoice=invoice,
+                    allocation=allocation,
+                ),
+                posted_at=posted if "T" in posted else "",
+            )
             for invoice, allocation, amount, posted in payments
         )
         rows += [row("payment_control", day, "D1", "NPR", amount) for day, amount in day_controls]
@@ -98,7 +132,9 @@ def test_signed_receivables_promise_to_posted_payment(tmp_path, connection_facto
         body = {
             "command_id": f"erp-{revision}-{balance}-{status}",
             "content_base64": b64encode(write_table(rows, CSV)).decode(),
-            "expected_rows": len(rows), "as_of": now.isoformat(), "media_type": CSV,
+            "expected_rows": len(rows),
+            "as_of": now.isoformat(),
+            "media_type": CSV,
             "expected_total": {"NPR": str(balance)},
             "expected_revision": revision,
         }
@@ -116,9 +152,14 @@ def test_signed_receivables_promise_to_posted_payment(tmp_path, connection_facto
     empty, _ = sales("GET", prefs)
     assert empty["revision"] == 0 and empty["findings"] == []
     promise = {
-        "operation": "promise", "command_id": "promise-1", "expected_revision": 0,
-        "snapshot_revision": 1, "finding_id": finding_id, "note": NOTE,
-        "amount": proposal["amount"], "due_date": proposal["due_date"],
+        "operation": "promise",
+        "command_id": "promise-1",
+        "expected_revision": 0,
+        "snapshot_revision": 1,
+        "finding_id": finding_id,
+        "note": NOTE,
+        "amount": proposal["amount"],
+        "due_date": proposal["due_date"],
     }
     sales("POST", prefs, dict(promise, amount="800"), status=422)
     registered, _ = sales("POST", prefs, promise)
@@ -133,8 +174,11 @@ def test_signed_receivables_promise_to_posted_payment(tmp_path, connection_facto
     assert current()["follow_up_due"]
     assert current()["state"] == "checking_erp"
     followup = {
-        "operation": "collection_follow_up", "command_id": "contact-1", "expected_revision": 1,
-        "finding_id": finding_id, "note": "Called, Finance is checking the bank feed.",
+        "operation": "collection_follow_up",
+        "command_id": "contact-1",
+        "expected_revision": 1,
+        "finding_id": finding_id,
+        "note": "Called, Finance is checking the bank feed.",
     }
     after_contact, _ = sales("POST", prefs, followup)
     assert after_contact["findings"][0]["collection"]["next_follow_up"] == "2026-12-04"
@@ -158,8 +202,9 @@ def test_signed_receivables_promise_to_posted_payment(tmp_path, connection_facto
     now = datetime.fromisoformat("2026-12-04T09:00:00+05:45")
     assert current()["follow_up_due"]
     final_payment = ("I1", "remainder", "55", "2026-12-04")
-    export(3, 0, payments=(*payments, final_payment),
-           day_controls=(*controls, ("2026-12-04", "55")))
+    export(
+        3, 0, payments=(*payments, final_payment), day_controls=(*controls, ("2026-12-04", "55"))
+    )
     paid = current()
     assert paid["state"] == "paid" and paid["verified_amount"] == "80"
     assert not paid["follow_up_due"]

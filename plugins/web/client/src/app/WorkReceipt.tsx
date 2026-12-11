@@ -114,9 +114,11 @@ export function WorkReceipt({
         const accepted = acceptFrame(result.work);
         if (accepted === result.work && result.last_reply !== undefined) {
           const reply = result.last_reply;
-          setSavedReply(reply && reply.committed_version <= accepted.version
-            ? { workId: accepted.request.command_id, reply }
-            : null);
+          setSavedReply(
+            reply && reply.committed_version <= accepted.version
+              ? { workId: accepted.request.command_id, reply }
+              : null,
+          );
         }
         setReadState("current");
         if (explicitReadRetry.current) {
@@ -177,9 +179,10 @@ export function WorkReceipt({
             : {}),
         };
     if (!command) return;
-    const sender = titleInHeading && document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
+    const sender =
+      titleInHeading && document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     controlInFlight.current = true;
     setDraft((current) => ({ ...current, pending: command }));
     setBusy(true);
@@ -195,7 +198,8 @@ export function WorkReceipt({
         const accepted = acceptFrame(result.work);
         const acknowledgement = result.acknowledgement;
         if (
-          command.kind === "reply" && !command.decision &&
+          command.kind === "reply" &&
+          !command.decision &&
           acknowledgement?.status === "committed" &&
           acknowledgement.operation === "reply" &&
           acknowledgement.command_id === command.command_id &&
@@ -204,14 +208,20 @@ export function WorkReceipt({
           acknowledgement.committed_version === command.expected_version + 1 &&
           acknowledgement.committed_version <= accepted.version
         ) {
-          if (sender && document.activeElement === sender) replySender.current = sender;
-          setSavedReply((previous) => previous?.workId === acknowledgement.work_id &&
+          if (sender && document.activeElement === sender)
+            replySender.current = sender;
+          setSavedReply((previous) =>
+            previous?.workId === acknowledgement.work_id &&
             previous.reply.committed_version > acknowledgement.committed_version
-            ? previous
-            : {
-                workId: acknowledgement.work_id,
-                reply: { message: command.message, committed_version: acknowledgement.committed_version },
-              });
+              ? previous
+              : {
+                  workId: acknowledgement.work_id,
+                  reply: {
+                    message: command.message,
+                    committed_version: acknowledgement.committed_version,
+                  },
+                },
+          );
         }
         if (accepted === result.work) onWork?.(accepted);
       }
@@ -249,15 +259,22 @@ export function WorkReceipt({
     }
   };
   const terminal = ["completed", "failed", "cancelled"].includes(work.status);
-  const reply = readState === "current" && savedReply?.workId === work.request.command_id
-    && savedReply.reply.committed_version <= work.version ? savedReply.reply : null;
+  const reply =
+    readState === "current" &&
+    savedReply?.workId === work.request.command_id &&
+    savedReply.reply.committed_version <= work.version
+      ? savedReply.reply
+      : null;
   const owner = reply && !work.wait ? replyOwner(work.status) : null;
   useEffect(() => {
     const sender = replySender.current;
     if (!owner || !sender || !replyHeading.current) return;
     replySender.current = null;
-    if (visible && (document.activeElement === sender ||
-        (!sender.isConnected && document.activeElement === document.body))) {
+    if (
+      visible &&
+      (document.activeElement === sender ||
+        (!sender.isConnected && document.activeElement === document.body))
+    ) {
       replyHeading.current.focus({ preventScroll: true });
     }
   }, [owner, visible]);
@@ -515,7 +532,9 @@ export function WorkReceipt({
         <section className="work-reply-handoff" aria-label="Reply receipt">
           <div role="status">
             <SavedReplyLabel />
-            <h2 ref={replyHeading} tabIndex={-1}>{owner}</h2>
+            <h2 ref={replyHeading} tabIndex={-1}>
+              {owner}
+            </h2>
           </div>
           <blockquote>{reply.message}</blockquote>
         </section>

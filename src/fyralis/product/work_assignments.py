@@ -5,11 +5,15 @@ from typing import TYPE_CHECKING, Literal, cast
 
 from pydantic import Field
 
-from fyralis.answering import QuestionAnsweringError
-from fyralis.answering import GapAssessment
-from fyralis.execution import WorkConflict, WorkFrame, WorkNotFound
-from fyralis.execution import GoalPursuit, GoalPursuitAuthorityError
-from fyralis.execution import PursuitStopped
+from fyralis.answering import GapAssessment, QuestionAnsweringError
+from fyralis.execution import (
+    GoalPursuit,
+    GoalPursuitAuthorityError,
+    PursuitStopped,
+    WorkConflict,
+    WorkFrame,
+    WorkNotFound,
+)
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.semantic_loop import GoalVersion
 from fyralis.tools import ToolRejected
@@ -400,7 +404,7 @@ def _read_assignment(
     if assignment.current_goal and goal.success_criteria:
         from fyralis.app import review_criteria
 
-        statuses = {}
+        statuses: dict[str, str] = {}
         if state.assessment_id is not None and state.status != "achieved":
             gaps = service.runtime.goal_gaps
             assessment = gaps._store.get_assessment(p, state.assessment_id)
@@ -416,7 +420,10 @@ def _read_assignment(
                 statement=criterion.statement,
                 assessment="satisfied"
                 if state.status == "achieved"
-                else statuses.get(criterion.key, "unreviewed"),
+                else cast(
+                    Literal["unreviewed", "satisfied", "unsatisfied", "blocked", "unknown"],
+                    statuses.get(criterion.key, "unreviewed"),
+                ),
             )
             for criterion in goal.success_criteria
         )
@@ -517,7 +524,7 @@ def _read_assignment(
     elif state.phase == "close" and state.wait_reason == "GoalDeclarationDenied":
         blocker = AssignmentBlocker(
             reason="Closing this goal requires authorization from its owner.",
-            resolution="Someone authorized to confirm outcomes for the goal’s owner needs to close it.",
+            resolution="Someone authorized to confirm outcomes for the goal\u2019s owner needs to close it.",
         )
     elif (
         state.status == "needs_attention"
@@ -534,13 +541,13 @@ def _read_assignment(
                 resolution=(
                     "Open the current goal to review the next step."
                     if error.error_code == "pursuit_authority_goal"
-                    else "Ask your workspace administrator to review the assignment’s Work access."
+                    else "Ask your workspace administrator to review the assignment\u2019s Work access."
                 ),
             )
         except PermissionError:
             blocker = AssignmentBlocker(
                 reason="Fyralis could not verify access required for the current step.",
-                resolution="Ask your workspace administrator to review the assignment’s Work access.",
+                resolution="Ask your workspace administrator to review the assignment\u2019s Work access.",
             )
         except PursuitStopped as error:
             blocker = AssignmentBlocker(

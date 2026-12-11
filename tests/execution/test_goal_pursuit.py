@@ -279,9 +279,17 @@ def test_actual_gateway_counts_each_http_contact_before_upstream(
     statuses = []
     payload = {
         "model": "synthetic",
-        "text": {"format": {"type": "json_schema", "schema": {
-            "type": "object", "properties": {}, "required": [], "additionalProperties": False,
-        }}},
+        "text": {
+            "format": {
+                "type": "json_schema",
+                "schema": {
+                    "type": "object",
+                    "properties": {},
+                    "required": [],
+                    "additionalProperties": False,
+                },
+            }
+        },
     }
     try:
         for _ in range(3):

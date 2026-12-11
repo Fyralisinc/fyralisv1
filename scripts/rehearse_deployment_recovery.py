@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO, Self, TypedDict, cast
 
 from fyralis.app.database_access import (
+    backup_row_security_violations,
     database_access_policy_digest,
     database_function_inventory,
     database_object_inventory,
@@ -28,7 +29,7 @@ from fyralis.app.release import validate_release_manifest
 if TYPE_CHECKING:
     from psycopg import Connection
 
-APPLICATION_SCHEMAS = (
+LEGACY_APPLICATION_SCHEMAS = (
     "connector_runtime",
     "evidence",
     "fyralis_migrations",
@@ -40,10 +41,19 @@ APPLICATION_SCHEMAS = (
     "workflow_assimilation",
     "workflow_reconciliation",
 )
+# The verified access-policy inventory owns the current complete backup boundary.
+APPLICATION_SCHEMAS = tuple(load_database_access_policy()["schemas"])
 PINNED_DATABASE_IMAGE = (
     "pgvector/pgvector:0.8.6-pg16-bookworm@"
     "sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067"
 )
+DATABASE_IMAGES_BY_VECTOR_VERSION = {
+    "0.8.6": PINNED_DATABASE_IMAGE,
+    "0.8.7": (
+        "pgvector/pgvector:pg16@"
+        "sha256:0dd3149a06e4579a0d70d8fef9945636cd514005e7237deb27f9b67886f8dc4f"
+    ),
+}
 MigrationInventory = tuple[tuple[str, str, str], ...]
 
 _HEX_32 = re.compile(r"[a-f0-9]{32}")
@@ -57,7 +67,7 @@ _UTC_SECONDS = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2
 _POSTGRES_16 = re.compile(r"(?:pg_dump|pg_restore) \(PostgreSQL\) 16(?:\.[0-9]+)*(?:\s.*)?")
 _MIGRATION_INVENTORY_DOMAIN = b"fyralis-recovery-migration-inventory-v1\x00"
 _LOGICAL_STATE_DOMAIN = b"fyralis-recovery-logical-state-v1\x00"
-_SCHEMA_STATE_DOMAIN = b"fyralis-recovery-schema-state-v1\x00"
+_SCHEMA_STATE_DOMAIN = b"fyralis-recovery-schema-state-v2-rls\x00"
 
 
 def _require_hex(value: str, *, context: str, oci: bool = False) -> None:
@@ -199,6 +209,7 @@ def backup_command(
         str(pg_dump),
         "--no-password",
         "--format=custom",
+        "--enable-row-security",
         "--no-owner",
         "--no-privileges",
         "--strict-names",
@@ -434,8 +445,8 @@ class DatabaseSnapshot:
             raise ValueError("recovery snapshot requires PostgreSQL major version 16")
         if not self.postgres_server_version.startswith("16."):
             raise ValueError("recovery snapshot PostgreSQL version is invalid")
-        if self.vector_version != "0.8.6":
-            raise ValueError("recovery snapshot requires pgvector 0.8.6")
+        if self.vector_version not in DATABASE_IMAGES_BY_VECTOR_VERSION:
+            raise ValueError("recovery snapshot requires a pinned pgvector version")
         for name in (
             "migration_inventory_digest",
             "schema_digest",
@@ -512,7 +523,7 @@ class BackupEvidence:
             raise ValueError("backup schemas must be a string tuple")
         _require_hex(self.archive_digest, context="backup archive digest")
         _require_hex(self.archive_toc_digest, context="backup archive TOC digest")
-        if self.schemas != APPLICATION_SCHEMAS:
+        if self.schemas not in (APPLICATION_SCHEMAS, LEGACY_APPLICATION_SCHEMAS):
             raise ValueError("backup schema inventory is not exact")
         if self.snapshot_mode != "repeatable_read_exported_snapshot":
             raise ValueError("backup did not use the required exported snapshot mode")
@@ -619,8 +630,13 @@ class RecoveryReceipt:
             raise ValueError("recovery receipt scope is invalid")
         if self.compatibility != "exact_no_schema_delta":
             raise ValueError("recovery receipt has no reviewed schema compatibility relation")
-        if self.database_image != PINNED_DATABASE_IMAGE:
-            raise ValueError("recovery database image is not the pinned PostgreSQL 16 image")
+        if (
+            self.database_image
+            != DATABASE_IMAGES_BY_VECTOR_VERSION[self.source_database.vector_version]
+        ):
+            raise ValueError(
+                "recovery database image does not match the pinned source pgvector version"
+            )
         if self.access_policy_schema_version != "fyralis-database-access-policy-v1":
             raise ValueError("recovery access policy version is unsupported")
         _require_hex(self.access_policy_digest, context="recovery access-policy digest")
@@ -908,6 +924,14 @@ def database_schema_digest(connection: Connection[tuple[object, ...]]) -> str:
     queries: tuple[tuple[str, tuple[object, ...]], ...] = (
         (
             """
+            SELECT schemaname, tablename, policyname, permissive, roles::text, cmd, qual,
+                   with_check FROM pg_policies WHERE schemaname = ANY(%s)
+            ORDER BY schemaname COLLATE "C", tablename COLLATE "C", policyname COLLATE "C"
+            """,
+            (schemas,),
+        ),
+        (
+            """
             SELECT namespace.nspname, relation.relname, relation.relkind,
                    relation.relrowsecurity, relation.relforcerowsecurity
             FROM pg_class relation
@@ -1067,7 +1091,11 @@ def capture_database_snapshot(
     )
 
 
-def assert_fresh_restore_target(connection: Connection[tuple[object, ...]]) -> None:
+def assert_fresh_restore_target(
+    connection: Connection[tuple[object, ...]], *, expected_vector_version: str = "0.8.6"
+) -> None:
+    if expected_vector_version not in DATABASE_IMAGES_BY_VECTOR_VERSION:
+        raise ValueError("restore requires a pinned pgvector version")
     rows = connection.execute(
         "SELECT nspname FROM pg_namespace WHERE nspname = ANY(%s) ORDER BY nspname",
         (list(APPLICATION_SCHEMAS),),
@@ -1077,8 +1105,10 @@ def assert_fresh_restore_target(connection: Connection[tuple[object, ...]]) -> N
     vector = connection.execute(
         "SELECT extversion FROM pg_extension WHERE extname = 'vector'"
     ).fetchone()
-    if vector is None or str(vector[0]) != "0.8.6":
-        raise RuntimeError("fresh restore target does not provide pgvector 0.8.6")
+    if vector is None or str(vector[0]) != expected_vector_version:
+        raise RuntimeError(
+            "fresh restore target does not provide pgvector " + expected_vector_version
+        )
 
 
 def verified_tool(path: Path, *, expected_name: str) -> tuple[Path, str, str]:
@@ -1140,9 +1170,13 @@ def validate_archive_toc(toc: bytes, *, require_all_schemas: bool = True) -> tup
     except UnicodeDecodeError as error:
         raise RuntimeError("backup archive TOC is not UTF-8") from error
     descriptors = (
+        "SEQUENCE OWNED BY",
+        "ROW SECURITY",
+        "POLICY",
         "FK CONSTRAINT",
         "SEQUENCE SET",
         "TABLE DATA",
+        "DEFAULT",
         "CONSTRAINT",
         "TRIGGER",
         "FUNCTION",
@@ -1201,11 +1235,30 @@ def run_snapshot_backup(
     import subprocess
 
     import psycopg
+    from psycopg import sql
 
     if dump.exists() or dump.is_symlink():
         raise FileExistsError(dump)
     with psycopg.connect(**source.connect_keywords(), autocommit=True) as connection:
         connection.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
+        # Hold DDL/policy changes out until pg_dump finishes with the exported snapshot.
+        tables = [
+            sql.Identifier(item["schema"], item["name"])
+            for item in load_database_access_policy()["objects"]
+            if item["kind"] == "table"
+        ]
+        connection.execute(
+            sql.SQL("LOCK TABLE {} IN ACCESS SHARE MODE").format(sql.SQL(", ").join(tables))
+        )
+        connection.execute("SET LOCAL row_security = on")
+        violations = backup_row_security_violations(
+            connection, source.user, schemas=APPLICATION_SCHEMAS
+        )
+        if violations:
+            raise RuntimeError(
+                "backup requires complete row-security visibility; ask the deployment administrator "
+                "to inspect/reapply the reviewed database access policy: " + "; ".join(violations)
+            )
         transaction = connection.execute(
             "SELECT current_setting('transaction_isolation'), "
             "current_setting('transaction_read_only')"
@@ -1246,6 +1299,7 @@ def run_restore(
     dump: Path,
     expected_archive_digest: str,
     target: PostgresConnectionSettings,
+    expected_vector_version: str = "0.8.6",
 ) -> None:
     import subprocess
 
@@ -1257,7 +1311,7 @@ def run_restore(
         raise RuntimeError("backup archive digest changed before restore")
     _archive_toc_bytes(pg_restore, content)
     with psycopg.connect(**target.connect_keywords()) as connection:
-        assert_fresh_restore_target(connection)
+        assert_fresh_restore_target(connection, expected_vector_version=expected_vector_version)
     result = subprocess.run(
         restore_command(pg_restore),
         input=content,

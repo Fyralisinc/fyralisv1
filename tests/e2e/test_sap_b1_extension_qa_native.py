@@ -739,8 +739,7 @@ def test_paused_cutover_actual_readers_hana_and_sl_rollback_exact_loss(
     from fyralis.connectors.sap_b1.types import SapB1ConfigV1
     from fyralis.evidence import EvidenceLedger
     from fyralis.foundation import PrincipalContext, PrincipalId
-    from fyralis.ingestion import deserialize_normalized_envelope
-    from fyralis.ingestion.sap_b1 import sap_compartments
+    from fyralis.ingestion import deserialize_normalized_envelope, sap_compartments
     from tests.e2e.test_sap_b1_backbone import tls
     from tests.support.sap_b1_native import QueueConsumer
     from tests.support.sap_b1_simulator import SapB1Simulator

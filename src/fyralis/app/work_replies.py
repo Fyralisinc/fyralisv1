@@ -16,11 +16,17 @@ from fyralis.evidence import (
     RevisionCapability,
     SourceDescriptor,
 )
-from fyralis.execution import WorkFrame, WorkInput, WorkWait
-from fyralis.execution import settle_result
-from fyralis.execution import ExternalEvent, ExternalExpectation, WorkEventService
-from fyralis.execution import operation_id
-from fyralis.execution import WorkConflict
+from fyralis.execution import (
+    ExternalEvent,
+    ExternalExpectation,
+    WorkConflict,
+    WorkEventService,
+    WorkFrame,
+    WorkInput,
+    WorkWait,
+    operation_id,
+    settle_result,
+)
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext, SourceInstanceId
 from fyralis.tools import (
     ToolDescription,
@@ -480,9 +486,11 @@ class WorkReplyIntake:
                 and previous.command_id not in frame.invalidated_commands
                 and SlackDmThread.model_validate_json(prior_read.arguments_json).model_copy(
                     update={"cursor": None}
-                ) == thread
+                )
+                == thread
                 and any(
-                    resource.connection_id == connection and resource.resource_id == origin.resource_id
+                    resource.connection_id == connection
+                    and resource.resource_id == origin.resource_id
                     for resource in previous.resources
                 )
             ):

@@ -80,7 +80,9 @@ def test_sufficient_window_still_reserves_and_settles_the_same_contact():
 
 
 @pytest.mark.parametrize("reason", ["deadline", "stopped"])
-def test_qualified_runner_preserves_typed_denial_from_gateway_reservation(tmp_path, monkeypatch, reason):
+def test_qualified_runner_preserves_typed_denial_from_gateway_reservation(
+    tmp_path, monkeypatch, reason
+):
     now = datetime.now(UTC)
     auth = tmp_path / "synthetic-auth.json"
     auth.write_text("{}")
@@ -150,8 +152,11 @@ def test_generated_jira_work_schema_is_checked_at_model_egress(monkeypatch, defe
         resource_ids=("100",),
     )
     check = CompletionCheck(
-        key="confirm", description="Confirm comment", tool=tool.tool,
-        pointer="/verified", equals_json="true",
+        key="confirm",
+        description="Confirm comment",
+        tool=tool.tool,
+        pointer="/verified",
+        equals_json="true",
     )
     schema = _work_schema(
         build_work_context(frame=frame(tools=(tool.tool,), checks=(check,)), tools=(tool,))
@@ -219,8 +224,12 @@ def test_model_tool_policy_is_enforced_on_physical_request(tmp_path, monkeypatch
     received, metered, settlements = [], [], []
     tool = {"type": "function", "name": "get_goal", "parameters": {}}
     payload = {
-        "model": "synthetic", "tools": [tool], "tool_choice": "auto",
-        "text": {"format": {"type": "json_schema", "name": "goal-next", "schema": {"type": "object"}}},
+        "model": "synthetic",
+        "tools": [tool],
+        "tool_choice": "auto",
+        "text": {
+            "format": {"type": "json_schema", "name": "goal-next", "schema": {"type": "object"}}
+        },
     }
 
     class Upstream(BaseHTTPRequestHandler):
@@ -229,7 +238,9 @@ def test_model_tool_policy_is_enforced_on_physical_request(tmp_path, monkeypatch
 
         def do_POST(self):
             received.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-            response = b'{"usage":{"input_tokens":1,"output_tokens":2},"output":[{"type":"message"}]}'
+            response = (
+                b'{"usage":{"input_tokens":1,"output_tokens":2},"output":[{"type":"message"}]}'
+            )
             self.send_response(200)
             self.send_header("Content-Length", str(len(response)))
             self.end_headers()
@@ -237,7 +248,9 @@ def test_model_tool_policy_is_enforced_on_physical_request(tmp_path, monkeypatch
 
     def cli(args, *_args, **_kwargs):
         base = next(arg for arg in args if ".base_url=" in arg).split('"')[1]
-        with urlopen(Request(base + "/responses", data=json.dumps(payload).encode()), timeout=3) as result:
+        with urlopen(
+            Request(base + "/responses", data=json.dumps(payload).encode()), timeout=3
+        ) as result:
             assert json.load(result)["output"][0]["type"] == "message"
         return CompletedProcess(args, 0, "", "")
 
@@ -249,17 +262,24 @@ def test_model_tool_policy_is_enforced_on_physical_request(tmp_path, monkeypatch
     thread = Thread(target=upstream.serve_forever, daemon=True)
     thread.start()
     transport = QualifiedPursuitTransport(
-        model="synthetic", receipts=tmp_path / "receipts", auth_source=auth,
-        require_proof=lambda: None, authorize_contact=lambda _: None,
+        model="synthetic",
+        receipts=tmp_path / "receipts",
+        auth_source=auth,
+        require_proof=lambda: None,
+        authorize_contact=lambda _: None,
         upstream=(f"127.0.0.1:{upstream.server_port}", "/v1"),
         host_reserve=lambda raw: metered.append(json.loads(raw)) or "contact",
     )
     scope = PursuitDispatch(
-        "synthetic", lambda *_: None, lambda *_, **receipt: settlements.append(receipt),
-        lambda: SimpleNamespace(deadline=deadline), False, lambda: None,
+        "synthetic",
+        lambda *_: None,
+        lambda *_, **receipt: settlements.append(receipt),
+        lambda: SimpleNamespace(deadline=deadline),
+        False,
+        lambda: None,
     )
     try:
-        with pursuit_dispatch(scope), (one_provider_contact() if structured else nullcontext()):
+        with pursuit_dispatch(scope), one_provider_contact() if structured else nullcontext():
             transport.runner("ask")(("synthetic-cli", "-"), "", tmp_path, 120)
     finally:
         upstream.shutdown()
@@ -276,8 +296,12 @@ def test_structured_contact_limit_applies_when_the_transport_enters_scope():
 
     reservations = []
     scope = PursuitDispatch(
-        "synthetic", lambda *args: reservations.append(args), lambda *_: None,
-        lambda: None, False, lambda: None,
+        "synthetic",
+        lambda *args: reservations.append(args),
+        lambda *_: None,
+        lambda: None,
+        False,
+        lambda: None,
     )
     with one_provider_contact(), pursuit_dispatch(scope):
         admitted = current_dispatch()

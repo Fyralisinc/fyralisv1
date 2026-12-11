@@ -41,20 +41,34 @@ class InlineScript(ScriptedProvider):
         return self.deliberate(request)
 
 
-@pytest.mark.parametrize(("unavailable", "include_finding"), [
-    pytest.param("lookup_required", True, id="lookup_required"),
-    pytest.param("opening_disabled", True, id="opening_disabled"),
-    pytest.param("lookup_required", False, id="no_finding_to_keep"),
-])
+@pytest.mark.parametrize(
+    ("unavailable", "include_finding"),
+    [
+        pytest.param("lookup_required", True, id="lookup_required"),
+        pytest.param("opening_disabled", True, id="opening_disabled"),
+        pytest.param("lookup_required", False, id="no_finding_to_keep"),
+    ],
+)
 def test_valid_dispatch_finding_survives_unavailable_inquiry(
-    connection_factory, instant, evidence_ledger, object_registry, memory_ledger, tenant,
-    unavailable, include_finding,
+    connection_factory,
+    instant,
+    evidence_ledger,
+    object_registry,
+    memory_ledger,
+    tenant,
+    unavailable,
+    include_finding,
 ):
     owner = principal(tenant)
     clock = FrozenClock(instant)
-    shipment = register_object(object_registry, tenant, "Shipment W90 line 2", "shipment-w90-line-2")
+    shipment = register_object(
+        object_registry, tenant, "Shipment W90 line 2", "shipment-w90-line-2"
+    )
     source = commit_evidence(
-        evidence_ledger, tenant, source="receiving-register", item="W90-line-2",
+        evidence_ledger,
+        tenant,
+        source="receiving-register",
+        item="W90-line-2",
         content="Shipment W90 line 2 had 800 bags unloaded and 300 with signed acceptance.",
     )
     bind_objects(object_registry, source, (shipment,), owner)
@@ -71,15 +85,21 @@ def test_valid_dispatch_finding_survives_unavailable_inquiry(
 
     def request(run_id):
         context = retrieval.bootstrap(
-            tenant, owner,
+            tenant,
+            owner,
             BootstrapRequest(
-                mode=BootstrapMode.ASSIMILATION, scope_id=RunId(run_id),
+                mode=BootstrapMode.ASSIMILATION,
+                scope_id=RunId(run_id),
                 trigger_evidence_id=source.evidence_id,
             ),
         )
         return SemanticRunRequest(
-            tenant_id=tenant, principal=owner, semantic_run_id=RunId(run_id),
-            mode=RunMode.ASSIMILATE, context=context, config=config,
+            tenant_id=tenant,
+            principal=owner,
+            semantic_run_id=RunId(run_id),
+            mode=RunMode.ASSIMILATE,
+            context=context,
+            config=config,
             capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
         )
 
@@ -88,15 +108,23 @@ def test_valid_dispatch_finding_survives_unavailable_inquiry(
         journal.begin_or_load(previous)
         question = "Why is signed acceptance incomplete for shipment W90 line 2?"
         inquiries.apply_effects(
-            tenant, previous.semantic_run_id,
-            (InvestigationOpenEffect(
-                effect_ordinal=1, question=question,
-                normalized_question=normalize_investigation_question(question),
-                materiality="The discrepancy prevents signed transfer reconciliation.",
-                resolution_need="Obtain signed acceptance for the unloaded bags.",
-                focus_object_ids=(shipment.object_id,), seed_evidence_ids=(source.evidence_id,),
-            ),),
-            (), max_open=10, inactivity_window=100, principal=owner,
+            tenant,
+            previous.semantic_run_id,
+            (
+                InvestigationOpenEffect(
+                    effect_ordinal=1,
+                    question=question,
+                    normalized_question=normalize_investigation_question(question),
+                    materiality="The discrepancy prevents signed transfer reconciliation.",
+                    resolution_need="Obtain signed acceptance for the unloaded bags.",
+                    focus_object_ids=(shipment.object_id,),
+                    seed_evidence_ids=(source.evidence_id,),
+                ),
+            ),
+            (),
+            max_open=10,
+            inactivity_window=100,
+            principal=owner,
             snapshot=previous.context.snapshot,
         )
 
@@ -105,11 +133,17 @@ def test_valid_dispatch_finding_survives_unavailable_inquiry(
     shipment_handle = dispatch.context.resolved_objects[0].handle
     finding = "Shipment W90 line 2 had 800 bags unloaded and 300 with signed acceptance."
     calls = (
-        UpdateObjectStateCall(object=shipment_handle, add=(StateEntryAdd(
-            dimension="receiving register", statement=finding,
-            epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
-            basis_evidence_handles=(evidence_handle,),
-        ),)),
+        UpdateObjectStateCall(
+            object=shipment_handle,
+            add=(
+                StateEntryAdd(
+                    dimension="receiving register",
+                    statement=finding,
+                    epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
+                    basis_evidence_handles=(evidence_handle,),
+                ),
+            ),
+        ),
         InvestigateCall(
             focus_objects=(shipment_handle,),
             question="What explains the 500-bag signed acceptance gap for shipment W90 line 2?",
@@ -119,15 +153,27 @@ def test_valid_dispatch_finding_survives_unavailable_inquiry(
         ),
     )
     response = SemanticTurnResponse(calls=calls if include_finding else calls[1:])
-    provider = InlineScript((
-        response,
-        SemanticTurnResponse(calls=(AbstainCall(
-            reason="The required same-scope inquiry lookup is unavailable in this repair.",
-        ),)),
-    ))
+    provider = InlineScript(
+        (
+            response,
+            SemanticTurnResponse(
+                calls=(
+                    AbstainCall(
+                        reason="The required same-scope inquiry lookup is unavailable in this repair.",
+                    ),
+                )
+            ),
+        )
+    )
     runtime = SemanticLoop(
-        provider, retrieval, retrieval, TrustedAdmission(evidence_ledger, object_registry),
-        memory_ledger, journal, inquiries, states,
+        provider,
+        retrieval,
+        retrieval,
+        TrustedAdmission(evidence_ledger, object_registry),
+        memory_ledger,
+        journal,
+        inquiries,
+        states,
     )
     # Native staged proposals use the preview boundary before durable admission.
     # Preview must agree with publishing and must never write a State version.
@@ -148,7 +194,9 @@ def test_valid_dispatch_finding_survives_unavailable_inquiry(
     (rejected,) = result.rejected_noncanonical_calls
     assert rejected.ordinal == 2 and rejected.tool == SemanticToolName.OPEN_INVESTIGATION
     assert rejected.error_code.startswith(
-        "invalid_investigation_request" if unavailable == "lookup_required" else "semantic_tool_not_allowed"
+        "invalid_investigation_request"
+        if unavailable == "lookup_required"
+        else "semantic_tool_not_allowed"
     )
     stored = states.load_version(tenant, owner, shipment.object_id, 1)
     assert stored is not None

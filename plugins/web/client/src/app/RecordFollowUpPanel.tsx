@@ -1,6 +1,16 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FollowUpDate, OriginalFollowUpInstruction } from "./RecordFollowUpDetail";
+import {
+  FollowUpDate,
+  OriginalFollowUpInstruction,
+} from "./RecordFollowUpDetail";
 import { useWorkspaceAttention } from "./ShauryaInbox";
 import { workspaceHref } from "../state/ui";
 import { ApiError } from "../api/client";
@@ -210,13 +220,26 @@ export function RecordFollowUpPanel({
   }
   const requestEntry = (
     <div className="record-follow-up">
-      <button ref={trigger} type="button" className={primary} onClick={() => setOpen(true)} disabled={open}>
+      <button
+        ref={trigger}
+        type="button"
+        className={primary}
+        onClick={() => setOpen(true)}
+        disabled={open}
+      >
         {state ? "Request follow-up" : "Check follow-up"}
       </button>
-      {open && <p className="record-follow-up__notice" role="status">Checking follow-up availability…</p>}
+      {open && (
+        <p className="record-follow-up__notice" role="status">
+          Checking follow-up availability…
+        </p>
+      )}
     </div>
   );
-  if (!state) return showRequestWhileLoading && !query.data?.follow_up ? requestEntry : null;
+  if (!state)
+    return showRequestWhileLoading && !query.data?.follow_up
+      ? requestEntry
+      : null;
   if (existing) {
     return (
       <section
@@ -265,9 +288,12 @@ export function RecordFollowUpPanel({
       </section>
     );
   }
-  if (!state.eligible) return open ? (
-    <p role="status" className="record-follow-up__notice">Follow-up unavailable for this record.</p>
-  ) : null;
+  if (!state.eligible)
+    return open ? (
+      <p role="status" className="record-follow-up__notice">
+        Follow-up unavailable for this record.
+      </p>
+    ) : null;
   if (!canIssue) return refreshRecord;
   if (!state.owners.length)
     return (

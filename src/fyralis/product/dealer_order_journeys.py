@@ -13,8 +13,14 @@ from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ArtifactStore, ToolRejected
 
 DealerOrderStatus = Literal[
-    "on_hold", "ready_for_finance", "evidence_requested", "released",
-    "delivery_signed", "invoiced", "collected", "cancelled",
+    "on_hold",
+    "ready_for_finance",
+    "evidence_requested",
+    "released",
+    "delivery_signed",
+    "invoiced",
+    "collected",
+    "cancelled",
 ]
 
 
@@ -108,9 +114,14 @@ class _Originals:
                     and head.evidence_id in {None, evidence_id}
                     and self.artifacts.is_current(self.principal, head)
                 ):
-                    self.cache[key] = dict(read_staff_original_rows(
-                        self.artifacts, self.principal, head, None,
-                    ))
+                    self.cache[key] = dict(
+                        read_staff_original_rows(
+                            self.artifacts,
+                            self.principal,
+                            head,
+                            None,
+                        )
+                    )
             except (LookupError, OSError, ToolRejected, ValueError):
                 pass
         return self.cache[key]
@@ -152,7 +163,9 @@ class _Order:
 
 
 def _orders(
-    originals: _Originals, records: Iterable[DomainRecord], as_of: datetime | None,
+    originals: _Originals,
+    records: Iterable[DomainRecord],
+    as_of: datetime | None,
 ) -> Iterable[_Order]:
     for record in records:
         originals_rows = originals.rows(record)
@@ -163,11 +176,18 @@ def _orders(
             continue
         (row,) = rows
         bill, state, reason, owner = _key(
-            row, "credit_hold_bill", "credit_state", "credit_reason", "credit_owner",
+            row,
+            "credit_hold_bill",
+            "credit_state",
+            "credit_reason",
+            "credit_owner",
         )
         decided_at = _instant(_text(row, "credit_decided_at"))
         if (
-            bill and reason and owner and decided_at is not None
+            bill
+            and reason
+            and owner
+            and decided_at is not None
             and (as_of is None or decided_at <= as_of)
             and state in {"held", "released", "evidence_requested", "cancelled"}
         ):
@@ -222,7 +242,8 @@ def _paid_since(invoice: _Invoice, decision: datetime) -> bool:
 
 
 def _dispatch_by_order(
-    originals: _Originals, records: Iterable[DomainRecord],
+    originals: _Originals,
+    records: Iterable[DomainRecord],
 ) -> dict[tuple[str, ...], list[tuple[DomainRecord, tuple[_Row, ...]]]]:
     groups = defaultdict(list)
     for record in records:
@@ -238,7 +259,8 @@ def _dispatch_by_order(
 
 
 def _signed_delivery(
-    order: _Order, shipments: Iterable[tuple[DomainRecord, tuple[_Row, ...]]],
+    order: _Order,
+    shipments: Iterable[tuple[DomainRecord, tuple[_Row, ...]]],
 ) -> tuple[tuple[str, ...], tuple[DomainRecord, ...]]:
     if order.record.status != "fulfilled":
         return (), ()
@@ -248,7 +270,10 @@ def _signed_delivery(
             note, unit, quantity = _key(row, "note", "unit", "accepted")
             amount = _decimal(quantity)
             if (
-                note and unit and amount is not None and amount > 0
+                note
+                and unit
+                and amount is not None
+                and amount > 0
                 and _key(row, "shipment", "product_line") == record.key
             ):
                 if note in proof:
@@ -263,7 +288,9 @@ def _signed_delivery(
             continue
         match = proof.get(note)
         if (
-            match is None or match[1:] != (unit, amount) or note in references
+            match is None
+            or match[1:] != (unit, amount)
+            or note in references
             or _key(row, "dealer", "request", "line") != order.record.key
         ):
             return (), ()
@@ -321,7 +348,9 @@ def _project(
                 aged = _decimal(_cell(issued.record, "aged_amount"))
                 paid = (
                     issued.record.status == "settled"
-                    and net is not None and aged is not None and net >= aged > 0
+                    and net is not None
+                    and aged is not None
+                    and net >= aged > 0
                 )
                 if paid:
                     status, action = "collected", "Payment allocated to the issued invoice."
@@ -358,11 +387,14 @@ def _project(
         issued_invoice_amount=_cell(issued.record, "aged_amount") if issued is not None else None,
         issued_invoice_balance=issued.balance if issued is not None else None,
         issued_invoice_record=_scope(issued.record, subscriptions) if issued is not None else None,
-        evidence_ids=tuple(dict.fromkeys(
-            source.evidence_id
-            for record in sources for source in record.source_refs
-            if source.evidence_id
-        )),
+        evidence_ids=tuple(
+            dict.fromkeys(
+                source.evidence_id
+                for record in sources
+                for source in record.source_refs
+                if source.evidence_id
+            )
+        ),
     )
 
 
@@ -401,7 +433,11 @@ def dealer_order_journeys(
             (origin,) = origins
             new_invoices = [item for item in issued[key] if item.record.key != origin.record.key]
             journey = _project(
-                order, origin, new_invoices, shipments[key], subscription_ids or {},
+                order,
+                origin,
+                new_invoices,
+                shipments[key],
+                subscription_ids or {},
             )
             if journey is not None:
                 journeys[origin.record.id].append(journey)

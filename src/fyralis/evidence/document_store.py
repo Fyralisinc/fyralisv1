@@ -1096,8 +1096,12 @@ def acknowledge_document_outbox(
             ORDER BY ordinal
             """,
             (
-                str(tenant_id), event_id, str(tenant_id), event["source_instance_id"],
-                event["document_key"], event["generation"],
+                str(tenant_id),
+                event_id,
+                str(tenant_id),
+                event["source_instance_id"],
+                event["document_key"],
+                event["generation"],
             ),
         )
         members = cursor.fetchall()

@@ -33,8 +33,15 @@ class CommitmentReading(Contract):
 
 
 AnalyticsDomain = Literal[
-    "procurement", "inventory", "receivables", "sales", "profitability", "cash_forecast",
-    "expense_audit", "working_capital", "freight_audit",
+    "procurement",
+    "inventory",
+    "receivables",
+    "sales",
+    "profitability",
+    "cash_forecast",
+    "expense_audit",
+    "working_capital",
+    "freight_audit",
 ]
 StaffPresetName = Literal["collections", "orders", "lost_sales", "dispatch", "management", "daily"]
 
@@ -55,9 +62,22 @@ class InvoiceConversationIntent(Contract):
     """A proposed interpretation. Ask still owns every binding and confirmation."""
 
     action: Literal[
-        "teach", "reuse", "validate", "rerun", "revise", "answer",
-        "include_deadline", "overdue_only", "run", "save", "confirm", "continue",
-        "read", "advice", "clarify", "company",
+        "teach",
+        "reuse",
+        "validate",
+        "rerun",
+        "revise",
+        "answer",
+        "include_deadline",
+        "overdue_only",
+        "run",
+        "save",
+        "confirm",
+        "continue",
+        "read",
+        "advice",
+        "clarify",
+        "company",
     ]
     invoice: Key | None
     reply: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
@@ -66,8 +86,17 @@ class InvoiceConversationIntent(Contract):
 
 class AskTurnIntent(Contract):
     route: Literal[
-        "answer", "action", "data", "saved_view", "invoice_workflow", "follow_up", "clarify",
-        "teach_workflow", "reuse_workflow", "staff_preset", "workspace_data",
+        "answer",
+        "action",
+        "data",
+        "saved_view",
+        "invoice_workflow",
+        "follow_up",
+        "clarify",
+        "teach_workflow",
+        "reuse_workflow",
+        "staff_preset",
+        "workspace_data",
     ]
     search_question: Annotated[str, Field(min_length=1, max_length=500)] | None = None
     reply: Annotated[str, Field(min_length=1, max_length=2000)] | None = None

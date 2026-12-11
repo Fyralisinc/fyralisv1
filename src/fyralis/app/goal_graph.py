@@ -74,7 +74,9 @@ class GoalGraphService:
         graphs = self.read_by_goal(principal, goal_ids)
         if graphs.keys() != set(goal_ids):
             raise GoalGraphDenied("Goal graph endpoints are absent or inaccessible")
-        relations = {item.relation_id: item for graph in graphs.values() for item in graph.relations}
+        relations = {
+            item.relation_id: item for graph in graphs.values() for item in graph.relations
+        }
         routes = {item.route_id: item for graph in graphs.values() for item in graph.routes}
         return GoalGraphSnapshot(
             relations=tuple(relations[key] for key in sorted(relations)),
@@ -89,7 +91,10 @@ class GoalGraphService:
         if not goal_ids or policy is None:
             return {}
         return self._graph.load_many(
-            principal.tenant_id, principal, self._snapshot(principal), goal_ids,
+            principal.tenant_id,
+            principal,
+            self._snapshot(principal),
+            goal_ids,
             authorize=lambda goal: policy(principal, goal),
         )
 
@@ -154,7 +159,9 @@ class GoalGraphService:
             visible.extend(selected.goals)
         if {item.goal_id for item in visible} != set(requested):
             raise GoalGraphDenied("Goal graph endpoints are absent or inaccessible")
-        if self._authorizer is None or any(not self._authorizer(principal, goal) for goal in visible):
+        if self._authorizer is None or any(
+            not self._authorizer(principal, goal) for goal in visible
+        ):
             raise GoalGraphDenied("Goal graph command is not authorized")
 
 

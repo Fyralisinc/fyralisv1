@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -95,7 +101,9 @@ function mount(callbacks: Partial<WorkflowWorkspaceProps> = {}) {
 afterEach(() => vi.unstubAllGlobals());
 
 it("shows only the dealer order whose source selector belongs to this exact invoice", async () => {
-  const linked: NonNullable<WorkflowWorkspaceProps["dealerOrderJourneys"]>[number] = {
+  const linked: NonNullable<
+    WorkflowWorkspaceProps["dealerOrderJourneys"]
+  >[number] = {
     dealer: "Amber Metals",
     origin_invoice_number: "INV-032",
     origin_invoice_balance: "500000",
@@ -114,43 +122,76 @@ it("shows only the dealer order whose source selector belongs to this exact invo
     issued_invoice_balance: null,
     currency: "NPR",
     evidence_ids: ["finance-original"],
-    origin_invoice_record: { subscription_id: page.subscription_id, case_id: entry.case_id },
+    origin_invoice_record: {
+      subscription_id: page.subscription_id,
+      case_id: entry.case_id,
+    },
     order_record: { subscription_id: "orders-flow", case_id: "order-case-32" },
   };
   let stale = false;
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-    ...page,
-    stale,
-    selection_id: entry.case_id,
-    selected_case: entry,
-  })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({
+        ...page,
+        stale,
+        selection_id: entry.case_id,
+        selected_case: entry,
+      }),
+    ),
+  );
   const onNavigateLinkedRecord = vi.fn();
   const user = userEvent.setup();
   mount({
     subscriptionId: page.subscription_id,
     caseId: entry.case_id,
-    dealerOrderJourneys: [linked, {
-      ...linked,
-      order_number: "SO-39",
-      origin_invoice_record: { subscription_id: page.subscription_id, case_id: "different-invoice" },
-    }, {
-      ...linked,
-      order_number: "SO-67",
-      origin_invoice_record: { subscription_id: "different-installation", case_id: entry.case_id },
-    }],
+    dealerOrderJourneys: [
+      linked,
+      {
+        ...linked,
+        order_number: "SO-39",
+        origin_invoice_record: {
+          subscription_id: page.subscription_id,
+          case_id: "different-invoice",
+        },
+      },
+      {
+        ...linked,
+        order_number: "SO-67",
+        origin_invoice_record: {
+          subscription_id: "different-installation",
+          case_id: entry.case_id,
+        },
+      },
+    ],
     onNavigateLinkedRecord,
   });
-  const linkedOrders = await screen.findByRole("region", { name: "Linked dealer orders" });
-  expect(within(linkedOrders).getByText("Ready for Finance review")).toBeVisible();
+  const linkedOrders = await screen.findByRole("region", {
+    name: "Linked dealer orders",
+  });
+  expect(
+    within(linkedOrders).getByText("Ready for Finance review"),
+  ).toBeVisible();
   expect(within(linkedOrders).queryByText("Order SO-39")).toBeNull();
   expect(within(linkedOrders).queryByText("Order SO-67")).toBeNull();
-  await user.click(within(linkedOrders).getByRole("link", { name: "Open order SO-32" }));
-  expect(onNavigateLinkedRecord).toHaveBeenCalledWith({ section: "workflow", workflow: "orders", subscriptionId: "orders-flow", caseId: "order-case-32" });
+  await user.click(
+    within(linkedOrders).getByRole("link", { name: "Open order SO-32" }),
+  );
+  expect(onNavigateLinkedRecord).toHaveBeenCalledWith({
+    section: "workflow",
+    workflow: "orders",
+    subscriptionId: "orders-flow",
+    caseId: "order-case-32",
+  });
 
   stale = true;
   await user.click(screen.getByRole("button", { name: "Refresh" }));
-  expect(await screen.findByText(/These figures may be out of date/)).toBeVisible();
-  expect(screen.queryByRole("region", { name: "Linked dealer orders" })).toBeNull();
+  expect(
+    await screen.findByText(/These figures may be out of date/),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("region", { name: "Linked dealer orders" }),
+  ).toBeNull();
 });
 
 it("reads the exact workflow through same-origin transport and recovers from a transient failure", async () => {
@@ -167,7 +208,9 @@ it("reads the exact workflow through same-origin transport and recovers from a t
   expect(await screen.findByRole("link", { name: "INV-032" })).toBeVisible();
   const row = screen.getByRole("link", { name: "INV-032" });
   expect(row).toHaveTextContent("Staff follow-up due Dec 8, 2026");
-  expect(screen.getByText("Next follow-up").closest("[aria-hidden=true]")).toBeNull();
+  expect(
+    screen.getByText("Next follow-up").closest("[aria-hidden=true]"),
+  ).toBeNull();
   expect(fetch).toHaveBeenCalledTimes(2);
   for (const call of fetch.mock.calls) {
     expect(call).toEqual([
@@ -183,7 +226,11 @@ it("reads the exact workflow through same-origin transport and recovers from a t
 it("opens a pinned Larch link with just its signed case read and hides it when access is withdrawn", async () => {
   const subscriptionId = "larch-flow";
   const caseId = "larch-case";
-  const overview = { ...page, kind: "management", subscription_id: subscriptionId };
+  const overview = {
+    ...page,
+    kind: "management",
+    subscription_id: subscriptionId,
+  };
   const exactUrl = `${root}/workspace/management?subscription_id=${subscriptionId}&case_id=${caseId}`;
   let revoked = false;
   const fetch = vi.fn(async (url: string) => {
@@ -214,17 +261,26 @@ it("opens a pinned Larch link with just its signed case read and hides it when a
 it("restarts a stalled initial case read when Refresh case is clicked", async () => {
   const reads: AbortSignal[] = [];
   const selectedUrl = `${path}?subscription_id=${page.subscription_id}&case_id=${entry.case_id}`;
-  vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit) => {
-    if (url === path) return Response.json(page);
-    expect(url).toBe(selectedUrl);
-    reads.push(init.signal!);
-    if (reads.length === 1) {
-      return new Promise<Response>((_, reject) => {
-        init.signal!.addEventListener("abort", () => reject(init.signal!.reason));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      if (url === path) return Response.json(page);
+      expect(url).toBe(selectedUrl);
+      reads.push(init.signal!);
+      if (reads.length === 1) {
+        return new Promise<Response>((_, reject) => {
+          init.signal!.addEventListener("abort", () =>
+            reject(init.signal!.reason),
+          );
+        });
+      }
+      return Response.json({
+        ...page,
+        selection_id: entry.case_id,
+        selected_case: entry,
       });
-    }
-    return Response.json({ ...page, selection_id: entry.case_id, selected_case: entry });
-  }));
+    }),
+  );
   const user = userEvent.setup();
   mount({ caseId: entry.case_id });
   await waitFor(() => expect(reads).toHaveLength(1));
@@ -237,17 +293,36 @@ it("restarts a stalled initial case read when Refresh case is clicked", async ()
 });
 
 it("leads with overdue follow-ups and keeps records and source settings on their own pages", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json(page)));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => Response.json(page)),
+  );
   const user = userEvent.setup();
   mount();
-  expect(await screen.findByRole("heading", { level: 1, name: "Payment collections" })).toBeVisible();
-  const queue = await screen.findByRole("heading", { name: "Invoices to follow up" });
+  expect(
+    await screen.findByRole("heading", {
+      level: 1,
+      name: "Payment collections",
+    }),
+  ).toBeVisible();
+  const queue = await screen.findByRole("heading", {
+    name: "Invoices to follow up",
+  });
   expect(queue).toBeVisible();
-  expect(screen.getByText("Track overdue invoices and check whether promised payments arrive.")).toBeVisible();
+  expect(
+    screen.getByText(
+      "Track overdue invoices and check whether promised payments arrive.",
+    ),
+  ).toBeVisible();
   expect(screen.queryByText("Reporting timezone")).toBeNull();
   await user.click(screen.getByRole("link", { name: "Invoices" }));
-  expect(screen.queryByRole("heading", { name: "Invoices to follow up" })).toBeNull();
-  expect(screen.getByRole("link", { name: "Invoices" })).toHaveAttribute("aria-current", "page");
+  expect(
+    screen.queryByRole("heading", { name: "Invoices to follow up" }),
+  ).toBeNull();
+  expect(screen.getByRole("link", { name: "Invoices" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   await user.click(screen.getByRole("link", { name: "Settings" }));
   expect(screen.getByText("Reporting timezone")).toBeVisible();
 });
@@ -342,13 +417,19 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
     within(inspector).getByRole("heading", { name: "INV-032", level: 1 }),
   ).toHaveFocus();
   expect(within(inspector).getByText("Finance")).toBeVisible();
-  expect(screen.queryByRole("navigation", { name: "Workflow views" })).toBeNull();
+  expect(
+    screen.queryByRole("navigation", { name: "Workflow views" }),
+  ).toBeNull();
   expect(
     within(inspector).getByText("195,000.00100000000001 NPR"),
   ).toBeVisible();
   expect(within(inspector).getByText("130,000.25 NPR")).toBeVisible();
-  expect(within(inspector).getByText("Unknown", { exact: true })).not.toBeVisible();
-  await user.click(within(inspector).getByText("More figures", { selector: "summary" }));
+  expect(
+    within(inspector).getByText("Unknown", { exact: true }),
+  ).not.toBeVisible();
+  await user.click(
+    within(inspector).getByText("More figures", { selector: "summary" }),
+  );
   expect(within(inspector).getByText("Unknown", { exact: true })).toBeVisible();
   expect(
     within(inspector).getByText(/Reply received\. The source changed/),
@@ -357,7 +438,9 @@ it("opens the exact case with keyboard, uses its own Ask snapshot and restores f
     0,
   );
   expect(within(inspector).getByText("Open aging.csv")).not.toBeVisible();
-  await user.click(within(inspector).getByText("Sources", { selector: "summary" }));
+  await user.click(
+    within(inspector).getByText("Sources", { selector: "summary" }),
+  );
   await user.click(
     within(inspector).getByRole("button", {
       name: "Open aging.csv",
@@ -463,7 +546,9 @@ it("shows the prior assignment as closed and only the current question as waitin
   expect(
     await screen.findByText("Can you confirm the missing signed quantity?"),
   ).toBeVisible();
-  expect(screen.getByText("Can you confirm the previous quantity?")).toBeVisible();
+  expect(
+    screen.getByText("Can you confirm the previous quantity?"),
+  ).toBeVisible();
   expect(screen.getByText("This assignment has ended.")).toBeVisible();
   expect(screen.getByText("Waiting for a reply.")).toBeVisible();
   expect(
@@ -476,203 +561,229 @@ it("shows the prior assignment as closed and only the current question as waitin
   ]);
 });
 
-it.each([true, false])("keeps a rejected native reply edit and rereads the corrected case (pinned: %s)", async (pinned) => {
-  const subscription = root + "/personal-flow";
-  const reviewPath = `${subscription}/${entry.case_id}/reply-review`;
-  const message = {
-    message_id: "reply-1",
-    text: "Promised on Friday",
-    received_at: time,
-  };
-  const question = {
-    question_id: "q1",
-    case_id: entry.case_id,
-    owner_id: "finance",
-    recipient: "salesper",
-    question: "When is the balance due?",
-    sent_at: time,
-    replies: [message],
-  };
-  const native = {
-    case_id: entry.case_id,
-    status: "open",
-    reports: [] as Record<string, unknown>[],
-    commitments: [],
-  };
-  const commands: Record<string, unknown>[] = [];
-  let overviewReads = 0;
-  let exactReads = 0;
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string, init: RequestInit) => {
-      const request = new URL(url, "http://localhost");
-      if (request.pathname === path) {
-        if (!request.searchParams.has("case_id")) {
-          overviewReads += 1;
-          return Response.json(page);
+it.each([true, false])(
+  "keeps a rejected native reply edit and rereads the corrected case (pinned: %s)",
+  async (pinned) => {
+    const subscription = root + "/personal-flow";
+    const reviewPath = `${subscription}/${entry.case_id}/reply-review`;
+    const message = {
+      message_id: "reply-1",
+      text: "Promised on Friday",
+      received_at: time,
+    };
+    const question = {
+      question_id: "q1",
+      case_id: entry.case_id,
+      owner_id: "finance",
+      recipient: "salesper",
+      question: "When is the balance due?",
+      sent_at: time,
+      replies: [message],
+    };
+    const native = {
+      case_id: entry.case_id,
+      status: "open",
+      reports: [] as Record<string, unknown>[],
+      commitments: [],
+    };
+    const commands: Record<string, unknown>[] = [];
+    let overviewReads = 0;
+    let exactReads = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init: RequestInit) => {
+        const request = new URL(url, "http://localhost");
+        if (request.pathname === path) {
+          if (!request.searchParams.has("case_id")) {
+            overviewReads += 1;
+            return Response.json(page);
+          }
+          exactReads += 1;
+          return Response.json({
+            ...page,
+            snapshot_id: "case-snapshot",
+            selection_id: entry.case_id,
+            selected_case: {
+              ...entry,
+              reply_review_available: true,
+              reports: native.reports.length
+                ? [{ ...message, recipient: "salesper" }]
+                : [],
+            },
+          });
         }
-        exactReads += 1;
+        if (url === subscription) return Response.json({ cases: [native] });
+        if (url === `${subscription}/${entry.case_id}/questions`)
+          return Response.json({ questions: [question] });
+        expect(url).toBe(reviewPath);
+        expect(init.method).toBe("POST");
+        const command = JSON.parse(String(init.body));
+        commands.push(command);
+        if (commands.length === 1)
+          return Response.json(
+            {
+              error: "case_subscription_needs_correction",
+              detail: "Enter the corrected positive amount.",
+            },
+            { status: 422 },
+          );
+        native.reports = [{ ...command, ...message, recipient: "salesper" }];
+        return Response.json({ case: native });
+      }),
+    );
+    const user = userEvent.setup();
+    mount({
+      caseId: entry.case_id,
+      subscriptionId: pinned ? page.subscription_id : undefined,
+    });
+    const review = await screen.findByRole("button", {
+      name: "Staff questions and replies",
+    });
+    expect(review).toHaveAttribute("aria-expanded", "false");
+    await user.click(review);
+    const date = await screen.findByLabelText("Follow-up date and time");
+    fireEvent.change(date, { target: { value: "2026-12-11T11:30" } });
+    const amount = screen.getByLabelText("Reported amount (optional)");
+    await user.type(amount, "-2");
+    await user.click(screen.getByRole("button", { name: "Record this reply" }));
+    expect(
+      await screen.findByText("Enter the corrected positive amount."),
+    ).toBeVisible();
+    expect(amount).toHaveValue("-2");
+    await user.click(review);
+    expect(amount).not.toBeVisible();
+    await user.click(review);
+    expect(amount).toHaveValue("-2");
+    await user.clear(amount);
+    await user.type(amount, "200");
+    await user.click(screen.getByRole("button", { name: "Record this reply" }));
+    await user.click(
+      await screen.findByText("Staff reports", { selector: "summary" }),
+    );
+    expect(
+      await within(
+        await screen.findByRole("region", { name: "Staff reports" }),
+      ).findByText(message.text),
+    ).toBeVisible();
+    expect(
+      commands.map(({ question_id, message_id, amount }) => [
+        question_id,
+        message_id,
+        amount,
+      ]),
+    ).toEqual([
+      ["q1", "reply-1", "-2"],
+      ["q1", "reply-1", "200"],
+    ]);
+    expect(exactReads).toBe(2);
+    expect(overviewReads).toBe(pinned ? 0 : 2);
+  },
+);
+
+it.each(["current", "unknown"])(
+  "opens exact record rows with %s coverage and scopes Ask to complete coverage",
+  async (coverage) => {
+    const recordId = "source-row:stable-record";
+    const onOpenAsk = vi.fn();
+    const onOpenEvidence = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const request = new URL(url, "http://localhost");
+        expect(request.pathname).toBe(path);
+        const selector = request.searchParams.get("case_id");
+        if (!selector) return Response.json({ ...page, coverage });
+        expect(selector).toBe(recordId);
+        expect(request.searchParams.get("subscription_id")).toBe(
+          page.subscription_id,
+        );
         return Response.json({
           ...page,
-          snapshot_id: "case-snapshot",
-          selection_id: entry.case_id,
-          selected_case: {
-            ...entry,
-            reply_review_available: true,
-            reports: native.reports.length
-              ? [{ ...message, recipient: "salesper" }]
-              : [],
+          coverage,
+          selection_id: recordId,
+          snapshot_id: "record-snapshot",
+          selected_record: {
+            id: recordId,
+            source_record_id: recordId,
+            native_case_id: null,
+            key: ["INV-ONLY"],
+            label: "INV-ONLY",
+            status: "settled",
+            in_current_cohort: true,
+            reason: null,
+            work_ids: [],
+            reports: [],
+            cells: [
+              { id: "balance", label: "Balance", value: "0", unit: "NPR" },
+            ],
+            source_refs: [
+              {
+                resource_id: "erp",
+                artifact_id: "aging.csv",
+                logical_revision: 2,
+                evidence_id: "finance-original",
+                row_numbers: [14],
+              },
+            ],
           },
         });
-      }
-      if (url === subscription) return Response.json({ cases: [native] });
-      if (url === `${subscription}/${entry.case_id}/questions`)
-        return Response.json({ questions: [question] });
-      expect(url).toBe(reviewPath);
-      expect(init.method).toBe("POST");
-      const command = JSON.parse(String(init.body));
-      commands.push(command);
-      if (commands.length === 1)
-        return Response.json(
-          {
-            error: "case_subscription_needs_correction",
-            detail: "Enter the corrected positive amount.",
-          },
-          { status: 422 },
-        );
-      native.reports = [{ ...command, ...message, recipient: "salesper" }];
-      return Response.json({ case: native });
-    }),
-  );
-  const user = userEvent.setup();
-  mount({
-    caseId: entry.case_id,
-    subscriptionId: pinned ? page.subscription_id : undefined,
-  });
-  const review = await screen.findByRole("button", { name: "Staff questions and replies" });
-  expect(review).toHaveAttribute("aria-expanded", "false");
-  await user.click(review);
-  const date = await screen.findByLabelText("Follow-up date and time");
-  fireEvent.change(date, { target: { value: "2026-12-11T11:30" } });
-  const amount = screen.getByLabelText("Reported amount (optional)");
-  await user.type(amount, "-2");
-  await user.click(screen.getByRole("button", { name: "Record this reply" }));
-  expect(
-    await screen.findByText("Enter the corrected positive amount."),
-  ).toBeVisible();
-  expect(amount).toHaveValue("-2");
-  await user.click(review);
-  expect(amount).not.toBeVisible();
-  await user.click(review);
-  expect(amount).toHaveValue("-2");
-  await user.clear(amount);
-  await user.type(amount, "200");
-  await user.click(screen.getByRole("button", { name: "Record this reply" }));
-  await user.click(await screen.findByText("Staff reports", { selector: "summary" }));
-  expect(
-    await within(
-      await screen.findByRole("region", { name: "Staff reports" }),
-    ).findByText(message.text),
-  ).toBeVisible();
-  expect(
-    commands.map(({ question_id, message_id, amount }) => [
-      question_id,
-      message_id,
-      amount,
-    ]),
-  ).toEqual([
-    ["q1", "reply-1", "-2"],
-    ["q1", "reply-1", "200"],
-  ]);
-  expect(exactReads).toBe(2);
-  expect(overviewReads).toBe(pinned ? 0 : 2);
-});
-
-it.each(["current", "unknown"])("opens exact record rows with %s coverage and scopes Ask to complete coverage", async (coverage) => {
-  const recordId = "source-row:stable-record";
-  const onOpenAsk = vi.fn();
-  const onOpenEvidence = vi.fn();
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string) => {
-      const request = new URL(url, "http://localhost");
-      expect(request.pathname).toBe(path);
-      const selector = request.searchParams.get("case_id");
-      if (!selector) return Response.json({ ...page, coverage });
-      expect(selector).toBe(recordId);
-      expect(request.searchParams.get("subscription_id")).toBe(
-        page.subscription_id,
-      );
-      return Response.json({
-        ...page,
-        coverage,
-        selection_id: recordId,
+      }),
+    );
+    const user = userEvent.setup();
+    mount({ caseId: recordId, onOpenAsk, onOpenEvidence });
+    const inspector = await screen.findByRole("region", { name: "INV-ONLY" });
+    expect(
+      within(inspector).getByRole("heading", { name: "INV-ONLY", level: 1 }),
+    ).toHaveFocus();
+    expect(
+      within(inspector).getByRole("button", {
+        name: "Back to Payment collections",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("heading", { name: "Invoices to follow up" }),
+    ).toBeNull();
+    expect(within(inspector).getByText("0 NPR")).toBeVisible();
+    expect(within(inspector).getByText("Open aging.csv")).not.toBeVisible();
+    await user.click(
+      within(inspector).getByText("Sources", { selector: "summary" }),
+    );
+    await user.click(
+      within(inspector).getByRole("button", { name: "Open aging.csv" }),
+    );
+    expect(onOpenEvidence).toHaveBeenCalledWith("finance-original", {
+      claim: "INV-ONLY",
+      workflowEvidence: {
+        kind: "collections",
+        subscriptionId: "personal-flow",
+        snapshotId: "record-snapshot",
+        caseId: recordId,
+      },
+    });
+    expect(
+      within(inspector).queryByRole("button", { name: "Open work" }),
+    ).toBeNull();
+    if (coverage !== "current") {
+      expect(
+        within(inspector).queryByRole("button", {
+          name: "Ask about this record",
+        }),
+      ).toBeNull();
+      return;
+    }
+    await user.click(
+      within(inspector).getByRole("button", { name: "Ask about this record" }),
+    );
+    expect(onOpenAsk).toHaveBeenCalledWith(
+      {
+        subscription_id: page.subscription_id,
         snapshot_id: "record-snapshot",
-        selected_record: {
-          id: recordId,
-          source_record_id: recordId,
-          native_case_id: null,
-          key: ["INV-ONLY"],
-          label: "INV-ONLY",
-          status: "settled",
-          in_current_cohort: true,
-          reason: null,
-          work_ids: [],
-          reports: [],
-          cells: [{ id: "balance", label: "Balance", value: "0", unit: "NPR" }],
-          source_refs: [
-            {
-              resource_id: "erp",
-              artifact_id: "aging.csv",
-              logical_revision: 2,
-              evidence_id: "finance-original",
-              row_numbers: [14],
-            },
-          ],
-        },
-      });
-    }),
-  );
-  const user = userEvent.setup();
-  mount({ caseId: recordId, onOpenAsk, onOpenEvidence });
-  const inspector = await screen.findByRole("region", { name: "INV-ONLY" });
-  expect(within(inspector).getByRole("heading", { name: "INV-ONLY", level: 1 })).toHaveFocus();
-  expect(within(inspector).getByRole("button", { name: "Back to Payment collections" })).toBeVisible();
-  expect(screen.queryByRole("heading", { name: "Invoices to follow up" })).toBeNull();
-  expect(within(inspector).getByText("0 NPR")).toBeVisible();
-  expect(within(inspector).getByText("Open aging.csv")).not.toBeVisible();
-  await user.click(within(inspector).getByText("Sources", { selector: "summary" }));
-  await user.click(
-    within(inspector).getByRole("button", { name: "Open aging.csv" }),
-  );
-  expect(onOpenEvidence).toHaveBeenCalledWith("finance-original", {
-    claim: "INV-ONLY",
-    workflowEvidence: {
-      kind: "collections",
-      subscriptionId: "personal-flow",
-      snapshotId: "record-snapshot",
-      caseId: recordId,
-    },
-  });
-  expect(
-    within(inspector).queryByRole("button", { name: "Open work" }),
-  ).toBeNull();
-  if (coverage !== "current") {
-    expect(within(inspector).queryByRole("button", { name: "Ask about this record" })).toBeNull();
-    return;
-  }
-  await user.click(
-    within(inspector).getByRole("button", { name: "Ask about this record" }),
-  );
-  expect(onOpenAsk).toHaveBeenCalledWith(
-    {
-      subscription_id: page.subscription_id,
-      snapshot_id: "record-snapshot",
-      case_id: recordId,
-    },
-    "INV-ONLY",
-  );
-});
+        case_id: recordId,
+      },
+      "INV-ONLY",
+    );
+  },
+);
 
 it("discloses stale source coverage and restores exact case actions after refresh", async () => {
   let current = false;
@@ -1141,7 +1252,10 @@ it.each([
       ).toBeVisible();
     }
     if (kind === "orders") {
-      const labels = Array.from(leading.querySelectorAll("dt"), (field) => field.textContent);
+      const labels = Array.from(
+        leading.querySelectorAll("dt"),
+        (field) => field.textContent,
+      );
       expect(labels).toEqual([
         "Awaiting signed acceptance",
         "Original demand",
@@ -1274,7 +1388,10 @@ it.each(["collections", "daily"] as const)(
     const writes: Record<string, unknown>[] = [];
     let denied = false;
     let loadOwners!: () => void;
-    const waitingForContext = () => new Promise<void>((resolve) => { loadOwners = resolve; });
+    const waitingForContext = () =>
+      new Promise<void>((resolve) => {
+        loadOwners = resolve;
+      });
     let contextReady = waitingForContext();
     vi.stubGlobal(
       "fetch",
@@ -1323,8 +1440,15 @@ it.each(["collections", "daily"] as const)(
             work_ids: [],
             reports: [],
             cells: [],
-            source_refs: [{ resource_id: "stock", artifact_id: "stock.csv", logical_revision: 1,
-              evidence_id: "stock-source", row_numbers: [3] }],
+            source_refs: [
+              {
+                resource_id: "stock",
+                artifact_id: "stock.csv",
+                logical_revision: 1,
+                evidence_id: "stock-source",
+                row_numbers: [3],
+              },
+            ],
           },
         });
       }),
@@ -1339,21 +1463,32 @@ it.each(["collections", "daily"] as const)(
       subscriptionId: page.subscription_id,
     };
     const mounted = mount(options);
-    const check = await screen.findByRole("button", { name: "Check follow-up" });
-    expect(screen.queryByRole("button", { name: "Request follow-up" })).toBeNull();
+    const check = await screen.findByRole("button", {
+      name: "Check follow-up",
+    });
+    expect(
+      screen.queryByRole("button", { name: "Request follow-up" }),
+    ).toBeNull();
     await user.click(check);
     expect(screen.getByText("Checking follow-up availability…")).toBeVisible();
     expect(screen.queryByRole("combobox", { name: "Owner" })).toBeNull();
     expect(writes).toHaveLength(0);
     loadOwners();
-    const ownerSelect = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Owner" });
+    const ownerSelect = await screen.findByRole<HTMLSelectElement>("combobox", {
+      name: "Owner",
+    });
     expect(ownerSelect).toHaveFocus();
     if (native) {
-      expect(Array.from(ownerSelect.labels ?? [], label => label.textContent)).toEqual(["Owner"]);
+      expect(
+        Array.from(ownerSelect.labels ?? [], (label) => label.textContent),
+      ).toEqual(["Owner"]);
     }
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await user.click(screen.getByRole("button", { name: "Request follow-up" }));
-    await user.selectOptions(screen.getByLabelText("Owner", { exact: true }), screen.getByRole("option", { name: "Kiran Shrestha" }));
+    await user.selectOptions(
+      screen.getByLabelText("Owner", { exact: true }),
+      screen.getByRole("option", { name: "Kiran Shrestha" }),
+    );
     const due = screen.getByLabelText("Due date");
     fireEvent.change(due, { target: { value: "2026-12-09" } });
     await user.type(
@@ -1367,7 +1502,9 @@ it.each(["collections", "daily"] as const)(
     await user.click(screen.getByRole("button", { name: "Send request" }));
     expect(await screen.findByText(/awaiting acceptance/i)).toBeVisible();
     const pendingLink = screen.getByRole("link", { name: "View follow-up" });
-    expect(new URL(pendingLink.getAttribute("href")!).searchParams.get("followUp")).toBe(issued.id);
+    expect(
+      new URL(pendingLink.getAttribute("href")!).searchParams.get("followUp"),
+    ).toBe(issued.id);
     await user.click(pendingLink);
     expect(onOpenFollowUp).toHaveBeenLastCalledWith(issued.id);
     expect(writes[1]).toEqual({
@@ -1399,16 +1536,30 @@ it.each(["collections", "daily"] as const)(
     reopened.unmount();
     contextReady = waitingForContext();
     mount(options);
-    await user.click(await screen.findByRole("button", { name: "Check follow-up" }));
-    expect(screen.queryByRole("button", { name: "Request follow-up" })).toBeNull();
+    await user.click(
+      await screen.findByRole("button", { name: "Check follow-up" }),
+    );
+    expect(
+      screen.queryByRole("button", { name: "Request follow-up" }),
+    ).toBeNull();
     loadOwners();
-    const existing = within(await screen.findByRole("region", { name: "Requested follow-up" }));
-    expect(existing.getByRole("heading", { name: "Accepted by Kiran Shrestha" })).toBeVisible();
-    expect(screen.queryByRole("form", { name: "Request follow-up" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Request follow-up" })).toBeNull();
+    const existing = within(
+      await screen.findByRole("region", { name: "Requested follow-up" }),
+    );
+    expect(
+      existing.getByRole("heading", { name: "Accepted by Kiran Shrestha" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("form", { name: "Request follow-up" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Request follow-up" }),
+    ).toBeNull();
     const original = existing.getByText("Original instruction").parentElement!;
     expect(within(original).getByText(issued.instruction)).toBeVisible();
-    expect(original.querySelector(`time[datetime="${time}"]`)).toHaveTextContent(/Dec 8, 2026/);
+    expect(
+      original.querySelector(`time[datetime="${time}"]`),
+    ).toHaveTextContent(/Dec 8, 2026/);
     await user.click(screen.getByRole("link", { name: "View follow-up" }));
     expect(onOpenFollowUp).toHaveBeenCalledTimes(2);
     expect(onOpenFollowUp).toHaveBeenLastCalledWith(issued.id);
@@ -1516,30 +1667,75 @@ it("refreshes the signed record when its follow-up context has changed", async (
   expect(snapshotReads).toBe(2);
 });
 
-it.each(["unknown", "matched"])("waits for server eligibility before opening the owner picker on a %s stock record", async (status) => {
-  const caseId = "source-row:yard-d8";
-  let finish!: () => void;
-  const waiting = new Promise<void>(resolve => { finish = resolve; });
-  const fetch = vi.fn(async (raw: string, init: RequestInit) => {
-    expect(init.method ?? "GET").toBe("GET");
-    if (raw.startsWith("/api/workspace/follow-ups/record")) {
-      await waiting;
-      return Response.json({eligible: false, owners: [], follow_up: null, snapshot_id: "snap"});
-    }
-    return Response.json({...page, kind: "daily", snapshot_id: "snap", selection_id: caseId,
-      selected_record: {id: caseId, native_case_id: null, source_record_id: caseId, key: ["Yard D8"], label: "Yard D8",
-        status, in_current_cohort: true, reason: null, work_ids: [], reports: [], cells: [],
-        source_refs: [{resource_id: "yard", artifact_id: "yard.csv", logical_revision: 1, evidence_id: "yard-1", row_numbers: [3]}]},
+it.each(["unknown", "matched"])(
+  "waits for server eligibility before opening the owner picker on a %s stock record",
+  async (status) => {
+    const caseId = "source-row:yard-d8";
+    let finish!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      finish = resolve;
     });
-  });
-  vi.stubGlobal("fetch", fetch);
-  const user = userEvent.setup();
-  mount({kind: "daily", caseId, subscriptionId: page.subscription_id, canRequestFollowUp: true});
-  await screen.findByRole("heading", {name: "Yard D8"});
-  if (status === "unknown") await user.click(screen.getByRole("button", {name: "Check follow-up"}));
-  else expect(screen.queryByRole("button", {name: "Check follow-up"})).toBeNull();
-  finish();
-  if (status === "unknown") expect(await screen.findByText("Follow-up unavailable for this record.")).toBeVisible();
-  expect(screen.queryByRole("combobox", {name: "Owner"})).toBeNull();
-  expect(screen.queryByRole("button", {name: "Send request"})).toBeNull();
-});
+    const fetch = vi.fn(async (raw: string, init: RequestInit) => {
+      expect(init.method ?? "GET").toBe("GET");
+      if (raw.startsWith("/api/workspace/follow-ups/record")) {
+        await waiting;
+        return Response.json({
+          eligible: false,
+          owners: [],
+          follow_up: null,
+          snapshot_id: "snap",
+        });
+      }
+      return Response.json({
+        ...page,
+        kind: "daily",
+        snapshot_id: "snap",
+        selection_id: caseId,
+        selected_record: {
+          id: caseId,
+          native_case_id: null,
+          source_record_id: caseId,
+          key: ["Yard D8"],
+          label: "Yard D8",
+          status,
+          in_current_cohort: true,
+          reason: null,
+          work_ids: [],
+          reports: [],
+          cells: [],
+          source_refs: [
+            {
+              resource_id: "yard",
+              artifact_id: "yard.csv",
+              logical_revision: 1,
+              evidence_id: "yard-1",
+              row_numbers: [3],
+            },
+          ],
+        },
+      });
+    });
+    vi.stubGlobal("fetch", fetch);
+    const user = userEvent.setup();
+    mount({
+      kind: "daily",
+      caseId,
+      subscriptionId: page.subscription_id,
+      canRequestFollowUp: true,
+    });
+    await screen.findByRole("heading", { name: "Yard D8" });
+    if (status === "unknown")
+      await user.click(screen.getByRole("button", { name: "Check follow-up" }));
+    else
+      expect(
+        screen.queryByRole("button", { name: "Check follow-up" }),
+      ).toBeNull();
+    finish();
+    if (status === "unknown")
+      expect(
+        await screen.findByText("Follow-up unavailable for this record."),
+      ).toBeVisible();
+    expect(screen.queryByRole("combobox", { name: "Owner" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send request" })).toBeNull();
+  },
+);

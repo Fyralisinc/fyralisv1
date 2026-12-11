@@ -137,7 +137,9 @@ class PostgresActionExecutor:
     ) -> Reconciliation:
         context.check_dispatch()
         with self._connect() as conn, conn.transaction():
-            conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (row["effect_key"],))
+            conn.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (row["effect_key"],)
+            )
             owner = self._effect_owner(conn, context, row["effect_key"])
             if owner is None:
                 retired = conn.execute(
@@ -158,9 +160,15 @@ class PostgresActionExecutor:
                     observed_at=retired[0],
                 )
                 if not self._transition(
-                    context, row, "failed", code="effect_not_performed", reconciliation=evidence,
+                    context,
+                    row,
+                    "failed",
+                    code="effect_not_performed",
+                    reconciliation=evidence,
                 ):
-                    raise ActionUncertain("Shared effect settlement raced with another action update")
+                    raise ActionUncertain(
+                        "Shared effect settlement raced with another action update"
+                    )
                 return NotPerformedReadback(evidence)
         if json.loads(owner["intent_json"])["arguments"] != arguments.model_dump(mode="json"):
             self._transition(context, row, "failed", code="shared_effect_intent_conflict")

@@ -1468,9 +1468,13 @@ class NativeLearningQuestion:
     checkpoint_budget: Callable[[dict[str, Any]], dict[str, object]] | None = None
     read_history: Callable[..., dict[str, object]] | None = None
     read_source: Callable[..., dict[str, object]] | None = None
-    read_selected_sources: Callable[
-        [dict[str, frozenset[EvidenceId]], tuple[SourceReadPage, ...], int], tuple[SourceReadPage, ...]
-    ] | None = None
+    read_selected_sources: (
+        Callable[
+            [dict[str, frozenset[EvidenceId]], tuple[SourceReadPage, ...], int],
+            tuple[SourceReadPage, ...],
+        ]
+        | None
+    ) = None
     authorize_material: Callable[..., tuple[LearningTrajectory, ...] | None] | None = None
     bind_material: Callable[[tuple[str, ...]], None] | None = None
     authorize_context: Callable[[], None] | None = None
@@ -1509,7 +1513,8 @@ class PostgresScientificLearningLoop:
         *,
         clock: Clock | None = None,
         goal_reader: LearningGoalReader | None = None,
-        borrow_frontier_connection: Callable[[Connection[Any]], AbstractContextManager[None]] | None = None,
+        borrow_frontier_connection: Callable[[Connection[Any]], AbstractContextManager[None]]
+        | None = None,
         retrieval: PostgresRetrieval | None = None,
         config: SemanticExecutionConfig | None = None,
     ) -> None:
@@ -1527,9 +1532,9 @@ class PostgresScientificLearningLoop:
             "learning_input_batch", default=None
         )
         self.capabilities = PostgresCapabilityStore(connect, self._authorize_capability_basis)
-        self.work_assignment_authorizer: Callable[
-            [PrincipalContext, LearningHypothesisRequest], bool
-        ] | None = None
+        self.work_assignment_authorizer: (
+            Callable[[PrincipalContext, LearningHypothesisRequest], bool] | None
+        ) = None
 
     @staticmethod
     def _capability_provider_ids(context: LearningHypothesisRequest) -> frozenset[ObjectId]:
@@ -1823,24 +1828,30 @@ class PostgresScientificLearningLoop:
                 ):
                     self._authorize_discovery_context(seed_request, discovery)
                     (inquiry,) = tuple(
-                        item for item in discovery.resumable_investigations
+                        item
+                        for item in discovery.resumable_investigations
                         if item.investigation_id == need.resume_investigation_id
                     )
                     # The signed reply already identifies its inquiry. Record the selection
                     # before dispatch and give the provider only the prepared review to assess.
-                    delivery_options["resume_seed_ids"] = select(LearningDiscoveryOutput(seeds=(
-                        LearningSeedProposal(
-                            ordinal=1,
-                            hypothesis=inquiry.question,
-                            why_useful="Assess what the signed reply establishes for this inquiry.",
-                            focus_object_ids=inquiry.focus_object_ids,
-                            source_entry_version_ids=tuple(
-                                entry.entry_version_id for entry in discovery.frontier_entries
-                            ),
-                            target_entry_version_id=inquiry.target_entry_version_id,
-                            resume_investigation_id=inquiry.investigation_id,
-                        ),
-                    )))
+                    delivery_options["resume_seed_ids"] = select(
+                        LearningDiscoveryOutput(
+                            seeds=(
+                                LearningSeedProposal(
+                                    ordinal=1,
+                                    hypothesis=inquiry.question,
+                                    why_useful="Assess what the signed reply establishes for this inquiry.",
+                                    focus_object_ids=inquiry.focus_object_ids,
+                                    source_entry_version_ids=tuple(
+                                        entry.entry_version_id
+                                        for entry in discovery.frontier_entries
+                                    ),
+                                    target_entry_version_id=inquiry.target_entry_version_id,
+                                    resume_investigation_id=inquiry.investigation_id,
+                                ),
+                            )
+                        )
+                    )
                 self._model.run_learning_pass_with_tools(
                     discovery, select, prepare, **goal_options, **delivery_options
                 )
@@ -2633,13 +2644,19 @@ class PostgresScientificLearningLoop:
             acquired: list[SourceReadPage] = []
             additions: list[SourceReadPage] = []
             known = (*context.source_read_pages, *reusable)
-            present = {(page.source_scope_id or page.source_locator, page.offset)
-                       for page in context.source_read_pages}
+            present = {
+                (page.source_scope_id or page.source_locator, page.offset)
+                for page in context.source_read_pages
+            }
             for locator, expected in tuple(sources.items())[:3]:
                 try:
                     page = self._retrieval.read_source_page(
-                        request.tenant_id, request.principal, request.snapshot, locator,
-                        offset=0, _issued_pages=known,
+                        request.tenant_id,
+                        request.principal,
+                        request.snapshot,
+                        locator,
+                        offset=0,
+                        _issued_pages=known,
                     )
                 except (RetrievalNotFound, RetrievalSourceReferenceError):
                     # Optional preparation does not create a new incomplete read obligation.
@@ -2656,9 +2673,11 @@ class PostgresScientificLearningLoop:
                     present.add(key)
                 acquired.append(page)
             if additions:
-                save_read_context(context.model_copy(
-                    update={"source_read_pages": (*context.source_read_pages, *additions)},
-                ))
+                save_read_context(
+                    context.model_copy(
+                        update={"source_read_pages": (*context.source_read_pages, *additions)},
+                    )
+                )
             return tuple(acquired)
 
         def explain(explanation: str) -> dict[str, object]:
@@ -3144,11 +3163,13 @@ class PostgresScientificLearningLoop:
             publish_capabilities=publish_capabilities if can_publish_capabilities else None,
             capability_publication_schema=(
                 capability_model_schema(legacy=not host_owned_capability_identity)
-                if can_publish_capabilities else None
+                if can_publish_capabilities
+                else None
             ),
             save_correction=save_correction,
             may_assign_work=(lambda: assignment_authorizer(request.principal, context))
-            if assignment_authorizer is not None else None,
+            if assignment_authorizer is not None
+            else None,
         )
 
     def completed_input(

@@ -7,8 +7,7 @@ import os
 import stat
 from pathlib import Path
 
-from fyralis.connectors import TelegramAcquisitionError
-from fyralis.connectors import prepare_tdlib_session_root_v1
+from fyralis.connectors import TelegramAcquisitionError, prepare_tdlib_session_root_v1
 
 
 class TelegramSessionBusyError(TelegramAcquisitionError, ValueError):

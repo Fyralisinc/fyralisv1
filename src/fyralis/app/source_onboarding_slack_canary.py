@@ -14,30 +14,38 @@ from decimal import Decimal
 from pathlib import Path
 
 from fyralis.app.source_activation_slack import slack_installation_authority_v1
-from fyralis.connectors import SourceRuntimeCredentialV1
 from fyralis.connectors import (
     NormalizationOutputKindV1,
     RawCaptureMessageV3,
     RawDeliveryV1,
-    TrialCaptureAuthorityV1,
-    TrialFileCustody,
-)
-from fyralis.connectors import (
     SlackAcquisitionError,
     SlackClientV1,
     SlackInstallationConfigV1,
+    SourceRuntimeCredentialV1,
+    TrialCaptureAuthorityV1,
+    TrialFileCustody,
     normalize_slack_raw_v3,
 )
 from fyralis.connectors import (
-    slack_conversation_kind as _conversation_kind,
-    slack_list as _list,
-    slack_next_cursor as _next_cursor,
-    slack_object as _object,
-    validate_slack_response as _validate_slack,
+    parse_slack_snapshot_json as _json,
 )
 from fyralis.connectors import (
-    parse_slack_snapshot_json as _json,
+    slack_conversation_kind as _conversation_kind,
+)
+from fyralis.connectors import (
+    slack_list as _list,
+)
+from fyralis.connectors import (
+    slack_next_cursor as _next_cursor,
+)
+from fyralis.connectors import (
+    slack_object as _object,
+)
+from fyralis.connectors import (
     slack_snapshot_timestamp as _timestamp,
+)
+from fyralis.connectors import (
+    validate_slack_response as _validate_slack,
 )
 from fyralis.ingestion import EvidenceSnapshotEnvelopeV1, deserialize_normalized_envelope
 

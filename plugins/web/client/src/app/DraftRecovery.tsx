@@ -107,10 +107,15 @@ export function DraftRecovery({
                     </button>
                   )}
                 {draft.resume === "assignment" && onResumeAssignment && (
-                  <button className="primary" onClick={() => {
-                    onClose();
-                    onResumeAssignment();
-                  }}>Resume assignment</button>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      onClose();
+                      onResumeAssignment();
+                    }}
+                  >
+                    Resume assignment
+                  </button>
                 )}
                 {(draft.resume === "goal-edit" ||
                   draft.resume === "goal-create") &&

@@ -25,7 +25,7 @@ def values():
         "replicas": 1,
         "configMapName": "source-onboarding",
         "databaseSecretName": "source-database",
-        "bootstrapSecretName": "source-bootstrap",
+        "passwordHashSecretName": "source-password",
         "tlsSecretName": "source-tls",
         "stateClaimName": "source-onboarding-state",
         "credentialSecrets": [

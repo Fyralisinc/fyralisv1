@@ -254,7 +254,9 @@ class MaterialContext(BaseModel):
     capability_review_required: bool = Field(default=False, exclude_if=lambda v: not v)
     read_coverage: dict[str, Any] | None = Field(default=None, exclude_if=lambda v: v is None)
     selected_entries: tuple[MaterialEntry, ...] = Field(default=(), exclude_if=lambda v: not v)
-    selected_source_pages: tuple[SourceReadPage, ...] = Field(default=(), exclude_if=lambda v: not v)
+    selected_source_pages: tuple[SourceReadPage, ...] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
     reused_source_locators: tuple[str, ...] = Field(default=(), exclude_if=lambda v: not v)
     remaining_selected_entry_version_ids: tuple[str, ...] = Field(
         default=(), exclude_if=lambda v: not v

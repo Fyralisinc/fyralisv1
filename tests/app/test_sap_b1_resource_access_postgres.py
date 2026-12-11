@@ -15,7 +15,7 @@ from fyralis.connectors import (
 )
 from fyralis.evidence import EvidenceLedger, OutboxClaimConflict
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
-from fyralis.ingestion.sap_b1 import sap_compartments
+from fyralis.ingestion import sap_compartments
 from tests.app.test_sap_b1_authority_postgres import completed_grounding_fixture
 from tests.support.sap_b1_native import NOW, canonical_fixture, register
 
@@ -304,7 +304,19 @@ def test_resource_audit_forward_upgrade_and_reapply_preserves_old_events(
 
     root = Path(__file__).parents[2] / "migrations"
     relative = "connector_runtime/064_sap_b1_resource_access_audit.sql"
-    bundle = load_migration_bundle(root)
+    current_bundle = load_migration_bundle(root)
+    runtime = next(c for c in current_bundle.components if c.name == "connector_runtime")
+    boundary = runtime.migrations.index(relative) + 1
+    # Rehearse this specific historical upgrade, even after independent migrations follow it.
+    bundle = replace(
+        current_bundle,
+        components=tuple(
+            replace(component, migrations=component.migrations[:boundary])
+            if component.name == "connector_runtime"
+            else component
+            for component in current_bundle.components
+        ),
+    )
     prior = replace(
         bundle,
         components=tuple(
@@ -349,6 +361,11 @@ def test_resource_audit_forward_upgrade_and_reapply_preserves_old_events(
         apply_migrations(connection, bundle)
         connection.execute((root / relative).read_text())
         connection.execute((root / relative).read_text())
+        # The named upgrade must also continue to the complete current artifact.
+        apply_migrations(connection, current_bundle)
+        assert connection.execute(
+            "SELECT count(*) FROM fyralis_migrations.applied_migrations"
+        ).fetchone() == (sum(len(c.migrations) for c in current_bundle.components),)
     assert rows(connect, "connector_runtime.ingestion_operator_events") == old_events
     decide(connect, current, False)
     decide(connect, current, True)

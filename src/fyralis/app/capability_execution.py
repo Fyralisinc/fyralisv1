@@ -14,6 +14,7 @@ from fyralis.execution import (
     PreparationSchemaValidation,
     PreparationTemplate,
     QualifiedStep,
+    WorkflowComponent,
     WorkFrame,
     WorkInput,
     WorkRequest,
@@ -21,7 +22,6 @@ from fyralis.execution import (
     bound_step_key,
     validate_preparation,
 )
-from fyralis.execution import WorkflowComponent
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
 from fyralis.objects import ObjectPublicationFence
 from fyralis.semantic_loop import (

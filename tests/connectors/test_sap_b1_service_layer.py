@@ -151,13 +151,17 @@ def test_payment_continuation_cannot_drop_projection() -> None:
 
 
 def test_invoice_aging_fields_survive_exact_replay() -> None:
-    source = raw([{
-        "DocEntry": 15,
-        "DocDueDate": "2026-03-08",
-        "DocumentStatus": "bost_Open",
-        "DocTotal": 1000.125,
-        "PaidToDate": 200.125,
-    }])
+    source = raw(
+        [
+            {
+                "DocEntry": 15,
+                "DocDueDate": "2026-03-08",
+                "DocumentStatus": "bost_Open",
+                "DocTotal": 1000.125,
+                "PaidToDate": 200.125,
+            }
+        ]
+    )
     page = sl.decode_page(config(resource="Invoices"), source)
     assert page.raw_response == source
     assert page.records[0]["DocDueDate"] == "2026-03-08"

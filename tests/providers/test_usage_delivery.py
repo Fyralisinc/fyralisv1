@@ -109,8 +109,12 @@ def test_verified_native_cli_delivery_loss_preserves_only_the_remaining_host_all
 
     def gateway():
         return PursuitGatewayAllowance(
-            scope, model="synthetic", now=lambda: NOW, record_response=lambda *_: None,
-            host_reserve=calls.reserve_http, host_finish=calls.finish_http,
+            scope,
+            model="synthetic",
+            now=lambda: NOW,
+            record_response=lambda *_: None,
+            host_reserve=calls.reserve_http,
+            host_finish=calls.finish_http,
         )
 
     try:
@@ -138,7 +142,9 @@ def test_verified_native_cli_delivery_loss_preserves_only_the_remaining_host_all
 
 @pytest.mark.parametrize("native_resume", [True, False])
 def test_input_reservation_refusal_can_shorten_only_an_accounted_native_stage(
-    tmp_path, monkeypatch, native_resume,
+    tmp_path,
+    monkeypatch,
+    native_resume,
 ):
     from datetime import UTC, datetime
     from http.client import HTTPConnection
@@ -146,7 +152,10 @@ def test_input_reservation_refusal_can_shorten_only_an_accounted_native_stage(
     from subprocess import CompletedProcess
     from urllib.parse import urlsplit
 
-    from fyralis.providers.codex_transport import CodexCliInputReservation, native_assimilation_recovery
+    from fyralis.providers.codex_transport import (
+        CodexCliInputReservation,
+        native_assimilation_recovery,
+    )
     from fyralis.providers.pursuit_dispatch import pursuit_dispatch
 
     calls = AskCalls(tmp_path / "host", calls=2, input_tokens=2048)
@@ -188,12 +197,17 @@ def test_input_reservation_refusal_can_shorten_only_an_accounted_native_stage(
             connection.close()
         return CompletedProcess(args, 1, "", "host input reservation denied")
 
-    monkeypatch.setattr("fyralis.providers.qualified_transport.http.client.HTTPSConnection", Upstream)
+    monkeypatch.setattr(
+        "fyralis.providers.qualified_transport.http.client.HTTPSConnection", Upstream
+    )
     monkeypatch.setattr("fyralis.providers.codex_transport._run_process", cli)
     scope = PursuitDispatch(
-        "synthetic", lambda *_: None, lambda _, **receipt: settled.append(receipt),
+        "synthetic",
+        lambda *_: None,
+        lambda _, **receipt: settled.append(receipt),
         lambda: SimpleNamespace(deadline=datetime.now(UTC) + timedelta(minutes=10)),
-        False, lambda: None,
+        False,
+        lambda: None,
     )
     token = native_assimilation_recovery.set(native_resume)
     try:

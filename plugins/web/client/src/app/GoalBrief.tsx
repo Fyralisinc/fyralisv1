@@ -1524,7 +1524,9 @@ export function GoalBrief({
               <summary>Full success criteria</summary>
               <GoalReadingPoints text={successDetails} />
             </details>
-          ) : successDetails && <GoalReadingPoints text={successDetails} />}
+          ) : (
+            successDetails && <GoalReadingPoints text={successDetails} />
+          )}
         </section>
       )}
       {focus && !loading && !failed && (

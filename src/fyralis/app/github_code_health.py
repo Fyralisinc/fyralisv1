@@ -2,7 +2,12 @@
 
 import threading
 from collections.abc import Callable
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
+
+from fyralis.app.bounded_ingestion_http import (
+    BoundedIngestionHttpServer,
+    CompleteHeadersRequestHandler,
+)
 
 
 def start_github_code_health(
@@ -11,8 +16,9 @@ def start_github_code_health(
     alive: Callable[[], bool],
     address: tuple[str, int] = ("0.0.0.0", 8799),
 ) -> ThreadingHTTPServer:
-    class Handler(BaseHTTPRequestHandler):
+    class Handler(CompleteHeadersRequestHandler):
         def do_GET(self) -> None:
+            server.finish_admission()
             if self.path not in {"/live", "/ready"}:
                 self.send_error(404)
                 return
@@ -30,6 +36,6 @@ def start_github_code_health(
         def log_message(self, format: str, *args: object) -> None:
             pass
 
-    server = ThreadingHTTPServer(address, Handler)
+    server = BoundedIngestionHttpServer(address, Handler, None)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server

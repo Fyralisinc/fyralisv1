@@ -267,7 +267,11 @@ def test_mixed_intake_recovers_exact_publication_and_cold_opens_current_original
 
     tail = app.evidence.append(
         candidate(
-            tenant, "tickets", "late", "r1", order=1,
+            tenant,
+            "tickets",
+            "late",
+            "r1",
+            order=1,
             content="Site Central recorded a calibration handoff for next week.",
         ),
         "late-ticket",

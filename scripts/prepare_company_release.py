@@ -71,7 +71,12 @@ def main() -> None:
     # Build the selected source bytes with existing locked tooling, then compare both
     # inventories again. No node_modules copy or installation in the original checkout.
     subprocess.run(
-        [str(source / "plugins/web/client/node_modules/.bin/vite"), "build", "--outDir", str(target / "plugins/web/client/dist")],
+        [
+            str(source / "plugins/web/client/node_modules/.bin/vite"),
+            "build",
+            "--outDir",
+            str(target / "plugins/web/client/dist"),
+        ],
         cwd=source / "plugins/web/client",
         check=True,
         env={**os.environ, "VITE_FYRALIS_RELEASE_ID": args.release_id},

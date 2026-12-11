@@ -84,9 +84,7 @@ class AuthoringFrame(Contract):
     qualification_issue_error: str | None = Field(default=None, exclude_if=lambda v: v is None)
     qualification_case: bool = Field(default=False, exclude_if=lambda v: not v)
     qualification_expectation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
-    qualification_expectation_json: str | None = Field(
-        default=None, exclude_if=lambda v: v is None
-    )
+    qualification_expectation_json: str | None = Field(default=None, exclude_if=lambda v: v is None)
     qualification_invoice_labels_json: str | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -126,11 +124,17 @@ def intent_digest(value: object) -> str:
 
 
 _ORIGIN_FIELDS = (
-    "command", "policy_digest", "actor_object_id", "provider_object_id", "instruction_evidence_id",
+    "command",
+    "policy_digest",
+    "actor_object_id",
+    "provider_object_id",
+    "instruction_evidence_id",
 )
-_ORIGIN_PROJECTION = "CASE WHEN o.revision IS NOT NULL THEN jsonb_build_object(" + ",".join(
-    f"'{key}',o.event_json->'{key}'" for key in _ORIGIN_FIELDS
-) + ") END"
+_ORIGIN_PROJECTION = (
+    "CASE WHEN o.revision IS NOT NULL THEN jsonb_build_object("
+    + ",".join(f"'{key}',o.event_json->'{key}'" for key in _ORIGIN_FIELDS)
+    + ") END"
+)
 _EVENTS_WITH_ORIGIN = """
     FROM tool_execution.workflow_authoring_events e
     LEFT JOIN tool_execution.workflow_authoring_events o
@@ -141,13 +145,16 @@ _SCOPED_EVENT = " WHERE e.tenant_id=%s AND e.principal_id=%s AND e.authoring_id=
 _COMPACT_EVENT_ORIGIN = _EVENTS_WITH_ORIGIN + " AND e.event_json ? 'origin_fields_digest'"
 _FIND_COMMAND = (
     f"SELECT e.event_json,{_ORIGIN_PROJECTION},e.intent_digest"
-    + _COMPACT_EVENT_ORIGIN + _SCOPED_EVENT + "AND e.command_id=%s"
+    + _COMPACT_EVENT_ORIGIN
+    + _SCOPED_EVENT
+    + "AND e.command_id=%s"
 )
 
 
 def _compact_authoring_event(event: dict[str, Any], origin: dict[str, Any]) -> dict[str, Any]:
     repeated = {
-        key for key in _ORIGIN_FIELDS
+        key
+        for key in _ORIGIN_FIELDS
         if key in event and canonical_json(event[key]) == canonical_json(origin[key])
     }
     if not repeated:
@@ -179,7 +186,9 @@ class PostgresWorkflowAuthoringStore:
     ) -> AuthoringFrame:
         with self.connect() as conn:
             row = conn.execute(
-                f"SELECT e.event_json,{_ORIGIN_PROJECTION}" + _COMPACT_EVENT_ORIGIN + _SCOPED_EVENT
+                f"SELECT e.event_json,{_ORIGIN_PROJECTION}"
+                + _COMPACT_EVENT_ORIGIN
+                + _SCOPED_EVENT
                 + ("AND e.revision=%s " if revision is not None else "")
                 + "ORDER BY e.revision DESC LIMIT 1",
                 (str(principal.tenant_id), str(principal.principal_id), authoring_id)
@@ -232,7 +241,9 @@ class PostgresWorkflowAuthoringStore:
                     raise AuthoringConflict("A saved command cannot change its intent")
                 return self._decode(prior)
             head = conn.execute(
-                f"SELECT e.revision,{_ORIGIN_PROJECTION}" + _EVENTS_WITH_ORIGIN + _SCOPED_EVENT
+                f"SELECT e.revision,{_ORIGIN_PROJECTION}"
+                + _EVENTS_WITH_ORIGIN
+                + _SCOPED_EVENT
                 + "ORDER BY e.revision DESC LIMIT 1",
                 key,
             ).fetchone()
@@ -285,8 +296,9 @@ class PostgresWorkflowAuthoringStore:
     ) -> tuple[tuple[str, AuthoringFrame], ...]:
         with self.connect() as conn:
             rows = conn.execute(
-                f"SELECT e.event_json,{_ORIGIN_PROJECTION},e.principal_id" + _COMPACT_EVENT_ORIGIN +
-                " WHERE e.tenant_id=%s AND e.capability_id=%s AND e.capability_version=%s "
+                f"SELECT e.event_json,{_ORIGIN_PROJECTION},e.principal_id"
+                + _COMPACT_EVENT_ORIGIN
+                + " WHERE e.tenant_id=%s AND e.capability_id=%s AND e.capability_version=%s "
                 "AND e.phase='reusable' ORDER BY e.created_at DESC LIMIT 64",
                 (str(principal.tenant_id), capability_id, version),
             ).fetchall()
@@ -298,8 +310,9 @@ class PostgresWorkflowAuthoringStore:
         """Trusted server lookup; callers still reauthorize every source for this recipient."""
         with self.connect() as conn:
             rows = conn.execute(
-                f"SELECT e.event_json,{_ORIGIN_PROJECTION},e.principal_id" + _COMPACT_EVENT_ORIGIN +
-                " WHERE e.tenant_id=%s AND e.capability_id=%s AND "
+                f"SELECT e.event_json,{_ORIGIN_PROJECTION},e.principal_id"
+                + _COMPACT_EVENT_ORIGIN
+                + " WHERE e.tenant_id=%s AND e.capability_id=%s AND "
                 "e.capability_version=%s AND e.binding_version=%s "
                 "AND e.phase='reusable' ORDER BY e.created_at DESC LIMIT 64",
                 (

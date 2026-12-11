@@ -152,11 +152,19 @@ export function QuestionReply({
   }
   return (
     <article>
-      {observation && <p>{item.human_question.work_kind === "finance_review" ? "Finance task" : "Field assignment"}</p>}
+      {observation && (
+        <p>
+          {item.human_question.work_kind === "finance_review"
+            ? "Finance task"
+            : "Field assignment"}
+        </p>
+      )}
       <h3>{item.question}</h3>
       <p>{item.human_question.routing_reason}</p>
       {observation && (
-        <p><strong>Result to record</strong> {observation}</p>
+        <p>
+          <strong>Result to record</strong> {observation}
+        </p>
       )}
       {!receipt && (
         <>

@@ -13,8 +13,8 @@ from fyralis.connectors import (
     TelegramAcquisitionError,
     TelegramInstallationConfigV1,
     telegram_authority_digest_v1,
+    telegram_managed_custody_compartment_v2,
 )
-from fyralis.connectors import telegram_managed_custody_compartment_v2
 from fyralis.foundation import AccessLabel
 from fyralis.ingestion import (
     TrustedNativeChatAuthorityV1,

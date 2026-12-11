@@ -11,7 +11,7 @@ from fyralis.app import sap_b1_attachments as app
 from fyralis.connectors.sap_b1.attachments import SapB1AttachmentContent
 from fyralis.connectors.sap_b1.types import SapB1Failure
 from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId
-from fyralis.ingestion.sap_b1 import sap_compartments, sap_source_prefix
+from fyralis.ingestion import sap_compartments, sap_source_prefix
 from tests.support.sap_b1_native import config, installation
 
 

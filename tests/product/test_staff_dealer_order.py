@@ -127,7 +127,10 @@ def _order(originals, state, *, receipt="", decided_at=HOLD_AT):
     return _record(
         "order",
         ORDER,
-        "fulfilled" if receipt else "awaiting_acceptance" if state == "released"
+        "fulfilled"
+        if receipt
+        else "awaiting_acceptance"
+        if state == "released"
         else "awaiting_clearance",
         (demand, signed),
         requested="100",
@@ -140,10 +143,12 @@ def _shipment(originals, *, receipt="POD-6", dealer=DEALER):
     key = ("TRUCK-4", "5")
     shipment = dict(zip(("shipment", "product_line"), key, strict=True))
     gate = originals.add(
-        "gate", [shipment | {"dealer": dealer, "request": "SO-6", "order_line": "2"}],
+        "gate",
+        [shipment | {"dealer": dealer, "request": "SO-6", "order_line": "2"}],
     )
     receiver = originals.add(
-        "receive", [shipment | {"note": receipt, "accepted": "100", "unit": "bags"}],
+        "receive",
+        [shipment | {"note": receipt, "accepted": "100", "unit": "bags"}],
     )
     return _record("dispatch", key, "reconciled", (gate, receiver), accepted="100")
 
@@ -168,17 +173,31 @@ def test_exact_current_allocations_after_hold_trigger_finance_review():
     uncertain = _journey(originals, (no_posting,), held)
     assert uncertain.status == "on_hold" and uncertain.origin_invoice_balance is None
     old = _invoice(
-        originals, "BL-1", "1500000", "500000",
-        ("500000", "2026-12-07T09:00:00+05:45"), origin=True, disputed_rupees="300000",
+        originals,
+        "BL-1",
+        "1500000",
+        "500000",
+        ("500000", "2026-12-07T09:00:00+05:45"),
+        origin=True,
+        disputed_rupees="300000",
     )
     other = _invoice(
-        originals, "BL-2", "0", "250000", ("250000", "2026-12-08T10:00:00+05:45"),
+        originals,
+        "BL-2",
+        "0",
+        "250000",
+        ("250000", "2026-12-08T10:00:00+05:45"),
     )
     assert _journey(originals, (old, other), held).status == "on_hold"
 
     partial = _invoice(
-        originals, "BL-1", "500000", "1500000",
-        ("1500000", "2026-12-08T10:00:00+05:45"), origin=True, disputed_rupees="300000",
+        originals,
+        "BL-1",
+        "500000",
+        "1500000",
+        ("1500000", "2026-12-08T10:00:00+05:45"),
+        origin=True,
+        disputed_rupees="300000",
     )
     ready = _journey(originals, (partial, other), held)
     assert ready.status == "ready_for_finance"
@@ -186,7 +205,10 @@ def test_exact_current_allocations_after_hold_trigger_finance_review():
     assert ready.disputed_balance == "300000" and ready.undisputed_balance == "200000"
 
     reversed_payment = _invoice(
-        originals, "BL-1", "1500000", "500000",
+        originals,
+        "BL-1",
+        "1500000",
+        "500000",
         ("500000", "2026-12-07T09:00:00+05:45"),
         ("1500000", "2026-12-08T10:00:00+05:45"),
         ("-1500000", "2026-12-08T12:00:00+05:45"),
@@ -195,19 +217,30 @@ def test_exact_current_allocations_after_hold_trigger_finance_review():
     assert _journey(originals, (reversed_payment, other), held).status == "on_hold"
 
     partial = _invoice(
-        originals, "BL-1", "500000", "1500000",
-        ("1500000", "2026-12-08T10:00:00+05:45"), origin=True,
+        originals,
+        "BL-1",
+        "500000",
+        "1500000",
+        ("1500000", "2026-12-08T10:00:00+05:45"),
+        origin=True,
     )
     reviewed = _order(originals, "held", decided_at="2026-12-08T13:00:00+05:45")
     assert not has_dealer_order_candidates(
-        originals, CEO, (reviewed,), as_of=datetime.fromisoformat(HOLD_AT),
+        originals,
+        CEO,
+        (reviewed,),
+        as_of=datetime.fromisoformat(HOLD_AT),
     )
     assert _journey(originals, (partial, other), reviewed).status == "on_hold"
     evidence_requested = _order(originals, "evidence_requested")
     assert _journey(originals, (partial, other), evidence_requested).status == "evidence_requested"
     originals.denied.add("bank-BL-1")
     assert not dealer_order_journeys(
-        originals, CEO, collections=(partial,), orders=(evidence_requested,), dispatch=(),
+        originals,
+        CEO,
+        collections=(partial,),
+        orders=(evidence_requested,),
+        dispatch=(),
     )
 
 
@@ -215,8 +248,13 @@ def test_paid_follow_on_invoice_requires_exact_signed_delivery_and_link():
     originals = Originals()
     old = _invoice(originals, "BL-1", "500000", "1500000", origin=True)
     paid = _invoice(
-        originals, "BL-2", "0", "250000", ("250000", "2026-12-08T10:00:00+05:45"),
-        request="SO-6", order_line="2",
+        originals,
+        "BL-2",
+        "0",
+        "250000",
+        ("250000", "2026-12-08T10:00:00+05:45"),
+        request="SO-6",
+        order_line="2",
     )
     dispatched = _order(originals, "released", receipt="POD-6")
     bad_bridge = _shipment(originals, dealer="Different dealer")
@@ -228,7 +266,12 @@ def test_paid_follow_on_invoice_requires_exact_signed_delivery_and_link():
     delivered = _journey(originals, (old,), dispatched, (signed,))
     assert delivered.status == "delivery_signed" and delivered.signed_delivery_reference == "POD-6"
     unposted = _invoice(
-        originals, "BL-3", None, None, request="SO-6", order_line="2",
+        originals,
+        "BL-3",
+        None,
+        None,
+        request="SO-6",
+        order_line="2",
     )
     issued = _journey(originals, (old, unposted), dispatched, (signed,))
     assert issued.status == "invoiced" and issued.issued_invoice_amount == "250000"

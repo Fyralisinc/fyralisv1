@@ -77,9 +77,9 @@ def test_reviewed_analytics_storage_keeps_roles_on_one_domain_source(tmp_path):
         service.query(importer.policy.principal, "inventory")
     with pytest.raises(PermissionError):
         service.query(executive.policy.principal, "procurement")
-    changed = executive.model_copy(update={
-        "analytics_workspaces": (warehouse_scope.model_copy(update={"root": other_root}),)
-    })
+    changed = executive.model_copy(
+        update={"analytics_workspaces": (warehouse_scope.model_copy(update={"root": other_root}),)}
+    )
     other_roster = CompanyOperators(operators=(importer, changed))
     with pytest.raises(ValueError, match="same reviewed storage"):
         validate_jagadamba_roster(other_roster, [None, None])
@@ -96,7 +96,8 @@ def test_signed_collection_queue_reconciles_balances_and_rejects_a_superseded_ex
         authorize=lambda actor, scope: actor in allowed and scope == resource,
     )
     service = AnalyticsService(
-        artifacts, can_import=lambda actor, name: actor == P and name == domain,
+        artifacts,
+        can_import=lambda actor, name: actor == P and name == domain,
         clock=lambda: datetime.fromisoformat(later_as_of),
     )
 
@@ -110,7 +111,9 @@ def test_signed_collection_queue_reconciles_balances_and_rejects_a_superseded_ex
         app = preview_host(
             ProductBrowserSessionApp(
                 ProductAnalyticsHttpApp(service, authenticate, {domain: access}),
-                bearer_secret=secret, origin=ORIGIN, require_session_context=True,
+                bearer_secret=secret,
+                origin=ORIGIN,
+                require_session_context=True,
             ),
             tmp_path,
             analytics_writes=True,
@@ -127,10 +130,19 @@ def test_signed_collection_queue_reconciles_balances_and_rejects_a_superseded_ex
             async def send(event):
                 events.append(event)
 
-            asyncio.run(app({
-                "type": "http", "method": method, "path": path, "headers": headers,
-                "query_string": query.encode(),
-            }, receive, send))
+            asyncio.run(
+                app(
+                    {
+                        "type": "http",
+                        "method": method,
+                        "path": path,
+                        "headers": headers,
+                        "query_string": query.encode(),
+                    },
+                    receive,
+                    send,
+                )
+            )
             return events[0]["status"], dict(events[0]["headers"]), events[1]["body"]
 
         headers.append((b"authorization", bearer.encode()))
@@ -138,11 +150,13 @@ def test_signed_collection_queue_reconciles_balances_and_rejects_a_superseded_ex
         assert status == 201
         session_data = json.loads(new_session)
         headers.pop()
-        headers.extend([
-            (b"cookie", cookies[b"set-cookie"].split(b";", 1)[0]),
-            (b"x-fyralis-csrf", session_data["csrf_token"].encode()),
-            (b"x-fyralis-session-context", session_data["session_context"].encode()),
-        ])
+        headers.extend(
+            [
+                (b"cookie", cookies[b"set-cookie"].split(b";", 1)[0]),
+                (b"x-fyralis-csrf", session_data["csrf_token"].encode()),
+                (b"x-fyralis-session-context", session_data["session_context"].encode()),
+            ]
+        )
         return request
 
     importer, reader = session("import"), session("read")
@@ -152,23 +166,58 @@ def test_signed_collection_queue_reconciles_balances_and_rejects_a_superseded_ex
     def export(command, remaining, prior=None, *, omit_first=False):
         date = "2026-12-01"
         rows = [
-            row("balance", date, "D1", "NPR", str(remaining), invoice="I1",
-                issued="2026-11-01", due="2026-11-15"),
-            row("balance", date, "D1", "NPR", "50", invoice="I2",
-                issued="2026-11-10", due="2026-11-20"),
+            row(
+                "balance",
+                date,
+                "D1",
+                "NPR",
+                str(remaining),
+                invoice="I1",
+                issued="2026-11-01",
+                due="2026-11-15",
+            ),
+            row(
+                "balance",
+                date,
+                "D1",
+                "NPR",
+                "50",
+                invoice="I2",
+                issued="2026-11-10",
+                due="2026-11-20",
+            ),
             row("control", date, "D1", "NPR", str(remaining + 50)),
-            row("balance", date, "D2", "NPR", "125", invoice="I3",
-                issued="2026-11-01", due="2026-11-18"),
+            row(
+                "balance",
+                date,
+                "D2",
+                "NPR",
+                "125",
+                invoice="I3",
+                issued="2026-11-01",
+                due="2026-11-18",
+            ),
             row("control", date, "D2", "NPR", "125"),
-            row("balance", date, "D3", "USD", "400", invoice="I4",
-                issued="2026-11-01", due="2026-11-18"),
+            row(
+                "balance",
+                date,
+                "D3",
+                "USD",
+                "400",
+                invoice="I4",
+                issued="2026-11-01",
+                due="2026-11-18",
+            ),
             row("control", date, "D3", "USD", "400"),
         ]
         if omit_first:
             rows.pop(0)
         return {
-            "command_id": command, "content_base64": b64encode(write_table(rows, CSV)).decode(),
-            "expected_rows": len(rows), "as_of": source_as_of, "media_type": CSV,
+            "command_id": command,
+            "content_base64": b64encode(write_table(rows, CSV)).decode(),
+            "expected_rows": len(rows),
+            "as_of": source_as_of,
+            "media_type": CSV,
             "expected_total": {"NPR": str(remaining + 175), "USD": "400"},
             **({"expected_revision": prior} if prior is not None else {}),
         }
@@ -184,7 +233,9 @@ def test_signed_collection_queue_reconciles_balances_and_rejects_a_superseded_ex
     assert importer("POST", upload, first)[0] == 201
     initial = read()
     assert [(r["dealer_id"], r["currency"], r["overdue"]) for r in initial["data"]["queue"]] == [
-        ("D1", "NPR", "150"), ("D2", "NPR", "125"), ("D3", "USD", "400"),
+        ("D1", "NPR", "150"),
+        ("D2", "NPR", "125"),
+        ("D3", "USD", "400"),
     ]
     assert initial["data"]["queue"][0]["source_rows"] == [2, 3, 4]
     assert initial["data"]["queue"][0]["overdue_invoices"] == 2
@@ -204,9 +255,10 @@ def test_signed_collection_queue_reconciles_balances_and_rejects_a_superseded_ex
     assert status == 201, raw
     changed = read()
     assert [r["dealer_id"] for r in changed["data"]["queue"]] == ["D2", "D1", "D3"]
-    assert next(f for f in changed["findings"] if f["finding_id"] == overdue["finding_id"])[
-        "amount"
-    ] == "60"
+    assert (
+        next(f for f in changed["findings"] if f["finding_id"] == overdue["finding_id"])["amount"]
+        == "60"
+    )
     status, _, raw = importer("POST", upload, export("omitted-invoice", 0, 2, omit_first=True))
     assert status == 201, raw
     prior_finding = next(f for f in read()["findings"] if f["finding_id"] == overdue["finding_id"])

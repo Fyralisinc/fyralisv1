@@ -113,7 +113,10 @@ class ProductArtifactHttpApp:
                 if len(parts) != 2:
                     raise ValueError("Use opaque resource and artifact identifiers")
                 resource, identifier = map(unquote, parts)
-                if self.import_targets is not None and (resource, identifier) not in self.import_targets:
+                if (
+                    self.import_targets is not None
+                    and (resource, identifier) not in self.import_targets
+                ):
                     raise PermissionError("This file is outside the approved import destinations")
                 await self._authorize_read(principal, resource, "preview")
                 query = parse_qs(scope.get("query_string", b"").decode())

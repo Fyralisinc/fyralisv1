@@ -13,6 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from fyralis.connectors import sap_b1_registered_format_v3
 from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
@@ -23,7 +24,6 @@ from fyralis.connectors.sap_b1.extraction_v3 import encode_native_extraction_v3
 from fyralis.connectors.sap_b1.replay import replay_bundle
 from fyralis.connectors.sap_b1.types import FINAL_CURSOR
 from fyralis.foundation import SourceInstanceId, TenantId
-from fyralis.ingestion.sap_b1 import sap_b1_registered_format_v3
 from tests.connectors.sap_b1_expanded_fixtures import (
     EXPANDED_RESOURCES,
     expanded_config,

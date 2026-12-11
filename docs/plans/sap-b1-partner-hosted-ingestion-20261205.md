@@ -95,7 +95,7 @@ Passing one level does not establish another. This is SAP B1 only, not ECC, S/4H
 | Configuration and protocol | `src/fyralis/connectors/sap_b1/{types,service_layer}.py` | Approved HTTPS/company/resource; v1/v2 decoding, bounded Login/GET/Logout, CA and cookie handling |
 | Admission, lease, attempt and cursor | `connectors/sap_b1/acquisition.py`, `connectors/runtime/acquisition.py` | Fresh authority before secrets/I/O; durable budgets and cursor-last completion |
 | Raw custody | `connectors/erp/capture.py`, `connectors/runtime/` | Exact object bytes plus confirmed broker publication; no alternate writer |
-| Normalization / replay | `connectors/sap_b1/{normalization,replay}.py`, `ingestion/sap_b1.py` | Deterministic JSON/Decimal, lineage, control/DLQ outcomes and source-specific authority |
+| Normalization / replay | `connectors/sap_b1/{normalization,replay,evidence}.py`, `ingestion/sap_b1.py` (normalized contracts) | Deterministic JSON/Decimal, lineage, control/DLQ outcomes and source-specific authority |
 | Application workers | `app/sap_b1_{runtime,ingestion_capability,grounding,sync}.py` | Reuse native role composition, grounding, authorization and issued Evidence reads |
 | Current release fences | `app/sap_b1_authority.py`, `evidence/postgres.py`, existing SQL guards | Preserve tenant/resource/generation, lease and read/claim/ACK rejection controls |
 | Business consumers | `app/jagadamba_staff_presets.py`, `app/invoice_exports.py`, native workflow stores | Add an explicit SAP mapping; do not turn raw records into a second case store |

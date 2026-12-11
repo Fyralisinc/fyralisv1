@@ -129,3 +129,42 @@ def test_graph_projection_does_not_retain_all_dumped_analyses(monkeypatch):
         tracemalloc.stop()
     assert actual == expected
     assert peak < 1024 * 1024
+
+
+@pytest.mark.parametrize("rebound", [False, True])
+def test_cached_and_rebound_graph_references_are_bounded_by_distinct_nodes(rebound):
+    from pydantic import ValidationError
+
+    from fyralis.code_index import PythonStructuralAnalyzerV1
+    from fyralis.code_index.service import (
+        CodeIndexIntegrityError,
+        _analysis_from_json,
+        _analysis_json,
+    )
+    from fyralis.code_index.tree_sitter import rebind_structural_analysis_v1
+
+    source = "".join(
+        f"def worker_{n}(value):\n    return value + {n}\n\n" for n in range(128)
+    ).encode()
+    original = PythonStructuralAnalyzerV1().analyze("gix_v1_" + "a" * 64, "worker.py", source)
+    serialized = _analysis_json(original)
+    decoded = _analysis_from_json(serialized)
+    assert _analysis_json(decoded) == serialized
+    value = rebind_structural_analysis_v1(decoded, "gix_v1_" + "b" * 64) if rebound else decoded
+    references = [
+        ref for edge in value.edges for ref in (edge.source, edge.target) if ref is not None
+    ]
+    assert len(references) > len({(r.node_kind, r.node_key) for r in references})
+    assert len({id(r) for r in references}) == len({(r.node_kind, r.node_key) for r in references})
+    with pytest.raises(ValidationError, match="frozen"):
+        references[0].node_key = "changed"
+    assert _canonical_digest(_analysis_json(value)) == (
+        "c404007b2be4e305804deea27a5c8b83f360144218083aaee7412acb17be8577"
+        if rebound
+        else "8ad346a5633a6d8e16c29f364e16c047bbbc8d24e791ca205807f21f03888811"
+    )
+
+    corrupted = json.loads(json.dumps(serialized))
+    corrupted["edges"][0]["source"]["node_kind"] = "unknown-node-kind"
+    with pytest.raises(CodeIndexIntegrityError, match="cached code analysis is invalid"):
+        _analysis_from_json(corrupted)

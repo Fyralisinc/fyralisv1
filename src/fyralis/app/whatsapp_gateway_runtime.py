@@ -16,6 +16,7 @@ import psycopg
 from fyralis.answering import QuestionAnsweringService
 from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.media_reading import CliMediaReader
+from fyralis.app.release_profile import WHATSAPP_INTAKE_ONLY
 from fyralis.app.whatsapp_gateway import (
     WHATSAPP_ACK_TOPIC_V1,
     WHATSAPP_DLQ_TOPIC_V1,
@@ -36,7 +37,6 @@ from fyralis.app.whatsapp_questions import (
     WhatsAppQuestionWorkerV1,
 )
 from fyralis.connectors import (
-    Boto3AwsSdkV1,
     KafkaConfirmedPublisher,
     KafkaManualConsumer,
     KafkaRuntimeConfig,
@@ -47,7 +47,6 @@ from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
 from fyralis.product import ProductQuestionCoordinator
 from fyralis.providers import CodexCliConfig, CodexMediaTransport, LocalSpeechTransport
-from fyralis.app.release_profile import WHATSAPP_INTAKE_ONLY
 
 
 def _required(name: str) -> str:
@@ -218,10 +217,14 @@ def compose_environment_whatsapp_question_gateway_v1(
             installation_id=_required("FYRALIS_WHATSAPP_INSTALLATION_ID"),
             installation_generation=_positive("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1),
             workspace_actions=workspace_actions,
-            sender_reference=os.environ.get("FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST", "self-chat-pairing"),
+            sender_reference=os.environ.get(
+                "FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST", "self-chat-pairing"
+            ),
         )
         workspace_actions = application.workspace_actions
-    questions = application.questions if application is not None else ProductQuestionCoordinator(answering)
+    questions = (
+        application.questions if application is not None else ProductQuestionCoordinator(answering)
+    )
     question_store = WhatsAppQuestionStoreV1(
         whatsapp_tenant_connection_factory(_required("FYRALIS_DATABASE_URL"), tenant_id),
         tenant_id=tenant_id,
@@ -236,7 +239,11 @@ def compose_environment_whatsapp_question_gateway_v1(
         application.bind_delivery(question_store, publisher)
 
     bridge = WhatsAppQuestionBridgeV1(
-        question_store, questions, principal, clock=clock, application=application,
+        question_store,
+        questions,
+        principal,
+        clock=clock,
+        application=application,
         trusted_sender_identity_digest=os.environ.get("FYRALIS_WHATSAPP_WORKSPACE_SENDER_DIGEST"),
     )
     core.question_bridge = bridge
@@ -328,7 +335,8 @@ def attach_environment_whatsapp_media_v1(
         lambda: datetime.now(UTC),
         questions=questions,
         question_bridge=core.question_bridge
-        if getattr(core.question_bridge, "application", None) is not None else None,
+        if getattr(core.question_bridge, "application", None) is not None
+        else None,
         intake_audience=intake_audience,
         owner=os.environ.get("FYRALIS_WHATSAPP_MEDIA_WORKER_ID", "whatsapp-media-worker"),
         max_visual_calls=_positive("FYRALIS_WHATSAPP_MEDIA_MAX_VISUAL_CALLS", 0),
@@ -378,7 +386,11 @@ def compose_environment_whatsapp_intake_review_v1(
     )
     objects = None if text_only else _whatsapp_s3_objects()[0]
     return WhatsAppIntakeReviewApi(
-        store, EvidenceLedger(connect), objects, reviewers, resolve_invoice,
+        store,
+        EvidenceLedger(connect),
+        objects,
+        reviewers,
+        resolve_invoice,
         text_report_profile=text_report_profile,
     )
 

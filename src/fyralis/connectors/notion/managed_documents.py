@@ -7,9 +7,8 @@ from typing import Annotated, Literal
 from pydantic import AwareDatetime, Field, model_validator
 
 from fyralis.connectors.notion_documents import NotionDocumentAdaptationV1, _microseconds
-from fyralis.ingestion import DocumentOccurrence
 from fyralis.foundation import Contract
-from fyralis.ingestion import SourceGroundedPrimaryObjectClaimV1
+from fyralis.ingestion import DocumentOccurrence, SourceGroundedPrimaryObjectClaimV1
 
 from .managed_types import ManagedNotionAuthorityV2
 from .types import canonical_notion_object_id

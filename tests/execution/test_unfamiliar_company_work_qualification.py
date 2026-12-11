@@ -392,7 +392,9 @@ def test_client_disconnect_drains_one_upstream_and_settles_before_gateway_close(
     ids=["assimilation", "goal-assessment"],
 )
 def test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage(
-    monkeypatch, prefix, padding,
+    monkeypatch,
+    prefix,
+    padding,
 ):
     import http.client
     from datetime import UTC, datetime, timedelta
@@ -402,23 +404,36 @@ def test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage(
     from fyralis.providers.qualified_transport import ModelGateway
 
     def delta(text):
-        return b"data: " + json.dumps({
-            "type": "response.output_text.delta", "delta": text,
-        }).encode() + b"\n\n"
+        return (
+            b"data: "
+            + json.dumps(
+                {
+                    "type": "response.output_text.delta",
+                    "delta": text,
+                }
+            ).encode()
+            + b"\n\n"
+        )
 
     def complete():
-        return b'data: {"type":"response.completed","response":{"id":"r1",' \
+        return (
+            b'data: {"type":"response.completed","response":{"id":"r1",'
             b'"status":"completed","usage":{"input_tokens":3,"output_tokens":4}}}\n\n'
+        )
 
     stalled_delta = delta(padding * 300)
-    completed_output = (
-        delta('{"text":"quoted } and escaped \\"' + " " * 1300 + '","rows":[1]}')
-        + delta(padding * 650)
-    )
+    completed_output = delta(
+        '{"text":"quoted } and escaped \\"' + " " * 1300 + '","rows":[1]}'
+    ) + delta(padding * 650)
     replies = [
         [completed_output, complete()],
-        [delta(prefix) + stalled_delta[:31], stalled_delta[31:],
-         stalled_delta, delta(',"late":"too late"}'), complete()],
+        [
+            delta(prefix) + stalled_delta[:31],
+            stalled_delta[31:],
+            stalled_delta,
+            delta(',"late":"too late"}'),
+            complete(),
+        ],
     ]
     reserves, settlements, contacts, reads = [], [], [], []
 
@@ -450,7 +465,10 @@ def test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage(
         require_live_gate=lambda: None,
     )
     allowance = PursuitGatewayAllowance(
-        scope, model="capture-model", call_timeout=5, record_response=lambda key, raw: None,
+        scope,
+        model="capture-model",
+        call_timeout=5,
+        record_response=lambda key, raw: None,
     )
     monkeypatch.setattr(http.client, "HTTPSConnection", Upstream)
     gateway = ModelGateway(allowance, upstream=("capture.invalid", "/v1"))
@@ -458,11 +476,19 @@ def test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage(
     def dispatch():
         connection = http.client.HTTPConnection(*gateway.server.server_address, timeout=5)
         try:
-            connection.request("POST", "/ask/v1/responses", json.dumps({
-                "model": "capture-model", "stream": True, "text": {
-                    "format": {"type": "json_schema"},
-                },
-            }))
+            connection.request(
+                "POST",
+                "/ask/v1/responses",
+                json.dumps(
+                    {
+                        "model": "capture-model",
+                        "stream": True,
+                        "text": {
+                            "format": {"type": "json_schema"},
+                        },
+                    }
+                ),
+            )
             response = connection.getresponse()
             return response.status, response.read()
         finally:

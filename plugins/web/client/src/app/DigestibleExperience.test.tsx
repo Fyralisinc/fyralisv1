@@ -138,7 +138,15 @@ it("keeps the inline conversation and next thought visible when a reply finishes
   });
   const input = within(result).getByRole("textbox", { name: "Ask Fyralis" });
   fireEvent.change(input, { target: { value: "What should happen next?" } });
-  preview.delay(250);
+  let releaseReply!: () => void;
+  const pendingReply = new Promise<void>((resolve) => {
+    releaseReply = resolve;
+  });
+  fetch.mockImplementation(async (input, init) => {
+    if (String(input) === "/api/ask" && init?.method === "POST")
+      await pendingReply;
+    return preview.fetch(input, init);
+  });
   await user.click(
     within(result).getByRole("button", { name: "Send to Fyralis" }),
   );
@@ -149,6 +157,12 @@ it("keeps the inline conversation and next thought visible when a reply finishes
   expect(
     within(result).getByRole("button", { name: "Send to Fyralis" }),
   ).toBeDisabled();
+  releaseReply();
+  await waitFor(() =>
+    expect(
+      within(result).getByRole("button", { name: "Send to Fyralis" }),
+    ).not.toBeDisabled(),
+  );
   await within(result).findByText("What should happen next?", {
     selector: ".conversation-question",
   });

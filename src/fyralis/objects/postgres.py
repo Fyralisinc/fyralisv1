@@ -115,7 +115,6 @@ class ObjectRegistry:
     def atomic(self) -> Iterator["ObjectRegistry"]:
         """Reuse existing writers on savepoints under one outer commit."""
         with self._connect() as connection, connection.transaction():
-
             yield self.on_connection(connection)
 
     def register(self, request: RegisterObjectRequest, command_id: str) -> ObjectMutationResult:

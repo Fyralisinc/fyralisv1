@@ -11,6 +11,14 @@ from typing import Any
 import psycopg
 
 from fyralis.app.authorization import AuthorizationCoordinator
+from fyralis.app.aws_authority import (
+    AwsSourceAuthorizationProjectorV1,
+    current_aws_authority_v1,
+    load_current_aws_configuration_v1,
+)
+from fyralis.app.bounded_source_ingestion_capability import (
+    bounded_source_ingestion_capability,
+)
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.discord_gateway_hydration_runtime import PersistedDiscordHydrationRawNormalizerV1
@@ -65,6 +73,7 @@ from fyralis.app.native_chat_ingestion_capability import native_chat_ingestion_c
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_ingestion_capability import slack_v3_ingestion_capability
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
+from fyralis.app.source_activation_aws import PersistedAwsRawNormalizerV1
 from fyralis.app.source_activation_discord import (
     DISCORD_MANAGED_PRODUCER_VERSIONS,
     PersistedDiscordRestRawNormalizerV1,
@@ -89,9 +98,13 @@ from fyralis.app.telegram_normalized_retirement import (
     build_retired_telegram_evidence_callback,
 )
 from fyralis.app.worker import RoleProcess, compose_role_process
-from fyralis.connectors import DiscordNativeControlV1
-from fyralis.connectors import PostgresAcquisitionState, RawObjectReader, S3RawObjectStore
-from fyralis.connectors import TelegramManagedRawNormalizerV2
+from fyralis.connectors import (
+    DiscordNativeControlV1,
+    PostgresAcquisitionState,
+    RawObjectReader,
+    S3RawObjectStore,
+    TelegramManagedRawNormalizerV2,
+)
 from fyralis.evidence import (
     EvidenceLedger,
     SourceDescriptor,
@@ -131,7 +144,7 @@ def compose_environment_native_evidence_role_process(
     if (
         miro_configurations
         or any(
-            item.source_key in {"figma", "grafana", "ashby", "hibob"}
+            item.source_key in {"aws", "figma", "grafana", "ashby", "hibob"}
             for item in runtime.machine_sources
         )
         or any(
@@ -488,7 +501,45 @@ def compose_environment_native_evidence_role_process(
                 reader=managed_retired_reader,
                 cluster_id=cluster_id,
             )
-        if machine.source_key in {"ashby", "hibob"}:
+        if machine.source_key == "aws":
+
+            def current_aws(configuration: Any = machine) -> Any:
+                return load_current_aws_configuration_v1(
+                    configuration, store=source_lifecycles, tenant_id=runtime.tenant_id
+                )
+
+            def aws_authority(assertion: AuthorityAssertionV1, load: Any = current_aws) -> Any:
+                if assertion.tenant_id != runtime.tenant_id:
+                    raise PermissionError("AWS authority belongs to another tenant")
+                return current_aws_authority_v1(authority_connect, load())
+
+            aws_capability = bounded_source_ingestion_capability(
+                source="aws",
+                ingress_kinds=frozenset({"native_poll"}),
+                normalizer=PersistedAwsRawNormalizerV1(
+                    state=PostgresAcquisitionState(authority_connect),
+                    load_authority=current_aws,
+                ),
+                authority_loader=aws_authority,
+                accepted_normalizer_version="aws-evidence-v2",
+                descriptor_loader=descriptor,
+                coordinator=IngestionCoordinator(
+                    connect,
+                    ledger,
+                    clock=clock.now,
+                    accepted_normalizer_version="aws-evidence-v2",
+                ),
+            )
+            projector = AwsSourceAuthorizationProjectorV1(authority_connect, current_aws)
+            capabilities.append(
+                replace(
+                    aws_capability,
+                    evidence_capability=replace(
+                        aws_capability.evidence_capability, authority_observer=projector.observe
+                    ),
+                )
+            )
+        elif machine.source_key in {"ashby", "hibob"}:
 
             def current_hr(configuration: Any = machine) -> Any:
                 return load_current_hr_configuration_v1(

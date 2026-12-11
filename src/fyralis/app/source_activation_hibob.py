@@ -17,26 +17,16 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
 from fyralis.connectors import (
-    HiBobCheckpointV1,
-    HiBobInstallationV1,
-    HiBobRawNormalizerV1,
-    HiBobReadOnlyClientV1,
-    HiBobRejected,
-    hibob_authority_digest as authority_digest,
-    hibob_batch_ids_v1,
-    hibob_capture_command_v1,
-    hibob_reviewed_scope_ids_v1,
-    normalize_people,
-    replay_employee_wakeup,
-    verify_hibob_metadata as verify_metadata,
-)
-from fyralis.connectors import SourceHttpUnavailable
-from fyralis.connectors import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
     AcquisitionLaneV1,
     AcquisitionResourceV1,
     AcquisitionStateConflict,
+    HiBobCheckpointV1,
+    HiBobInstallationV1,
+    HiBobRawNormalizerV1,
+    HiBobReadOnlyClientV1,
+    HiBobRejected,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     PostgresAcquisitionState,
@@ -49,8 +39,20 @@ from fyralis.connectors import (
     RawObjectMissing,
     RawObjectReader,
     RawObjectStore,
+    SourceHttpUnavailable,
     capture_and_advance_raw_page_v3,
+    hibob_batch_ids_v1,
+    hibob_capture_command_v1,
+    hibob_reviewed_scope_ids_v1,
+    normalize_people,
     raw_object_key_v3,
+    replay_employee_wakeup,
+)
+from fyralis.connectors import (
+    hibob_authority_digest as authority_digest,
+)
+from fyralis.connectors import (
+    verify_hibob_metadata as verify_metadata,
 )
 from fyralis.foundation import Contract
 from fyralis.ingestion import ProducerVersionsV1

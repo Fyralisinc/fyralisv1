@@ -115,7 +115,8 @@ class BackgroundLearningWorker:
         max_passes: int | None = None,
         goal_reasoning: Any = None,
         hold_on_failure: bool = False,
-        recover_truncated_stream: Callable[[tuple[str, ...]], dict[str, object] | None] | None = None,
+        recover_truncated_stream: Callable[[tuple[str, ...]], dict[str, object] | None]
+        | None = None,
     ) -> dict[str, Any]:
         if max_passes is not None and not 1 <= max_passes <= 16:
             raise ValueError("Learning passes per cycle must be between 1 and 16")
@@ -133,7 +134,10 @@ class BackgroundLearningWorker:
                 except Exception as error:
                     review = {"status": "failed", "error": type(error).__name__}
             job = self._claim(
-                principal, scope, digest, fallback_owner_object_id,
+                principal,
+                scope,
+                digest,
+                fallback_owner_object_id,
                 hold_on_failure=hold_on_failure or recover_truncated_stream is not None,
             )
             if job is not None and not self._profile_matches(job):
@@ -160,8 +164,12 @@ class BackgroundLearningWorker:
                             record_failure=False,
                         )
                         if resumed["status"] == "failed" and recover_truncated_stream is not None:
-                            failed = self._scoped_job(principal, job["job_id"], include_history=False)
-                            recovered = self._resume_truncated_stream(principal, failed, recover_truncated_stream)
+                            failed = self._scoped_job(
+                                principal, job["job_id"], include_history=False
+                            )
+                            recovered = self._resume_truncated_stream(
+                                principal, failed, recover_truncated_stream
+                            )
                             if recovered is not None:
                                 resumed = recovered
                         if review is not None:
@@ -169,7 +177,9 @@ class BackgroundLearningWorker:
                         return resumed
             if job is not None and job["status"] not in {"running", "completed"}:
                 if recover_truncated_stream is not None:
-                    recovered = self._resume_truncated_stream(principal, job, recover_truncated_stream)
+                    recovered = self._resume_truncated_stream(
+                        principal, job, recover_truncated_stream
+                    )
                     if recovered is not None:
                         return recovered
                 return {
@@ -184,9 +194,15 @@ class BackgroundLearningWorker:
                     principal, job, max_passes=max_passes, goal_reasoning=goal_reasoning
                 )
             )
-            if result["status"] == "failed" and job is not None and recover_truncated_stream is not None:
+            if (
+                result["status"] == "failed"
+                and job is not None
+                and recover_truncated_stream is not None
+            ):
                 failed = self._scoped_job(principal, job["job_id"], include_history=False)
-                recovered = self._resume_truncated_stream(principal, failed, recover_truncated_stream)
+                recovered = self._resume_truncated_stream(
+                    principal, failed, recover_truncated_stream
+                )
                 if recovered is not None:
                     result = recovered
             if review is not None:
@@ -294,7 +310,10 @@ class BackgroundLearningWorker:
         if job["status"] != "failed":
             return None
         result = read_learning_result(job["result"])
-        if result is None or result.get("error_type") not in ("CodexCliExecutionError", "CodexCliTimeout"):
+        if result is None or result.get("error_type") not in (
+            "CodexCliExecutionError",
+            "CodexCliTimeout",
+        ):
             return None
         passes = result.get("passes", ())
         if not passes:
@@ -303,8 +322,10 @@ class BackgroundLearningWorker:
         native = self._last_pass_state(job)
         if not native or (
             native[0] != "inflight"
-            and not (native[0] == "budget_paused" and
-                     (native[1] or {}).get("reason") == "truncated_provider_stream")
+            and not (
+                native[0] == "budget_paused"
+                and (native[1] or {}).get("reason") == "truncated_provider_stream"
+            )
         ):
             return None
         with self._connect() as connection:
@@ -326,10 +347,17 @@ class BackgroundLearningWorker:
         selected = tuple(row[0] for row in rows)
         pending = [row for row in rows if row[1] != "completed"]
         if (
-            not frontier or not frontier[0] or tuple(frontier[0]["seed_ids"]) != selected
-            or not pending or any(
-                status != "testing" or not context or not digest or attempt != "inflight"
-                or response_digest is not None or response is not None
+            not frontier
+            or not frontier[0]
+            or tuple(frontier[0]["seed_ids"]) != selected
+            or not pending
+            or any(
+                status != "testing"
+                or not context
+                or not digest
+                or attempt != "inflight"
+                or response_digest is not None
+                or response is not None
                 for _, status, context, digest, attempt, response_digest, response in pending
             )
         ):
@@ -341,7 +369,9 @@ class BackgroundLearningWorker:
         control = {"tool": "verified_truncated_stream", "arguments": receipt}
         if native[0] == "inflight":
             scope = {
-                "tenant_id": principal.tenant_id, "principal": principal, "learning_scope": LEARNING_SCOPE,
+                "tenant_id": principal.tenant_id,
+                "principal": principal,
+                "learning_scope": LEARNING_SCOPE,
                 "observed_through_sequence": job["observed_through_sequence"],
             }
             bounds: dict[str, Any] = {}
@@ -350,12 +380,17 @@ class BackgroundLearningWorker:
             if self.max_transitions is not None:
                 bounds["max_meaningful_transitions"] = self.max_transitions
             frontier_request = ScientificLearningFrontierRequest(
-                **scope, learning_run_id=pass_id, **bounds,
+                **scope,
+                learning_run_id=pass_id,
+                **bounds,
             )
             seed_request = ScientificLearningSeedRequest(
-                **scope, snapshot=RetrievalSnapshot.model_validate_json(json.dumps(job["snapshot"])),
+                **scope,
+                snapshot=RetrievalSnapshot.model_validate_json(json.dumps(job["snapshot"])),
                 fallback_owner_object_id=(
-                    ObjectId(job["fallback_owner_object_id"]) if job["fallback_owner_object_id"] else None
+                    ObjectId(job["fallback_owner_object_id"])
+                    if job["fallback_owner_object_id"]
+                    else None
                 ),
             )
             self._loop._checkpoint_native_budget(frontier_request, selected, control)
@@ -363,8 +398,12 @@ class BackgroundLearningWorker:
         elif native[1]["pending_tool"] != control:
             raise ValueError("Truncated Learning receipt differs from the saved checkpoint")
         return self._resume_locked(
-            principal, job, self._inspect_job(principal, job), max_passes=1,
-            goal_reasoning=None, record_failure=True,
+            principal,
+            job,
+            self._inspect_job(principal, job),
+            max_passes=1,
+            goal_reasoning=None,
+            record_failure=True,
         )
 
     def _resume_failed_locked(
@@ -512,7 +551,9 @@ class BackgroundLearningWorker:
                 # The global cursor can advance before questions finish. Only the job's
                 # acknowledged result establishes that this worker consumed the backlog.
                 if self._has_pending_state(
-                    principal, processed, previous["observed_through_sequence"],
+                    principal,
+                    processed,
+                    previous["observed_through_sequence"],
                     connection=connection,
                 ):
                     # Do not erase the historical completion while recovering its backlog.
@@ -703,11 +744,15 @@ class BackgroundLearningWorker:
                             if goal_reasoning is not None and not goal_reasoning.completed
                             else {}
                         ),
-                        **({"resume_budget_paused": True} if resume and not acknowledging and status == "budget_paused"
-                           else {}),
+                        **(
+                            {"resume_budget_paused": True}
+                            if resume and not acknowledging and status == "budget_paused"
+                            else {}
+                        ),
                         **(
                             {"resume_publication_review": True}
-                            if resume and status == "publication_pending" else {}
+                            if resume and status == "publication_pending"
+                            else {}
                         ),
                     )
                 finally:
@@ -908,7 +953,7 @@ class BackgroundLearningWorker:
         connection: Connection[Any] | None = None,
     ) -> bool:
         tenant, scope = str(principal.tenant_id), state_access_scope_digest(principal)
-        with (self._connect() if connection is None else nullcontext(connection)) as conn:
+        with self._connect() if connection is None else nullcontext(connection) as conn:
             row = conn.execute(
                 """SELECT EXISTS (
                        SELECT 1 FROM semantic_runs.object_local_state_entry_versions

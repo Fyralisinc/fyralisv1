@@ -51,7 +51,8 @@ class ProductQuestionCoordinator:
         workspace_scope: WorkspaceAskScope | None = None,
         message_reply_target: HumanReplyTarget | None = None,
         message_work_available: bool = False,
-        message_assignment: Literal["work", "pursue_goal", "assess_goal", "add_workflow"] | None = None,
+        message_assignment: Literal["work", "pursue_goal", "assess_goal", "add_workflow"]
+        | None = None,
         message_workflow_controls: tuple[WorkflowControlBinding, ...] = (),
         message_context: str | None = None,
         message_work_id: str | None = None,
@@ -130,7 +131,11 @@ class ProductQuestionCoordinator:
             frozen = select_goal(frozen)
         if routed_row is not None:
             store.advance_ask_turn(
-                request.principal, routed_row, request=frozen, status="pending", control=None,
+                request.principal,
+                routed_row,
+                request=frozen,
+                status="pending",
+                control=None,
                 selected=state_entry_version_id,
             )
             return self.read(request.principal, str(request.question_run_id))

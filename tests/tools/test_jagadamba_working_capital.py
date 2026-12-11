@@ -14,10 +14,12 @@ _RULE = UpperComparisonRule(open_above_pct=110, recover_at_pct=105)
 
 
 def _normalize(*exports):
-    return capital.normalize([
-        {**row, "source_row": index}
-        for index, row in enumerate((row for export in exports for row in export), start=2)
-    ])
+    return capital.normalize(
+        [
+            {**row, "source_row": index}
+            for index, row in enumerate((row for export in exports for row in export), start=2)
+        ]
+    )
 
 
 def test_reconciles_stock_value_and_teaches_a_holding_band_with_exact_source_rows():
@@ -26,7 +28,9 @@ def test_reconciles_stock_value_and_teaches_a_holding_band_with_exact_source_row
     assert capital.control_total(stock) == expected_total(export) == {"2026-11-01": "3270"}
     readings = capital.measurements(stock, _NOVEMBER)
     assert tuple((item.subject, item.classify(_RULE), item.source_rows) for item in readings) == (
-        ("P1|A", "open", (2, 3)), ("P1|B", "hold", (4, 5)), ("P1|C", "recover", (6, 7)),
+        ("P1|A", "open", (2, 3)),
+        ("P1|B", "hold", (4, 5)),
+        ("P1|C", "recover", (6, 7)),
     )
     view = capital.evaluate(stock, _NOVEMBER, {"plant_id": "P1", "sku": "A"})
     assert view["coverage"]["status"] == "complete"
@@ -41,25 +45,42 @@ def test_reconciles_stock_value_and_teaches_a_holding_band_with_exact_source_row
 @pytest.mark.parametrize("missing_side", ("stock", "control"))
 def test_omission_withholds_closure_and_an_explicit_matching_balance_can_recover(missing_side):
     unconfirmed = rows(
-        "2026-12-01", a_value="1040",
-        include_a=missing_side != "stock", include_a_control=missing_side != "control",
+        "2026-12-01",
+        a_value="1040",
+        include_a=missing_side != "stock",
+        include_a_control=missing_side != "control",
     )
     incomplete = _normalize(rows(), unconfirmed)
-    omitted = tuple(item for item in capital.measurements(incomplete, _DECEMBER) if item.subject == "P1|A")
-    assert replay_rule(_RULE, omitted, capital.period(_DECEMBER), started=capital.period(_NOVEMBER)) == "unknown"
+    omitted = tuple(
+        item for item in capital.measurements(incomplete, _DECEMBER) if item.subject == "P1|A"
+    )
+    assert (
+        replay_rule(_RULE, omitted, capital.period(_DECEMBER), started=capital.period(_NOVEMBER))
+        == "unknown"
+    )
     view = capital.evaluate(incomplete, _DECEMBER, {"sku": "A"})
     assert view["coverage"]["status"] == "partial"
     assert view["rows"][0]["coverage"] == "missing_" + missing_side
 
     completed = _normalize(rows(), rows("2026-12-01", a_value="0"))
-    backed = tuple(item for item in capital.measurements(completed, _DECEMBER) if item.subject == "P1|A")
+    backed = tuple(
+        item for item in capital.measurements(completed, _DECEMBER) if item.subject == "P1|A"
+    )
     assert backed[-1].observed == Decimal(0)
     assert backed[-1].source_rows == (8, 9)
-    assert replay_rule(_RULE, backed, capital.period(_DECEMBER), started=capital.period(_NOVEMBER)) == "recovered"
+    assert (
+        replay_rule(_RULE, backed, capital.period(_DECEMBER), started=capital.period(_NOVEMBER))
+        == "recovered"
+    )
 
     corrected = _normalize(rows(), rows("2026-12-01", a_value="1250"))
-    backed = tuple(item for item in capital.measurements(corrected, _DECEMBER) if item.subject == "P1|A")
-    assert replay_rule(_RULE, backed, capital.period(_DECEMBER), started=capital.period(_NOVEMBER)) == "open"
+    backed = tuple(
+        item for item in capital.measurements(corrected, _DECEMBER) if item.subject == "P1|A"
+    )
+    assert (
+        replay_rule(_RULE, backed, capital.period(_DECEMBER), started=capital.period(_NOVEMBER))
+        == "open"
+    )
 
 
 def test_conflicting_controls_cannot_drive_a_case_and_missing_movement_has_unknown_age():

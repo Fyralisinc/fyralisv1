@@ -32,6 +32,7 @@ from fyralis.product.goals import (
 )
 from fyralis.product.questions import ProductQuestionCoordinator
 from fyralis.product.session import ProductBrowserSessionApp
+from fyralis.product.staff_cases import StaffCasePreview
 
 __all__ = [
     "ProductAskAction",
@@ -62,4 +63,5 @@ __all__ = [
     "ProductStateChange",
     "ProductTrajectoryState",
     "ProductWorkstreamEvolution",
+    "StaffCasePreview",
 ]

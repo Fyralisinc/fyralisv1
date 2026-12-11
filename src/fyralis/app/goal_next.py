@@ -10,8 +10,6 @@ from psycopg.errors import SerializationFailure, UniqueViolation
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from fyralis.foundation import GOAL_DISCOVERY_LEADS, GOAL_MANAGED_DESTINATIONS
-
 from fyralis.answering import (
     FrozenGoalNext,
     GapWatch,
@@ -63,7 +61,16 @@ from fyralis.execution import (
     WorkInput,
     WorkRequest,
 )
-from fyralis.foundation import AccessLabel, Clock, HandleKind, PrincipalContext, RunId, SystemClock
+from fyralis.foundation import (
+    GOAL_DISCOVERY_LEADS,
+    GOAL_MANAGED_DESTINATIONS,
+    AccessLabel,
+    Clock,
+    HandleKind,
+    PrincipalContext,
+    RunId,
+    SystemClock,
+)
 from fyralis.retrieval import (
     PostgresRetrieval,
     RetrievalError,
@@ -78,6 +85,7 @@ from fyralis.semantic_loop import (
     GoalNextExecutionRef,
     GoalNextGoal,
     GoalNextGoalCandidate,
+    GoalNextOperations,
     GoalNextQuestion,
     GoalOutcomeContext,
     GoalVersion,
@@ -87,7 +95,6 @@ from fyralis.semantic_loop import (
     SemanticRunConflict,
     goal_digest,
 )
-from fyralis.semantic_loop import GoalNextOperations
 
 
 class GoalNextService:

@@ -13,32 +13,37 @@ from pydantic import SecretStr
 
 from fyralis.app.discord_sourceauthority import CurrentDiscordSelectionV1
 from fyralis.app.source_activation_discord import DISCORD_MANAGED_PRODUCER_VERSIONS
-from fyralis.connectors import DiscordRawNormalizerV1
 from fyralis.connectors import (
-    discord_api_origin as _discord_api_origin,
-    DiscordNoRedirects as _NoRedirects,
-    DiscordReadableResponse as _ReadableResponse,
-    discord_retry_after as _retry_after,
-    discord_snowflake as _snowflake,
-)
-from fyralis.connectors import (
+    DISCORD_API_BASE,
+    DiscordMessageRecordV1,
     DiscordNativeIngestionError,
-    parse_json_object_v1,
-    parse_message_v1,
-)
-from fyralis.connectors import DISCORD_API_BASE, DiscordMessageRecordV1
-from fyralis.connectors import (
+    DiscordRawNormalizerV1,
+    NormalizationOutputKindV1,
+    NormalizationOutputV1,
+    RawCaptureMessageV3,
+    RawDeliveryV1,
     SourceAccessOrExistenceUnknown,
     SourceAuthenticationError,
     SourceHttpLimitsV1,
     SourceHttpUnavailable,
     SourceMalformedResponse,
+    parse_json_object_v1,
+    parse_message_v1,
 )
 from fyralis.connectors import (
-    NormalizationOutputKindV1,
-    NormalizationOutputV1,
-    RawCaptureMessageV3,
-    RawDeliveryV1,
+    DiscordNoRedirects as _NoRedirects,
+)
+from fyralis.connectors import (
+    DiscordReadableResponse as _ReadableResponse,
+)
+from fyralis.connectors import (
+    discord_api_origin as _discord_api_origin,
+)
+from fyralis.connectors import (
+    discord_retry_after as _retry_after,
+)
+from fyralis.connectors import (
+    discord_snowflake as _snowflake,
 )
 from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,

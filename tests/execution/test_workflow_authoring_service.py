@@ -168,7 +168,12 @@ def test_denied_transport_proof_preserves_review_retry(
         runner=transport.runner("authoring_selection"),
     )
     scope = PursuitDispatch(
-        "denied-proof", reject_contact, reject_contact, reject_contact, False, lambda: None,
+        "denied-proof",
+        reject_contact,
+        reject_contact,
+        reject_contact,
+        False,
+        lambda: None,
     )
     first = command(started, "first-plan", "advance")
     with monkeypatch.context() as denial, pursuit_dispatch(scope):
@@ -712,12 +717,14 @@ def test_independent_trial_exposes_only_its_own_case_approval(
             "independent-case",
             "qualify_case",
             values={"branch": "fyralis/qualification-fresh", "output": "separate-packet.json"},
-            expected_artifacts=[{
-                "resource_id": "company-files",
-                "artifact_id": "separate-packet.json",
-                "format": "json",
-                "expected_json": '{"held_out":"compared separately"}',
-            }],
+            expected_artifacts=[
+                {
+                    "resource_id": "company-files",
+                    "artifact_id": "separate-packet.json",
+                    "format": "json",
+                    "expected_json": '{"held_out":"compared separately"}',
+                }
+            ],
         )
         qualified = service.command(p, aid, qualification)
         active = qualified["qualification_work"]
@@ -725,9 +732,16 @@ def test_independent_trial_exposes_only_its_own_case_approval(
         fresh = host.work.read_saved(p, active["request"]["command_id"])
         assert fresh.request.command_id != original.request.command_id
         bodies = [json.loads(value.content_json) for value in fresh.inputs]
-        approvals = [b for b in bodies if isinstance(b, dict) and b.get("kind") in {
-            "workflow_trial_approval", "workflow_independent_trial_approval",
-        }]
+        approvals = [
+            b
+            for b in bodies
+            if isinstance(b, dict)
+            and b.get("kind")
+            in {
+                "workflow_trial_approval",
+                "workflow_independent_trial_approval",
+            }
+        ]
         assert [a["approved_values"]["output"] for a in approvals] == ["separate-packet.json"]
         assert "compared separately" not in fresh.model_dump_json()
         assert service.command(p, aid, qualification) == qualified

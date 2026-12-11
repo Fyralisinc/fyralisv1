@@ -4,8 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from fyralis.foundation import Contract, EvidenceId, HandleKind, RunHandle
-from fyralis.foundation import GOAL_ASSESSMENT_SOURCES
+from fyralis.foundation import GOAL_ASSESSMENT_SOURCES, Contract, EvidenceId, HandleKind, RunHandle
 from fyralis.semantic_loop.decisions import DecisionVersion
 from fyralis.semantic_loop.goals import GoalSuccessCriterion, GoalVersion
 from fyralis.tools import ToolInvocation
@@ -14,7 +13,9 @@ from fyralis.tools import ToolInvocation
 class GoalAssessmentSource(Contract):
     evidence_id: EvidenceId
     role: Literal["goal_intent", "observation", "authorization", "execution_record"]
-    verified_lookup: ToolInvocation | None = Field(default=None, exclude_if=lambda value: value is None)
+    verified_lookup: ToolInvocation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def lookup_requires_observation(self) -> "GoalAssessmentSource":

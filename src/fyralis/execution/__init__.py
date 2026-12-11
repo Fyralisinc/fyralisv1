@@ -55,7 +55,6 @@ from fyralis.execution.grounding import (
     GroundingResult,
     WorkPreparationNeeded,
 )
-from fyralis.foundation import PursuitAllowance
 from fyralis.execution.improvement import (
     CaseMeasurement,
     ImprovementComparison,
@@ -114,6 +113,125 @@ from fyralis.execution.store import PostgresWorkStore, WorkConflict, WorkLease, 
 
 # Deliberate public contracts used by current component boundaries.
 from fyralis.execution.worker import WorkPoll, WorkWorker
+from fyralis.foundation import PursuitAllowance
+
+# isort: split
+
+from fyralis.execution.workflow_authoring import (
+    TrustedVerificationProfile,
+    WorkflowCompilerFeedback,
+    WorkflowComponent,
+    WorkflowDraft,
+    WorkflowSelection,
+    canonical_workflow_descriptions,
+    compile_workflow,
+    expand_workflow_steps,
+    project_workflow_review,
+    validate_workflow_reuse,
+    validate_workflow_selection,
+    workflow_draft_digest,
+    workflow_step_requirements,
+)
+
+# isort: split
+
+from fyralis.execution.preparation_validation import (
+    PreparationSchemaValidation,
+    validate_preparation,
+)
+
+# isort: split
+
+from fyralis.execution.comparison_rules import (
+    ComparisonSource,
+    Measurement,
+    RuleValidation,
+    replay_rule,
+    validation_examples,
+    verify_examples,
+)
+from fyralis.execution.contracts import Status, settle_result
+from fyralis.execution.decisions import decision_prompt, decision_review_basis
+from fyralis.execution.follow_up import (
+    FollowUpCase,
+    FollowUpDefinition,
+    FollowUpIntent,
+    FollowUpProgress,
+    LogFollowUp,
+    Note,
+    ReadFollowUps,
+    StartFollowUp,
+    TeachFollowUp,
+)
+from fyralis.execution.goal_completion import GoalCompletionBasis, GoalCriterion
+from fyralis.execution.goal_pursuit import (
+    GoalPursuitAuthorityError,
+    GoalPursuitFailure,
+    GoalPursuitRestartAuthorization,
+    GoalResultRequirement,
+    GoalVerificationContinuation,
+    GoalWorkRetirement,
+    business_transition,
+    pursuit_digest,
+)
+from fyralis.execution.goal_pursuit import (
+    PursuitAllowance as goal_pursuit_PursuitAllowance,
+)
+from fyralis.execution.goal_pursuit_store import GoalPursuitStore, PursuitStopped
+from fyralis.execution.grounding import PreparationEnvelope
+from fyralis.execution.handoffs import json_pointer, materialize_handoffs
+from fyralis.execution.preparation_contracts import GoalCompletionPreparationContext
+from fyralis.execution.runner import (
+    _matches_check as matches_completion_check,
+)
+from fyralis.execution.runner import (
+    _prerequisite_keys as prerequisite_step_keys,
+)
+from fyralis.execution.runner import (
+    require_step_ready,
+    settle_deferred_waits,
+    settle_exact_checks,
+    verified_write_for_check,
+)
+from fyralis.execution.worker import RETRYABLE_POLL_ERRORS
+from fyralis.execution.workflow_authoring import (
+    WorkflowCheckCoverage,
+    WorkflowChecks,
+    WorkflowMethod,
+)
+
+# isort: split
+
+from fyralis.execution.operating_inputs import (
+    AnalyticsDomain,
+    AskTurnIntent,
+    CommitmentReading,
+    InvoiceConversationIntent,
+    ManagementBriefPolicy,
+    PromiseAmount,
+    PromiseReading,
+    StaffPresetName,
+    SuggestedCommitment,
+)
+from fyralis.execution.operating_inputs import (
+    Description as CommitmentDescription,
+)
+from fyralis.execution.operating_inputs import (
+    Name as CommitmentName,
+)
+
+# isort: split
+
+from fyralis.execution.staff_subscription import (
+    Label as StaffSubscriptionLabel,
+)
+from fyralis.execution.staff_subscription import (
+    ProposedCheck,
+    ProposedSource,
+    StaffSubscriptionDraft,
+)
+
+# isort: split
 
 __all__ = [
     "ArgumentConstraint",
@@ -225,22 +343,6 @@ __all__ = [
     "workflow_step_requirements",
 ]
 
-from fyralis.execution.workflow_authoring import (
-    TrustedVerificationProfile,
-    WorkflowCompilerFeedback,
-    WorkflowComponent,
-    WorkflowDraft,
-    WorkflowSelection,
-    canonical_workflow_descriptions,
-    compile_workflow,
-    expand_workflow_steps,
-    project_workflow_review,
-    validate_workflow_reuse,
-    validate_workflow_selection,
-    workflow_draft_digest,
-    workflow_step_requirements,
-)
-
 __all__ += [
     "TrustedVerificationProfile",
     "WorkflowCompilerFeedback",
@@ -253,66 +355,10 @@ __all__ += [
     "workflow_draft_digest",
 ]
 
-from fyralis.execution.preparation_validation import (  # noqa: E402
-    PreparationSchemaValidation,
-    validate_preparation,
-)
-
 __all__ += ["PreparationSchemaValidation", "validate_preparation"]
 
-from fyralis.execution.comparison_rules import (
-    ComparisonSource,
-    Measurement,
-    RuleValidation,
-    replay_rule,
-    validation_examples,
-    verify_examples,
-)
-from fyralis.execution.contracts import Status, settle_result
-from fyralis.execution.decisions import decision_prompt, decision_review_basis
-from fyralis.execution.follow_up import (
-    FollowUpCase,
-    FollowUpDefinition,
-    FollowUpIntent,
-    FollowUpProgress,
-    LogFollowUp,
-    Note,
-    ReadFollowUps,
-    StartFollowUp,
-    TeachFollowUp,
-)
-from fyralis.execution.goal_completion import GoalCompletionBasis, GoalCriterion
-from fyralis.execution.goal_pursuit import (
-    GoalPursuitAuthorityError,
-    GoalPursuitFailure,
-    GoalPursuitRestartAuthorization,
-    GoalResultRequirement,
-    GoalVerificationContinuation,
-    GoalWorkRetirement,
-    business_transition,
-    PursuitAllowance as goal_pursuit_PursuitAllowance,
-    pursuit_digest,
-)
-from fyralis.execution.goal_pursuit_store import GoalPursuitStore, PursuitStopped
-from fyralis.execution.grounding import PreparationEnvelope
-from fyralis.execution.handoffs import json_pointer, materialize_handoffs
-from fyralis.execution.preparation_contracts import GoalCompletionPreparationContext
-from fyralis.execution.runner import (
-    _matches_check as matches_completion_check,
-    _prerequisite_keys as prerequisite_step_keys,
-    require_step_ready,
-    settle_deferred_waits,
-    settle_exact_checks,
-    verified_write_for_check,
-)
-from fyralis.execution.worker import RETRYABLE_POLL_ERRORS
-from fyralis.execution.workflow_authoring import (
-    WorkflowCheckCoverage,
-    WorkflowChecks,
-    WorkflowMethod,
-)
-
 __all__ += [
+    "RETRYABLE_POLL_ERRORS",
     "ComparisonSource",
     "FollowUpCase",
     "FollowUpDefinition",
@@ -333,7 +379,6 @@ __all__ += [
     "Note",
     "PreparationEnvelope",
     "PursuitStopped",
-    "RETRYABLE_POLL_ERRORS",
     "ReadFollowUps",
     "RuleValidation",
     "StartFollowUp",
@@ -361,39 +406,18 @@ __all__ += [
     "verify_examples",
 ]
 
-from fyralis.execution.operating_inputs import (
-    AnalyticsDomain,
-    AskTurnIntent,
-    CommitmentReading,
-    Description as CommitmentDescription,
-    InvoiceConversationIntent,
-    ManagementBriefPolicy,
-    Name as CommitmentName,
-    PromiseAmount,
-    PromiseReading,
-    StaffPresetName,
-    SuggestedCommitment,
-)
-
 __all__ += [
     "AnalyticsDomain",
     "AskTurnIntent",
-    "CommitmentReading",
     "CommitmentDescription",
+    "CommitmentName",
+    "CommitmentReading",
     "InvoiceConversationIntent",
     "ManagementBriefPolicy",
-    "CommitmentName",
     "PromiseAmount",
     "PromiseReading",
     "StaffPresetName",
     "SuggestedCommitment",
 ]
-
-from fyralis.execution.staff_subscription import (
-    Label as StaffSubscriptionLabel,
-    ProposedCheck,
-    ProposedSource,
-    StaffSubscriptionDraft,
-)
 
 __all__ += ["ProposedCheck", "ProposedSource", "StaffSubscriptionDraft", "StaffSubscriptionLabel"]

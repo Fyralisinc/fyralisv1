@@ -73,12 +73,15 @@ from fyralis.app.source_poll_runtime_environment import (
     _required,
 )
 from fyralis.app.worker import RoleProcess
-from fyralis.connectors import FirefliesInstallationConfigV1, GoogleDriveProviderFreeConfigV1
-from fyralis.connectors import GmailInstallationConfigV1
-from fyralis.connectors import GmailMessageDocumentV1
-from fyralis.connectors import GoogleCalendarInstallationConfigV1
-from fyralis.connectors import GoogleCalendarEventDocumentV1
-from fyralis.connectors import RawDeliveryV1
+from fyralis.connectors import (
+    FirefliesInstallationConfigV1,
+    GmailInstallationConfigV1,
+    GmailMessageDocumentV1,
+    GoogleCalendarEventDocumentV1,
+    GoogleCalendarInstallationConfigV1,
+    GoogleDriveProviderFreeConfigV1,
+    RawDeliveryV1,
+)
 from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import Clock, SourceInstanceId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1, DocumentProjectionEnvelopeV1, ProducerVersionsV1

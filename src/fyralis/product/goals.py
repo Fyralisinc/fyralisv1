@@ -25,13 +25,14 @@ from fyralis.answering import (
     gap_principal_digest,
 )
 from fyralis.app import (
-    StaffCaseService,
     STAFF_COLLECTIONS_SOURCE,
     STAFF_WORKFLOW_RECORD_SOURCE,
     AnalyticsNotFound,
     AnalyticsPreferences,
+    AnalyticsResult,
     AnalyticsService,
     AuthorityBindingHttpApp,
+    CompanyWorkInstallation,
     DecisionHttpApp,
     DelegationHttpApp,
     GoalApiHttpApp,
@@ -48,6 +49,8 @@ from fyralis.app import (
     PresetSource,
     RuntimeApplication,
     ScenarioHttpApp,
+    StaffCaseService,
+    UploadRequest,
     next_inputs,
     release_inputs,
     unique_inputs,
@@ -62,20 +65,19 @@ from fyralis.foundation import (
     RunHandle,
     RunId,
 )
+from fyralis.product.analytics_context import AnalyticsAccess, AnalyticsAskContext, AnalyticsDomain
 from fyralis.product.artifacts import ProductArtifactHttpApp
 from fyralis.product.ask import ProductAskHttpApp
-from fyralis.product.analytics_context import AnalyticsAccess, AnalyticsAskContext, AnalyticsDomain
-from fyralis.product.invoices import InvoiceAccess
 from fyralis.product.availability import product_availability
 from fyralis.product.changes import ProductChangeReader
 from fyralis.product.demonstrations import ProductDemonstrationHttpApp
 from fyralis.product.feedback import ProductFeedbackHttpApp
 from fyralis.product.goal_work import ProductGoalWorkHttpApp
+from fyralis.product.invoices import InvoiceAccess
 from fyralis.product.session import BrowserIdentity, ProductBrowserSessionApp
-from fyralis.product.workflow_workspace_analytics import WorkflowAnalyticsScope
 from fyralis.product.work import ProductWorkHttpApp
+from fyralis.product.workflow_workspace_analytics import WorkflowAnalyticsScope
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
-from fyralis.tools import ArtifactRef
 from fyralis.semantic_loop import (
     GoalGraphSnapshot,
     GoalNextAction,
@@ -91,6 +93,7 @@ from fyralis.semantic_loop import (
     SavedGoalContext,
     SavedGoalRecord,
 )
+from fyralis.tools import ArtifactRef
 
 
 class ProductGoalSummary(Contract):
@@ -340,6 +343,16 @@ GoalReadAuthorizer = Callable[[PrincipalContext, GoalVersion], bool]
 
 
 class _GoalGaps(Protocol):
+    def read_saved_answer(
+        self,
+        principal: PrincipalContext,
+        goal_id: str,
+        *,
+        snapshot: RetrievalSnapshot | None = None,
+        publication_sequence: int | None = None,
+        selection: SavedGoalSelection | None = None,
+    ) -> GoalWithGap: ...
+
     def read_goal(self, principal: PrincipalContext, goal_id: str) -> GoalVersion: ...
 
     def select_goal(
@@ -800,7 +813,7 @@ class ProductGoalService:
                 SavedGoalRecord(
                     kind="assessment",
                     record_id=gap.assessment_id,
-                    freshness=gap.freshness,
+                    freshness=cast(Literal["current", "stale", "historical"], gap.freshness),
                     text=_saved_judgment_text(gap.answer),
                 )
             )
@@ -3086,7 +3099,9 @@ class ProductGoalApiHttpApp:
                     authorize=authorize_analytics,
                 )
 
-            def read_analytics(p: PrincipalContext, context: AnalyticsAskContext):
+            def read_analytics(
+                p: PrincipalContext, context: AnalyticsAskContext
+            ) -> AnalyticsResult:
                 authorize_analytics(p, context.domain)
                 try:
                     return service.query(
@@ -3101,7 +3116,9 @@ class ProductGoalApiHttpApp:
                         "Import an accepted ERP export for this view"
                     ) from None
 
-            def visible_findings(p: PrincipalContext, domain: AnalyticsDomain):
+            def visible_findings(
+                p: PrincipalContext, domain: AnalyticsDomain
+            ) -> tuple[PreferenceFinding, ...]:
                 authorize_analytics(p, domain)
                 try:
                     snapshot = service.query(p, domain)
@@ -3177,7 +3194,8 @@ class ProductGoalApiHttpApp:
             from fyralis.app import ActivationReviews
 
             self._staff_case_reviews = ActivationReviews(
-                installation.connect, installation.clock.now
+                cast(CompanyWorkInstallation, installation).connect,
+                cast(CompanyWorkInstallation, installation).clock.now,
             )
             presets = getattr(installation, "staff_presets", None)
             if presets is not None:
@@ -3229,10 +3247,12 @@ class ProductGoalApiHttpApp:
         if invoice_access is not None:
             from fyralis.app import InvoiceExports
 
-            def invoice_profile_upload(p, args, raw):
+            def invoice_profile_upload(
+                p: PrincipalContext, args: UploadRequest, raw: bytes
+            ) -> ArtifactRef:
                 if args.resource_id in InvoiceExports.managed_resources:
                     raise PermissionError("Use the invoice import or approved report operation")
-                return installation.upload(p, args, raw)
+                return cast(CompanyWorkInstallation, installation).upload(p, args, raw)
 
             upload = invoice_profile_upload
         self._artifacts = ProductArtifactHttpApp(
@@ -3495,7 +3515,8 @@ class ProductGoalApiHttpApp:
             ),
             policy.principal,
             ProductGatewayApplication(
-                self._ask, workspace_actions=self.workspace_actions,
+                self._ask,
+                workspace_actions=self.workspace_actions,
                 native_http=self._native_dispatch,
             ),
         )
@@ -3520,7 +3541,7 @@ class ProductGoalApiHttpApp:
         path = str(scope.get("path", ""))
         parts = path.strip("/").split("/")
         if scope["type"] == "http" and parts[:2] == ["workspace", "follow-ups"]:
-            from fyralis.product.record_followups import follow_up_response
+            from fyralis.product.record_followups import WorkspaceFollowUps, follow_up_response
 
             principal = self._legacy.authenticate(
                 {
@@ -3528,7 +3549,9 @@ class ProductGoalApiHttpApp:
                     for key, value in scope.get("headers", ())
                 }
             )
-            await follow_up_response(self._record_followups, principal, scope, receive, send)
+            await follow_up_response(
+                cast(WorkspaceFollowUps, self._record_followups), principal, scope, receive, send
+            )
             return
         if scope["type"] == "http" and parts[:2] == ["workspace", "attention"]:
             if self._workspace_attention is None:

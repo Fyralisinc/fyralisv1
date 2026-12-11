@@ -337,7 +337,9 @@ describe("continue reading with Ask", () => {
       name: "Original source",
     });
     expect(
-      await within(source).findByText(/should be checked against it and newer evidence/),
+      await within(source).findByText(
+        /should be checked against it and newer evidence/,
+      ),
     ).toBeVisible();
     await user.click(
       within(source).getByRole("button", { name: "Close source" }),

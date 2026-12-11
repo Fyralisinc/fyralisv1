@@ -420,9 +420,9 @@ def test_slack_voice_acquisition_learning_original_withdrawal_restore_and_restar
     current = app.media.status(principal, result["items"][0]["submission_id"])
     assert current.evidence_ids != saved.evidence_ids
     all_originals = (*saved.evidence_ids, *current.evidence_ids)
-    assert app.evidence.visible_ids(
-        principal.tenant_id, all_originals, principal
-    ) == frozenset(current.evidence_ids)
+    assert app.evidence.visible_ids(principal.tenant_id, all_originals, principal) == frozenset(
+        current.evidence_ids
+    )
     assert app.media.original(principal, current.uploads[0].upload_id)[1] == data
     assert app.evidence.get(principal.tenant_id, original, principal) is None
     assert len(calls) == 2

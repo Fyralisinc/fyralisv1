@@ -1,0 +1,38 @@
+{
+  "baseline_head": "4b7f73a1",
+  "path": "tests/deployment/test_whatsapp_workspace_access.py",
+  "original_sha256": "d93599c34e7289b141d8673a0060b0f748c126ceca0cc7bf316198aaff70c6ed",
+  "candidate_sha256": "b9e9c31bc2446c680bb00ed39e09c29aaa4a114974eab0269a9c9d67b09b00d0",
+  "requirement": "Designated backup has complete SELECT visibility without ownership/BYPASSRLS or writes; ordinary readers retain FORCE-RLS tenant isolation.",
+  "accepted_design": "docs/reports/rls-backup-boundary-20261203.md",
+  "retained_full_ast": [
+    "native Work/WhatsApp issuance, publication and FORCE-RLS assertion prefix",
+    "backup connection identity and original write rejection",
+    "complete source-runtime/evidence-coordinator write-rejection loop"
+  ],
+  "mapped_assertions": {
+    "backup_prior_counts": [
+      0,
+      1,
+      0
+    ],
+    "backup_current_counts": [
+      1,
+      1,
+      1
+    ],
+    "reason": "Prior backup filtering contradicts the already-accepted complete-backup contract; no runtime policy is changed.",
+    "ordinary_no_bypass_reader_counts": [
+      0,
+      1,
+      0
+    ],
+    "ordinary_reader_setup": "NOLOGIN/NOBYPASSRLS role, SELECT-only grant, SET LOCAL ROLE in forced rollback; explicit role absence after rollback."
+  },
+  "proof": {
+    "before": "Actual opt-in test fails: backup default read returns one row, stale assertion expects zero.",
+    "after": "Native opt-in case passes; fixture verifies exact database OID, no clients, drop absence and retires its owned managed roles.",
+    "existing_native_tenant_migration_replay_case": "Unchanged in executed 88-pass workspace run."
+  },
+  "ci": "Existing FYRALIS_PR1C_ADMIN_URL now points to the same disposable CI service as FYRALIS_TEST_ADMIN_DSN. No new source/runtime grant or deployment."
+}

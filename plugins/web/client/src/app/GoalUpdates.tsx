@@ -40,7 +40,9 @@ type FeedItem = {
 };
 
 function unavailable(error: Error | null | undefined) {
-  return error instanceof ApiError && (error.status === 403 || error.status === 404);
+  return (
+    error instanceof ApiError && (error.status === 403 || error.status === 404)
+  );
 }
 
 export function GoalUpdates({
@@ -152,7 +154,9 @@ export function GoalUpdates({
   );
   const feedItems = ready ? filtered.slice(0, visible) : [];
   if (goalsUnavailable && contextUnavailable) {
-    return <p role="status">Company updates are unavailable for this account.</p>;
+    return (
+      <p role="status">Company updates are unavailable for this account.</p>
+    );
   }
   return (
     <div className="company-feed">
@@ -208,7 +212,9 @@ export function GoalUpdates({
           {goalsUnavailable
             ? "Goal updates are unavailable for this account."
             : "Goal updates could not be loaded."}{" "}
-          {!goalsUnavailable && onRetry && <button onClick={onRetry}>Try again</button>}
+          {!goalsUnavailable && onRetry && (
+            <button onClick={onRetry}>Try again</button>
+          )}
         </p>
       )}
       {context.isError && (
@@ -216,7 +222,9 @@ export function GoalUpdates({
           {contextUnavailable
             ? "Company records are unavailable for this account."
             : "Company records could not be read."}{" "}
-          {!contextUnavailable && <button onClick={() => void context.refetch()}>Try again</button>}
+          {!contextUnavailable && (
+            <button onClick={() => void context.refetch()}>Try again</button>
+          )}
         </p>
       )}
       {(loading || context.isLoading) && (

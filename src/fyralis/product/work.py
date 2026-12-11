@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, Literal
 from urllib.parse import parse_qs, unquote
 
-from pydantic import Field, ValidationError, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from fyralis.answering import PostgresProductRequests
 from fyralis.app import DecisionService, WorkflowAuthoringService
@@ -94,14 +94,21 @@ class ProductWorkHttpApp:
         if self.service is None:
             await reply(send, 503, {"error": "work_unavailable"})
             return
+        page: BaseModel
+        result: BaseModel
         try:
             if method == "GET" and path == "/work/management-delegations":
                 assert self.management_requests is not None
                 query = parse_qs(bytes(scope.get("query_string", b"")).decode())
                 page = await asyncio.to_thread(
-                    read_management_delegations, principal, self.service, self.management_requests,
-                    workflow=self.management_workflow, decisions=self.management_decisions,
-                    actor=self.management_actor, work_cursor=query.get("work_cursor", [None])[0],
+                    read_management_delegations,
+                    principal,
+                    self.service,
+                    self.management_requests,
+                    workflow=self.management_workflow,
+                    decisions=self.management_decisions,
+                    actor=self.management_actor,
+                    work_cursor=query.get("work_cursor", [None])[0],
                     goal_cursor=query.get("goal_cursor", [None])[0],
                 )
                 await reply(send, 200, page.model_dump(mode="json"))

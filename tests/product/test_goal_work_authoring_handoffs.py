@@ -24,7 +24,9 @@ def test_pursuit_gap_search_continues_only_with_new_originals(
     # Explore before supplying an exact business observation. The native execution
     # assessment deliberately grants no search once a current original is pinned.
     runtime, host, p, goal, service, initial, model, _ = install_world(
-        goal_company, tmp_path, pin_baseline=False,
+        goal_company,
+        tmp_path,
+        pin_baseline=False,
     )
     runtime.goal_gaps._config = runtime.goal_gaps._config.model_copy(
         update={"max_search_rounds": 2}
@@ -100,9 +102,13 @@ def test_pursuit_gap_search_continues_only_with_new_originals(
             assert result.truncated and result.new_result_count == 0
             if SemanticToolName.SEARCH_MEMORY in request.allowed_tools:
                 return ask("Find the same RB500 observation again")
-            return SemanticTurnResponse(calls=(AbstainCall(
-                reason="No current original supports a business assessment.",
-            ),))
+            return SemanticTurnResponse(
+                calls=(
+                    AbstainCall(
+                        reason="No current original supports a business assessment.",
+                    ),
+                )
+            )
         return deliberate(request)
 
     with monkeypatch.context() as patch:
@@ -119,11 +125,15 @@ def test_pursuit_gap_search_continues_only_with_new_originals(
         head = runtime.evidence.head(p.tenant_id, SourceInstanceId("synthetic-crm"), "baseline")
         assert head is not None
         supplied = service.supply_pursuit_sources(
-            p, assessed.pursuit_id, command_id="supply-current-observation",
+            p,
+            assessed.pursuit_id,
+            command_id="supply-current-observation",
             evidence_ids=(head.evidence_id,),
         )
         service.replan_pursuit(
-            p, assessed.pursuit_id, command_id="resume-with-current-observation",
+            p,
+            assessed.pursuit_id,
+            command_id="resume-with-current-observation",
             expected_version=supplied.version,
         )
     assert len(turns) == (3 if delivers_original else 2)

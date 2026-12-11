@@ -23,10 +23,13 @@ from fyralis.semantic_loop import scientific_learning_digest as digest
 _WORKFLOW_NEED = "((r.frontier #>> '{human_need,workflow_evidence_need_key}') IS NOT NULL)"
 
 # Other inquiries still use the issued condition to retire obsolete contact.
-_OBSOLETE = """EXISTS (
+_OBSOLETE = (
+    """EXISTS (
     SELECT 1 FROM semantic_runs.investigations i
     WHERE i.tenant_id=r.tenant_id AND i.investigation_id=r.investigation_id
-      AND (i.status!='open' OR (r.issued_action IS NULL AND NOT """ + _WORKFLOW_NEED + """ AND EXISTS (
+      AND (i.status!='open' OR (r.issued_action IS NULL AND NOT """
+    + _WORKFLOW_NEED
+    + """ AND EXISTS (
           SELECT 1 FROM semantic_runs.attempts a
           WHERE a.tenant_id=r.tenant_id AND a.semantic_run_id=r.question_id
             AND a.status='completed'
@@ -43,6 +46,7 @@ _OBSOLETE = """EXISTS (
             )
       )))
 )"""
+)
 
 
 class HumanInteraction(Contract):
@@ -169,7 +173,8 @@ class HumanRequestStore:
                 "UPDATE semantic_runs.human_requests r SET state='superseded',revision=revision+1 "
                 "WHERE tenant_id=%s AND investigation_id=%s AND state IN ('open','snoozed') "
                 "AND seed_request->'principal'=%s AND (%s OR (r.issued_action IS NULL AND NOT "
-                + _WORKFLOW_NEED + "))",
+                + _WORKFLOW_NEED
+                + "))",
                 (
                     str(seed.tenant_id),
                     investigation_id,
@@ -178,7 +183,9 @@ class HumanRequestStore:
                 ),
             )
 
-    def issued_action(self, tenant: str, question: str) -> tuple[str, str, IssuedInquiryAction] | None:
+    def issued_action(
+        self, tenant: str, question: str
+    ) -> tuple[str, str, IssuedInquiryAction] | None:
         with self.connect() as c:
             row = c.execute(
                 "SELECT investigation_id,question_text,issued_action::text FROM semantic_runs.human_requests "
@@ -190,7 +197,10 @@ class HumanRequestStore:
         return row[0], row[1], IssuedInquiryAction.model_validate_json(row[2])
 
     def action_reply_evidence(
-        self, tenant: str, target: ObjectId, inquiries: tuple[str, ...],
+        self,
+        tenant: str,
+        target: ObjectId,
+        inquiries: tuple[str, ...],
     ) -> dict[str, tuple[EvidenceId, ...]]:
         if not inquiries:
             return {}

@@ -13,12 +13,10 @@ from fyralis.app.notion_installation_authority import NotionAuthority, notion_au
 from fyralis.app.notion_visibility_observation import NotionVisibilityObserverV1
 from fyralis.connectors import (
     AcquisitionInstallationV1,
+    ManagedNotionAuthorityV2,
     NotionDataSourceAuthorityV1,
     NotionInstallationAuthorityV1,
     canonical_notion_object_id,
-)
-from fyralis.connectors import (
-    ManagedNotionAuthorityV2,
     managed_notion_data_source_view_v2,
     managed_notion_page_view_v2,
 )

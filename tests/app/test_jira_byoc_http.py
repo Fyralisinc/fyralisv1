@@ -1,6 +1,10 @@
 import hashlib
 import json
+import subprocess
+import sys
 import threading
+from contextlib import contextmanager
+from dataclasses import asdict
 from datetime import UTC, datetime
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
@@ -235,6 +239,52 @@ def test_cold_enrollment_reassignment_and_backup_restore_are_fenced(live, tmp_pa
     copy = backup / "state.db"
     copy.write_bytes(path.read_bytes())
     copy.chmod(0o600)
+    # Run the real offline maintenance entrypoint in fresh processes. It must not contact a
+    # provider or start a listener; this operates only on the synthetic encrypted copy.
+    for name, content in (("key", key), ("client-secret", b"synthetic-client-secret")):
+        target = backup / name
+        target.write_bytes(content)
+        target.chmod(0o600)
+    configuration = backup / "config.json"
+    configuration.write_text(
+        json.dumps(
+            {
+                "origin": "https://broker.example",
+                "client_id": "synthetic-client",
+                "client_secret_file": str(backup / "client-secret"),
+                "encryption_key_file": str(backup / "key"),
+                "state_path": str(copy),
+                "enrollments": [asdict(enroll())],
+            }
+        )
+    )
+    configuration.chmod(0o600)
+    offline = """
+import socket
+def forbidden(*args, **kwargs):
+    raise AssertionError('offline restore fencing must neither connect nor listen')
+socket.socket.connect = forbidden
+socket.socket.connect_ex = forbidden
+socket.socket.bind = forbidden
+from fyralis.app.jira_byoc_service import main
+main()
+"""
+    for _ in range(2):
+        maintenance = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                offline,
+                "--config",
+                str(configuration),
+                "--fence-restored-state",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        assert maintenance.returncode == 0, maintenance.stderr
+        assert "Restored Jira grants fenced" in maintenance.stdout
     restored = JiraByocBroker(
         store=EncryptedJiraBrokerStore(copy, encryption_key=key),
         provider=provider,
@@ -247,6 +297,70 @@ def test_cold_enrollment_reassignment_and_backup_restore_are_fenced(live, tmp_pa
     with pytest.raises(JiraBrokerError, match="stale_generation"):
         restored.token(enroll(), generation=1, grant_id=payload["grant_id"], known_revision=1)
     assert provider.rotations == 0
+
+    @contextmanager
+    def serving(broker):
+        server = jira_broker_http_server(JiraBrokerHttpApp(broker), ("127.0.0.1", 0))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}"
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
+    def successor_client(base, generation):
+        return JiraBrokerOAuthCoordinatorV1(
+            configuration=JiraByocBrokerConfigV1.model_validate_json(
+                json.dumps(
+                    {
+                        "base_url": base,
+                        "deployment_id": "qa",
+                        "credential_reference": {"variable_name": "TEST_BROKER_CREDENTIAL"},
+                    }
+                )
+            ),
+            credential=lambda: CREDENTIAL,
+            tenant_id="tenant-qa",
+            connector_id="jira-qa",
+            generation=generation,
+            origin="https://byoc.example",
+            states=MemorySourceOAuthStateStoreV1(),
+            clock=FrozenClock(datetime.fromtimestamp(1000, UTC)),
+        )
+
+    with serving(restored) as recovered_base:
+        old = successor_client(recovered_base, 1)
+        with pytest.raises(JiraOAuthError, match="fresh authorization"):
+            old.refresh(grant.token_bundle)
+        with pytest.raises(JiraOAuthError, match="fresh authorization"):
+            old.begin()
+        assert provider.exchanges == 1 and provider.rotations == 0
+        successor = successor_client(recovered_base, 2)
+        corrected = authorize(successor, recovered_base)
+        corrected_payload = json.loads(corrected.token_bundle.get_secret_value())
+        assert corrected_payload["installation_generation"] == 2
+        assert corrected_payload["grant_id"] != payload["grant_id"]
+        assert "refresh_token" not in corrected_payload
+        assert successor.discover_sites(corrected.token_bundle)[0].cloud_id == "site-a"
+        refreshed = successor.refresh(corrected.token_bundle)
+        assert json.loads(refreshed.get_secret_value())["revision"] == 2
+        assert provider.exchanges == 2 and provider.rotations == 1
+    cold = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(copy, encryption_key=key),
+        provider=provider,
+        enrollments=(enroll(),),
+        now=lambda: 1000.0,
+    )
+    with serving(cold) as cold_base:
+        successor = successor_client(cold_base, 2)
+        assert successor.refresh(corrected.token_bundle) == refreshed
+        assert successor.discover_sites(refreshed)[0].cloud_id == "site-a"
+        with pytest.raises(JiraOAuthError, match="fresh authorization"):
+            successor_client(cold_base, 1).refresh(grant.token_bundle)
+        assert provider.exchanges == 2 and provider.rotations == 1
+    assert b"PRIVATE-REFRESH" not in copy.read_bytes() and b"access-" not in copy.read_bytes()
 
 
 def test_successful_provider_rotation_with_failed_store_commit_requires_reauthorization(live):
@@ -317,8 +431,9 @@ def test_expired_byoc_access_credential_can_refresh_its_bound_grant(live):
     assert json.loads(refreshed.get_secret_value())["revision"] == 2 and provider.rotations == 1
 
 
-def test_scoped_ca_trust_and_hostname_verification(tmp_path):
+def test_scoped_ca_trust_and_hostname_verification(tmp_path, monkeypatch):
     import ipaddress
+    import socket
     import ssl
     from datetime import timedelta
 
@@ -327,10 +442,12 @@ def test_scoped_ca_trust_and_hostname_verification(tmp_path):
     from cryptography.hazmat.primitives.asymmetric import rsa
     from cryptography.x509.oid import NameOID
 
+    from fyralis.app import bounded_ingestion_http
     from fyralis.app.source_oauth_credential_manager import (
         SourceOAuthCredentialRefreshTransientError,
     )
 
+    monkeypatch.setattr(bounded_ingestion_http, "_ADMISSION_SECONDS", 0.4)
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "local-test")])
     now = datetime.now(UTC)
@@ -370,10 +487,13 @@ def test_scoped_ca_trust_and_hostname_verification(tmp_path):
         enrollments=(enroll(),),
         now=lambda: 1000.0,
     )
-    server = jira_broker_http_server(JiraBrokerHttpApp(broker), ("127.0.0.1", 0))
+    with pytest.raises(ValueError, match="requires TLS"):
+        jira_broker_http_server(JiraBrokerHttpApp(broker), ("0.0.0.0", 0))
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(ca, private)
-    server.socket = context.wrap_socket(server.socket, server_side=True)
+    server = jira_broker_http_server(
+        JiraBrokerHttpApp(broker), ("127.0.0.1", 0), tls_context=context
+    )
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
 
@@ -396,11 +516,13 @@ def test_scoped_ca_trust_and_hostname_verification(tmp_path):
             states=MemorySourceOAuthStateStoreV1(),
         )
 
+    stalled = socket.create_connection(server.server_address, timeout=2)
     try:
         assert client("127.0.0.1", True).begin().startswith("https://auth.atlassian.com/")
         for host, trust in [("127.0.0.1", False), ("localhost", True)]:
             with pytest.raises(SourceOAuthCredentialRefreshTransientError):
                 client(host, trust).begin()
+        assert stalled.recv(1) == b""
         with pytest.raises(ValueError):
             JiraByocBrokerConfigV1.model_validate(
                 {
@@ -411,6 +533,76 @@ def test_scoped_ca_trust_and_hostname_verification(tmp_path):
                 }
             )
     finally:
+        stalled.close()
         server.shutdown()
         server.server_close()
         thread.join()
+
+
+def test_native_truncated_begin_has_feedback_no_durable_flow_and_corrects(live):
+    import socket
+    from http.client import HTTPConnection, HTTPResponse
+
+    _broker, client, provider, base, path, key = live
+    verifier = "synthetic-verifier-" + "x" * 40
+    body = json.dumps(
+        {
+            "generation": 1,
+            "return_state": "x" * 32,
+            "challenge": hashlib.sha256(verifier.encode()).hexdigest(),
+        }
+    ).encode()
+    with socket.create_connection(("127.0.0.1", urlsplit(base).port), timeout=2) as request:
+        request.sendall(
+            b"POST /v1/jira/begin HTTP/1.0\r\nContent-Type: application/json\r\n"
+            + f"Authorization: Bearer {CREDENTIAL}\r\nX-Fyralis-Deployment: qa\r\nContent-Length: 1000\r\n\r\n".encode()
+            + body
+        )
+        request.shutdown(socket.SHUT_WR)
+        response = HTTPResponse(request)
+        response.begin()
+        assert response.status == 400
+        assert b"resend" in response.read()
+    with EncryptedJiraBrokerStore(path, encryption_key=key).transaction() as state:
+        assert not state["flows"] and not state["grants"] and not state["heads"]
+    # Correct framing of the exact original payload, not a replacement begin request.
+    corrected = HTTPConnection("127.0.0.1", urlsplit(base).port, timeout=2)
+    try:
+        corrected.request(
+            "POST",
+            "/v1/jira/begin",
+            body,
+            {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + CREDENTIAL,
+                "X-Fyralis-Deployment": "qa",
+            },
+        )
+        response = corrected.getresponse()
+        assert response.status == 200
+        url = json.loads(response.read())["authorization_url"]
+    finally:
+        corrected.close()
+    state = parse_qs(urlsplit(url).query)["state"][0]
+    with pytest.raises(HTTPError) as result:
+        build_opener(NoRedirect()).open(
+            base + "/oauth/jira/callback?state=" + state + "&code=synthetic-provider-code"
+        )
+    assert result.value.code == 303
+    callback = parse_qs(urlsplit(result.value.headers["Location"]).query)
+    assert callback["state"] == ["x" * 32]
+    value = client._request(
+        "redeem", {"generation": 1, "code": callback["code"][0], "verifier": verifier}
+    )
+    assert value["revision"] == 1
+    assert provider.exchanges == 1
+    cold = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(path, encryption_key=key),
+        provider=provider,
+        enrollments=(enroll(),),
+        now=lambda: 1000.0,
+    )
+    assert (
+        cold.token(enroll(), generation=1, grant_id=value["grant_id"], known_revision=1)["revision"]
+        == 1
+    )

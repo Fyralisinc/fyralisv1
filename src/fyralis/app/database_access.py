@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "4c538d7502cd8d68056a3d5d17be304222ff7d5cc674289e8ae1172de9e915fe"
+_EXPECTED_POLICY_DIGEST = "b484fd88a6db4625ff4edbfe9db607e26950b6f131fd376516ac476e3f185a2f"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -1109,6 +1109,84 @@ def _unapproved_schema_violations(
     return [] if not names else [f"database contains an unapproved application schema: {names}"]
 
 
+_STAFF_QUESTION_ACCESS_PREDICATE = (
+    "((COALESCE(NULLIF(current_setting('fyralis.staff_compartments'::text, true), ''::text), "
+    "'[]'::text))::jsonb @> to_jsonb(required_compartments))"
+)
+
+
+def _staff_question_access_policy(
+    connection: Connection[tuple[object, ...]], role_names: dict[str, str]
+) -> tuple[tuple[Any, ...], list[str], list[int]]:
+    """Keep the exact audience predicate on all managed principals except read-only backup."""
+    row = cast(
+        tuple[Any, ...] | None,
+        connection.execute(
+            "SELECT polcmd,polpermissive,polroles,pg_get_expr(polqual,polrelid),"
+            "pg_get_expr(polwithcheck,polrelid) FROM pg_policy "
+            "WHERE polrelid='tool_execution.staff_questions'::regclass "
+            "AND polname='fyralis_staff_question_access'"
+        ).fetchone(),
+    )
+    applicable = sorted(role for name, role in role_names.items() if name != "backup")
+    expected_oids = sorted(
+        cast(int, record[0])
+        for record in connection.execute(
+            "SELECT oid FROM pg_roles WHERE rolname=ANY(%s)", (applicable,)
+        ).fetchall()
+    )
+    if (
+        row is None
+        or row[:2] != ("*", False)
+        or row[3:] != (_STAFF_QUESTION_ACCESS_PREDICATE, _STAFF_QUESTION_ACCESS_PREDICATE)
+        or sorted(row[2]) not in ([0], expected_oids)
+    ):
+        raise RuntimeError("staff-question audience policy differs from the reviewed contract")
+    return row, applicable, expected_oids
+
+
+def backup_row_security_violations(
+    connection: Connection[tuple[object, ...]],
+    backup_role: str,
+    *,
+    schemas: tuple[str, ...],
+) -> tuple[str, ...]:
+    """Require complete SELECT visibility without a global RLS bypass."""
+    violations = _role_safety_violations(connection, {"backup": backup_role})
+    rows = connection.execute(
+        """
+        SELECT namespace.nspname, relation.relname, relation.relrowsecurity,
+               policy.polcmd, policy.polpermissive,
+               policy.polroles = ARRAY[selected.oid],
+               pg_get_expr(policy.polqual, policy.polrelid),
+               pg_get_expr(policy.polwithcheck, policy.polrelid),
+               EXISTS (
+                   SELECT 1 FROM pg_policy restrictive
+                   WHERE restrictive.polrelid = relation.oid
+                     AND NOT restrictive.polpermissive
+                     AND restrictive.polcmd IN ('r', '*')
+                     AND (0 = ANY(restrictive.polroles)
+                          OR selected.oid = ANY(restrictive.polroles))
+               )
+        FROM pg_class relation
+        JOIN pg_namespace namespace ON namespace.oid = relation.relnamespace
+        JOIN pg_roles selected ON selected.rolname = %s
+        LEFT JOIN pg_policy policy ON policy.polrelid = relation.oid
+             AND policy.polname = 'fyralis_backup_read_all'
+        WHERE namespace.nspname = ANY(%s) AND relation.relkind IN ('r', 'p')
+        ORDER BY namespace.nspname, relation.relname
+        """,
+        (backup_role, list(schemas)),
+    ).fetchall()
+    for schema, table, enabled, *policy in rows:
+        if enabled:
+            if policy != ["r", True, True, "true", None, False]:
+                violations.append(f"backup row-security policy mismatch: {schema}.{table}")
+        elif policy[0] is not None:
+            violations.append(f"backup row-security policy on non-RLS table: {schema}.{table}")
+    return tuple(violations)
+
+
 def _inspect_database_access_policy(
     connection: Connection[tuple[object, ...]],
     role_names: dict[str, str],
@@ -1118,9 +1196,18 @@ def _inspect_database_access_policy(
     inventory = database_object_inventory(connection, schemas=schemas)
     functions = database_function_inventory(connection, schemas=schemas)
     violations = list(validate_database_object_inventory(policy, inventory))
+    try:
+        audience, _roles, audience_oids = _staff_question_access_policy(connection, role_names)
+        if sorted(audience[2]) != audience_oids:
+            violations.append("staff-question audience policy must bind every non-backup principal")
+    except RuntimeError as error:
+        violations.append(str(error))
     violations.extend(validate_database_function_inventory(policy, functions))
     violations.extend(_unapproved_schema_violations(connection, schemas))
     violations.extend(_role_safety_violations(connection, role_names))
+    violations.extend(
+        backup_row_security_violations(connection, role_names["backup"], schemas=schemas)
+    )
     violations.extend(_default_acl_violations(connection, schemas=schemas, role_names=role_names))
     violations.extend(
         _ownership_violations(
@@ -1306,7 +1393,8 @@ def apply_database_access_policy(
 ) -> None:
     """Apply exact grants to pre-created, secret-managed login roles.
 
-    This function never creates roles or credentials and never changes application schema objects.
+    Bind backup SELECT and staff-audience role policies without creating roles or credentials.
+    Table schemas, tenant isolation and the staff-audience predicate remain unchanged.
     """
 
     from psycopg import sql
@@ -1546,6 +1634,35 @@ def apply_database_access_policy(
                     sql.Identifier(database_name),
                     sql.SQL(", ").join(sql.Identifier(item) for item in search_path),
                 )
+            )
+
+        # PUBLIC restrictive audience policy also filters the designated backup. Bind its exact
+        # unchanged predicate to the managed non-backup principals; grant no additional DML/read.
+        _audience, audience_roles, _oids = _staff_question_access_policy(connection, role_names)
+        connection.execute(
+            sql.SQL(
+                "ALTER POLICY fyralis_staff_question_access ON tool_execution.staff_questions TO {}"
+            ).format(sql.SQL(", ").join(sql.Identifier(role) for role in audience_roles))
+        )
+
+        rls_tables = connection.execute(
+            """
+            SELECT namespace.nspname, relation.relname FROM pg_class relation
+            JOIN pg_namespace namespace ON namespace.oid = relation.relnamespace
+            WHERE namespace.nspname = ANY(%s) AND relation.relkind IN ('r', 'p')
+              AND relation.relrowsecurity ORDER BY namespace.nspname, relation.relname
+            """,
+            (list(schemas),),
+        ).fetchall()
+        for schema_value, table_value in rls_tables:
+            table = sql.Identifier(str(schema_value), str(table_value))
+            connection.execute(
+                sql.SQL("DROP POLICY IF EXISTS fyralis_backup_read_all ON {}").format(table)
+            )
+            connection.execute(
+                sql.SQL(
+                    "CREATE POLICY fyralis_backup_read_all ON {} FOR SELECT TO {} USING (true)"
+                ).format(table, sql.Identifier(role_names["backup"]))
             )
 
         post_violations = _inspect_database_access_policy(connection, role_names, policy)

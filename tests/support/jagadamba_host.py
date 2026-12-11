@@ -95,7 +95,8 @@ def mount(connect, directory: Path, models, mode: str, *, shared_ask: bool = Fal
     }
     if shared_ask:
         workspaces[ANALYTICS_RESOURCE] = (
-            directory / ANALYTICS_RESOURCE, AccessLabel(tenant_id=TENANT),
+            directory / ANALYTICS_RESOURCE,
+            AccessLabel(tenant_id=TENANT),
         )
     for path, _ in workspaces.values():
         path.mkdir(parents=True, exist_ok=True)
@@ -209,9 +210,12 @@ def mount(connect, directory: Path, models, mode: str, *, shared_ask: bool = Fal
         goal_declaration_authorizer=(
             lambda principal, actor: (
                 GoalDeclarationGrant(actor_object_id=actors["operator"])
-                if principal == owner and actor == actors["operator"] else None
+                if principal == owner and actor == actors["operator"]
+                else None
             )
-        ) if shared_ask else None,
+        )
+        if shared_ask
+        else None,
         goal_gap_reader_authorizer=(lambda p, _goal: p == owner) if shared_ask else None,
         goal_graph_reader_authorizer=(lambda p, _goal: p == owner) if shared_ask else None,
         capability_operation_authorizer=lambda principal, provider: (
@@ -237,9 +241,15 @@ def mount(connect, directory: Path, models, mode: str, *, shared_ask: bool = Fal
     bindings = {binding.ref: binding for binding in host.bindings}
     for role, principal in principals.items():
         for tool, resources in _scope_for(role).items():
-            if shared_ask and role in {"operator", "importer"} and tool.tool_id in {
-                "artifact.preview", "artifact.index",
-            }:
+            if (
+                shared_ask
+                and role in {"operator", "importer"}
+                and tool.tool_id
+                in {
+                    "artifact.preview",
+                    "artifact.index",
+                }
+            ):
                 resources = resources | {ANALYTICS_RESOURCE}
             host.authority.put_grant(
                 owner,
@@ -266,7 +276,8 @@ def mount(connect, directory: Path, models, mode: str, *, shared_ask: bool = Fal
                 actor_object_id=actors[role],
                 capability_provider_object_id=company_id if role == "operator" else None,
                 product_goal_owner_object_ids=frozenset({actors["operator"]})
-                if shared_ask and role == "operator" else frozenset(),
+                if shared_ask and role == "operator"
+                else frozenset(),
             ),
             runtime,
         )
@@ -274,9 +285,11 @@ def mount(connect, directory: Path, models, mode: str, *, shared_ask: bool = Fal
     ]
     if shared_ask:
         runtime.goal_declarations.create(
-            owner, CreateGoalRequest(
+            owner,
+            CreateGoalRequest(
                 command_id="shared-ask-receiving-goal",
-                owner_object_id=actors["operator"], desired_state=SHARED_GOAL,
+                owner_object_id=actors["operator"],
+                desired_state=SHARED_GOAL,
             ),
         )
     return runtime, host, roles, company_id

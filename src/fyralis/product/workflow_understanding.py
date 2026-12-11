@@ -8,7 +8,6 @@ from pydantic import Field
 
 from fyralis.app import RECEIVABLES_CASE_RESOURCE as RESOURCE
 from fyralis.app import RECEIVABLES_CASE_SOURCE as SOURCE
-from fyralis.app import receivables_observation_key as observation_key
 from fyralis.app import (
     STAFF_COLLECTIONS_SOURCE,
     RuntimeApplication,
@@ -20,6 +19,7 @@ from fyralis.app import (
     staff_collection_reference,
     staff_workflow_record_reference,
 )
+from fyralis.app import receivables_observation_key as observation_key
 from fyralis.evidence import DocumentManifest
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunId
 from fyralis.objects import ObjectKind, SourceReferenceInput
@@ -51,7 +51,8 @@ class CaseUnderstanding(Contract):
     original_evidence_ids: tuple[EvidenceId, ...]
     report_owner_object_id: ObjectId | None
     latest_inquiry_reply: CaseInquiryReply | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
     )
 
 
@@ -256,7 +257,8 @@ class CaseUnderstandingReader:
             report_owner_object_id=owner.object_id if owner is not None else None,
             latest_inquiry_reply=(
                 self._latest_inquiry_reply(principal, invoice.object_id)
-                if reference.source_instance_id == STAFF_COLLECTIONS_SOURCE else None
+                if reference.source_instance_id == STAFF_COLLECTIONS_SOURCE
+                else None
             ),
         )
 
@@ -268,13 +270,17 @@ class CaseUnderstandingReader:
         key: tuple[str, ...],
     ) -> CaseInquiryReply | None:
         reference = staff_workflow_record_reference(connection_id, "dispatch", originals, key)
-        subject = self.runtime.objects.resolve_source_reference(principal.tenant_id, reference, principal)
+        subject = self.runtime.objects.resolve_source_reference(
+            principal.tenant_id, reference, principal
+        )
         if subject is None or subject.kind != ObjectKind.DOCUMENT:
             return None
         return self._latest_inquiry_reply(principal, subject.object_id)
 
     def _latest_inquiry_reply(
-        self, principal: PrincipalContext, subject: ObjectId,
+        self,
+        principal: PrincipalContext,
+        subject: ObjectId,
     ) -> CaseInquiryReply | None:
         if len(self.read_owners) != 1:
             return None
@@ -283,14 +289,19 @@ class CaseUnderstandingReader:
                 self.runtime,
                 principal,
                 UnderstandingContext(
-                    owner_object_id=next(iter(self.read_owners)), subject_object_id=subject,
+                    owner_object_id=next(iter(self.read_owners)),
+                    subject_object_id=subject,
                 ),
                 self.read_owners,
             )
         except PermissionError:
             return None
         sources = sorted(
-            ((inquiry_id, source) for inquiry_id, items in view.inquiry_sources.items() for source in items),
+            (
+                (inquiry_id, source)
+                for inquiry_id, items in view.inquiry_sources.items()
+                for source in items
+            ),
             key=lambda item: (item[1].reported_at, item[1].evidence_id),
             reverse=True,
         )
@@ -301,9 +312,12 @@ class CaseUnderstandingReader:
                 if len(text) > 320:
                     text = text[:319].rstrip() + "…"
                 return CaseInquiryReply(
-                    investigation_id=inquiry_id, evidence_id=source.evidence_id,
+                    investigation_id=inquiry_id,
+                    evidence_id=source.evidence_id,
                     question_id=source.question_id,
-                    author=source.author, reported_at=source.reported_at, text=text,
+                    author=source.author,
+                    reported_at=source.reported_at,
+                    text=text,
                 )
         return None
 

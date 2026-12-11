@@ -368,7 +368,9 @@ def compose_runtime(
         else ReconciliationSemanticModel(belief_reconciliation_model, model)
     )
     goals = PostgresGoalStore(
-        connect, clock=clock, read_connect=database_scope.snapshot_connect,
+        connect,
+        clock=clock,
+        read_connect=database_scope.snapshot_connect,
         manages_snapshot=lambda: database_scope.manages_snapshot,
     )
     graph = PostgresGoalGraphStore(connect)
@@ -535,7 +537,9 @@ def compose_runtime(
     unified_goals = callable(
         getattr(scientific_learning_model, "run_goal_reasoning_with_tools", None)
     )
-    paged_next_model = scientific_learning_model if unified_goals else None
+    paged_next_model: ScientificLearningModel | SemanticModel | None = (
+        scientific_learning_model if unified_goals else None
+    )
     if (
         not unified_goals
         and company_work_installation is not None
@@ -600,9 +604,7 @@ def compose_runtime(
         clock=clock,
     )
     goal_reasoning = (
-        GoalReasoningCoordinator(
-            paged_next_model, answering, semantic_loop, goal_gaps, goal_next
-        )
+        GoalReasoningCoordinator(paged_next_model, answering, semantic_loop, goal_gaps, goal_next)
         if paged_next_model is not None
         else None
     )

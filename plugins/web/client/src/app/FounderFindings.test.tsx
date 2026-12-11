@@ -72,8 +72,11 @@ it("shows the saved consequence beside the exact Home request without creating a
   expect(row).toHaveTextContent(
     "Let Maya take a credible recovery commitment back to Acme.",
   );
-  expect(within(row).getAllByRole("button")).toHaveLength(1);
-  await user.click(within(row).getByRole("button"));
+  expect(within(row).getAllByRole("button")).toHaveLength(2);
+  expect(
+    within(row).getAllByRole("button", { name: "Read original update" }),
+  ).toHaveLength(1);
+  await user.click(within(row).getByRole("button", { name: /^Open goal:/ }));
   expect(
     await screen.findByRole("button", { name: /Review blocker: Review Maya/ }),
   ).toBeVisible();
@@ -173,7 +176,7 @@ it("identifies the follow-up question after Explain and retains the explanation 
     }),
   );
   const result = await findAskSurface();
-  await within(result).findByText(/Explain where this goal stands/, {
+  await within(result).findByText("Explain Where things stand", {
     selector: ".conversation-question",
   });
   await waitFor(() =>
@@ -191,7 +194,7 @@ it("identifies the follow-up question after Explain and retains the explanation 
     selector: ".conversation-question",
   });
   expect(
-    within(result).getByText(/Explain where this goal stands/, {
+    within(result).getByText("Explain Where things stand", {
       selector: ".conversation-question",
     }),
   ).toBeVisible();
@@ -200,6 +203,12 @@ it("identifies the follow-up question after Explain and retains the explanation 
       ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
     ),
   ).toHaveLength(2);
+  const explanation = fetch.mock.calls.find(
+    ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
+  );
+  expect(JSON.parse(String(explanation?.[1]?.body)).question).toContain(
+    "Explain where this goal stands.",
+  );
 });
 
 it("resumes the exact private follow-up directly from Unsent writing", async () => {
@@ -226,8 +235,26 @@ it("resumes the exact private follow-up directly from Unsent writing", async () 
     await screen.findByRole("textbox", { name: "Follow-up message" }),
   ).toHaveValue("Keep this exact allocation draft. 東京");
   expect(
-    fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+    fetch.mock.calls.filter(
+      ([url, init]) =>
+        init?.method === "POST" && String(url) !== "/api/ask/follow-up-drafts",
+    ),
   ).toHaveLength(0);
+  await waitFor(() => {
+    const privateSaves = fetch.mock.calls.filter(
+      ([url, init]) =>
+        String(url) === "/api/ask/follow-up-drafts" && init?.method === "POST",
+    );
+    expect(privateSaves.length).toBeGreaterThan(0);
+    for (const [, init] of privateSaves)
+      expect(JSON.parse(String(init?.body))).toMatchObject({
+        goal_id: "atlas",
+        recovery: { goalId: "atlas" },
+      });
+    expect(
+      JSON.stringify(JSON.parse(String(privateSaves.at(-1)?.[1]?.body)).value),
+    ).toContain("Keep this exact allocation draft. 東京");
+  });
 });
 
 it("retains a follow-up for a replaced assessment without retargeting the draft", async () => {
@@ -433,9 +460,7 @@ it("keeps search pending until the remote match arrives instead of declaring abs
         );
       })();
   });
-  await user.click(
-    await screen.findByRole("button", { name: "Company" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   await screen.findByRole("button", {
     name: /^Open (?:goal: )?Keep Acme’s renewal on track$/,
   });
@@ -502,9 +527,7 @@ it("opens an independently authorized goal while progress loads, then withdraws 
         });
       })();
   });
-  await user.click(
-    await screen.findByRole("button", { name: "Company" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   const catalog = await screen.findByRole("main", {
     name: "Your company goals",
   });
@@ -571,9 +594,11 @@ it("presents restricted requests as awareness and keeps decision commitments dis
         );
       });
   });
-  expect(
-    await screen.findByRole("heading", { name: "For your awareness" }),
-  ).toBeVisible();
+  await waitFor(() =>
+    expect(
+      screen.getByRole("main", { name: "Your relevant goals" }),
+    ).toHaveTextContent("Recording a choice is unavailable here."),
+  );
   await user.click(
     await screen.findByRole("button", {
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
@@ -602,9 +627,7 @@ it("presents restricted requests as awareness and keeps decision commitments dis
 
 it("lets the founder leave an all-checks-met goal without marking the goal achieved", async () => {
   const { user, fetch, preview } = setup();
-  await user.click(
-    await screen.findByRole("button", { name: "Company" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   await user.click(
     await screen.findByRole("button", {
       name: /^Open (?:goal: )?Build 3× qualified pipeline coverage$/,

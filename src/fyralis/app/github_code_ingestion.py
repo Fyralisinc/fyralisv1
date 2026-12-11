@@ -26,8 +26,7 @@ from fyralis.code_index import (
     CodeIndexAuthorityV1,
     CodeIndexGenerationIdentityV1,
 )
-from fyralis.connectors import GitHubNativeCodeSnapshotV1
-from fyralis.connectors import GitHubCapabilityV1
+from fyralis.connectors import GitHubCapabilityV1, GitHubNativeCodeSnapshotV1
 from fyralis.foundation import SourceInstanceId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1
 

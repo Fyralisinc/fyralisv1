@@ -17,12 +17,14 @@ from pydantic import SecretStr
 
 from fyralis.connectors import (
     Authority,
+    RawCustodyConflict,
+    RawObjectReceiptV3,
+    RawObjectStore,
     VerifiedNotionEventSignalV1,
     VerifiedNotionInstallationHintV1,
     verify_notion_event_signal_v1,
     verify_notion_installation_hint_v1,
 )
-from fyralis.connectors import RawCustodyConflict, RawObjectReceiptV3, RawObjectStore
 
 
 def custody_notion_source_control_v1(

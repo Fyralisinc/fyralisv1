@@ -292,3 +292,44 @@ def test_nonce_suffix_keeps_existing_request_bounds_before_dispatch() -> None:
     assert ingress.handle("POST", path, {}, b"12345").status == 413
     assert ingress.handle("POST", path, {"x": "a", "y": "b"}, b"").status == 431
     assert not calls
+
+
+@pytest.mark.parametrize(
+    "path", (*PROVIDER_PATHS, "/webhooks/ashby", "/webhooks/hibob", "/webhooks/notion/setup/nonce")
+)
+def test_native_truncated_webhook_has_feedback_and_corrects_without_dispatch(path):
+    import socket
+
+    handled = []
+    binding = (
+        WebhookRouteBindingV1("/webhooks/notion/setup/", handled.append, nonce_suffix=True)
+        if path.startswith("/webhooks/notion/setup/")
+        else WebhookRouteBindingV1(path, handled.append)
+    )
+    application = WebhookIngressV1((binding,))
+    server = build_webhook_ingress_server_v1(application)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    body = b'{"original":"exact-body"}'
+    try:
+        with socket.create_connection(server.server_address, timeout=2) as client:
+            client.sendall(f"POST {path} HTTP/1.0\r\nContent-Length: 1000\r\n\r\n".encode() + body)
+            client.shutdown(socket.SHUT_WR)
+            response = http.client.HTTPResponse(client)
+            response.begin()
+            assert response.status == 400
+            assert b"resend" in response.read()
+        assert not handled
+        client = http.client.HTTPConnection(*server.server_address, timeout=2)
+        try:
+            client.request("POST", path, body)
+            response = client.getresponse()
+            assert response.status == 204
+            response.read()
+        finally:
+            client.close()
+        assert len(handled) == 1 and handled[0].body == body
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)

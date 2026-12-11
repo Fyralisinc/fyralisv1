@@ -4,20 +4,25 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from psycopg import sql
 from pydantic import Field
 
-from fyralis.execution import InvocationInputReference, WorkFrame, WorkWait, settle_result
-from fyralis.execution import materialize_handoffs
 from fyralis.execution import (
-    prerequisite_step_keys as _prerequisite_keys,
+    InvocationInputReference,
+    WorkConflict,
+    WorkFrame,
+    WorkWait,
+    materialize_handoffs,
     operation_id,
     require_step_ready,
     settle_deferred_waits,
+    settle_result,
 )
-from fyralis.execution import WorkConflict
+from fyralis.execution import (
+    prerequisite_step_keys as _prerequisite_keys,
+)
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ToolFeedback, ToolInvocation, ToolRef, ToolRejected, ToolResult
 
@@ -59,14 +64,16 @@ def _direct_wait_key(work_id: str, command_id: str) -> str:
 
 
 def _mismatched_status(result: ToolResult) -> ToolResult:
-    return result.model_copy(update={
-        "status": "rejected",
-        "data_json": None,
-        "feedback": ToolFeedback(
-            code="deferred_result_mismatch",
-            message="The provider result did not match the original job.",
-        ),
-    })
+    return result.model_copy(
+        update={
+            "status": "rejected",
+            "data_json": None,
+            "feedback": ToolFeedback(
+                code="deferred_result_mismatch",
+                message="The provider result did not match the original job.",
+            ),
+        }
+    )
 
 
 class DeferredJobIntake:
@@ -91,13 +98,18 @@ class DeferredJobIntake:
             sql.Literal(tool.model_dump_json())
             for tool in sorted(self.poll_tools, key=lambda tool: (tool.tool_id, tool.version))
         )
-        return sql.SQL(
-            "EXISTS (SELECT FROM jsonb_array_elements(frame_json::jsonb->'results') AS result "
-            "WHERE (result->'tool') IN ({}) AND result->>'status'='completed' "
-            "AND (result->>'data_json')::jsonb->>'status'='pending' "
-            "AND (frame_json::jsonb->'invocation_steps') ? (result->>'command_id') "
-            "AND NOT (frame_json::jsonb->'invalidated_commands') ? (result->>'command_id'))"
-        ).format(tools).as_string().replace("%", "%%")
+        return (
+            sql.SQL(
+                "EXISTS (SELECT FROM jsonb_array_elements(frame_json::jsonb->'results') AS result "
+                "WHERE (result->'tool') IN ({}) AND result->>'status'='completed' "
+                "AND (result->>'data_json')::jsonb->>'status'='pending' "
+                "AND (frame_json::jsonb->'invocation_steps') ? (result->>'command_id') "
+                "AND NOT (frame_json::jsonb->'invalidated_commands') ? (result->>'command_id'))"
+            )
+            .format(tools)
+            .as_string()
+            .replace("%", "%%")
+        )
 
     def _same_target(self, origin: ToolRef, result: ToolResult, handle: DeferredJobHandle) -> bool:
         return any(
@@ -182,7 +194,9 @@ class DeferredJobIntake:
         for origin in frame.results:
             route = self.routes.get(origin.tool)
             if (
-                route is None or route.poll != result.tool or origin.status != "completed"
+                route is None
+                or route.poll != result.tool
+                or origin.status != "completed"
                 or origin.command_id in frame.invalidated_commands
                 or (sources and sources != {origin.command_id})
                 or not self._same_target(origin.tool, origin, handle)
@@ -204,11 +218,14 @@ class DeferredJobIntake:
         # Pending and failed snapshots are journaled but cannot satisfy dependencies or checks.
         invalidated = tuple(dict.fromkeys((*frame.invalidated_commands, result.command_id)))
         if status == "failed":
-            return frame.model_copy(update={
-                "invalidated_commands": invalidated,
-                "plan_needs_revision": frame.plan_needs_revision or frame.request.planning_required,
-                "messages": (*frame.messages, "Provider job failed. Review its saved status."),
-            })
+            return frame.model_copy(
+                update={
+                    "invalidated_commands": invalidated,
+                    "plan_needs_revision": frame.plan_needs_revision
+                    or frame.request.planning_required,
+                    "messages": (*frame.messages, "Provider job failed. Review its saved status."),
+                }
+            )
         if step in frame.deferred_waits:
             return frame.model_copy(update={"invalidated_commands": invalidated})
         wait = WorkWait(
@@ -218,10 +235,12 @@ class DeferredJobIntake:
             originating_action_id=origin.command_id,
             expires_at=frame.request.deadline,
         )
-        return frame.model_copy(update={
-            "invalidated_commands": invalidated,
-            "deferred_waits": {**frame.deferred_waits, step: wait},
-        })
+        return frame.model_copy(
+            update={
+                "invalidated_commands": invalidated,
+                "deferred_waits": {**frame.deferred_waits, step: wait},
+            }
+        )
 
     def _recover_saved_pending(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
         if (
@@ -238,10 +257,7 @@ class DeferredJobIntake:
             if step is None or step in seen or result.tool not in self.poll_tools:
                 continue
             seen.add(step)
-            if (
-                result.command_id in frame.invalidated_commands
-                or result.status != "completed"
-            ):
+            if result.command_id in frame.invalidated_commands or result.status != "completed":
                 continue
             data = json.loads(result.data_json or "null")
             if not isinstance(data, dict) or data.get("status") != "pending":
@@ -260,7 +276,7 @@ class DeferredJobIntake:
             if row["version"] != frame.version or (
                 row["lease_until"] is not None and row["lease_until"] > self.host.clock.now()
             ):
-                return row["frame"]
+                return cast(WorkFrame, row["frame"])
             return work.store._write(conn, principal, row, updated, "deferred_wait_recovered")
 
     def outside_approval_basis(self, frame: WorkFrame, result: ToolResult) -> bool:

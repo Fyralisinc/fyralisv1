@@ -1,0 +1,53 @@
+{
+  "static": {
+    "command": "make consolidation-check lint typecheck architecture contracts package-check",
+    "result": "passed; final additive Make gate gets a separate consolidation receipt",
+    "typed_files": 1022,
+    "architecture_baseline": 7,
+    "new_architecture_findings": 0,
+    "previous_schemas_unchanged": 1085,
+    "existing_view_newly_public": 1,
+    "installed_wheel": "passed"
+  },
+  "focused": {
+    "unchanged_passes_in_first_run": 29,
+    "new_native_assignment_recovery_passed": 1,
+    "typed_export_and_adjacent_pair_tests_passed": 18,
+    "initial_new_assertion_failure": "Expected cleared historical failure metadata; corrected the new test to retain native history. Original failed receipt preserved."
+  },
+  "frontend": {
+    "format": "passed",
+    "typecheck": "passed",
+    "build": "passed",
+    "format_parity_files": 63,
+    "format_semantic_drift": [],
+    "reviewed_failure_baseline_unchanged": 25,
+    "full_test_run": "in progress at candidate submission"
+  },
+  "backend": {
+    "original_head_preservation_tests_passed": 253,
+    "original_failure": "Missing WhatsApp edge node_modules; locked installation now supplied and local build passed.",
+    "full_current_target": "in progress at candidate submission; same candidate runtime",
+    "new_http_and_capacity_cases": "five passing native cases added to existing boundary target"
+  },
+  "preservation": {
+    "guarantees": 111,
+    "identical_full_witness_setup_bodies": 1229,
+    "original_test_assertions_retained": 5936,
+    "added_test_assertions": 15,
+    "historical_sql_policy_locks_and_baselines_unchanged": 330,
+    "raw_input_files_explicitly_reviewed": 51
+  },
+  "remote_check_result": "See final head of https://github.com/Fyralisinc/fyralisv1/pull/30; a submission receipt is not a green-CI claim.",
+  "runtime": {
+    "deployment": false,
+    "paid_provider_or_model_calls": false,
+    "production_readiness_resumed": false,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "github_worker_cpu": "2",
+    "github_worker_memory": "2GiB",
+    "existing_data_and_receipts": "preserved",
+    "original_stopped_database": "not started"
+  }
+}

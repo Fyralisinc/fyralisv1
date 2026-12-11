@@ -18,13 +18,13 @@ from fyralis.connectors import (
     normalize_document,
 )
 from fyralis.evidence import (
+    ConnectionFactory,
     DocumentEntitlement,
     DocumentIngestReceipt,
     DocumentRevisionConflict,
     EntitlementCapability,
     EvidenceLedger,
 )
-from fyralis.evidence import ConnectionFactory
 from fyralis.foundation import AccessLabel, Contract, PrincipalContext
 from fyralis.ingestion import SourceGroundedPrimaryObjectClaimV1
 

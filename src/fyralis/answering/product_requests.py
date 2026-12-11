@@ -9,6 +9,7 @@ import json
 import logging
 import time
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from typing import TYPE_CHECKING, Any, cast
 
 from psycopg import Connection
@@ -177,7 +178,9 @@ class PostgresProductRequests:
             raise QuestionNotAnswered("Conversation history exceeds the supported read limit")
         return {**row, "request_ids": ids}
 
-    def thread_workspace_scope(self, principal: PrincipalContext, thread_id: str) -> dict | None:
+    def thread_workspace_scope(
+        self, principal: PrincipalContext, thread_id: str
+    ) -> dict[str, Any] | None:
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT draft_context->'workspace_scope' FROM product_private.ask_threads "
@@ -447,7 +450,9 @@ class PostgresProductRequests:
             pending_control=True,
         )
 
-    def ask_turn_lock(self, principal: PrincipalContext, request_id: str):
+    def ask_turn_lock(
+        self, principal: PrincipalContext, request_id: str
+    ) -> AbstractContextManager[bool]:
         return self._session_locks.try_lock(json.dumps([str(principal.tenant_id), request_id]))
 
     def advance_ask_turn(
@@ -661,6 +666,7 @@ class PostgresProductRequests:
             )
             if request.thread_id:
                 if previous_request is None and not previous and request.parent_request_id:
+                    thread = cast(tuple[Any, ...], thread)
                     origin_id = request.parent_request_id or thread[2]
                     if (
                         request.workspace_scope is not None
@@ -829,8 +835,12 @@ class PostgresProductRequests:
         return self.read(principal, request_id)
 
     def run(
-        self, service: "QuestionAnsweringService", principal: PrincipalContext, request_id: str,
-        *, lookup_only: bool = False,
+        self,
+        service: "QuestionAnsweringService",
+        principal: PrincipalContext,
+        request_id: str,
+        *,
+        lookup_only: bool = False,
         finalize: Callable[[QuestionRequest, GroundedAnswer], dict[str, Any]] | None = None,
         prepare_goal: Callable[[QuestionRequest], QuestionRequest] | None = None,
     ) -> GroundedAnswer | None:
@@ -863,9 +873,12 @@ class PostgresProductRequests:
             started = time.perf_counter()
             try:
                 from fyralis.answering.stored_answers import (
-                    assignment_acknowledgement, clarify_subject, stored_answer,
+                    assignment_acknowledgement,
+                    clarify_subject,
+                    stored_answer,
                 )
 
+                answer: GroundedAnswer | None
                 prepare_ms = synthesis_ms = 0.0
                 if row["answer"] is not None:
                     answer = self._saved_answer(service, principal, row)
@@ -873,7 +886,8 @@ class PostgresProductRequests:
                         QuestionReleaseReceipt.model_validate_json(
                             json.dumps(row["release_receipt"])
                         )
-                        if row["release_receipt"] is not None else None
+                        if row["release_receipt"] is not None
+                        else None
                     )
                     lookup_ms = 0.0
                 else:
@@ -891,7 +905,8 @@ class PostgresProductRequests:
                                 "SET question_request=%s::jsonb "
                                 "WHERE tenant_id=%s AND request_id=%s AND status='running'",
                                 (
-                                    request.model_dump_json(), str(principal.tenant_id),
+                                    request.model_dump_json(),
+                                    str(principal.tenant_id),
                                     request_id,
                                 ),
                             )
@@ -940,7 +955,8 @@ class PostgresProductRequests:
                         (
                             answer.model_dump_json(),
                             None if receipt is None else receipt.model_dump_json(),
-                            str(principal.tenant_id), request_id,
+                            str(principal.tenant_id),
+                            request_id,
                         ),
                     )
                     if staged.rowcount != 1:
@@ -958,7 +974,8 @@ class PostgresProductRequests:
                         return None
                     message_receipt = (
                         finalize(request, answer)
-                        if finalize is not None and request.user_message else None
+                        if finalize is not None and request.user_message
+                        else None
                     )
                     saved = c.execute(
                         """
@@ -977,7 +994,10 @@ class PostgresProductRequests:
                         logging.getLogger(__name__).info(
                             "ask_timing request=%s lookup_ms=%.3f prepare_ms=%.3f "
                             "synthesis_ms=%.3f persist_ms=%.3f",
-                            request_id, lookup_ms, prepare_ms, synthesis_ms,
+                            request_id,
+                            lookup_ms,
+                            prepare_ms,
+                            synthesis_ms,
                             (time.perf_counter() - persisting) * 1000,
                         )
                         return answer

@@ -20,13 +20,14 @@ from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 
 from fyralis.foundation import (
     ModelProviderError,
+    PursuitDispatchDenied,
 )
-from fyralis.foundation import PursuitDispatchDenied
 
 _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 
 
 _DIAGNOSTIC_HEARTBEAT_SECONDS = 15
+
 
 class NativeStageTerminal(Event):
     """Completion signal shared with a transport that independently meters its requests."""

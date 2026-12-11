@@ -85,7 +85,9 @@ def resolve_native_signal_type(
     builtin = _BUILTIN_SIGNAL_TYPES.get(str(source_instance_id))
     if builtin is not None:
         return builtin
-    if source_type == "local_artifact" and re.fullmatch(r"fyralis:workspace:[a-f0-9]{32}", source_instance_id):
+    if source_type == "local_artifact" and re.fullmatch(
+        r"fyralis:workspace:[a-f0-9]{32}", source_instance_id
+    ):
         return "workspace.artifact.custody"
     # Document writers intentionally preserve immutable Evidence bytes. Resolve only
     # a governed native document format from its authorized descriptor and catalog

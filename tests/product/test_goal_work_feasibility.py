@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
 from fyralis.product.work_assignments import read_assignment
+from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
 from tests.execution.test_goal_completion import goal_company as goal_company
 from tests.support.goal_work_loop import advance_until, install_world
 
@@ -96,8 +96,11 @@ def test_settled_authoring_infeasibility_returns_to_next_but_human_input_waits(
         assert detail.correction_question == "Which current policy applies?"
         assert detail.assignment.version == state.version
         continued = service.correct_pursuit(
-            p, state.pursuit_id, command_id="answer-work-question",
-            expected_version=detail.assignment.version, clarification="Use the current policy.",
+            p,
+            state.pursuit_id,
+            command_id="answer-work-question",
+            expected_version=detail.assignment.version,
+            clarification="Use the current policy.",
         )
         assert continued.status == "active" and continued.allowance == state.allowance
         assert read_assignment(service, p, state.pursuit_id).correction_question is None

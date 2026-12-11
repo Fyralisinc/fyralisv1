@@ -1,5 +1,42 @@
 # Decision record
 
+## 2026-12-11 — Share resume budget checks with the assignment status read
+
+The existing product assignment read advertises native authority recovery through a missing
+store method. Restore that read-only contract using the exact native resume budget predicates,
+shared with store control. Retain the existing unsettled/recovery/status/receipt ordering and
+completed-verification exception. A read never renews allowance or resumes work. The regression
+must pass current-authority denial, restored authority, explicit HTTP resume and saved reads;
+all exhausted model/tool/deadline/unsettled controls stay intact. Publish existing service/view
+types through the app facade, with no private cross-component type imports or new exceptions.
+[CI repair and preservation review](../reports/pr30-ci-repair-20261211.md).
+
+## 2026-12-11 — Inject SAP decoding from its connector owner
+
+Keep normalized SAP authority/identity contracts in ingestion and move config-bound authority,
+registered formats and decoding/semantic validation into the SAP connector. App composition
+supplies the exact existing adapter through a typed SAP port; the shared coordinator retains
+command verification, canonical handoff and recovery. No implicit decoder fallback, new general
+registry, compatibility shim or architecture exception. Preserve all existing wire schemas and
+original assertions. Expose only actual consumed contracts; keep approved app bridges out of the
+lower facade. A named historical migration upgrade uses its exact prefix and then continues to
+the full artifact, preserving its original audit-event assertions after later migrations exist.
+[Ownership, preservation review and proof](../reports/ingestion-architecture-boundaries-20261211.md).
+
+## 2026-12-11 — Converge independent AWS and SAP guards without rewriting SQL history
+
+Keep canonical as the PR base and preserve both independent implementations. Append a reviewed
+forward convergence before the incoming historical AWS patch: install its exact guard only after
+the retained SAP/ERP early branches, preserve INVOKER/owner/grants and let the unchanged old patch
+recognize completion. Keep every historical SQL byte and canonical manifest order. Retain all111
+obligations with explicit fixture/body mapping, not wholesale fingerprint refresh. No deployment
+or broader production qualification follows from Git integration. Bind the exact staff-question
+audience predicate to the approved non-backup principals, preserving all predicates/tenant filters
+and read-only NOBYPASSRLS backup. Keep unknown restrictive-policy refusal. Normalize only two known
+follow-up predicates through PostgreSQL's own parser in a second forward migration, preserving
+exact restore comparison; register the three actual SAP INVOKER function signatures.
+[Failure, correction and proof](../reports/foundation-consolidation-20261211.md).
+
 ## 2026-12-11 — Preserve independent versioned profiles during local consolidation
 
 Use the shared SAP catalog for transport keys and use each approved native
@@ -585,6 +622,165 @@ Keep component, provider-free integration, deployment, live-provider and product
 separate claims. The architecture and executable gates are recorded in
 `docs/architecture/erp-ingestion-core-system-architecture.md` and
 `docs/architecture/erp-ingestion-core-implementation-plan.md`.
+## 2026-12-03 — Admit the complete reviewed Kafka batch before target mutation
+
+Keep the existing bounded archive contract and fresh-topic restore. Validate its topology, ordered
+positions and all SDK-bound binary/timestamp fields, and require inactive groups without existing
+commits before creation/publication. Reuse the decoded bytes. Preserve all post-publication exact
+policy/record/offset checks; do not weaken equality for writable broker defaults. Identical partial
+offset-only recovery remains distinct from full archive replay. No automatic deletion, full-record
+resume, global lock or production promotion is added. [Native correction and limits](../reports/kafka-restore-admission-20261203.md).
+
+## 2026-12-03 — Bind backup visibility explicitly and give schema inventory one owner
+
+Implement the declared backup SELECT-all intent through administrator-bound, backup-only RLS
+SELECT policies, preserving tenant policies and NOBYPASSRLS/no-membership/non-owner attributes.
+Enable RLS in pg_dump only after exact complete-visibility admission, held table locks and unsafe
+policy rejection. Never silently remove restrictive policies. Current backup schemas come from
+the verified access-policy inventory; keep the old ten-schema tuple for historical receipt reading
+only. Schema hash v2 binds policy bodies/roles; old recorded hashes/wires remain evidence.
+This is disposable tooling qualification, not approval to alter live grants or resume restored
+source authority. [Native success and boundaries](../reports/rls-backup-boundary-20261203.md).
+
+## 2026-12-03 — Explicit current database pin without retiring historical recovery receipts
+
+Disposable recovery tooling accepts only the original 0.8.6 image and the exact observed current
+0.8.7 image. Receipts bind image to source version and require exact restored capabilities;
+0.8.7 restore explicitly supplies the captured version. Preserve the v1 wire and 0.8.6 default
+for existing callers/evidence. No automatic version acceptance or live image promotion. Native
+RLS backup failure remains a separate, unresolved authorization boundary; this choice grants no
+new database/source authority. [Exact pins and proof](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).
+
+## 2026-12-03 — Explicit Fresh current-log receipt namespace after history discontinuity
+
+The human approved the prepared one-field change to
+fyralis-fresh-onboarding-20261203-recovery-1 and replacement of six Fresh transport consumers.
+Confirmed same-position/different-byte history cannot reuse the old delivery scope. Preserve the
+old namespace, all receipts/raw objects/canonical work and source generations/authority unchanged;
+use the existing FYRALIS_KAFKA_CLUSTER_ID contract for current-log processing only. No broker or
+offset reset, message skip, source reconnection, automatic epoch selection or historical replay.
+The all-389-capture raw audit and control/normalized native core proof support this bounded
+choice, not complete historical Kafka restoration or RPO/RTO qualification. Old receipt data is
+historical evidence, not a dual-write runtime; its retention remains subject to the separate
+human retention decision and existing recovery references. Future continuity conflicts still fail
+closed. Think/release remain disabled and GitHub remains 2 CPU/2 GiB.
+
+## 2026-12-03 — Admit rendered env structure before bundle normalization
+
+Validate current Deployment/Job environment list/object/name/value/reference shapes once at the
+rendered-document entry before normalizers read cross-workload settings. Return location-based
+content-free correction/rerun feedback without mutating or discarding caller input. Keep exact
+role/credential/image/security/migration semantics with their existing validators, including checks
+of normalized envelopes. No generic recursive manifest schema, alternate publisher, configuration
+flag or compatibility path is added. Current proof uses a separate installed-bundle-pinned migration
+render; historical fixtures/identities are preserved, not silently updated to make them current.
+
+## 2026-12-03 — Require actual header termination before native ingestion dispatch
+
+Socket expiry alone cannot establish complete input: the standard HTTP parser accepts header EOF
+and can dispatch after shutdown. Keep its version/error/header-limit parser, observe its header
+read termination in one shared handler base and reject missing blank termination before any of
+the six native ingestion builders dispatches. Restore the ordinary buffered body reader after
+parsing. Health/trial/standalone Telegram reuse the existing bounded server; complete input cancels
+only the admission timer, preserving controller/readiness/TLS/provider operation budgets. No new
+resource flag, compatibility mode or replacement authority/publication owner is introduced.
+
+## 2026-12-03 — Bound graph reference and canonical-input retention at their owners
+
+The current-default memory trace identifies repeated frozen nested node references in cached decode
+and generation rebind, plus a whole-target canonical-text copy. Share exact kind/key references
+within each analysis at both reconstruction owners; keep full strict validation and fresh generation
+IDs. Retain existing chunks by input digest and render canonical text only for the unchanged
+eight-item model batch. Preserve bytes/digests/model/coverage, checkpoint and publication contracts.
+Drop raw inventory content and its temporary list/loop owners after analysis; retain exact file
+metadata for hashing/staging. No stored source is removed. No global cache, schema, compatibility
+path or model/input/resource-policy change is introduced.
+Promote only the two measured module changes to the existing local managed worker after serial
+native shape checks. Full publication/current-read/restart proof remains the completion gate.
+
+## 2026-12-03 — Admit complete webhook framing before provider custody
+
+Use the existing 8-connection/10-second absolute admission owner for the managed webhook builder.
+Require the full declared body before routing to any provider handler; return 400 with bounded
+content-free resend instructions on early EOF. Cancel only the input deadline before handler work,
+leaving signature/current-authority/custody/wake budgets and ACK-after-custody semantics unchanged.
+Preserve exact/nonce routes and internal wildcard/external TLS ownership. No new runtime policy,
+source scope, compatibility path or provider-specific protocol is introduced.
+
+## 2026-12-03 — Qualify the current default branch with a new versioned pin
+
+Human selected current default branch after the approved repository advanced. Seal the exact
+observed commit against current native capture/head in a new private target bundle; preserve the
+old decision hash/path and all failed/unfinished evidence. Keep current authority, exact input/
+vector/native reads, closed-PR retirement and before/after restart gates unchanged. A later head
+change needs a new versioned target, never a silent passing-pin rewrite. No repository, generation,
+resource, credential, Think/release or allowance change follows from this target decision.
+
+## 2026-12-03 — Share admitted TLS ownership across operator and Jira broker
+
+Extract the proved operator server unchanged for the second evidenced consumer. Both use fixed
+8-connection/10-second absolute input admission; controllers retain their existing budgets after
+complete framing. Broker service supplies the TLS context before bind and never wraps the listener.
+Partial declared bodies cannot reach durable issuance. Keep source grants/state formats unchanged;
+other listeners receive no implied qualification. Current default-branch advancement is distinct
+from the historical pinned model qualification; retain that pin until the target choice is resolved.
+
+## 2026-12-02 — Accept provisional pilot freshness and recovery thresholds
+
+Human explicitly accepted measuring existing approved work with 15-minute freshness, zero loss of
+already durably acknowledged events and one-hour recovery as provisional test targets. Backfill
+completion and retention will be proposed after inventory; no deletion or resource increase is
+authorized. Measure full native boundaries and pin failure domains, custody receipts and fresh
+authority. These are not achieved guarantees or permission to resume paused/provider/model work.
+See pilot-workload-targets-20261202.md for definitions, measured counts and missing coverage.
+
+## 2026-12-02 — Bound native operator admission before controller execution
+
+Use8 fixed active connection slots and a10-second absolute TLS/header/body read deadline.
+Perform TLS negotiation inside the admitted worker, preserving TLS1.2 minimum; require a context
+for non-loopback binding. Cancel the deadline only after complete input, leaving provider/controller
+budgets unchanged and retaining the slot through response. Reject truncated bodies before consuming
+credentials. No new runtime setting, persistence layer or public-edge qualification is implied.
+
+## 2026-12-02 — Ground only accepted AWS ARN observations through existing owners
+
+Use intrinsic aws.resource.arn/OTHER registration under aws-resource-v1, source-owned transactional
+authorization projection and the existing managed pre-Think worker. Share exact current grant/
+configuration validation between Evidence and readiness, preserving generation/scope/credential and
+same-generation denial controls. Native database read/outbox guards include AWS and independently
+revalidate account/region/type/role scope with projectors stopped. No omission-based removal, new
+schema subsystem or speculative graph. Preserve historical unconfigured work; new policy applies
+to new work only. Qualification remains provider-free until an authorized live account/deployment.
+
+## 2026-12-02 — Order AWS metadata by retained acquisition observation time
+
+Human accepted latest-observed tags within approved scope, without claiming provider change time.
+Use the immutable raw captured_at in exact UTC microseconds for aws-evidence-v2 ordering, and
+include order plus content digest in revision identity to preserve value reversions. Leave provider
+updated time unknown; ties with different content conflict, clock reversal stays historical and
+absence/access denial cannot establish deletion. Exact replay is duplicate-safe; fresh observations
+are distinct retained revisions. No CloudTrail/event subsystem or deletion inference is added.
+
+## 2026-12-02 — Require trusted object-store identity for local reconciliation
+
+The existing recovery CLI now requires --object-store-identity in every lab profile, using a
+retained private receipt containing object_container_id and mounts. This deliberately retires
+name/IP-only admission, with no compatibility bypass. Authenticate the proposed original storage
+using explicit existing credentials and a bounded read-only HEAD; reject before any mutation on
+failure and recheck identity/address before apply. No background reconciler, source reactivation,
+credential rotation or schema change is introduced. Updated all three current local runbooks.
+
+## 2026-12-01 — Single-operator production authentication; preserve local setup explicitly
+
+For the approved one-administrator/CEO pilot, use a managed salted password verifier and bounded
+server sessions rather than adding an external identity provider or treating a one-use bootstrap
+session as production identity. Use standard-library PBKDF2-HMAC-SHA256/600,000 iterations, strict
+hash/input bounds, HTTPS/origin enforcement, process-wide login admission and explicit expiry/
+revocation. Store only the verifier in the deployment Secret. Restart invalidates sessions and
+permits normal re-login; rotating the Secret requires pod replacement. Restrict control-plane
+ingress to the operator network. This does not qualify public-edge admission, enterprise SSO/MFA,
+employee access or multi-replica sessions. Production chart bootstrap fields are retired, while
+existing local bootstrap qualification remains explicit with its own removal gate in TODO.
 
 ## DEC-20261123-CANONICAL-CI-BASELINE — Exact debt ratchets and parallel production gates
 

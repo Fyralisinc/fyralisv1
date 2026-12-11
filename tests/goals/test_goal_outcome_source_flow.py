@@ -11,9 +11,9 @@ from fyralis.answering.goal_outcome_types import (
 from fyralis.app import SharedIdentityBatchRunner, compose_runtime
 from fyralis.app.goal_declarations import GoalDeclarationGrant
 from fyralis.app.goal_feedback_maintenance import GoalFeedbackMaintenance
-from fyralis.retrieval import PostgresRetrieval
 from fyralis.objects import ObjectKind
 from fyralis.providers import IdentityBatchDecisions, IdentityBatchLookup
+from fyralis.retrieval import PostgresRetrieval
 from fyralis.semantic_loop import (
     BeliefReconciliationOutput,
     ReconciledBelief,

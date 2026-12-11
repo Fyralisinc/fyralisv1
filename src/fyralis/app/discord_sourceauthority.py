@@ -17,8 +17,11 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
     SourceSecretReferenceV1,
 )
-from fyralis.connectors import DiscordNativeAuthorityV1, DiscordNativeRequestV1
-from fyralis.connectors import discord_authority_digest_v1
+from fyralis.connectors import (
+    DiscordNativeAuthorityV1,
+    DiscordNativeRequestV1,
+    discord_authority_digest_v1,
+)
 from fyralis.foundation import AccessLabel
 from fyralis.ingestion import (
     TrustedNativeChatAuthorityV1,

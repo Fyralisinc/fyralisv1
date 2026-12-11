@@ -18,25 +18,18 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
 from fyralis.connectors import (
-    FigmaAuthorityV1,
-    FigmaClientV1,
-    FigmaError,
-    FigmaPageV1,
-    FigmaRawNormalizerV1,
-    FigmaReadV1,
-    capture_command,
-    decode_page,
-    figma_capture_id_v1,
-    replay_figma_webhook_v1,
-)
-from fyralis.connectors import SourceHttpUnavailable
-from fyralis.connectors import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
     AcquisitionLaneV1,
     AcquisitionResourceV1,
     AcquisitionStateConflict,
+    FigmaAuthorityV1,
+    FigmaClientV1,
+    FigmaError,
+    FigmaPageV1,
+    FigmaRawNormalizerV1,
+    FigmaReadV1,
     NormalizationOutputKindV1,
     NormalizationOutputV1,
     PostgresAcquisitionState,
@@ -49,8 +42,13 @@ from fyralis.connectors import (
     RawObjectMissing,
     RawObjectReader,
     RawObjectStore,
+    SourceHttpUnavailable,
     capture_and_advance_raw_page_v3,
+    capture_command,
+    decode_page,
+    figma_capture_id_v1,
     raw_object_key_v3,
+    replay_figma_webhook_v1,
 )
 from fyralis.foundation import Contract
 from fyralis.ingestion import ProducerVersionsV1

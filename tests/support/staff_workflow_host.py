@@ -121,8 +121,14 @@ class StaffWorkflowHost:
         )
 
     async def session(
-        self, role, *, shaurya_workspace: bool = False, analytics_access=None,
-        workflow_analytics_scopes=None, runtime=None, importer_setups=None,
+        self,
+        role,
+        *,
+        shaurya_workspace: bool = False,
+        analytics_access=None,
+        workflow_analytics_scopes=None,
+        runtime=None,
+        importer_setups=None,
         shaurya_follow_up_issuer: bool = False,
         company_ask_reader: bool = False,
     ):
@@ -176,7 +182,8 @@ class StaffWorkflowHost:
                     "method": method,
                     "path": parts.path,
                     "headers": [*headers, (b"content-type", b"application/json")]
-                    if body is not None else headers,
+                    if body is not None
+                    else headers,
                     "query_string": parts.query.encode(),
                 },
                 receive,
@@ -250,7 +257,11 @@ def mount_staff_workflow_host(
     if not learning_team <= members:
         raise ValueError("Human learning profiles must belong to the synthetic team")
     mailbox = StaffQuestions(
-        connect, str(TENANT), members, channel=staff_channel, display_names=staff_display_names,
+        connect,
+        str(TENANT),
+        members,
+        channel=staff_channel,
+        display_names=staff_display_names,
         clock=clock,
         audience_compartments={name: staff_compartments for name in staff},
     )
@@ -259,7 +270,9 @@ def mount_staff_workflow_host(
             tenant_id=TENANT,
             principal_id=PrincipalId(name),
             policy_version=1,
-            compartments=(frozenset({"synthetic-human-learning"}) if name in learning_team else frozenset())
+            compartments=(
+                frozenset({"synthetic-human-learning"}) if name in learning_team else frozenset()
+            )
             | (owner_compartments if name == owner else frozenset())
             | (staff_compartments if name in staff else frozenset()),
         )
@@ -283,13 +296,17 @@ def mount_staff_workflow_host(
             actor_object_id=actors[name].object_id,
             capability_provider_object_id=company.object_id if name == owner else None,
             company_name=company.canonical_name,
-            human_report_owner_object_ids=frozenset({company.object_id}) if name in human_reporters else frozenset(),
+            human_report_owner_object_ids=frozenset({company.object_id})
+            if name in human_reporters
+            else frozenset(),
             field_observation_owner_object_ids=(
                 frozenset({company.object_id})
                 if name == owner and field_observations_authorized
                 else frozenset()
             ),
-            product_goal_owner_object_ids=frozenset({company.object_id}) if name in understanding_readers else frozenset(),
+            product_goal_owner_object_ids=frozenset({company.object_id})
+            if name in understanding_readers
+            else frozenset(),
         )
         for name, p in principals.items()
     }
@@ -304,10 +321,15 @@ def mount_staff_workflow_host(
             # Resource IDs may contain characters that cannot be filesystem names.
             root = directory / ("workspace-" + hashlib.sha256(identifier.encode()).hexdigest()[:20])
             root.mkdir(exist_ok=True)
-            workspaces.append(LocalWorkspace(
-                resource_id=identifier, root=str(root.resolve()),
-                required_compartments=owner_compartments if identifier == REPORTS_RESOURCE else frozenset(),
-            ))
+            workspaces.append(
+                LocalWorkspace(
+                    resource_id=identifier,
+                    root=str(root.resolve()),
+                    required_compartments=owner_compartments
+                    if identifier == REPORTS_RESOURCE
+                    else frozenset(),
+                )
+            )
             obj = register(identifier + " workspace", ObjectKind.SYSTEM)
         else:
             obj = actors[identifier]
@@ -317,10 +339,16 @@ def mount_staff_workflow_host(
             source="reviewed-staff-directory",
             item=f"{kind}:{identifier}",
             content=obj.canonical_name,
-            attributes=(("native_signal_type", (
-                "workspace.directory.entry" if kind == "workspace"
-                else "staff_role_directory.document.responsibilities"
-            )),),
+            attributes=(
+                (
+                    "native_signal_type",
+                    (
+                        "workspace.directory.entry"
+                        if kind == "workspace"
+                        else "staff_role_directory.document.responsibilities"
+                    ),
+                ),
+            ),
         )
         mention = Mention(text=obj.canonical_name, start=0, end=len(obj.canonical_name))
         registry.bind(
@@ -347,8 +375,11 @@ def mount_staff_workflow_host(
         if kind == "staff":
             mappings.append(
                 NativeReferenceMapping(
-                    key=(f"Web inbox for {identifier}" if staff_channel == "web"
-                         else f"Simulated WhatsApp for {identifier}"),
+                    key=(
+                        f"Web inbox for {identifier}"
+                        if staff_channel == "web"
+                        else f"Simulated WhatsApp for {identifier}"
+                    ),
                     native_kind="staff_channel",
                     native_id=mailbox.resource_id(identifier),
                     canonical_id=obj.object_id,
@@ -448,7 +479,8 @@ def mount_staff_workflow_host(
         human_processing_gate=human_processing_gate,
         human_processing_authorized=human_processing_authorized,
         human_processing_owner_object_ids=frozenset({company.object_id})
-        if human_processing_authorized else None,
+        if human_processing_authorized
+        else None,
     )
     work = reviewed.installation
     control = PostgresToolAuthority(
@@ -498,6 +530,14 @@ def mount_staff_workflow_host(
             if control.grant(principals[name], tool) is None:
                 control.put_grant(issuer, grant, expected=None)
     return StaffWorkflowHost(
-        runtime, work, mailbox, principals, policies, tuple(sources), directory, owner,
-        reviewed, case_planner,
+        runtime,
+        work,
+        mailbox,
+        principals,
+        policies,
+        tuple(sources),
+        directory,
+        owner,
+        reviewed,
+        case_planner,
     )

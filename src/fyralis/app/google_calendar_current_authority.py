@@ -14,17 +14,14 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.connectors import (
-    GoogleCalendarInstallationConfigV1,
-    google_calendar_authority_digest_v1,
-)
-from fyralis.connectors import (
     GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE,
     GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2,
     GoogleCalendarEventDocumentV1,
+    GoogleCalendarInstallationConfigV1,
+    google_calendar_authority_digest_v1,
     google_calendar_observation_key_v2,
 )
-from fyralis.evidence import Evidence, EvidenceLedger
-from fyralis.evidence import ConnectionFactory
+from fyralis.evidence import ConnectionFactory, Evidence, EvidenceLedger
 from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId, TenantId
 from fyralis.ingestion import AuthorityAssertionV1
 

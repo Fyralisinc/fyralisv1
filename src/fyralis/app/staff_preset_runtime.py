@@ -117,7 +117,7 @@ def measure_reviewed_collections_amounts(
 ) -> tuple[str, str] | None:
     """Return overdue balance and net postings for the exact cited Collections rows."""
     sources = dict(zip(PRESETS["collections"].sources, refs, strict=True))
-    (_, check), = preset_measurement_checks("collections", sources, for_workspace=True)
+    ((_, check),) = preset_measurement_checks("collections", sources, for_workspace=True)
     result = evaluate_records(store, principal, check)
     row = next((row for row in result.rows if row.source_rows == row_numbers), None)
     if row is None or row.value is None or row.operands[1] is None:
@@ -145,9 +145,7 @@ class StaffPresetRuntime:
                     "A built-in workflow requires its exact source and staff role bindings."
                 )
             if set(config.staff.values()) - mailbox.members:
-                raise ValueError(
-                    "Bind each built-in workflow role to an admitted employee."
-                )
+                raise ValueError("Bind each built-in workflow role to an admitted employee.")
             if len(set(config.staff.values())) != len(preset.roles):
                 raise ValueError("Bind separate employees to independently required roles.")
             if len({_identity(source) for source in config.sources.values()}) != len(
@@ -244,7 +242,11 @@ class StaffPresetRuntime:
         )
 
     def _authorize(
-        self, p: PrincipalContext, authoring_id: str, *, require_sales_report: bool = True,
+        self,
+        p: PrincipalContext,
+        authoring_id: str,
+        *,
+        require_sales_report: bool = True,
     ) -> None:
         self.read_authorizer(p)(authoring_id, require_sales_report)
 
@@ -267,8 +269,10 @@ class StaffPresetRuntime:
                 SEND: channels,
                 READ: channels,
             }
-            if any(not resources <= scopes.get(tool, frozenset())
-                   for tool, resources in required.items()):
+            if any(
+                not resources <= scopes.get(tool, frozenset())
+                for tool, resources in required.items()
+            ):
                 raise PermissionError(
                     "The reviewed workflow requires current source, report and staff grants."
                 )
@@ -309,11 +313,15 @@ class StaffPresetRuntime:
                 raise ValueError(
                     f"Import the reviewed original {name} before previewing this workflow."
                 )
-            refs[name] = self.cases._accepted(p, head)  # type: ignore[no-untyped-call]
+            refs[name] = self.cases._accepted(p, head)
         return self._plan(authoring_id, refs)
 
     def validate_plan(
-        self, p: PrincipalContext, spec: StaffCaseSubscription, *, require_sales_report: bool = True,
+        self,
+        p: PrincipalContext,
+        spec: StaffCaseSubscription,
+        *,
+        require_sales_report: bool = True,
     ) -> CapabilityBindingRef:
         self.check_plan(spec)
         self._authorize(p, spec.authoring_id, require_sales_report=require_sales_report)
@@ -329,10 +337,12 @@ class StaffPresetRuntime:
             ),
         )
         if spec.authoring_id == STAFF_PRESET_PREFIX + "daily":
-            spec = spec.model_copy(update={
-                "opening": require_daily_opening(spec.opening),
-                "settlement": require_daily_opening(spec.settlement),
-            })
+            spec = spec.model_copy(
+                update={
+                    "opening": require_daily_opening(spec.opening),
+                    "settlement": require_daily_opening(spec.settlement),
+                }
+            )
         if spec != self._plan(spec.authoring_id, refs):
             raise PermissionError("The subscription differs from the reviewed built-in workflow.")
 
@@ -369,7 +379,9 @@ class StaffPresetRuntime:
             )
         if for_workspace:
             return tuple((label, self.cases._compare_records(p, rule)) for label, rule in checks)
-        return tuple((label, evaluate_records(self.host.artifacts, p, rule)) for label, rule in checks)
+        return tuple(
+            (label, evaluate_records(self.host.artifacts, p, rule)) for label, rule in checks
+        )
 
     def recipe(self, p: PrincipalContext, command: PreparationCommand) -> PreparationRecipe:
         pin = command.selection

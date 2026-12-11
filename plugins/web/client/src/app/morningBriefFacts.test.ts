@@ -115,50 +115,80 @@ function workspace(
 
 describe("the signed morning brief facts", () => {
   it("flags a signed Dispatch overage with the dispatched and received quantities", () => {
-    const overage = record(["WT-1207", "3"], "mismatch", {
-      shipped: ["480", "bags"], unloaded: ["484", "bags"], accepted: ["484", "bags"],
-      signed_variance: ["4", "bags"],
-    }, false);
+    const overage = record(
+      ["WT-1207", "3"],
+      "mismatch",
+      {
+        shipped: ["480", "bags"],
+        unloaded: ["484", "bags"],
+        accepted: ["484", "bags"],
+        signed_variance: ["4", "bags"],
+      },
+      false,
+    );
     const brief = buildMorningBrief([workspace("dispatch", [overage])]);
     expect(brief.agenda[0]).toMatchObject({
       headline: "4 bags over dispatch",
-      comparison: "480 bags dispatched · 484 bags unloaded · 484 bags signed for",
+      comparison:
+        "480 bags dispatched · 484 bags unloaded · 484 bags signed for",
     });
     expect(brief.outcomes).toEqual([]);
   });
 
   it("keeps a verified signed Dispatch result visible without a scheduled Work case", () => {
-    const dispatch = record(["W90", "2"], "reconciled", {
-      shipped: ["800", "bags"],
-      unloaded: ["800", "bags"],
-      accepted: ["800", "bags"],
-      awaiting_acceptance: ["0", "bags"],
-    }, false);
+    const dispatch = record(
+      ["W90", "2"],
+      "reconciled",
+      {
+        shipped: ["800", "bags"],
+        unloaded: ["800", "bags"],
+        accepted: ["800", "bags"],
+        awaiting_acceptance: ["0", "bags"],
+      },
+      false,
+    );
     const receipt = {
-      ...original, artifact_id: "receiver-notes.csv", evidence_id: "signed-wh-1",
-      logical_revision: 2, row_numbers: [5],
+      ...original,
+      artifact_id: "receiver-notes.csv",
+      evidence_id: "signed-wh-1",
+      logical_revision: 2,
+      row_numbers: [5],
     };
     const checked = { ...dispatch, source_refs: [original, receipt] };
     const historical = {
-      ...checked, id: "source-row:history", key: ["W92", "2"],
+      ...checked,
+      id: "source-row:history",
+      key: ["W92", "2"],
       source_refs: [original, { ...receipt, logical_revision: 1 }],
     };
     const other = { ...checked, id: "source-row:z", key: ["Z97", "2"] };
-    const incomplete = record(["W90", "2"], "missing_receipt", {
-      shipped: ["800", "bags"], unloaded: [null, "bags"], accepted: [null, "bags"],
-    }, false);
+    const incomplete = record(
+      ["W90", "2"],
+      "missing_receipt",
+      {
+        shipped: ["800", "bags"],
+        unloaded: [null, "bags"],
+        accepted: [null, "bags"],
+      },
+      false,
+    );
 
     const opening = buildMorningBrief([workspace("dispatch", [incomplete])]);
     expect(opening.agenda[0]).toMatchObject({
-      title: "W90 · 2", headline: "Signed receiving note is missing",
+      title: "W90 · 2",
+      headline: "Signed receiving note is missing",
     });
     expect(opening.outcomes).toEqual([]);
-    const latest = buildMorningBrief([workspace("dispatch", [historical, checked, other])]);
+    const latest = buildMorningBrief([
+      workspace("dispatch", [historical, checked, other]),
+    ]);
     expect(latest.agenda).toEqual([]);
     expect(latest.outcomes).toHaveLength(1);
     expect(latest.outcomes[0]).toMatchObject({
-      caseId: checked.id, headline: "Signed acceptance matches dispatch",
-      comparison: "800 bags dispatched · 800 bags unloaded · 800 bags signed for",
+      caseId: checked.id,
+      headline: "Signed acceptance matches dispatch",
+      comparison:
+        "800 bags dispatched · 800 bags unloaded · 800 bags signed for",
     });
   });
   it("puts material commercial and operating exceptions ahead of routine records, with each native unit and comparison", () => {

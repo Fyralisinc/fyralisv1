@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import AwareDatetime, Field
 
-from fyralis.app import AnalyticsDomain
+from fyralis.app import AnalyticsDomain as AnalyticsDomain
 from fyralis.foundation import Contract
 
 AnalyticsAccess = Literal["read", "import"]
@@ -37,12 +37,22 @@ _TOPICS = {
         r"due|payments?|invoices?)\b",
         re.IGNORECASE,
     ),
-    "sales": re.compile(r"\b(dealers?|sales|volumes?|tonnes?|declines?|recover\w*)\b", re.IGNORECASE),
+    "sales": re.compile(
+        r"\b(dealers?|sales|volumes?|tonnes?|declines?|recover\w*)\b", re.IGNORECASE
+    ),
     "profitability": re.compile(r"\b(profit\w*|margin|contribution|sales|costs?)\b", re.IGNORECASE),
-    "cash_forecast": re.compile(r"\b(cash|forecast|reserves?|obligations?|runway|payroll)\b", re.IGNORECASE),
-    "expense_audit": re.compile(r"\b(expenses?|payments?|audit|invoices?|credits?|duplicates?)\b", re.IGNORECASE),
-    "working_capital": re.compile(r"\b(capital|dormant|stock|inventory|excess|valuation)\b", re.IGNORECASE),
-    "freight_audit": re.compile(r"\b(freight|routes?|carriers?|transport\w*|bills?|credits?)\b", re.IGNORECASE),
+    "cash_forecast": re.compile(
+        r"\b(cash|forecast|reserves?|obligations?|runway|payroll)\b", re.IGNORECASE
+    ),
+    "expense_audit": re.compile(
+        r"\b(expenses?|payments?|audit|invoices?|credits?|duplicates?)\b", re.IGNORECASE
+    ),
+    "working_capital": re.compile(
+        r"\b(capital|dormant|stock|inventory|excess|valuation)\b", re.IGNORECASE
+    ),
+    "freight_audit": re.compile(
+        r"\b(freight|routes?|carriers?|transport\w*|bills?|credits?)\b", re.IGNORECASE
+    ),
 }
 _READ_REQUEST = re.compile(
     r"^\s*(?:please\s+)?(?:what|how|which|who|why|where|when|is|are|does|did|do|show|give|list|"
@@ -95,21 +105,20 @@ def analytics_answer_text(
                     if isinstance(period, dict):
                         yield from fields(period, "", depth + 1)
 
-    lines = [
-        ", ".join(fields(row))
-        for row in rows[:20]
-        if isinstance(row, dict)
-    ]
+    lines = [", ".join(fields(row)) for row in rows[:20] if isinstance(row, dict)]
     rendered = "\n".join(line for line in lines if line)
     if not rendered:
         if (
-            context.domain == "receivables" and view == "collections_queue"
-            and isinstance(coverage, dict) and coverage.get("status") == "complete"
+            context.domain == "receivables"
+            and view == "collections_queue"
+            and isinstance(coverage, dict)
+            and coverage.get("status") == "complete"
             and isinstance(summary, str)
         ):
             return summary, statement, "answer"
         return (
-            summary if isinstance(summary, str) and context.domain == "receivables"
+            summary
+            if isinstance(summary, str) and context.domain == "receivables"
             else "The accepted ERP export has no verified figures for this view.",
             statement,
             "abstention",

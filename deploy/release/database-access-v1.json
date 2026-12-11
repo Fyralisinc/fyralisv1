@@ -1429,6 +1429,11 @@
     },
     {
       "schema": "evidence",
+      "name": "current_document_evidence_visible_before_sap_reconciliation",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+    },
+    {
+      "schema": "evidence",
       "name": "current_document_evidence_visible_before_staff_collections",
       "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
     },
@@ -1499,6 +1504,11 @@
     },
     {
       "schema": "evidence",
+      "name": "document_evidence_visible_before_sap_reconciliation_at",
+      "arguments": "tenant text, item text, viewer text, groups text[], catalog bigint, entitlement bigint"
+    },
+    {
+      "schema": "evidence",
       "name": "document_evidence_visible_before_staff_collections_at",
       "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
     },
@@ -1534,6 +1544,11 @@
       "name": "receivables_case_source_allowed",
       "arguments": "requested_tenant text, requested_evidence text, requested_principal text",
       "security_definer_sha256": "d8836067be00e5067713fcc2357c61525ea759f4e06c568d62dc4566c2593701"
+    },
+    {
+      "schema": "evidence",
+      "name": "sap_reconciliation_history_visible",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
     },
     {
       "schema": "evidence",

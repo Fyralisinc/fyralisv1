@@ -24,7 +24,9 @@ from tests.support.staff_workflow_qualification_journey import records
 
 
 def test_signed_daily_ask_distinguishes_record_evidence_and_requires_opening(
-    postgres_database_url, tmp_path, monkeypatch,
+    postgres_database_url,
+    tmp_path,
+    monkeypatch,
 ):
     class Answer(NoModel):
         revised = False
@@ -32,8 +34,10 @@ def test_signed_daily_ask_distinguishes_record_evidence_and_requires_opening(
         def interpret_ask_turn(self, *, message, context):
             choices = {tuple(row["key"]): row for row in context["workspace_records"]}
             d8, d9 = (choices["Rewa", cutoff] for cutoff in ("D8", "D9"))
-            assert d8["workflow_coverage"] == d9["workflow_coverage"] == (
-                "current" if self.revised else "unknown"
+            assert (
+                d8["workflow_coverage"]
+                == d9["workflow_coverage"]
+                == ("current" if self.revised else "unknown")
             )
             assert "coverage" not in d9
             assert d9["record_coverage"] == "known" and d9["status"] == "matched"
@@ -56,7 +60,8 @@ def test_signed_daily_ask_distinguishes_record_evidence_and_requires_opening(
                     "unknown. D9 is matched at 377 tonnes."
                 )
             return {
-                "route": "workspace_data", "reply": reply,
+                "route": "workspace_data",
+                "reply": reply,
                 "workspace_record_refs": [d8["ref"], d9["ref"]],
             }
 
@@ -77,28 +82,42 @@ def test_signed_daily_ask_distinguishes_record_evidence_and_requires_opening(
 
         async def publish(name):
             old = originals.get(name)
-            payload = host.source_payload(_resource(name), name, records(exports[name]),
-                                          old.logical_revision if old else None)
-            result, _ = await importer("POST", "/api/artifacts", payload.model_dump(mode="json"),
-                                       status=201)
+            payload = host.source_payload(
+                _resource(name), name, records(exports[name]), old.logical_revision if old else None
+            )
+            result, _ = await importer(
+                "POST", "/api/artifacts", payload.model_dump(mode="json"), status=201
+            )
             originals[name] = ArtifactRef.model_validate(result["artifact"])
 
         for name in exports:
             await publish(name)
         setup_path = "/api/work/staff-cases/setup/daily"
         setup, _ = await owner("GET", setup_path)
-        reviewed, _ = await owner("POST", setup_path + "/review", {
-            "request_id": "daily-evidence-review", "method": setup["method"],
-            "sources": {item["key"]: item["reference"] for item in setup["sources"]},
-        })
-        activation, _ = await owner("POST", "/api/work/staff-cases/confirm", {
-            "token": reviewed["token"],
-        })
+        reviewed, _ = await owner(
+            "POST",
+            setup_path + "/review",
+            {
+                "request_id": "daily-evidence-review",
+                "method": setup["method"],
+                "sources": {item["key"]: item["reference"] for item in setup["sources"]},
+            },
+        )
+        activation, _ = await owner(
+            "POST",
+            "/api/work/staff-cases/confirm",
+            {
+                "token": reviewed["token"],
+            },
+        )
         sid = activation["subscription_id"]
+
         def d8_observation():
             ledger, tenant = host.runtime.evidence, principal.tenant_id
             keys = ledger.current_document_keys_by_attribute(
-                tenant, STAFF_WORKFLOW_RECORD_SOURCE, "staff_record_key",
+                tenant,
+                STAFF_WORKFLOW_RECORD_SOURCE,
+                "staff_record_key",
                 canonical_json(("Rewa", "D8")),
             )
             visible = (
@@ -114,8 +133,13 @@ def test_signed_daily_ask_distinguishes_record_evidence_and_requires_opening(
         def legacy_daily(observation):
             status, cells = guarded_daily(observation)
             if observation.key == ("Rewa", "D8"):
-                cells = [cell.model_copy(update={"value": "-10"}) if cell.id == "expected_ledger"
-                         else cell for cell in cells if cell.id != "net_recorded_movement"]
+                cells = [
+                    cell.model_copy(update={"value": "-10"})
+                    if cell.id == "expected_ledger"
+                    else cell
+                    for cell in cells
+                    if cell.id != "net_recorded_movement"
+                ]
             return status, cells
 
         # Persist an old bad observation through the actual native publication boundary.
@@ -130,7 +154,9 @@ def test_signed_daily_ask_distinguishes_record_evidence_and_requires_opening(
         await owner("GET", "/api/evidence/" + bad_observation, status=(403, 404))
         thread = "daily-evidence"
         initial = await send_ask(
-            owner, "daily-evidence-initial", "What can we verify for Rewa D8 and D9?",
+            owner,
+            "daily-evidence-initial",
+            "What can we verify for Rewa D8 and D9?",
             thread_id=thread,
         )
         assert "closing balance and variance are unknown" in initial["answer"]
@@ -176,29 +202,37 @@ def test_signed_daily_ask_distinguishes_record_evidence_and_requires_opening(
         host.work.staff_cases.poll(principal)
         provider.revised = True
         corrected = await send_ask(
-            owner, "daily-evidence-corrected", "Now check Rewa D8 and D9 again.",
-            thread_id=thread, parent=initial["conversation_id"],
+            owner,
+            "daily-evidence-corrected",
+            "Now check Rewa D8 and D9 again.",
+            thread_id=thread,
+            parent=initial["conversation_id"],
         )
         assert corrected["answer"] == "D8 has a one-tonne shortage. D9 is matched at 377 tonnes."
         assert d8_observation() != initial_observation
         admitted, _ = await owner("GET", "/api/evidence/" + d8_observation())
         assert "Expected closing stock (posted ledger): 30 tonnes" in admitted["content"]
         assert "Ledger less physical count: 1 tonnes" in admitted["content"]
-        paths = [_source_path("daily", source["scope"], source["evidence_id"])
-                 for source in corrected["workspace_sources"]]
+        paths = [
+            _source_path("daily", source["scope"], source["evidence_id"])
+            for source in corrected["workspace_sources"]
+        ]
         for path in paths:
             await owner("GET", path)
             await employee("GET", path, status=403)
 
         issuer = host.principals[IMPORTER]
         authority = PostgresToolAuthority(
-            connect, can_manage=lambda p, t: p == issuer and t == issuer.tenant_id,
+            connect,
+            can_manage=lambda p, t: p == issuer and t == issuer.tenant_id,
             publication_fence=host.work.authority.publication_fence,
         )
         grant = authority.grant(principal, RECORDS_CHECK)
-        revoked = grant.model_copy(update={
-            "resource_ids": grant.resource_ids - {_resource(movement)},
-        })
+        revoked = grant.model_copy(
+            update={
+                "resource_ids": grant.resource_ids - {_resource(movement)},
+            }
+        )
         authority.put_grant(issuer, revoked, expected=grant)
         thread_uri = "/api/ask/threads/" + thread
         blocked, _ = await owner("GET", thread_uri)
@@ -211,7 +245,8 @@ def test_signed_daily_ask_distinguishes_record_evidence_and_requires_opening(
         assert reopened["messages"][-1]["workspace_sources"] == corrected["workspace_sources"]
         await owner("GET", paths[0])
 
-    with ConnectionPool(postgres_database_url, min_size=2, max_size=8,
-                        reset=reset_pool_connection) as pool:
+    with ConnectionPool(
+        postgres_database_url, min_size=2, max_size=8, reset=reset_pool_connection
+    ) as pool:
         pool.wait(timeout=15)
         asyncio.run(journey(pool.connection))

@@ -243,11 +243,19 @@ def _work(
             "eof_checks": 175,
             "field_cells": 8192,
         }
-        local_caps = {**local_caps, "fixture_preparation_rows": 576, "fixture_preparation_cells": 32768}
+        local_caps = {
+            **local_caps,
+            "fixture_preparation_rows": 576,
+            "fixture_preparation_cells": 32768,
+        }
     elif config.profile_version == COLLECTIONS_PROFILE_V1:
         # At most 23 metadata columns for expanded invoices, plus header and child work.
         work_caps = {**work_caps, "recordset_rows": 161, "move_next": 161, "eof_checks": 165}
-        local_caps = {**local_caps, "fixture_preparation_rows": 568, "fixture_preparation_cells": 8408}
+        local_caps = {
+            **local_caps,
+            "fixture_preparation_rows": 568,
+            "fixture_preparation_cells": 8408,
+        }
     for name, caps in (("work", work_caps), ("local_work", local_caps)):
         values = done[name]
         if type(values) is not dict or any(
@@ -466,11 +474,7 @@ def read_di_api_page_v2(
                 raise SapB1Failure("di_key_order_mismatch")
             previous = order
         spec = resource_manifest_v2(config.resource, profile_version=config.profile_version)
-        if (
-            "child" in spec
-            and keys
-            and contact("children") != dict(kind="ok", phase="children")
-        ):
+        if "child" in spec and keys and contact("children") != dict(kind="ok", phase="children"):
             raise SapB1Failure("di_protocol_failed")
         records = []
         key_name = spec["key"][0]

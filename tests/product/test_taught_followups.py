@@ -10,7 +10,11 @@ from types import SimpleNamespace
 
 from fyralis.connectors.operations.local_formats import CSV, read_table, write_table
 from fyralis.providers import CodexCliConfig, CodexCliProvider
-from fyralis.providers.ask_turn import ask_turn_schema, follow_up_draft_schema, requested_follow_up_draft
+from fyralis.providers.ask_turn import (
+    ask_turn_schema,
+    follow_up_draft_schema,
+    requested_follow_up_draft,
+)
 from tests.support.analytics_fixtures import FIXTURES
 from tests.support.analytics_host import mount, signed_analytics_session
 from tests.support.jagadamba_receivables_fixtures import row
@@ -25,12 +29,20 @@ TEACH_TRANSFER = (
     "arrival, follow up on that date and one day after each contact until ERP resolves the overdue transfer."
 )
 CASH_NOTE = "Record a follow-up update. For invoice I1, the dealer promised eighty rupees tomorrow."
-TRANSFER_NOTE = "Record a follow-up update. The warehouse says transfer TR-LATE-1 should arrive tomorrow."
+TRANSFER_NOTE = (
+    "Record a follow-up update. The warehouse says transfer TR-LATE-1 should arrive tomorrow."
+)
 CASH_CONTACT = "Log a follow-up. I called about invoice I1. The dealer is waiting on the bank."
-TRANSFER_CONTACT = "Log a follow-up. I called the warehouse about TR-LATE-1. There is still no update."
+TRANSFER_CONTACT = (
+    "Log a follow-up. I called the warehouse about TR-LATE-1. There is still no update."
+)
 MODEL_MESSAGES = {
-    TEACH_CASH: "receivables", CASH_NOTE: "receivables", CASH_CONTACT: "receivables",
-    TEACH_TRANSFER: "inventory", TRANSFER_NOTE: "inventory", TRANSFER_CONTACT: "inventory",
+    TEACH_CASH: "receivables",
+    CASH_NOTE: "receivables",
+    CASH_CONTACT: "receivables",
+    TEACH_TRANSFER: "inventory",
+    TRANSFER_NOTE: "inventory",
+    TRANSFER_CONTACT: "inventory",
 }
 PLUGIN = "taught-followups-live"
 
@@ -52,7 +64,9 @@ def test_signed_ask_teaches_two_followup_methods(tmp_path, connection_factory, p
             assert "StartFollowUp" not in schema["$defs"] and "LogFollowUp" not in schema["$defs"]
             definition = {
                 "operation": "teach",
-                "title": "Collect dealer promises" if message == TEACH_CASH else "Chase overdue transfers",
+                "title": "Collect dealer promises"
+                if message == TEACH_CASH
+                else "Chase overdue transfers",
                 "preset": "overdue_receivable" if message == TEACH_CASH else "overdue_transfer",
                 "evidence": "posted_cash" if message == TEACH_CASH else "finding_resolved",
                 "follow_up_days": 2 if message == TEACH_CASH else 1,
@@ -63,22 +77,31 @@ def test_signed_ask_teaches_two_followup_methods(tmp_path, connection_factory, p
             target = "Invoice I1 " if message in {CASH_NOTE, CASH_CONTACT} else "TR-LATE-1"
             selected = next(i for i, item in enumerate(choices, 1) if target in item["description"])
             expected = {
-                "choice": selected, "date": "2026-12-03" if operation == "start" else None,
-                "amount": "80" if message == CASH_NOTE else None, "question": None,
+                "choice": selected,
+                "date": "2026-12-03" if operation == "start" else None,
+                "amount": "80" if message == CASH_NOTE else None,
+                "question": None,
             }
 
         def runner(command, prompt, workspace, timeout):
             schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_bytes())
             if operation == "teach":
-                assert set(schema["$defs"]) == {"TeachFollowUp", "ComparisonRule", "UpperComparisonRule"}
+                assert set(schema["$defs"]) == {
+                    "TeachFollowUp",
+                    "ComparisonRule",
+                    "UpperComparisonRule",
+                }
             else:
                 assert "finding_id" not in prompt
                 assert expected["choice"] in schema["properties"]["choice"]["anyOf"][0]["enum"]
-            Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(expected))
+            Path(command[command.index("--output-last-message") + 1]).write_text(
+                json.dumps(expected)
+            )
             return CompletedProcess(command, 0, "", "")
 
         return CodexCliProvider(CodexCliConfig(), runner=runner).interpret_ask_turn(
-            message=message, context=context,
+            message=message,
+            context=context,
         )
 
     async def journey():
@@ -88,26 +111,46 @@ def test_signed_ask_teaches_two_followup_methods(tmp_path, connection_factory, p
 
         async def export(domain, rows, revision, *, at=None, tag="", total=None, status=201):
             path = f"/api/analytics/{domain}/import"
-            await finance("POST", path, {
-                "command_id": f"{domain}-{revision}-{tag}",
-                "expected_revision": revision, "expected_rows": len(rows),
-                "content_base64": b64encode(write_table(rows, CSV)).decode(), "media_type": CSV,
-                "as_of": at or now.isoformat(), "expected_total": total,
-            }, status=status)
+            await finance(
+                "POST",
+                path,
+                {
+                    "command_id": f"{domain}-{revision}-{tag}",
+                    "expected_revision": revision,
+                    "expected_rows": len(rows),
+                    "content_base64": b64encode(write_table(rows, CSV)).decode(),
+                    "media_type": CSV,
+                    "as_of": at or now.isoformat(),
+                    "expected_total": total,
+                },
+                status=status,
+            )
 
         async def cash(revision, balance, *, paid=(), checked=(), status=201, tag=""):
             d = now.date().isoformat()
             rows = [
-                row("balance", d, "D1", "NPR", str(balance), invoice="I1",
-                    issued="2026-11-01", due="2026-11-15"),
+                row(
+                    "balance",
+                    d,
+                    "D1",
+                    "NPR",
+                    str(balance),
+                    invoice="I1",
+                    issued="2026-11-01",
+                    due="2026-11-15",
+                ),
                 row("control", d, "D1", "NPR", str(balance)),
             ]
             rows += [
                 row("allocation", day, "D1", "NPR", str(amount), invoice=invoice, allocation=ref)
                 for invoice, ref, amount, day in paid
             ]
-            rows += [row("payment_control", day, "D1", "NPR", str(amount)) for day, amount in checked]
-            await export("receivables", rows, revision, total={"NPR": str(balance)}, status=status, tag=tag)
+            rows += [
+                row("payment_control", day, "D1", "NPR", str(amount)) for day, amount in checked
+            ]
+            await export(
+                "receivables", rows, revision, total={"NPR": str(balance)}, status=status, tag=tag
+            )
 
         async def preferences(domain, client=None):
             return (await (client or sales)("GET", f"/api/analytics/{domain}/preferences"))[0]
@@ -115,8 +158,11 @@ def test_signed_ask_teaches_two_followup_methods(tmp_path, connection_factory, p
         async def ask(domain, thread, text, parent=None, *, client=None, replay=None):
             client = client or sales
             body = replay or {
-                "thread_id": thread, "request_id": f"ask-{len(messages)}",
-                "message_text": text, "question": text, "analytics_context": {"domain": domain},
+                "thread_id": thread,
+                "request_id": f"ask-{len(messages)}",
+                "message_text": text,
+                "question": text,
+                "analytics_context": {"domain": domain},
                 **({"parent_request_id": parent["conversation_id"]} if parent else {}),
             }
             if not replay:
@@ -126,7 +172,9 @@ def test_signed_ask_teaches_two_followup_methods(tmp_path, connection_factory, p
                 if reply["status"] not in {"pending", "running"}:
                     break
                 await asyncio.sleep(0.2)
-                reply, _ = await client("GET", f"/api/ask/{reply['conversation_id']}", status=(200, 202))
+                reply, _ = await client(
+                    "GET", f"/api/ask/{reply['conversation_id']}", status=(200, 202)
+                )
             assert reply["status"] == "completed", reply
             return reply
 
@@ -142,7 +190,11 @@ def test_signed_ask_teaches_two_followup_methods(tmp_path, connection_factory, p
             draft = await ask(domain, domain + "-teach", teaching)
             assert draft["follow_up"]["phase"] == "draft", draft
             intent = draft["follow_up"]["preview"]["intent"]
-            assert (intent["preset"], intent["evidence"], intent["follow_up_days"]) == (preset, evidence, days)
+            assert (intent["preset"], intent["evidence"], intent["follow_up_days"]) == (
+                preset,
+                evidence,
+                days,
+            )
             assert (await preferences(domain))["follow_up_methods"] == []
             denied = await ask(domain, domain + "-other", "Publish follow-up workflow")
             assert denied["follow_up"]["phase"] == "needs_correction"
@@ -167,7 +219,8 @@ def test_signed_ask_teaches_two_followup_methods(tmp_path, connection_factory, p
 
         now = datetime.fromisoformat("2026-12-04T09:00:00+05:45")
         for domain, note, next_date in (
-            ("receivables", CASH_CONTACT, "2026-12-06"), ("inventory", TRANSFER_CONTACT, "2026-12-05"),
+            ("receivables", CASH_CONTACT, "2026-12-06"),
+            ("inventory", TRANSFER_CONTACT, "2026-12-05"),
         ):
             assert (await tracked(domain))["due"]
             status = await ask(domain, domain + "-due", "Show follow-up cases")
@@ -187,8 +240,12 @@ def test_signed_ask_teaches_two_followup_methods(tmp_path, connection_factory, p
         await cash(2, 0, paid=prior, checked=controls)
         part = await tracked("receivables")
         assert part["status"] == "part_paid" and part["verified_amount"] == "25"
-        await cash(3, 0, paid=(*prior, ("I1", "receipt-2", 55, "2026-12-04")),
-                   checked=(*controls, ("2026-12-04", 55)))
+        await cash(
+            3,
+            0,
+            paid=(*prior, ("I1", "receipt-2", 55, "2026-12-04")),
+            checked=(*controls, ("2026-12-04", 55)),
+        )
         paid = await tracked("receivables")
         assert paid["status"] == "paid" and paid["verified_amount"] == "80" and paid["source_rows"]
 
@@ -202,7 +259,9 @@ def test_signed_ask_teaches_two_followup_methods(tmp_path, connection_factory, p
         now = datetime.fromisoformat("2026-12-06T09:00:00+05:45")
         await cash(4, 55, paid=prior, checked=(*controls, ("2026-12-04", 0)))
         reopened = await signed_analytics_session(installation, tmp_path, "executive-1", interpret)
-        check = await ask("receivables", "receivables-reopen", "Show follow-up cases", client=reopened)
+        check = await ask(
+            "receivables", "receivables-reopen", "Show follow-up cases", client=reopened
+        )
         assert "Partly paid" in check["answer"] and "Follow-up due" in check["answer"]
         assert (await preferences("inventory", reopened))["findings"][0]["follow_up"] == closed
         assert (await preferences("receivables", finance))["follow_up_methods"] == []

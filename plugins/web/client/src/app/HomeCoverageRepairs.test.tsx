@@ -31,10 +31,8 @@ it("UX14 shows partial understanding beside the attention list without reviving 
       />
     </QueryClientProvider>,
   );
-  expect(
-    screen.getByText(/Some goals need an updated assessment/),
-  ).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Review company goals" }));
+  expect(screen.getByText(/Some goals need a fresh assessment/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Browse company goals" }));
   expect(browse).toHaveBeenCalledOnce();
   const atlas = screen.queryByRole("article", {
     name: "Launch Atlas for enterprise customers",
@@ -43,7 +41,10 @@ it("UX14 shows partial understanding beside the attention list without reviving 
   const acme = screen.getByRole("article", {
     name: "Keep Acme’s renewal on track",
   });
-  const entry = within(acme).getByRole("button");
-  expect(within(entry).getByText("Open goal")).toBeVisible();
+  const entry = within(acme).getByRole("button", {
+    name: "Open goal: Keep Acme’s renewal on track",
+  });
+  expect(entry).toBeVisible();
+  expect(entry).toHaveTextContent("Keep Acme’s renewal on track");
   expect(entry).toHaveAccessibleName("Open goal: Keep Acme’s renewal on track");
 });

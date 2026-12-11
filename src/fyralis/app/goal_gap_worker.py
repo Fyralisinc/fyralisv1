@@ -13,15 +13,15 @@ from psycopg.rows import dict_row
 from fyralis.answering import PostgresGoalGapStore, gap_principal_digest
 from fyralis.app.goal_gaps import GoalGapDenied, GoalGapService
 from fyralis.foundation import (
-    EvidenceId,
+    GOAL_DISCOVERY_LEADS,
     Clock,
     Contract,
+    EvidenceId,
     FyralisError,
     PrincipalContext,
     SystemClock,
     TenantId,
 )
-from fyralis.foundation import GOAL_DISCOVERY_LEADS
 from fyralis.semantic_loop import PostgresCapabilityStore, state_access_scope_digest
 
 if TYPE_CHECKING:
@@ -178,8 +178,14 @@ class GoalGapChangeRouter:
             return len(rows), count
 
     def arrived_originals(
-        self, principal: PrincipalContext, view_id: str, prior_assessment: str,
-        object_ids: tuple[str, ...], change_snapshot: str, *, pursuit_id: str,
+        self,
+        principal: PrincipalContext,
+        view_id: str,
+        prior_assessment: str,
+        object_ids: tuple[str, ...],
+        change_snapshot: str,
+        *,
+        pursuit_id: str,
     ) -> tuple[EvidenceId, ...]:
         """Offer current newly arrived originals and their carryover from this pursuit."""
         with self._connect() as conn, conn.cursor(row_factory=dict_row) as cur:
@@ -243,18 +249,27 @@ class GoalGapChangeRouter:
                      )
                    ORDER BY c.change_id DESC""",
                 {
-                    "tenant": str(principal.tenant_id), "view": view_id,
-                    "principal": gap_principal_digest(principal), "limit": GOAL_DISCOVERY_LEADS,
-                    "assessment": prior_assessment, "snapshot": change_snapshot,
-                    "pursuit": pursuit_id, "objects": list(object_ids),
+                    "tenant": str(principal.tenant_id),
+                    "view": view_id,
+                    "principal": gap_principal_digest(principal),
+                    "limit": GOAL_DISCOVERY_LEADS,
+                    "assessment": prior_assessment,
+                    "snapshot": change_snapshot,
+                    "pursuit": pursuit_id,
+                    "objects": list(object_ids),
                 },
             )
             # Binding events put their original first, followed by the evidence supporting
             # resolution. Recheck the entire event before offering that one original.
-            return tuple(dict.fromkeys(
-                EvidenceId(row["evidence_ids"][0]) for row in cur.fetchall()
-                if goal_change_visible(cur, principal, row, capability_reader=self._capability_reader)
-            ))
+            return tuple(
+                dict.fromkeys(
+                    EvidenceId(row["evidence_ids"][0])
+                    for row in cur.fetchall()
+                    if goal_change_visible(
+                        cur, principal, row, capability_reader=self._capability_reader
+                    )
+                )
+            )
 
     def has_pending_deliveries(self, principal: PrincipalContext, view_id: str) -> bool:
         with self._connect() as conn:

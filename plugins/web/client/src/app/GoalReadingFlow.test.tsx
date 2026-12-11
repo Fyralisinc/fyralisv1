@@ -56,13 +56,18 @@ it("states the outcome once and preserves distinct scope, literal situation poin
 it("keeps the outcome in view and reveals long success criteria verbatim on request", async () => {
   const focus = createScenario().focuses.atlas;
   const outcome = "Publish the exact release note.";
-  const criterion = "Get approval for the release note from a separate reviewer, post the approved text once to the release thread, preserve the saved message identifier, and independently read the same message before recording completion.";
+  const criterion =
+    "Get approval for the release note from a separate reviewer, post the approved text once to the release thread, preserve the saved message identifier, and independently read the same message before recording completion.";
   focus.goal.desired_state = outcome + " " + criterion;
   render(<GoalBrief {...handlers} goal={focus.goal} focus={focus} />);
-  const success = within(screen.getByRole("region", { name: "What success looks like" }));
+  const success = within(
+    screen.getByRole("region", { name: "What success looks like" }),
+  );
   expect(success.getByText(outcome, { exact: true })).toBeVisible();
   expect(success.getByText(criterion, { exact: true })).not.toBeVisible();
-  await userEvent.click(success.getByText("Full success criteria", { exact: true }));
+  await userEvent.click(
+    success.getByText("Full success criteria", { exact: true }),
+  );
   expect(success.getByText(criterion, { exact: true })).toBeVisible();
 });
 

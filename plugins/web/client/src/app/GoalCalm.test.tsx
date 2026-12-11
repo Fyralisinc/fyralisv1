@@ -35,7 +35,14 @@ it("starts as a directory and reveals each goal's secondary actions deliberately
     name: "Atlas is live for enterprise customers",
   });
   expect(within(atlas).getAllByRole("button")).toHaveLength(1);
-  expect(screen.getByRole("button", { name: "Grouped" })).toBeVisible();
+  expect(
+    screen.getByRole("combobox", { name: "Filter company goals" }),
+  ).toBeVisible();
+  expect(
+    within(
+      screen.getByRole("combobox", { name: "Filter company goals" }),
+    ).getByRole("option", { name: "Grouped" }),
+  ).toBeInTheDocument();
   expect(screen.queryByText("Display")).not.toBeInTheDocument();
   await user.click(within(atlas).getByText("Preview"));
   await user.click(

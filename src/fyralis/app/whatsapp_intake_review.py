@@ -19,7 +19,11 @@ from fyralis.app.goal_clarifications import (
     HumanFeedbackOrigin,
     HumanFeedbackRequest,
 )
-from fyralis.app.whatsapp_gateway import Sha256, WhatsAppGatewayInboundV1, parse_whatsapp_ask_command_v1
+from fyralis.app.whatsapp_gateway import (
+    Sha256,
+    WhatsAppGatewayInboundV1,
+    parse_whatsapp_ask_command_v1,
+)
 from fyralis.app.whatsapp_media_runtime import WhatsAppMediaJobStoreV1, WhatsAppObjectReader
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, TenantId
@@ -201,7 +205,9 @@ class WhatsAppIntakeReviewApi:
         return hashlib.sha256(json.dumps((*self._installation, event_id)).encode()).hexdigest()
 
     def meeting_recording_source_ids(
-        self, principal: PrincipalContext, recording_digest: str,
+        self,
+        principal: PrincipalContext,
+        recording_digest: str,
     ) -> list[str]:
         """Find the source IDs of exact recording copies within this intake."""
         self._authorize(principal)
@@ -222,7 +228,9 @@ class WhatsAppIntakeReviewApi:
         return [self._meeting_source_id(event_id) for (event_id,) in rows]
 
     def meeting_sources(
-        self, principal: PrincipalContext, event_id: str | None = None,
+        self,
+        principal: PrincipalContext,
+        event_id: str | None = None,
     ) -> list[MeetingSource]:
         self._authorize(principal)
         return self._meeting_sources(principal, event_id)
@@ -257,9 +265,12 @@ class WhatsAppIntakeReviewApi:
         items = []
         for row in rows:
             if row["message_kind"] == "text":
-                text = WhatsAppGatewayInboundV1.model_validate_json(
-                    json.dumps(row["inbound_payload"])
-                ).text or ""
+                text = (
+                    WhatsAppGatewayInboundV1.model_validate_json(
+                        json.dumps(row["inbound_payload"])
+                    ).text
+                    or ""
+                )
             else:
                 readings = self._readings(principal, row["evidence_ids"])
                 if not readings or len(readings) != len(row["evidence_ids"]):
@@ -270,14 +281,18 @@ class WhatsAppIntakeReviewApi:
                 )
             if not text.strip() or len(text) > 16_000:
                 continue
-            content = hashlib.sha256(
-                json.dumps((row["inbound_digest"], text)).encode()
-            ).hexdigest()
-            items.append(MeetingSource(
-                event_id=row["event_id"], source_id=self._meeting_source_id(row["event_id"]), digest=content,
-                kind=row["message_kind"], received_at=row["received_at"], text=text,
-                recording_digest=row["object_digest"],
-            ))
+            content = hashlib.sha256(json.dumps((row["inbound_digest"], text)).encode()).hexdigest()
+            items.append(
+                MeetingSource(
+                    event_id=row["event_id"],
+                    source_id=self._meeting_source_id(row["event_id"]),
+                    digest=content,
+                    kind=row["message_kind"],
+                    received_at=row["received_at"],
+                    text=text,
+                    recording_digest=row["object_digest"],
+                )
+            )
         return items
 
     def submit_text_report(
@@ -329,8 +344,10 @@ class WhatsAppIntakeReviewApi:
             ),
             owner_object_ids=frozenset({profile.company_object_id}),
             origin=HumanFeedbackOrigin(
-                channel="whatsapp", locator=f"fyralis://whatsapp/{source.source_id}/{source.event_id}",
-                received_at=source.received_at, digest=source.digest,
+                channel="whatsapp",
+                locator=f"fyralis://whatsapp/{source.source_id}/{source.event_id}",
+                received_at=source.received_at,
+                digest=source.digest,
             ),
         )
 
@@ -491,8 +508,11 @@ class WhatsAppIntakeReviewApi:
             and _EVENT_ID.fullmatch(suffix[0])
             and (
                 (method, suffix[1]) in {("GET", "original"), ("POST", "review")}
-                or ((method, suffix[1]) == ("POST", "report")
-                    and self.text_report_profile is not None and feedback is not None)
+                or (
+                    (method, suffix[1]) == ("POST", "report")
+                    and self.text_report_profile is not None
+                    and feedback is not None
+                )
             )
         ):
             action = suffix[1]

@@ -120,8 +120,12 @@ def test_invoice_write_profile_requires_signed_session_and_csrf(tmp_path):
     _, headers, session = invoke(app, "GET", "/api/session", HEADERS)
     cookie = (b"cookie", headers["set-cookie"].split(";", 1)[0].encode())
     assert invoke(app, "POST", "/api/invoices/import", (*HEADERS, cookie))[0] == 403
-    authorized = (*HEADERS, cookie, (b"origin", ORIGIN.encode()),
-                  (b"x-fyralis-csrf", session["csrf_token"].encode()))
+    authorized = (
+        *HEADERS,
+        cookie,
+        (b"origin", ORIGIN.encode()),
+        (b"x-fyralis-csrf", session["csrf_token"].encode()),
+    )
     assert invoke(app, "POST", "/api/invoices/import", authorized)[0] == 200
     assert downstream.calls[-1]["path"] == "/invoices/import"
     assert invoke(app, "POST", "/api/goals", authorized)[0] == 403

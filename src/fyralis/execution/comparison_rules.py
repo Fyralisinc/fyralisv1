@@ -8,10 +8,18 @@ from pydantic import Field
 from fyralis.foundation import Contract
 from fyralis.tools import (
     ArtifactRef,
-    ComparisonBand as ComparisonBand,
     MeasurementComparisonRule,
+)
+from fyralis.tools import (
+    ComparisonBand as ComparisonBand,
+)
+from fyralis.tools import (
     Decision as Decision,
+)
+from fyralis.tools import (
     Measurement as Measurement,
+)
+from fyralis.tools import (
     UpperComparisonRule as UpperComparisonRule,
 )
 
@@ -35,39 +43,56 @@ class RuleValidation(Contract):
 
 
 def validation_examples(source: ComparisonSource) -> tuple[Measurement, ...]:
-    return tuple(sorted(
-        (row for row in source.measurements if row.period == source.period and row.baseline > 0),
-        key=lambda row: row.subject,
-    )[:8])
+    return tuple(
+        sorted(
+            (
+                row
+                for row in source.measurements
+                if row.period == source.period and row.baseline > 0
+            ),
+            key=lambda row: row.subject,
+        )[:8]
+    )
 
 
 def verify_examples(validation: RuleValidation, source: ComparisonSource) -> None:
     if validation.snapshot != source.snapshot:
-        raise ValueError("ERP changed after the rule preview. Teach the rule again on the current export.")
+        raise ValueError(
+            "ERP changed after the rule preview. Teach the rule again on the current export."
+        )
     examples = validation_examples(source)
     actual = tuple(row.classify(validation.rule) for row in examples)
     if validation.expected != actual:
         differences = [
             f"{row.subject} calculates {outcome}"
-            for row, expected, outcome in zip(examples, validation.expected, actual)
+            for row, expected, outcome in zip(examples, validation.expected, actual, strict=False)
             if expected != outcome
         ]
         raise ValueError(
             "The rule and expected outcomes differ. "
-            + (", ".join(differences) if differences else "Supply one outcome for each displayed example.")
+            + (
+                ", ".join(differences)
+                if differences
+                else "Supply one outcome for each displayed example."
+            )
         )
     if set(actual) != {"open", "hold", "recover"}:
         raise ValueError("Validation needs examples that open, hold, and recover.")
 
 
 def replay_rule(
-    rule: ComparisonBand, history: tuple[Measurement, ...], latest: date,
-    *, started: date | None = None,
+    rule: ComparisonBand,
+    history: tuple[Measurement, ...],
+    latest: date,
+    *,
+    started: date | None = None,
 ) -> Literal["open", "recovered", "unknown", "clear"]:
     """A neutral reading preserves state only across continuous comparable periods."""
     if not history or history[-1].period != latest:
         return "unknown"
-    state = "open" if started is not None else "clear"
+    state: Literal["open", "recovered", "unknown", "clear"] = (
+        "open" if started is not None else "clear"
+    )
     previous = None
     for measurement in history:
         period = measurement.period

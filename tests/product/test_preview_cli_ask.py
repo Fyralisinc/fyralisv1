@@ -11,8 +11,8 @@ from tests.goals.test_goal_next_maintenance import maintained as maintained
 from tests.product.test_browser_product_e2e import invoke
 from tests.product.test_unified_ask import request
 from tests.providers.test_product_ask_cli import output
-from tests.support.ask_turn_wire import answer_ask_turn, ask_turn_packet
 from tests.support.answer_basis import authored_answer
+from tests.support.ask_turn_wire import answer_ask_turn, ask_turn_packet
 
 
 def test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration(
@@ -44,24 +44,27 @@ def test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration(
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         return output(
             command,
-            authored_answer({
-                "calls": [
-                    {
-                        "tool": "answer",
-                        "segments": [
-                            {
-                                "text": original["content"],
-                                "factual": True,
-                                "citation_handles": [original["handle"]],
-                                "state_entry_version_ids": [],
-                            }
-                        ],
-                        "coverage_statement": (
-                            "This exact authorized original; no broader completion claim."
-                        ),
-                    }
-                ]
-            }, schema),
+            authored_answer(
+                {
+                    "calls": [
+                        {
+                            "tool": "answer",
+                            "segments": [
+                                {
+                                    "text": original["content"],
+                                    "factual": True,
+                                    "citation_handles": [original["handle"]],
+                                    "state_entry_version_ids": [],
+                                }
+                            ],
+                            "coverage_statement": (
+                                "This exact authorized original; no broader completion claim."
+                            ),
+                        }
+                    ]
+                },
+                schema,
+            ),
             kwargs,
         )
 
@@ -116,7 +119,11 @@ def test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration(
         async def exercise():
             try:
                 status, result = await request(
-                    app, safe, "/api/ask", "POST", {
+                    app,
+                    safe,
+                    "/api/ask",
+                    "POST",
+                    {
                         "request_id": "cli-real-native-ask",
                         "question": "Using only the original source, what does it say?",
                         "message_text": "Using only the original source, what does it say?",

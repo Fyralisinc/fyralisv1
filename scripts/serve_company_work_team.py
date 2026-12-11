@@ -5,12 +5,16 @@ import hashlib
 import json
 from pathlib import Path
 
-from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
-from fyralis.app.pilot_worker import PilotAutomationLoop
-from fyralis.app.runtime_settings import AssimilationSettings, AutomationSettings, RuntimeSettings, RuntimeSettingsService
-
 import uvicorn
 
+from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
+from fyralis.app.pilot_worker import PilotAutomationLoop
+from fyralis.app.runtime_settings import (
+    AssimilationSettings,
+    AutomationSettings,
+    RuntimeSettings,
+    RuntimeSettingsService,
+)
 from fyralis.app.staff_collections_evidence import STAFF_COLLECTIONS_SOURCE
 from fyralis.app.staff_preset_runtime import PresetSource
 from fyralis.app.staff_workflow_evidence import STAFF_WORKFLOW_RECORD_SOURCE
@@ -43,7 +47,6 @@ from scripts.serve_company_preview import (
 from scripts.work_system_gate import ROOT, config_digest, require_work_proof
 
 
-
 def workflow_read_owners(roster, configs):
     """Resolve explicit reader grants to the reviewed installation that owns them."""
     members = {str(op.policy.principal.principal_id): op for op in roster.operators}
@@ -65,7 +68,14 @@ def workflow_read_owners(roster, configs):
 
 
 def collections_workers(
-    installation, runtime, policy, settings, *, admit, record, join_timeout,
+    installation,
+    runtime,
+    policy,
+    settings,
+    *,
+    admit,
+    record,
+    join_timeout,
 ):
     """Start the existing scoped Work and Learning consumers for one reviewed Finance owner."""
     principal = policy.principal
@@ -82,19 +92,31 @@ def collections_workers(
 
     def admit_source(actor, source):
         if source != STAFF_COLLECTIONS_SOURCE:
-            raise PermissionError("Collections Assimilation is limited to reviewed invoice evidence")
+            raise PermissionError(
+                "Collections Assimilation is limited to reviewed invoice evidence"
+            )
         admit_owner(actor)
 
     return (
         FiniteWorkLoop(
-            installation, principal, seconds=settings.lifetime_seconds, join_timeout=join_timeout,
-            document_sources=(STAFF_COLLECTIONS_SOURCE,), assimilation_admission=admit_source,
+            installation,
+            principal,
+            seconds=settings.lifetime_seconds,
+            join_timeout=join_timeout,
+            document_sources=(STAFF_COLLECTIONS_SOURCE,),
+            assimilation_admission=admit_source,
         ),
         PilotAutomationLoop(
-            runtime, principal, settings, authorized=True, record=record,
-            learning_owner_object_id=company, learning_admission=admit_owner,
+            runtime,
+            principal,
+            settings,
+            authorized=True,
+            record=record,
+            learning_owner_object_id=company,
+            learning_admission=admit_owner,
         ),
     )
+
 
 def workflow_knowledge_principals(
     roster: CompanyOperators, configs: list[LocalWorkConfig | None]
@@ -145,7 +167,9 @@ def workflow_importer_setups(
     for operator, config in zip(roster.operators, configs, strict=True):
         if not operator.workflow_setup_imports:
             if config and config.workflow_import_only:
-                raise ValueError("Every import-only profile needs approved workflow source workspaces")
+                raise ValueError(
+                    "Every import-only profile needs approved workflow source workspaces"
+                )
             continue
         principal = operator.policy.principal
         selected = {}
@@ -178,8 +202,13 @@ def validate_jagadamba_roster(
     invoice_tools = {INSPECT_INVOICE, REPORT_INVOICE, VERIFY_INVOICE, REVIEW_INVOICE_MEDIA}
     invoice_resources = {ERP_RESOURCE, REPORTS_RESOURCE}
     staff = {
-        (str(op.policy.principal.tenant_id), str(op.policy.principal.principal_id), op.staff_channel)
-        for op in roster.operators if op.staff_channel
+        (
+            str(op.policy.principal.tenant_id),
+            str(op.policy.principal.principal_id),
+            op.staff_channel,
+        )
+        for op in roster.operators
+        if op.staff_channel
     }
     principals = {
         (op.policy.principal.tenant_id, str(op.policy.principal.principal_id))
@@ -201,7 +230,9 @@ def validate_jagadamba_roster(
     analytics_roots = {}
     work_roots = {
         Path(workspace.root).resolve()
-        for config in configs if config is not None for workspace in config.workspaces
+        for config in configs
+        if config is not None
+        for workspace in config.workspaces
     }
     for operator, config in zip(roster.operators, configs, strict=True):
         domains = set()
@@ -234,27 +265,43 @@ def validate_jagadamba_roster(
         assigned_imports = importer_setups.get(operator.policy.principal.principal_id, {})
         if assigned_imports:
             admitted_resources.update(
-                source.resource_id for sources in assigned_imports.values() for source in sources.values()
+                source.resource_id
+                for sources in assigned_imports.values()
+                for source in sources.values()
             )
             admitted_tools.update(
                 ToolRef(tool_id=name, version=1)
-                for name in ("artifact.upload", "artifact.head", "artifact.preview", "artifact.index")
+                for name in (
+                    "artifact.upload",
+                    "artifact.head",
+                    "artifact.preview",
+                    "artifact.index",
+                )
             )
         if config.workflow_record_sources:
             admitted_tools.update(
-                ToolRef(tool_id=name, version=1) for name in (
-                    "records.check", "records.measure", "records.report",
-                    "records.verify", "table.inspect",
-                    "artifact.index", "artifact.preview", "artifact.head",
+                ToolRef(tool_id=name, version=1)
+                for name in (
+                    "records.check",
+                    "records.measure",
+                    "records.report",
+                    "records.verify",
+                    "table.inspect",
+                    "artifact.index",
+                    "artifact.preview",
+                    "artifact.head",
                 )
             )
             admitted_resources.update((*config.workflow_record_sources, "workflow-reports"))
         if config.staff_recipients:
             if operator.staff_channel != config.staff_channel or any(
-                (str(operator.policy.principal.tenant_id), recipient, config.staff_channel) not in staff
+                (str(operator.policy.principal.tenant_id), recipient, config.staff_channel)
+                not in staff
                 for recipient in config.staff_recipients
             ):
-                raise ValueError("Each sender and recipient must opt into the same staff channel on this roster")
+                raise ValueError(
+                    "Each sender and recipient must opt into the same staff channel on this roster"
+                )
             admitted_tools.update(
                 ToolRef(tool_id=name, version=1)
                 for name in ("staff.question.send", "staff.question.read")
@@ -355,24 +402,32 @@ def main() -> None:
     if jagadamba:
         validate_jagadamba_roster(roster, configurations)
     elif any(
-        operator.invoice_access is not None or operator.invoice_review
+        operator.invoice_access is not None
+        or operator.invoice_review
         or operator.whatsapp_text_report_profile is not None
-        or operator.analytics_workspaces or operator.staff_channel or operator.workflow_setup_imports
+        or operator.analytics_workspaces
+        or operator.staff_channel
+        or operator.workflow_setup_imports
         or (config and (config.workflow_record_sources or config.staff_recipients))
         for operator, config in zip(roster.operators, configurations, strict=True)
     ):
         parser.error("Jagadamba staff and invoice roles require the installed Jagadamba profile")
     commitment_profiles = tuple(
-        (operator, config) for operator, config in zip(roster.operators, configurations, strict=True)
+        (operator, config)
+        for operator, config in zip(roster.operators, configurations, strict=True)
         if operator.commitment_name is not None or operator.commitment_lead
     )
     if commitment_profiles and (
         not jagadamba
         or not any(operator.commitment_lead for operator, _ in commitment_profiles)
-        or any(not operator.commitment_name or (operator.commitment_lead and config is None)
-               for operator, config in commitment_profiles)
+        or any(
+            not operator.commitment_name or (operator.commitment_lead and config is None)
+            for operator, config in commitment_profiles
+        )
     ):
-        parser.error("Meeting tracking requires a Jagadamba roster, named members and a reviewed lead")
+        parser.error(
+            "Meeting tracking requires a Jagadamba roster, named members and a reviewed lead"
+        )
     importer_setups = workflow_importer_setups(roster, configurations)
     knowledge_principals = workflow_knowledge_principals(roster, configurations)
     read_owners = workflow_read_owners(roster, configurations) if roster.shaurya_workspace else {}
@@ -381,10 +436,15 @@ def main() -> None:
     automation = None
     if collection_operator is not None or args.collections_human_proof is not None:
         if (
-            not jagadamba or not roster.shaurya_workspace or args.worker_seconds is None
-            or not collection_operator or args.collections_human_proof is None
+            not jagadamba
+            or not roster.shaurya_workspace
+            or args.worker_seconds is None
+            or not collection_operator
+            or args.collections_human_proof is None
         ):
-            parser.error("Enable Collections with a named Finance operator, finite window and reply proof")
+            parser.error(
+                "Enable Collections with a named Finance operator, finite window and reply proof"
+            )
         selected = [
             (operator.policy, config)
             for operator, config in zip(roster.operators, configurations, strict=True)
@@ -394,17 +454,25 @@ def main() -> None:
             parser.error("Collections Learning requires one reviewed Finance operator")
         policy, config = selected[0]
         if (
-            config is None or config.workflow_import_only
+            config is None
+            or config.workflow_import_only
             or set(config.staff_workflow_presets) != {"collections"}
             or policy.capability_provider_object_id not in policy.human_report_owner_object_ids
         ):
-            parser.error("Use an enabled Collections-only Work profile with a reviewed report owner")
+            parser.error(
+                "Use an enabled Collections-only Work profile with a reviewed report owner"
+            )
         collection_gate = HumanInquiryDispatchGate(
-            args.collections_human_proof.resolve(strict=True), ROOT, installed=release is not None,
+            args.collections_human_proof.resolve(strict=True),
+            ROOT,
+            installed=release is not None,
         )
         automation = AutomationSettings(
-            enabled=True, learning_every_batches=1, run_work=False,
-            poll_seconds=15, lifetime_seconds=args.worker_seconds,
+            enabled=True,
+            learning_every_batches=1,
+            run_work=False,
+            poll_seconds=15,
+            lifetime_seconds=args.worker_seconds,
         )
 
     def guard() -> None:
@@ -505,16 +573,28 @@ def main() -> None:
         commitments = None
         if commitment_profiles:
             from fyralis.app.commitment_tracking import CommitmentMember, CommitmentTracking
-            from fyralis.app.whatsapp_gateway_runtime import compose_environment_whatsapp_intake_review_v1
+            from fyralis.app.whatsapp_gateway_runtime import (
+                compose_environment_whatsapp_intake_review_v1,
+            )
 
             tenant = commitment_profiles[0][0].policy.principal.tenant_id
-            intake = compose_environment_whatsapp_intake_review_v1(str(tenant), lambda _p, _key: False)
-            members = tuple(CommitmentMember(
-                principal_id=str(operator.policy.principal.principal_id),
-                name=operator.commitment_name, lead=operator.commitment_lead,
-            ) for operator, _ in commitment_profiles)
+            intake = compose_environment_whatsapp_intake_review_v1(
+                str(tenant), lambda _p, _key: False
+            )
+            members = tuple(
+                CommitmentMember(
+                    principal_id=str(operator.policy.principal.principal_id),
+                    name=operator.commitment_name,
+                    lead=operator.commitment_lead,
+                )
+                for operator, _ in commitment_profiles
+            )
             commitments = CommitmentTracking(
-                pool.connection, tenant, intake, members, model.draft_meeting_commitments,
+                pool.connection,
+                tenant,
+                intake,
+                members,
+                model.draft_meeting_commitments,
                 locks=session_locks,
             )
         from fyralis.app.staff_questions import StaffQuestions
@@ -522,12 +602,16 @@ def main() -> None:
         mailboxes = {}
         for channel in ("web", "simulated_whatsapp"):
             members = frozenset(
-                str(op.policy.principal.principal_id) for op in roster.operators
+                str(op.policy.principal.principal_id)
+                for op in roster.operators
                 if op.staff_channel == channel
             )
             if members:
                 mailboxes[channel] = StaffQuestions(
-                    pool.connection, args.tenant, members, channel=channel,
+                    pool.connection,
+                    args.tenant,
+                    members,
+                    channel=channel,
                     display_names=roster.staff_display_names() if channel == "web" else None,
                 )
         profiles = []
@@ -551,7 +635,8 @@ def main() -> None:
             source_map = importer_setups.get(policy.principal.principal_id, {})
             allowed_uploads = frozenset(
                 (source.resource_id, source.artifact_id)
-                for originals in source_map.values() for source in originals.values()
+                for originals in source_map.values()
+                for source in originals.values()
             )
             run_enabled = reviewed_config is not None and not reviewed_config.workflow_import_only
             reviewed = (
@@ -579,7 +664,9 @@ def main() -> None:
             owner_id = read_owners.get(identifier)
             read_cases = shared_cases.get(owner_id)
             if owner_id is not None and read_cases is None:
-                raise PermissionError("The reviewed shared workflow owner has no installed case reader")
+                raise PermissionError(
+                    "The reviewed shared workflow owner has no installed case reader"
+                )
             run_collections = collection_operator == str(identifier) and automation is not None
             collections_options = {}
             if run_collections:
@@ -589,12 +676,16 @@ def main() -> None:
                     "human_intake_model": model,
                     "human_processing_gate": collection_gate,
                     "human_processing_authorized": True,
-                    "human_processing_owner_object_ids": frozenset({policy.capability_provider_object_id}),
+                    "human_processing_owner_object_ids": frozenset(
+                        {policy.capability_provider_object_id}
+                    ),
                     "runtime_settings": RuntimeSettingsService(
                         args.receipts / "collections-settings.json",
-                        policy.principal.tenant_id, lambda _actor: False,
+                        policy.principal.tenant_id,
+                        lambda _actor: False,
                         defaults=RuntimeSettings(
-                            automation=automation, assimilation=AssimilationSettings(batch_size=1),
+                            automation=automation,
+                            assimilation=AssimilationSettings(batch_size=1),
                         ),
                     ),
                 }
@@ -660,15 +751,19 @@ def main() -> None:
                         release_id=release.release_id if release else None,
                         invoice_access=operator.invoice_access if jagadamba else None,
                         invoice_review=reviewed.invoice_review
-                        if reviewed is not None and (
-                            operator.invoice_review or operator.whatsapp_text_report_profile is not None
+                        if reviewed is not None
+                        and (
+                            operator.invoice_review
+                            or operator.whatsapp_text_report_profile is not None
                         )
                         else None,
                         invoice_reconciliation=reconciliation,
                         analytics_access={
                             workspace.domain: workspace.access
                             for workspace in operator.analytics_workspaces
-                        } if jagadamba else None,
+                        }
+                        if jagadamba
+                        else None,
                         analytics_service=operator.analytics_service() if jagadamba else None,
                         commitment_tracking=commitments if operator.commitment_name else None,
                         staff_questions=staff_questions,
@@ -676,12 +771,17 @@ def main() -> None:
                 )
             )
             if run_collections:
-                workers.extend(collections_workers(
-                    reviewed.installation, runtime, policy, automation,
-                    admit=calls.check_host_contact,
-                    record=lambda state: calls.save("collections-automation.json", state),
-                    join_timeout=args.timeout_seconds + 30,
-                ))
+                workers.extend(
+                    collections_workers(
+                        reviewed.installation,
+                        runtime,
+                        policy,
+                        automation,
+                        admit=calls.check_host_contact,
+                        record=lambda state: calls.save("collections-automation.json", state),
+                        join_timeout=args.timeout_seconds + 30,
+                    )
+                )
             elif reviewed is not None and run_enabled and args.worker_seconds is not None:
                 document_sources: tuple[SourceInstanceId, ...] = ()
                 if roster.shaurya_workspace:

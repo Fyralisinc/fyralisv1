@@ -424,7 +424,9 @@ class PostgresGoalGapStore:
             return self._view_model(row) if row is not None else None
 
     def assessment_inputs_for_page(
-        self, principal: PrincipalContext, goal_ids: tuple[str, ...],
+        self,
+        principal: PrincipalContext,
+        goal_ids: tuple[str, ...],
         publication_sequence: int | None,
     ) -> tuple[tuple[EvidenceId, ...], tuple[ObjectId, ...]]:
         """Find stored input IDs for a permission read without decoding saved answers."""
@@ -448,8 +450,11 @@ class PostgresGoalGapStore:
                  AND assessment.assessment_id=gap.latest_assessment_id
                 """,
                 (
-                    list(goal_ids), str(principal.tenant_id), publication_sequence,
-                    publication_sequence, str(principal.tenant_id),
+                    list(goal_ids),
+                    str(principal.tenant_id),
+                    publication_sequence,
+                    publication_sequence,
+                    str(principal.tenant_id),
                     gap_principal_digest(principal),
                 ),
             )

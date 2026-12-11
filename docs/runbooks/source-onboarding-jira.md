@@ -55,7 +55,7 @@ sourceOnboarding:
   replicas: 1
   configMapName: fyralis-source-onboarding
   configMapKey: source-onboarding.json
-  bootstrapSecretName: fyralis-source-onboarding-bootstrap
+  passwordHashSecretName: fyralis-source-admin-password
   databaseSecretName: fyralis-database
   credentialSecrets:
     - name: fyralis-jira
@@ -88,7 +88,7 @@ belong in the ConfigMap.
 
 The workload receives:
 
-- `FYRALIS_DATABASE_URL` and `FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN` from Secrets;
+- `FYRALIS_DATABASE_URL` and `FYRALIS_SOURCE_ADMIN_PASSWORD_HASH` from Secrets;
 - OAuth client secrets and provider runtime credentials only through `environmentSecrets`;
 - exact pre-created credential Secrets, mounted read-only and patchable only by exact Secret name;
 - a persistent state volume for installation artifacts, Telegram sessions and Signal state;
@@ -141,7 +141,7 @@ example is not an active contract.
 
 1. Open the configured HTTPS Sources origin. Plain HTTP and wildcard binding are rejected unless
    the process has an explicit TLS certificate and key.
-2. Exchange the bootstrap token through the login POST form. Never place it in a URL or command
+2. Enter the operator password through the login POST form. Never place it in a URL or command
    argument. The browser receives an HttpOnly, Secure, SameSite cookie.
 3. Open a source card. Read its prerequisites before beginning authorization.
 4. Complete the source-owned authorization step and confirm the provider-reported tenant/principal.
@@ -152,13 +152,55 @@ example is not an active contract.
 9. Confirm the native ingestion worker separately loaded that enabled artifact and reports healthy
    initial-sync progress.
 
+The native server admits at most8 simultaneous connections and allows10 seconds total for TLS,
+headers and the complete request body. Excess connections close; expired or truncated requests
+must be resent completely. A truncated body receives400 before credentials or actions are consumed.
+The deadline ends after input admission; source operations retain their existing budgets. These
+limits are implemented in the candidate, not a claim that the running deployment has been upgraded.
+
 State-changing requests require both CSRF protection and the exact installation generation.
 Replayed or stale actions fail closed. Provider OAuth state and device codes are one-use; restart
 those provider exchanges after process replacement.
 
-The bootstrap token is a trusted-operator V1 mechanism, not a company user-login system. Restrict
-the HTTPS ingress to the operator network and rotate the bootstrap Secret after initial access and
-after process replacement. Per-user company authorization is outside this onboarding boundary.
+Set `admin_authentication` to `password` in the runtime JSON for the managed chart. The chart
+projects only the salted password hash, never the plaintext password or a bootstrap token.
+Use a unique password of at least 16 characters from a password manager. Generate its verifier
+locally without placing the password in shell history:
+
+```bash
+umask 077
+operator_hash_file=$(mktemp)
+.venv/bin/python - <<'PY' > "$operator_hash_file"
+from getpass import getpass
+from pydantic import SecretStr
+from fyralis.app.source_admin_password import create_source_admin_password_hash
+password = getpass("New operator password: ")
+if password != getpass("Confirm operator password: "):
+    raise SystemExit("Passwords do not match")
+print(create_source_admin_password_hash(SecretStr(password)).get_secret_value())
+PY
+```
+
+Transfer the file named by `$operator_hash_file` to the deployment's secret store as `password-hash`, configure
+`passwordHashSecretName`, then remove the temporary file after successful transfer. Treat the
+verifier as a secret too. No credential is printed to the terminal. The example writes a verifier
+only; it does not create/update a Kubernetes Secret or change a running connection.
+
+Sessions expire after 30 minutes idle or 8 hours absolute. Operator session → Sign out revokes
+all sessions; successful re-login also replaces prior sessions. Process replacement invalidates
+cookies and allows re-login with the same managed password, preserving source state. To revoke
+a stolen password, replace the hash Secret and restart the single onboarding pod; old cookies
+and the old password then fail. Secret env updates require pod replacement to take effect.
+Five login attempts per minute are admitted per process, including successful attempts. A
+throttled operator can retry after the window; an exposed endpoint can still suffer denial of
+service. Restrict production control-plane ingress to the operator network; general public
+exposure requires an independently qualified edge admission policy. This is single-operator
+authentication, not enterprise SSO/MFA or employee identity.
+
+The default `local_bootstrap` runtime profile remains for existing local qualifications only.
+It uses the one-use bootstrap token and now also expires sessions; restart/reissue is required
+after expiry/logout. Do not expose this profile as a production control plane. The production
+chart rejects the old bootstrap Secret configuration rather than silently retaining both paths.
 
 ## Source-specific recovery
 
@@ -195,3 +237,22 @@ reported separately.
 
 `/healthz` reports only HTTP-process liveness. It is not provider readiness, ingestion health or a
 production-qualification claim.
+
+## Native authorization broker admission (candidate)
+
+The broker now shares the operator's 8-connection/10-second absolute TLS/header/body admission
+owner. Its existing 16384-byte body ceiling and post-admission/provider budgets remain unchanged.
+A partial declared body receives 400/incomplete_body and must be resent completely; it cannot issue
+a flow or grant. The standalone service constructs TLS before binding, negotiates inside workers
+and requires TLS for wildcard listeners. Run make test-ingestion-http-admission with an available
+FYRALIS_TEST_ADMIN_DSN for its isolated native proof. This code is not yet promoted to the running
+broker/operator images; public-edge and other listener qualification remain separate.
+
+## Shared webhook input admission (candidate)
+
+Managed webhooks use the same 8-connection/10-second absolute input admission as operator/broker.
+An incomplete declared body returns 400 with resend instructions before signature/custody/wake
+handling. Providers must resend the complete request; successful acknowledgement still follows
+source-owned verified custody. Handler budgets, exact/nonce routes and the external TLS boundary
+are unchanged. make test-ingestion-http-admission includes native signed correction/replay proof.
+This candidate is not deployed or qualified for public-edge load.

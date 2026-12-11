@@ -89,10 +89,14 @@ def test_exact_assessed_basis_is_required(case, monkeypatch):
     )
     saved = SimpleNamespace(
         segments=(SimpleNamespace(citations=citations),),
-        goal_gap=SimpleNamespace(conditions=tuple(
-            SimpleNamespace(basis_evidence=tuple(f"handle-{eid}" for eid in condition.evidence_ids))
-            for condition in gap.conditions
-        )),
+        goal_gap=SimpleNamespace(
+            conditions=tuple(
+                SimpleNamespace(
+                    basis_evidence=tuple(f"handle-{eid}" for eid in condition.evidence_ids)
+                )
+                for condition in gap.conditions
+            )
+        ),
     )
     monkeypatch.setattr(GroundedAnswer, "model_validate_json", lambda _record: saved)
     authorized_reads = []
@@ -137,7 +141,8 @@ def test_exact_assessed_basis_is_required(case, monkeypatch):
 
 
 def test_native_assessment_links_explain_sources_and_respect_refresh_and_revocation(
-    maintained, monkeypatch,
+    maintained,
+    monkeypatch,
 ):
     runtime, model, viewer, goal = maintained
     original = model.deliberate
@@ -212,9 +217,13 @@ def test_native_assessment_links_explain_sources_and_respect_refresh_and_revocat
 
     runtime.goal_gaps.request_refresh(viewer, goal.goal_id, "impact-pending")
     with monkeypatch.context() as pending:
-        pending.setattr(runtime.goal_gaps, "get", lambda *a, **k: pytest.fail(
-            "An assessment awaiting refresh can never supply a current impact"
-        ))
+        pending.setattr(
+            runtime.goal_gaps,
+            "get",
+            lambda *a, **k: pytest.fail(
+                "An assessment awaiting refresh can never supply a current impact"
+            ),
+        )
         assert not any(item["goal_impacts"] for item in read())
     refreshed = runtime.goal_gaps.refresh(viewer, goal.goal_id, "impact-corrected")
     assert refreshed.assessment_id != assessed.assessment_id

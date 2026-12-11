@@ -88,13 +88,15 @@ def main() -> None:
         broker.fence_restored_state()
         print("Restored Jira grants fenced; start normally after reviewed recovery.")
         return
-    server = jira_broker_http_server(JiraBrokerHttpApp(broker), (args.listen, args.port))
+    context = None
     if args.tls_key:
         private_file(args.tls_key)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(args.tls_certificate, args.tls_key)
-        server.socket = context.wrap_socket(server.socket, server_side=True)
+    server = jira_broker_http_server(
+        JiraBrokerHttpApp(broker), (args.listen, args.port), tls_context=context
+    )
 
     def stop(*_args: object) -> None:
         threading.Thread(target=server.shutdown, daemon=True).start()

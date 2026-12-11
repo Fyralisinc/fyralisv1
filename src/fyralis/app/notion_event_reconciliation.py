@@ -6,22 +6,19 @@ from collections.abc import Callable
 from datetime import datetime
 
 from fyralis.app.notion_installation_authority import notion_authority_digest_v1
-from fyralis.connectors import Authority, VerifiedNotionInstallationHintV1
-from fyralis.connectors import (
-    notion_acquisition_installation_v1,
-    notion_selected_page_resources_v1,
-)
-from fyralis.connectors import (
-    managed_notion_acquisition_installation_v2,
-    managed_notion_selected_resources_v2,
-)
-from fyralis.connectors import ManagedNotionAuthorityV2
-from fyralis.connectors import canonical_notion_object_id
 from fyralis.connectors import (
     AcquisitionStateConflict,
+    Authority,
+    ManagedNotionAuthorityV2,
     PostgresAcquisitionState,
     RawCustodyReceiptV3,
     RawObjectReceiptV3,
+    VerifiedNotionInstallationHintV1,
+    canonical_notion_object_id,
+    managed_notion_acquisition_installation_v2,
+    managed_notion_selected_resources_v2,
+    notion_acquisition_installation_v1,
+    notion_selected_page_resources_v1,
 )
 
 

@@ -99,15 +99,21 @@ def test_native_file_discovery_import_export_correction_history_and_restore(
     absent, _ = call("artifact.destination", "read-absent", **destination)
     assert absent.status == "completed" and json.loads(absent.data_json)["sha256"] is None
     wrong_digest, _ = call(
-        "artifact.export", "source-digest", source=source,
-        expected_sha256=source["sha256"], **destination,
+        "artifact.export",
+        "source-digest",
+        source=source,
+        expected_sha256=source["sha256"],
+        **destination,
     )
     assert wrong_digest.status == "rejected" and wrong_digest.feedback.code == "revision_conflict"
     assert "artifact.destination" in wrong_digest.feedback.message
     assert not (tmp_path / destination["path"]).exists()
     exported, request = call(
-        "artifact.export", "export", source=source,
-        expected_sha256=json.loads(absent.data_json)["sha256"], **destination,
+        "artifact.export",
+        "export",
+        source=source,
+        expected_sha256=json.loads(absent.data_json)["sha256"],
+        **destination,
     )
     assert exported.status == "completed", exported
     assert (tmp_path / "results/facts.csv").read_text() == "id,n\nx,1\n"
@@ -121,7 +127,11 @@ def test_native_file_discovery_import_export_correction_history_and_restore(
     expected = json.loads(current.data_json)["sha256"]
     assert expected == hashlib.sha256(b"id,n\nx,1\n").hexdigest()
     corrected, _ = call(
-        "artifact.export", "correct", source=source, expected_sha256=expected, **destination,
+        "artifact.export",
+        "correct",
+        source=source,
+        expected_sha256=expected,
+        **destination,
     )
     assert corrected.status == "completed"
     allowed.clear()
@@ -146,27 +156,48 @@ def test_work_exports_with_a_destination_receipt_and_reopens(tmp_path, work_data
     destination = {"resource_id": "local", "path": path}
     steps = (("before", reader), ("export", writer), ("verify", reader))
     check = CompletionCheck(
-        key="saved", description="Read the exported report", tool=reader, pointer="/sha256",
-        equals_json=json.dumps(source.sha256), resource_ids=frozenset({"local"}),
+        key="saved",
+        description="Read the exported report",
+        tool=reader,
+        pointer="/sha256",
+        equals_json=json.dumps(source.sha256),
+        resource_ids=frozenset({"local"}),
     )
     req = WorkRequest(
-        command_id=work_id, outcome="Export the report to this workspace file", checks=(check,),
-        resource_ids=frozenset({"local"}), tools=(reader, writer), planning_required=True,
+        command_id=work_id,
+        outcome="Export the report to this workspace file",
+        checks=(check,),
+        resource_ids=frozenset({"local"}),
+        tools=(reader, writer),
+        planning_required=True,
         step_bindings=tuple(
             DraftBoundStep(
-                key=key, local_step_key=key, tools=(ref,), draft_evidence_id="export-draft",
+                key=key,
+                local_step_key=key,
+                tools=(ref,),
+                draft_evidence_id="export-draft",
                 draft_digest="a" * 64,
             )
             for key, ref in steps
         ),
-        handoffs=(ArgumentHandoff(
-            source_step="before", source_tool=reader, output_pointer="/sha256",
-            target_step="export", target_tool=writer, argument_pointer="/expected_sha256",
-        ),),
-        max_tool_calls=3, max_model_calls=5, deadline=NOW + timedelta(minutes=10),
+        handoffs=(
+            ArgumentHandoff(
+                source_step="before",
+                source_tool=reader,
+                output_pointer="/sha256",
+                target_step="export",
+                target_tool=writer,
+                argument_pointer="/expected_sha256",
+            ),
+        ),
+        max_tool_calls=3,
+        max_model_calls=5,
+        deadline=NOW + timedelta(minutes=10),
     )
     plan = WorkPlan(
-        version=1, reason="Read, export, and verify the exact file", completion_keys=(check.key,),
+        version=1,
+        reason="Read, export, and verify the exact file",
+        completion_keys=(check.key,),
         steps=tuple(
             WorkPlanStep(key=key, action=key, depends_on=(steps[index - 1][0],) if index else ())
             for index, (key, _) in enumerate(steps)
@@ -175,26 +206,38 @@ def test_work_exports_with_a_destination_receipt_and_reopens(tmp_path, work_data
 
     def invoke(step, ref, payload, references=()):
         return WorkDecision(
-            kind="invoke", step_key=step, input_references=references,
+            kind="invoke",
+            step_key=step,
+            input_references=references,
             invocation=ToolInvocation(
-                command_id=step, tool=ref, arguments_json=json.dumps(payload),
+                command_id=step,
+                tool=ref,
+                arguments_json=json.dumps(payload),
             ),
         )
 
     before_id = operation_id(work_id, "before")
     verify_id = operation_id(work_id, "verify")
-    model = Script([
-        WorkDecision(kind="plan", plan=plan),
-        invoke("before", reader, destination),
-        invoke("export", writer, {**destination, "source": source.model_dump(mode="json")}, (
-            InvocationInputReference(
-                source_command_id=before_id, output_pointer="/sha256",
-                target_pointer="/expected_sha256",
+    model = Script(
+        [
+            WorkDecision(kind="plan", plan=plan),
+            invoke("before", reader, destination),
+            invoke(
+                "export",
+                writer,
+                {**destination, "source": source.model_dump(mode="json")},
+                (
+                    InvocationInputReference(
+                        source_command_id=before_id,
+                        output_pointer="/sha256",
+                        target_pointer="/expected_sha256",
+                    ),
+                ),
             ),
-        )),
-        invoke("verify", reader, destination),
-        WorkDecision(kind="complete", evidence_commands=(verify_id,)),
-    ])
+            invoke("verify", reader, destination),
+            WorkDecision(kind="complete", evidence_commands=(verify_id,)),
+        ]
+    )
 
     def service(dispatcher, script):
         return WorkService(
@@ -318,7 +361,8 @@ def test_native_isolated_branch_bad_patch_correction_checks_packet_replay_cleanu
 
 
 def test_pinned_checkout_and_checks_stay_current_without_moving_source_head(
-    tmp_path, action_database,
+    tmp_path,
+    action_database,
 ):
     source, files, owned = tmp_path / "source", tmp_path / "files", tmp_path / "owned"
     source.mkdir()
@@ -326,8 +370,18 @@ def test_pinned_checkout_and_checks_stay_current_without_moving_source_head(
 
     def git(path, *args):
         return subprocess.check_output(
-            ["git", "-C", str(path), "-c", "core.hooksPath=/dev/null",
-             "-c", "user.name=Fixture", "-c", "user.email=fixture@invalid", *args],
+            [
+                "git",
+                "-C",
+                str(path),
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-c",
+                "user.name=Fixture",
+                "-c",
+                "user.email=fixture@invalid",
+                *args,
+            ],
             text=True,
         ).strip()
 
@@ -350,15 +404,21 @@ def test_pinned_checkout_and_checks_stay_current_without_moving_source_head(
     bindings = repository_bindings("jira", store, {"local": source}, owned)
     dispatch, call = dispatcher(store, bindings, action_database)
     checkout, checkout_request = call(
-        "repository.checkout", "pinned-checkout", resource_id="local",
-        branch="fyralis/pinned", revision=pinned,
+        "repository.checkout",
+        "pinned-checkout",
+        resource_id="local",
+        branch="fyralis/pinned",
+        revision=pinned,
     )
     assert checkout.status == "completed", checkout
     assert dispatch.result_is_current(P, checkout_request, checkout)
     state = RepositoryState.model_validate_json(checkout.data_json)
     assert state.source_commit == pinned
     checked, check_request = call(
-        "repository.check", "pinned-check", resource_id="local", checkout_id=state.checkout_id,
+        "repository.check",
+        "pinned-check",
+        resource_id="local",
+        checkout_id=state.checkout_id,
     )
     assert checked.status == "completed" and json.loads(checked.data_json)["syntax_valid"] is False
     cold, _ = dispatcher(store, bindings, action_database)
@@ -367,7 +427,10 @@ def test_pinned_checkout_and_checks_stay_current_without_moving_source_head(
     assert git(source, "rev-parse", "HEAD") == head
 
     head_checkout, head_request = call(
-        "repository.checkout", "head-checkout", resource_id="local", branch="fyralis/head",
+        "repository.checkout",
+        "head-checkout",
+        resource_id="local",
+        branch="fyralis/head",
     )
     assert dispatch.result_is_current(P, head_request, head_checkout)
     git(source, "commit", "--allow-empty", "-qm", "Advance source HEAD independently")

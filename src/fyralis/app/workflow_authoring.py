@@ -39,13 +39,14 @@ from fyralis.app.workflow_qualification import (
     invoice_rows,
     workflow_method_digest,
 )
-from fyralis.connectors import CSV, read_table
 from fyralis.connectors import (
+    CSV,
     INSPECT_INVOICE,
     REPORT_INVOICE,
     REPORTS_RESOURCE,
     InvoiceReport,
     load_invoice,
+    read_table,
     resolve_invoice,
 )
 from fyralis.evidence import (
@@ -70,6 +71,7 @@ from fyralis.execution import (
     PreparationRecipe,
     QualifiedStep,
     RequestPreparationContext,
+    SlotValue,
     TrustedVerificationProfile,
     WorkflowCompilerFeedback,
     WorkflowComponent,
@@ -87,7 +89,6 @@ from fyralis.execution import (
     validate_workflow_selection,
     workflow_step_requirements,
 )
-from fyralis.execution import SlotValue
 from fyralis.foundation import (
     Contract,
     EvidenceId,
@@ -97,12 +98,12 @@ from fyralis.foundation import (
     SourceInstanceId,
 )
 from fyralis.providers import (
+    WorkflowAuthoringProposal,
     WorkflowAuthoringRequest,
     WorkflowSelectionCandidate,
     WorkflowSelectionRequest,
     WorkflowTeachingExample,
 )
-from fyralis.providers import WorkflowAuthoringProposal
 from fyralis.semantic_loop import CapabilityReference, WorkflowControlBinding
 from fyralis.tools import ArtifactRef, ToolDescription, ToolRef, canonical_json
 
@@ -385,8 +386,12 @@ class WorkflowAuthoringService:
         return "workflow:" + intent_digest([str(p.tenant_id), str(p.principal_id), command_id])[:32]
 
     def begin(
-        self, p: PrincipalContext, command: PreparationCommand, *,
-        draft_only: bool = False, saved_method_only: bool = False,
+        self,
+        p: PrincipalContext,
+        command: PreparationCommand,
+        *,
+        draft_only: bool = False,
+        saved_method_only: bool = False,
     ) -> dict[str, Any]:
         if self.host.saved_reads_only:
             raise PermissionError("This workspace has saved reads only")
@@ -436,9 +441,8 @@ class WorkflowAuthoringService:
         artifacts = []
         source_ids = [source]
         for resource in sorted(self.policy.resource_ids):
-            if (
-                resource not in self.host.artifacts.workspaces
-                or not self.host._can_read_workspace(p, resource)
+            if resource not in self.host.artifacts.workspaces or not self.host._can_read_workspace(
+                p, resource
             ):
                 continue
             index = self.host.artifacts.index(p, resource, 0, 100)
@@ -515,9 +519,11 @@ class WorkflowAuthoringService:
                 "rows": invoice.rows,
             }
         invoice_binding = self._invoice_qualification_binding(frame)
-        invoice_report = self._invoice_report(p, work) if (
-            invoice_binding is not None or REPORT_INVOICE in self.policy.tools
-        ) else None
+        invoice_report = (
+            self._invoice_report(p, work)
+            if (invoice_binding is not None or REPORT_INVOICE in self.policy.tools)
+            else None
+        )
         comparison = None
         if expectation is not None and qualification_status == "completed":
             case_report = self._invoice_report(p, qualification_work)
@@ -552,17 +558,20 @@ class WorkflowAuthoringService:
             "qualification_status": qualification_status,
             "qualification_issue_error": frame.qualification_issue_error,
             "qualification_work": qualification_work.model_dump(mode="json")
-            if qualification_work else None,
+            if qualification_work
+            else None,
             "qualification_expectation": expectation,
             "qualification_differences": [
                 row.model_dump(mode="json") for row in frame.qualification_differences
-            ] if can_promote and frame.qualification_differences else None,
+            ]
+            if can_promote and frame.qualification_differences
+            else None,
             "invoice_qualification": invoice_binding,
             **({"invoice_report": invoice_report} if invoice_report is not None else {}),
             **({"invoice_comparison": comparison} if comparison is not None else {}),
-            "requires_qualification_case": invoice_binding is not None or self.qualify is None or (
-                isinstance(self.qualify, WorkflowQualificationReader) and not self.qualify.sources
-            ),
+            "requires_qualification_case": invoice_binding is not None
+            or self.qualify is None
+            or (isinstance(self.qualify, WorkflowQualificationReader) and not self.qualify.sources),
             "sources": [s.model_dump(mode="json") for s in frame.draft.context.sources]
             if frame.draft
             else [],
@@ -577,14 +586,15 @@ class WorkflowAuthoringService:
             else None,
         }
 
-    def _invoice_report(
-        self, p: PrincipalContext, work: WorkFrame | None
-    ) -> dict[str, Any] | None:
+    def _invoice_report(self, p: PrincipalContext, work: WorkFrame | None) -> dict[str, Any] | None:
         if work is None or work.status != "completed":
             return None
         reports = [
-            result for result in work.results if result.tool == REPORT_INVOICE
-            and result.status == "completed" and result.data_json is not None
+            result
+            for result in work.results
+            if result.tool == REPORT_INVOICE
+            and result.status == "completed"
+            and result.data_json is not None
             and result.command_id not in work.invalidated_commands
         ]
         if len(reports) != 1:
@@ -880,7 +890,8 @@ class WorkflowAuthoringService:
             if frame.pending_control_json is not None:
                 return self._advance_control(p, frame, command, digest)
             if (
-                frame.qualification_trial_id and frame.phase in {"trial", "save_review"}
+                frame.qualification_trial_id
+                and frame.phase in {"trial", "save_review"}
                 and frame.stage_command_id is None
             ):
                 return self.project(p, self._issue_qualification(p, frame))
@@ -987,7 +998,10 @@ class WorkflowAuthoringService:
                     self._qualification(p, frame)
                 except InvoiceQualificationMismatch as mismatch:
                     frame = self._save(
-                        p, frame, command.command_id, digest,
+                        p,
+                        frame,
+                        command.command_id,
+                        digest,
                         phase="save_review",
                         qualification_differences=mismatch.differences,
                         stage_command_id=None,
@@ -1023,8 +1037,10 @@ class WorkflowAuthoringService:
         slots = {
             pointers[arg.argument_pointer]: arg.source.slot
             for arg in preparation.slot_arguments
-            if arg.target_tool == REPORT_INVOICE and arg.argument_pointer in pointers
-            and isinstance(arg.source, SlotValue) and arg.source.field == "value"
+            if arg.target_tool == REPORT_INVOICE
+            and arg.argument_pointer in pointers
+            and isinstance(arg.source, SlotValue)
+            and arg.source.field == "value"
         }
         if "invoice_slot" not in slots and len(report_steps) == 1:
             inspection_steps = {
@@ -1096,8 +1112,10 @@ class WorkflowAuthoringService:
         invoice_slot, output_slot = binding["invoice_slot"], binding["output_slot"]
         destination = binding["resource_id"]
         primary_reports = [
-            result for result in primary.results
-            if result.status == "completed" and result.tool == REPORT_INVOICE
+            result
+            for result in primary.results
+            if result.status == "completed"
+            and result.tool == REPORT_INVOICE
             and result.command_id not in primary.invalidated_commands
         ]
         if len(primary_reports) != 1 or primary_reports[0].data_json is None:
@@ -1119,8 +1137,10 @@ class WorkflowAuthoringService:
             source, expected = self._invoice_expectation(p, frame)
             output_id = "qualification-" + intent_digest(trial_id)[:24] + ".json"
             invoice_ref = resolve_invoice(
-                self.host.artifacts, p,
-                expected.invoice.artifact_id, expected.invoice.logical_revision,
+                self.host.artifacts,
+                p,
+                expected.invoice.artifact_id,
+                expected.invoice.logical_revision,
             )
             if invoice_ref != expected.invoice or not self.host.artifacts.is_current(
                 p, expected.invoice
@@ -1147,10 +1167,14 @@ class WorkflowAuthoringService:
             second = load_invoice(self.host.artifacts, p, invoice_ref)
             if primary_invoice.invoice_key == second.invoice_key:
                 raise ValueError("Choose a different ERP invoice for independent validation")
-            supplied = WorkflowQualificationCase.model_validate_json(canonical_json({
-                "work_id": trial_id,
-                "expected_artifacts": command.payload.get("expected_artifacts", []),
-            }))
+            supplied = WorkflowQualificationCase.model_validate_json(
+                canonical_json(
+                    {
+                        "work_id": trial_id,
+                        "expected_artifacts": command.payload.get("expected_artifacts", []),
+                    }
+                )
+            )
             if len(supplied.expected_artifacts) != 1:
                 raise ValueError("Enter one independent invoice report expectation")
             expected_report = supplied.expected_artifacts[0]
@@ -1170,7 +1194,8 @@ class WorkflowAuthoringService:
                 rows=invoice_rows(json.loads(expected_report.expected_json)),
             )
             evidence_id = self._human(
-                p, self.operator(p, "promote"),
+                p,
+                self.operator(p, "promote"),
                 command=frame.authoring_id + ":invoice-expectation:" + command.command_id,
                 content={
                     "kind": "workflow_invoice_expectation",
@@ -1185,17 +1210,23 @@ class WorkflowAuthoringService:
         if primary_invoice.invoice_key == expected.invoice_key:
             raise ValueError("Choose a different ERP invoice for independent validation")
         self._require_fresh_invoice_output(p, destination, output_id)
-        case = WorkflowQualificationCase.model_validate_json(canonical_json({
-            "work_id": trial_id,
-            "invoice": invoice_ref.model_dump(mode="json"),
-            "invoice_as_of": expected.as_of,
-            "expected_artifacts": [{
-                "resource_id": destination,
-                "artifact_id": output_id,
-                "format": "json",
-                "expected_json": canonical_json(expected.rows),
-            }],
-        }))
+        case = WorkflowQualificationCase.model_validate_json(
+            canonical_json(
+                {
+                    "work_id": trial_id,
+                    "invoice": invoice_ref.model_dump(mode="json"),
+                    "invoice_as_of": expected.as_of,
+                    "expected_artifacts": [
+                        {
+                            "resource_id": destination,
+                            "artifact_id": output_id,
+                            "format": "json",
+                            "expected_json": canonical_json(expected.rows),
+                        }
+                    ],
+                }
+            )
+        )
         return (
             {invoice_slot: invoice_ref.artifact_id, output_slot: output_id},
             case,
@@ -1251,18 +1282,24 @@ class WorkflowAuthoringService:
                 for key, value in values.items()
             ):
                 raise ValueError("Use at least one fresh input read by this method")
-            case = WorkflowQualificationCase.model_validate_json(canonical_json({
-                "work_id": trial_id,
-                "expected_artifacts": command.payload.get("expected_artifacts", []),
-            }))
+            case = WorkflowQualificationCase.model_validate_json(
+                canonical_json(
+                    {
+                        "work_id": trial_id,
+                        "expected_artifacts": command.payload.get("expected_artifacts", []),
+                    }
+                )
+            )
         declared = {slot.key for slot in frame.draft.preparation.slots}
         locked = self.host.preparation._origin(p, frame.command).locked_values
         if not values.keys() <= declared - locked.keys():
             raise ValueError("Enter alternate values for the reviewed case inputs")
-        case_command = PreparationCommand.model_validate({
-            **frame.command.model_dump(),
-            "values": {**frame.command.values, **values},
-        })
+        case_command = PreparationCommand.model_validate(
+            {
+                **frame.command.model_dump(),
+                "values": {**frame.command.values, **values},
+            }
+        )
         normalized = []
         for expectation in case.expected_artifacts:
             if expectation.resource_id not in self.policy.resource_ids:
@@ -1300,20 +1337,30 @@ class WorkflowAuthoringService:
                 "approved_values": case_command.values,
                 **basis,
             },
-            sources=tuple(dict.fromkeys((
-                *frame.source_ids, *((expectation_id,) if expectation_id else ()),
-            ))),
+            sources=tuple(
+                dict.fromkeys(
+                    (
+                        *frame.source_ids,
+                        *((expectation_id,) if expectation_id else ()),
+                    )
+                )
+            ),
         )
         frame = self._save(
-            p, frame, command.command_id, digest,
+            p,
+            frame,
+            command.command_id,
+            digest,
             qualification_source_id=source,
             qualification_trial_id=trial_id,
             qualification_issue_error=None,
             qualification_expectation_id=expectation_id,
             qualification_expectation_json=private_expectation.model_dump_json()
-            if private_expectation else None,
+            if private_expectation
+            else None,
             qualification_invoice_labels_json=labels.model_dump_json()
-            if private_expectation else None,
+            if private_expectation
+            else None,
             qualification_differences=(),
             message="Independent expectations saved. The second case is tracked in Work.",
         )
@@ -1323,7 +1370,8 @@ class WorkflowAuthoringService:
         assert frame.qualification_source_id and frame.qualification_trial_id and frame.draft
         self._authorize(p, frame, right="promote", current=True)
         if frame.qualification_issue_error is not None or frame.phase not in {
-            "trial", "save_review"
+            "trial",
+            "save_review",
         }:
             return frame
         try:
@@ -1349,16 +1397,20 @@ class WorkflowAuthoringService:
                     "Use the issued case inputs and bound arguments for reads and writes."
                 ),
             },
-            sources=(frame.draft_evidence_id,) if frame.qualification_expectation_id
-            and frame.draft_evidence_id else (frame.qualification_source_id,),
+            sources=(frame.draft_evidence_id,)
+            if frame.qualification_expectation_id and frame.draft_evidence_id
+            else (frame.qualification_source_id,),
         )
         child = AuthoringFrame(
             authoring_id=child_id,
             revision=1,
             phase="trial",
-            command=PreparationCommand.model_validate({
-                **frame.command.model_dump(), "values": approved["approved_values"],
-            }),
+            command=PreparationCommand.model_validate(
+                {
+                    **frame.command.model_dump(),
+                    "values": approved["approved_values"],
+                }
+            ),
             policy_digest=frame.policy_digest,
             actor_object_id=frame.actor_object_id,
             provider_object_id=frame.provider_object_id,
@@ -1380,7 +1432,10 @@ class WorkflowAuthoringService:
             self._trial(p, child, initial, intent)
         except TrialNeedsInput as error:
             return self._save(
-                p, frame, "qualification-needs-input:" + frame.qualification_source_id, intent,
+                p,
+                frame,
+                "qualification-needs-input:" + frame.qualification_source_id,
+                intent,
                 qualification_issue_error=str(error),
             )
         return frame
@@ -1399,11 +1454,15 @@ class WorkflowAuthoringService:
                 invoice_labels = WorkflowQualificationLabels.model_validate_json(
                     frame.qualification_invoice_labels_json or ""
                 )
-            qualification = WorkflowQualificationReader(self.host, (
-                WorkflowQualificationSource(
-                    evidence_id=source.evidence_id, payload_digest=source.stable_payload_digest,
+            qualification = WorkflowQualificationReader(
+                self.host,
+                (
+                    WorkflowQualificationSource(
+                        evidence_id=source.evidence_id,
+                        payload_digest=source.stable_payload_digest,
+                    ),
                 ),
-            ))(p, frame, invoice_labels=invoice_labels)
+            )(p, frame, invoice_labels=invoice_labels)
             if expectation is not None:
                 qualification["source_refs"].append(str(expectation.evidence_id))
             return qualification
@@ -1706,8 +1765,11 @@ class WorkflowAuthoringService:
             employee_message=frame.employee_message,
             request_source_references={
                 "instruction": frame.instruction_evidence_id,
-                **({"employee_message": employee_message_reference}
-                   if employee_message_reference else {}),
+                **(
+                    {"employee_message": employee_message_reference}
+                    if employee_message_reference
+                    else {}
+                ),
             },
             current_draft=frame.draft,
             examples=tuple(examples),
@@ -2186,9 +2248,10 @@ class WorkflowAuthoringService:
     ) -> AuthoringFrame:
         if isinstance(exc, AuthoringConflict):
             raise exc
-        unsettled = not isinstance(exc, (ValueError, PermissionError)) and getattr(
-            exc, "diagnostic_response_bytes", None
-        ) is None
+        unsettled = (
+            not isinstance(exc, (ValueError, PermissionError))
+            and getattr(exc, "diagnostic_response_bytes", None) is None
+        )
         return self._save(
             p,
             frame,
@@ -2199,7 +2262,8 @@ class WorkflowAuthoringService:
             message=(
                 "The previous model request has an unsettled outcome. Recover its receipt "
                 "before creating another plan."
-                if unsettled else f"The proposal needs correction: {str(exc)[:1000]}"
+                if unsettled
+                else f"The proposal needs correction: {str(exc)[:1000]}"
             ),
             feedback=(
                 WorkflowCompilerFeedback(
@@ -2208,13 +2272,13 @@ class WorkflowAuthoringService:
                     message=str(exc)[:1000] or type(exc).__name__,
                     correction=(
                         "Recover the original model receipt before continuing."
-                        if unsettled else "Correct the proposal within its original allowance."
+                        if unsettled
+                        else "Correct the proposal within its original allowance."
                     ),
                 ),
             ),
-            stage_result_json=frame.stage_result_json or canonical_json(
-                {"error": type(exc).__name__, "message": str(exc)[:1000]}
-                ),
+            stage_result_json=frame.stage_result_json
+            or canonical_json({"error": type(exc).__name__, "message": str(exc)[:1000]}),
         )
 
     def _proposal_evidence(
@@ -2401,11 +2465,15 @@ class WorkflowAuthoringService:
             if isinstance(body, dict) and body.get("kind") == "workflow_independent_trial_approval":
                 # The lineage remains authorized in _approved. Work sees the reviewed
                 # method, example files and this case's approval without the expected output.
-                sources = tuple(dict.fromkeys((
-                    frame.instruction_evidence_id,
-                    frame.draft_evidence_id,
-                    *(ref.evidence_id for ref in frame.artifacts if ref.evidence_id),
-                )))
+                sources = tuple(
+                    dict.fromkeys(
+                        (
+                            frame.instruction_evidence_id,
+                            frame.draft_evidence_id,
+                            *(ref.evidence_id for ref in frame.artifacts if ref.evidence_id),
+                        )
+                    )
+                )
         inputs = tuple(self._input(p, source, intent_digest(source)[:24]) for source in sources)
         inputs += self.host.execution.component_inputs(p, components, current=current)
         return PreparationRecipe(

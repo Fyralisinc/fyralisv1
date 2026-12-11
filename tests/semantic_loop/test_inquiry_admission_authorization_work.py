@@ -149,8 +149,7 @@ def test_canonical_admission_batches_candidate_authority_and_rechecks_after_roll
     assert sum("evidence.current_document_evidence_visible(" in q for q in scalar) == 2
     assert sum("evidence.document_evidence_visible_at(" in q for q in scalar) == 2
     assert all(
-        "epoch.same_document_epoch OR evidence.document_evidence_visible_at(" in q
-        for q in batched
+        "epoch.same_document_epoch OR evidence.document_evidence_visible_at(" in q for q in batched
     )
     assert not any("investigation_id=ANY" in query for query in queries)
     record_property(

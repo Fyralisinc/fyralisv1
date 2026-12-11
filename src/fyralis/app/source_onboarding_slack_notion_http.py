@@ -36,10 +36,12 @@ from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthProvider,
     slack_trial_manifest_v1,
 )
-from fyralis.connectors import NotionAcquisitionError
-from fyralis.connectors import NotionDiscoveryIncompleteError
-from fyralis.connectors import NotionDiscoveredDataSourceV1
-from fyralis.connectors import TrialCustodyError
+from fyralis.connectors import (
+    NotionAcquisitionError,
+    NotionDiscoveredDataSourceV1,
+    NotionDiscoveryIncompleteError,
+    TrialCustodyError,
+)
 
 _MAX_FORM_BYTES = 1_048_576
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"

@@ -18,8 +18,7 @@ from fyralis.answering.goal_next_types import (
 )
 from fyralis.answering.types import GroundedAnswer, ReleasedQuestionAnswer
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
-from fyralis.semantic_loop import goal_digest
-from fyralis.semantic_loop import GoalAssessmentContext
+from fyralis.semantic_loop import GoalAssessmentContext, goal_digest
 
 _REFERENCED_GAP = """
     LEFT JOIN LATERAL (
@@ -70,9 +69,13 @@ class PostgresGoalNextStore:
                 ),
             )
             row = cur.fetchone()
-        if row and "gap_digest" in row["frozen"] and row["gap_record"] is None:
-            if row["frozen"]["question"]["principal"] != principal.model_dump(mode="json"):
-                raise GoalNextDenied("Next belongs to another authorized scope")
+        if (
+            row
+            and "gap_digest" in row["frozen"]
+            and row["gap_record"] is None
+            and row["frozen"]["question"]["principal"] != principal.model_dump(mode="json")
+        ):
+            raise GoalNextDenied("Next belongs to another authorized scope")
         return row
 
     def register(self, principal: PrincipalContext, frozen: FrozenGoalNext) -> None:

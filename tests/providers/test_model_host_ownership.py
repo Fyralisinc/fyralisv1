@@ -199,7 +199,9 @@ def test_goal_next_host_rationale_compiles_full_selected_state_citations():
 
     direct = RunHandle(kind=HandleKind.EVIDENCE, token="original-policy")
     state_source = RunHandle(kind=HandleKind.EVIDENCE, token="original-qa-correction")
-    statement = AnswerSegment(text="The policy is on record.", factual=True, citation_handles=(direct,))
+    statement = AnswerSegment(
+        text="The policy is on record.", factual=True, citation_handles=(direct,)
+    )
     recommendation = GoalNextAction(
         statement="Read the current configuration.",
         intended_effect="Confirm whether the approved write is necessary.",

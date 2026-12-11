@@ -43,7 +43,10 @@ from tests.support.blockscout_semantics import (
     case,
     operating_publication,
 )
-from tests.support.learning_authored_replay import SavedMcpLearningProvider, current_authored_arguments
+from tests.support.learning_authored_replay import (
+    SavedMcpLearningProvider,
+    current_authored_arguments,
+)
 from tests.support.native_mcp import client
 
 

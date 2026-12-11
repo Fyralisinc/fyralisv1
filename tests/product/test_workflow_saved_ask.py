@@ -180,11 +180,16 @@ def test_valid_saved_reply_displays_the_employee_message_without_model_context(t
 def test_invalid_saved_reply_without_operational_receipt_keeps_original_rejection(tenant):
     p = principal(tenant)
     req = QuestionRequest(
-        tenant_id=tenant, principal=p, question_run_id="only-reply",
-        question="Which checks passed?", config={"product_question": True},
+        tenant_id=tenant,
+        principal=p,
+        question_run_id="only-reply",
+        question="Which checks passed?",
+        config={"product_question": True},
     )
     row = {
-        "request_id": "only-reply", "status": "completed", "message_receipt": {},
+        "request_id": "only-reply",
+        "status": "completed",
+        "message_receipt": {},
         "question_request": req.model_dump(mode="json"),
     }
 

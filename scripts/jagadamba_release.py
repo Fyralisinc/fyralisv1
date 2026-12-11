@@ -7,9 +7,7 @@ PROFILE_SOURCES = {
     "src/fyralis/connectors/operations/__init__.py": "deploy/jagadamba/operations.py",
     "src/fyralis/app/cli.py": "deploy/jagadamba/cli.py",
     "src/fyralis/app/release_profile.py": "deploy/jagadamba/release_profile.py",
-    "plugins/whatsapp/edge/src/release-profile.ts": (
-        "deploy/jagadamba/gateway-release-profile.ts"
-    ),
+    "plugins/whatsapp/edge/src/release-profile.ts": ("deploy/jagadamba/gateway-release-profile.ts"),
     "plugins/whatsapp/edge/.env.example": "deploy/jagadamba/whatsapp.env.example",
     "plugins/whatsapp/edge/README.md": "deploy/jagadamba/whatsapp.md",
 }

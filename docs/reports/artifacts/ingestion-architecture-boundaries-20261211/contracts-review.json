@@ -1,0 +1,18 @@
+{
+  "unchanged_previous_models": 1074,
+  "added_public_models": [
+    "fyralis.connectors.erp_synthetic.normalization.ErpNormalizationControlV1",
+    "fyralis.connectors.operations.workflow_records.RecordProof",
+    "fyralis.connectors.operations.workflow_records.RecordVerification",
+    "fyralis.connectors.sap_b1.evidence.TrustedSapB1AlternateAuthorityV1",
+    "fyralis.connectors.sap_b1.evidence.TrustedSapB1ExpandedAuthorityV3",
+    "fyralis.connectors.sap_b1.evidence.TrustedSapB1RealAuthorityV2",
+    "fyralis.connectors.sap_b1.real_types_v3.SapB1DatabaseConfigV3",
+    "fyralis.connectors.sap_b1.real_types_v3.SapB1DiApiConfigV3",
+    "fyralis.connectors.sap_b1.types.SapB1BoundsV1",
+    "fyralis.ingestion.erp_synthetic.TrustedErpSyntheticAuthorityV1",
+    "fyralis.ingestion.sap_b1.TrustedSapB1AuthorityV1"
+  ],
+  "removed": [],
+  "changed_schema": []
+}

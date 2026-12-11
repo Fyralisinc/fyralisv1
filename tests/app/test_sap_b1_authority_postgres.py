@@ -8,13 +8,13 @@ from fyralis.app.authorization import AuthorizationCoordinator
 from fyralis.app.sap_b1_authority import current_sap_b1_authority_v1
 from fyralis.evidence import EvidenceLedger, OutboxClaimConflict
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
-from fyralis.ingestion.sap_b1 import sap_compartments
+from fyralis.ingestion import sap_compartments
 from tests.support.sap_b1_native import NOW, canonical_fixture, register
 
 
 def completed_grounding_fixture(connect, outcome, *, current=None):
     """Seed completed primary resolution to isolate release; no production grounding claim."""
-    from fyralis.ingestion.sap_b1 import SAP_REFERENCE_NAMESPACE, SAP_RELATIONSHIP
+    from fyralis.ingestion import SAP_REFERENCE_NAMESPACE, SAP_RELATIONSHIP
     from fyralis.objects import (
         ObjectKind,
         ObjectRegistry,
@@ -342,9 +342,28 @@ def test_sap_guard_forward_migration_preserves_old_body_and_invoker(
 
     root = Path(__file__).parents[2] / "migrations"
     bundle = load_migration_bundle(root)
+    # Isolate the original SAP forward patch from the independently added AWS convergence.
+    sap_bundle = replace(
+        bundle,
+        components=tuple(
+            replace(
+                c,
+                migrations=tuple(
+                    p
+                    for p in c.migrations
+                    if p
+                    not in {
+                        "connector_runtime/057_aws_current_authority.sql",
+                        "connector_runtime/067_aws_sap_current_authority_convergence.sql",
+                    }
+                ),
+            )
+            for c in bundle.components
+        ),
+    )
     relative = "connector_runtime/059_sap_b1_current_authority.sql"
     prior = replace(
-        bundle,
+        sap_bundle,
         components=tuple(
             replace(
                 c,
@@ -370,7 +389,7 @@ def test_sap_guard_forward_migration_preserves_old_body_and_invoker(
         ).fetchone()
         assert before[1] is False
         assert "ERP_SYNTHETIC_CURRENT_AUTHORITY_V1_BEGIN" in before[2]
-        apply_migrations(connection, bundle)
+        apply_migrations(connection, sap_bundle)
         after = connection.execute(
             "SELECT oid,prosecdef,prosrc FROM pg_proc WHERE oid='evidence.current_native_source_authority_valid(text,text)'::regprocedure"
         ).fetchone()

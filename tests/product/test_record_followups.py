@@ -123,18 +123,31 @@ def test_shared_status_follows_acceptance_with_original_receipt_still_private(co
     issuer = RecordFollowUps(mailbox, issuer="finance", clock=lambda: now)
     reader = RecordFollowUps(mailbox, issuer=None, clock=lambda: now)
     source = FollowUpSource(
-        resource_id="private", artifact_id="aged.csv", evidence_id="aged",
-        logical_revision=1, row_numbers=(2,),
+        resource_id="private",
+        artifact_id="aged.csv",
+        evidence_id="aged",
+        logical_revision=1,
+        row_numbers=(2,),
     )
     target = FollowUpRecord(
-        workflow="collections", subscription_id="private-subscription",
-        case_id="private-case", record_key=("233",), record_label="Invoice 233",
-        snapshot_id="private-snapshot", source_refs=(source,),
+        workflow="collections",
+        subscription_id="private-subscription",
+        case_id="private-case",
+        record_key=("233",),
+        record_label="Invoice 233",
+        snapshot_id="private-snapshot",
+        source_refs=(source,),
     )
-    fid = issuer.issue(finance, target, IssueFollowUp(
-        command_id="issue", owner_id="sales", due_date=date(2026, 12, 6),
-        instruction="Confirm in Finance only.",
-    )).follow_up_id
+    fid = issuer.issue(
+        finance,
+        target,
+        IssueFollowUp(
+            command_id="issue",
+            owner_id="sales",
+            due_date=date(2026, 12, 6),
+            instruction="Confirm in Finance only.",
+        ),
+    ).follow_up_id
     assert reader.shared(ceo) == ()
     issuer.share(finance, fid, "ceo", None)
     assert reader.shared(ceo)[0].accepted_at is None
@@ -268,7 +281,9 @@ def test_database_privileges_hide_original_and_require_owner_for_acceptance(conn
             principals["ceo"],
             target.model_copy(update={"workflow": "collections", "record_label": "Invoice 10"}),
             IssueFollowUp(
-                owner_id="finance", due_date=date(2026, 12, 4), command_id="invoice",
+                owner_id="finance",
+                due_date=date(2026, 12, 4),
+                command_id="invoice",
                 instruction="Requester and owner only.",
             ),
         )

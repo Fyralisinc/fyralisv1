@@ -20,7 +20,11 @@ from psycopg.rows import dict_row
 from fyralis.app.sap_b1_authority import ConnectionFactory
 from fyralis.app.sap_b1_projection_upgrade import require_v2_to_v3_projection_upgrade
 from fyralis.connectors import (
+    EXPANDED_CONFIG_ADAPTER,
     REAL_CONFIG_ADAPTER,
+    REAL_PROFILE_V2,
+    RESOURCE_CATALOG,
+    WORKFLOWS_PROFILE_V1,
     AcquisitionCaptureAttemptV1,
     AcquisitionInstallationV1,
     AcquisitionLaneV1,
@@ -34,37 +38,31 @@ from fyralis.connectors import (
     SapB1CloudExecutorV1,
     SapB1ConfigV1,
     SapB1DatabaseConfigV2,
+    SapB1DatabaseConfigV3,
     SapB1DiApiConfigV2,
+    SapB1DiApiConfigV3,
+    SapB1ExpandedConfigV3,
     SapB1Failure,
     SapB1PageV1,
     SapB1RawNormalizerV1,
     SapB1RealConfigV2,
     decode_projected_record_v2,
+    decode_projected_record_v3,
     deserialize_raw_capture_message,
     guard_acquisition_effects_v1,
     native_record_key_v2,
+    native_record_key_v3,
     raw_broker_message_for_capture_v3,
     read_sap_b1_retained_capture_v1,
     require_projection_compatibility_v2,
+    require_projection_compatibility_v3,
+    resource_record_key,
     sap_b1_authority_digest,
     sap_b1_canonical_json,
+    sap_b1_expanded_authority_digest,
     sap_b1_real_authority_digest,
     service_layer_projection_v2,
 )
-from fyralis.connectors.sap_b1.extraction_v3 import decode_projected_record_v3
-from fyralis.connectors.sap_b1.mapping import REAL_PROFILE_V2, WORKFLOWS_PROFILE_V1
-from fyralis.connectors.sap_b1.mapping_v3 import (
-    native_record_key_v3,
-    require_projection_compatibility_v3,
-)
-from fyralis.connectors.sap_b1.real_types_v3 import (
-    EXPANDED_CONFIG_ADAPTER,
-    SapB1DatabaseConfigV3,
-    SapB1DiApiConfigV3,
-    SapB1ExpandedConfigV3,
-    sap_b1_expanded_authority_digest,
-)
-from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG, resource_record_key
 
 type TargetConfig = SapB1ConfigV1 | SapB1RealConfigV2 | SapB1ExpandedConfigV3
 MAX_CAPTURES = 256

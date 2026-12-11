@@ -247,8 +247,16 @@ class FixtureAsk:
 
 
 def mount(
-    connect, directory, models, clock, learning=None, settings=None, *,
-    human_learning=False, human_intake=None, human_gate=None,
+    connect,
+    directory,
+    models,
+    clock,
+    learning=None,
+    settings=None,
+    *,
+    human_learning=False,
+    human_intake=None,
+    human_gate=None,
 ):
     forbidden = NoModel()
     return mount_staff_workflow_host(

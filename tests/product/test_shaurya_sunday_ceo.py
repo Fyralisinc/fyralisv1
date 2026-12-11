@@ -5,8 +5,8 @@ import asyncio
 import pytest
 from psycopg_pool import ConnectionPool
 
-from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app import staff_workflow_records
+from fyralis.app.database_scope import reset_pool_connection
 from tests.product.test_staff_workflow_presets import NoModel
 from tests.support.shaurya_ceo_workflow_qualification import _record_path
 from tests.support.shaurya_sunday_ceo import (
@@ -48,7 +48,10 @@ from tests.support.staff_workflow_host import IMPORTER
 
 @pytest.mark.parametrize("matched", (True, False), ids=("paid", "no-match"))
 def test_signed_independent_ceo_reads_sunday_and_reopens_pins(
-    postgres_database_url, tmp_path, matched, monkeypatch,
+    postgres_database_url,
+    tmp_path,
+    matched,
+    monkeypatch,
 ):
     class Model(NoModel):
         calls = 0
@@ -68,11 +71,24 @@ def test_signed_independent_ceo_reads_sunday_and_reopens_pins(
         outsider = await host.session(OUTSIDER, shaurya_workspace=True)
         importer = await host.session(IMPORTER)
         await publish_finance(host, importer, OPENING_CUTOFF)
-        await upload(host, importer, NOTES_SOURCE, NOTES, [{
-            "account": DEALER, "bill": INVOICE, "currency": "NPR", "staff": SALES,
-            "amount": "1550000", "due_at": FRIDAY_CUTOFF,
-            "reported_at": "2026-12-07T17:05:00+05:45", "text": PROMISE,
-        }])
+        await upload(
+            host,
+            importer,
+            NOTES_SOURCE,
+            NOTES,
+            [
+                {
+                    "account": DEALER,
+                    "bill": INVOICE,
+                    "currency": "NPR",
+                    "staff": SALES,
+                    "amount": "1550000",
+                    "due_at": FRIDAY_CUTOFF,
+                    "reported_at": "2026-12-07T17:05:00+05:45",
+                    "text": PROMISE,
+                }
+            ],
+        )
         sid = await activate(finance)
         service, owner = host.work.staff_cases, host.principals[OWNER]
         service.poll(owner)
@@ -98,7 +114,12 @@ def test_signed_independent_ceo_reads_sunday_and_reopens_pins(
         bank = await accept_sunday_bank(host, importer, matched=matched, predecessor=1)
         service.poll(owner)
         receipt = await verify_sunday_ceo(
-            ceo, outsider, subscription=sid, aging=aging, bank=bank, matched=matched,
+            ceo,
+            outsider,
+            subscription=sid,
+            aging=aging,
+            bank=bank,
+            matched=matched,
         )
         assert model.calls == 1
         case_id = receipt["record"]["native_case_id"]
@@ -106,7 +127,9 @@ def test_signed_independent_ceo_reads_sunday_and_reopens_pins(
         # Metadata comes from originals already in the snapshot pin. Adding the display
         # fields must not change old receipt or case scope digests on unchanged bytes.
         with monkeypatch.context() as legacy_projection:
-            legacy_projection.setattr(staff_workflow_records, "read_finance_postings", lambda *args: {})
+            legacy_projection.setattr(
+                staff_workflow_records, "read_finance_postings", lambda *args: {}
+            )
             overview, _ = await ceo("GET", _record_path("collections", sid))
             assert overview["snapshot_id"] == receipt["workspace"]["snapshot_id"]
             replayed = await reopen_sunday_ceo(ceo, outsider, receipt)
@@ -123,10 +146,13 @@ def test_signed_independent_ceo_reads_sunday_and_reopens_pins(
         set_ceo_source_access(host, connect, (AGING_SOURCE, BANK_SOURCE))
         remounted = mount(connect, tmp_path, NoModel(), clock, human_learning=True)
         cold = await remounted.session(CEO, shaurya_workspace=True, company_ask_reader=True)
-        assert (await reopen_sunday_ceo(cold, outsider, receipt))["originals"] == receipt["originals"]
+        assert (await reopen_sunday_ceo(cold, outsider, receipt))["originals"] == receipt[
+            "originals"
+        ]
         assert model.calls == 1
 
-    with ConnectionPool(postgres_database_url, min_size=1, max_size=8,
-                        reset=reset_pool_connection) as pool:
+    with ConnectionPool(
+        postgres_database_url, min_size=1, max_size=8, reset=reset_pool_connection
+    ) as pool:
         pool.wait(timeout=15)
         asyncio.run(journey(pool.connection))

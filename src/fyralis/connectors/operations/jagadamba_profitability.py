@@ -3,14 +3,15 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
-from typing import Annotated, Literal
+from datetime import date as Date
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
+from typing import Annotated, Any, Literal, Self, cast
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 
 from fyralis.connectors.operations.jagadamba_sales import last_complete_month
-from fyralis.tools import Measurement
 from fyralis.foundation import Contract
+from fyralis.tools import Measurement
 
 _Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")]
 _Dimensions = tuple[str, str, str]
@@ -40,12 +41,12 @@ class ProfitabilityEntry(Contract):
 
     @field_validator("date", mode="before")
     @classmethod
-    def _iso_date(cls, value):
+    def _iso_date(cls, value: Any) -> Any:
         return date.fromisoformat(value) if isinstance(value, str) else value
 
     @field_validator("tonnes", *_COMPONENTS, "target_npr_per_tonne", mode="before")
     @classmethod
-    def _exact_decimal(cls, value):
+    def _exact_decimal(cls, value: Any) -> Any:
         if value is None or value == "":
             return None
         if type(value) not in {str, int, Decimal} or len(str(value)) > 36:
@@ -54,24 +55,31 @@ class ProfitabilityEntry(Contract):
             parsed = Decimal(value)
         except InvalidOperation:
             raise ValueError("Use exact decimal amounts from the NPR export") from None
-        if not parsed.is_finite() or parsed.adjusted() > 20 or parsed.as_tuple().exponent < -12:
+        if (
+            not parsed.is_finite()
+            or parsed.adjusted() > 20
+            or cast(int, parsed.as_tuple().exponent) < -12
+        ):
             raise ValueError("The amount exceeds the supported ERP precision")
         return parsed
 
     @field_validator("posting_id", "order_id", "posting_count", mode="before")
     @classmethod
-    def _blanks(cls, value, info):
+    def _blanks(cls, value: Any, info: ValidationInfo) -> Any:
         if value == "":
             return None
         if (
-            info.field_name == "posting_count" and isinstance(value, str)
-            and len(value) <= 4 and value.isascii() and value.isdecimal()
+            info.field_name == "posting_count"
+            and isinstance(value, str)
+            and len(value) <= 4
+            and value.isascii()
+            and value.isdecimal()
         ):
             return int(value)
         return value
 
     @model_validator(mode="after")
-    def _posting_contract(self):
+    def _posting_contract(self) -> Self:
         if self.kind == "control":
             if self.posting_id or self.order_id or self.posting_count is None or self.date.day != 1:
                 raise ValueError("Use a monthly Finance control without a posting or order ID")
@@ -79,9 +87,13 @@ class ProfitabilityEntry(Contract):
                 raise ValueError("An approved minimum contribution target must be positive")
             return self
         if not self.posting_id or not self.order_id or self.tonnes <= 0:
-            raise ValueError("A posted sale or return needs its posting ID, order ID and positive tonnes")
+            raise ValueError(
+                "A posted sale or return needs its posting ID, order ID and positive tonnes"
+            )
         if self.posting_count is not None or self.target_npr_per_tonne is not None:
-            raise ValueError("Put the period posting count and approved target on the Finance control")
+            raise ValueError(
+                "Put the period posting count and approved target on the Finance control"
+            )
         gross, discount = self.gross_npr, self.discount_npr
         if self.kind == "return":
             gross = gross.copy_negate()
@@ -96,7 +108,7 @@ class ProfitabilityEntry(Contract):
         return self.dealer_id, self.product_id, self.region_id
 
     @property
-    def month(self) -> date:
+    def month(self) -> Date:
         return self.date.replace(day=1)
 
     @property
@@ -149,7 +161,9 @@ def _checked_periods(entries: list[ProfitabilityEntry]) -> tuple[_PeriodGroup, .
                 len(posted) != control.posting_count
                 or sum((row.net_tonnes for row in posted), Decimal(0)) != control.tonnes
             ):
-                raise ValueError(f"Posted count or net tonnes differs from Finance row {control.source_row}")
+                raise ValueError(
+                    f"Posted count or net tonnes differs from Finance row {control.source_row}"
+                )
             amounts = _totals(posted)
             for name, amount in amounts.items():
                 expected = getattr(control, name)
@@ -161,17 +175,17 @@ def _checked_periods(entries: list[ProfitabilityEntry]) -> tuple[_PeriodGroup, .
     return tuple(groups)
 
 
-def _read(rows: list[dict]) -> list[ProfitabilityEntry]:
+def _read(rows: list[dict[str, Any]]) -> list[ProfitabilityEntry]:
     return [ProfitabilityEntry.model_validate(row) for row in rows]
 
 
-def normalize(rows: list[dict]) -> list[dict]:
+def normalize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     entries = _read(rows)
     _checked_periods(entries)
     return [entry.model_dump(mode="json") for entry in entries]
 
 
-def control_total(rows: list[dict]) -> dict[str, Decimal]:
+def control_total(rows: list[dict[str, Any]]) -> dict[str, Decimal]:
     """Reconcile the independently supplied signed gross sales total in NPR."""
     groups = _checked_periods(_read(rows))
     with localcontext() as arithmetic:
@@ -183,17 +197,23 @@ def period(as_of: datetime) -> date:
     return last_complete_month(as_of)
 
 
-def validate_cutoff(rows: list[dict], as_of: datetime) -> None:
+def validate_cutoff(rows: list[dict[str, Any]], as_of: datetime) -> None:
     latest = period(as_of)
     if any(date.fromisoformat(row["date"]).replace(day=1) > latest for row in rows):
         raise ValueError("Contribution evidence must cover completed Kathmandu calendar months")
 
 
-def _net_and_contribution(amounts: dict[str, Decimal | None]) -> tuple[Decimal | None, Decimal | None]:
+def _net_and_contribution(
+    amounts: dict[str, Decimal | None],
+) -> tuple[Decimal | None, Decimal | None]:
     gross, discount = amounts["gross_npr"], amounts["discount_npr"]
     net = None if gross is None or discount is None else gross - discount
     costs = tuple(amounts[name] for name in _COSTS)
-    contribution = None if net is None or None in costs else net - sum(costs, Decimal(0))
+    contribution = (
+        None
+        if net is None or None in costs
+        else net - sum(cast(tuple[Decimal, ...], costs), Decimal(0))
+    )
     return net, contribution
 
 
@@ -201,7 +221,7 @@ def _source_rows(group: _PeriodGroup, postings: tuple[ProfitabilityEntry, ...]) 
     return tuple(sorted((group.control.source_row, *(row.source_row for row in postings))))
 
 
-def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
+def measurements(rows: list[dict[str, Any]], as_of: datetime) -> tuple[Measurement, ...]:
     latest = period(as_of)
     output = []
     with localcontext() as arithmetic:
@@ -210,12 +230,22 @@ def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
             control = group.control
             target = control.target_npr_per_tonne
             _, contribution = _net_and_contribution(group.amounts)
-            if control.month <= latest and target is not None and control.tonnes > 0 and contribution is not None:
-                output.append(Measurement(
-                    subject=" / ".join(control.dimensions), period=control.month,
-                    observed=contribution, observed_divisor=control.tonnes, baseline=target,
-                    source_rows=_source_rows(group, group.postings),
-                ))
+            if (
+                control.month <= latest
+                and target is not None
+                and control.tonnes > 0
+                and contribution is not None
+            ):
+                output.append(
+                    Measurement(
+                        subject=" / ".join(control.dimensions),
+                        period=control.month,
+                        observed=contribution,
+                        observed_divisor=control.tonnes,
+                        baseline=target,
+                        source_rows=_source_rows(group, group.postings),
+                    )
+                )
     return tuple(output)
 
 
@@ -223,9 +253,14 @@ def _display(value: Decimal | None) -> str | None:
     return None if value is None else format(value, "f")
 
 
-def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict:
+def evaluate(
+    rows: list[dict[str, Any]], as_of: datetime, filters: dict[str, str]
+) -> dict[str, Any]:
     view = filters.get("view", "contribution_margin")
-    if set(filters) - {"view", *_DIMENSION_FIELDS, "order_id"} or view not in {"contribution_margin", "orders"}:
+    if set(filters) - {"view", *_DIMENSION_FIELDS, "order_id"} or view not in {
+        "contribution_margin",
+        "orders",
+    }:
         raise ValueError("Choose a contribution margin or order profitability view")
     latest = period(as_of)
     details = []
@@ -234,9 +269,11 @@ def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict
         for group in _checked_periods(_read(rows)):
             control = group.control
             dimensions = dict(zip(_DIMENSION_FIELDS, control.dimensions, strict=True))
-            if control.month != latest or any(filters.get(key, value) != value for key, value in dimensions.items()):
+            if control.month != latest or any(
+                filters.get(key, value) != value for key, value in dimensions.items()
+            ):
                 continue
-            selected = {None: group.postings}
+            selected: dict[str | None, tuple[ProfitabilityEntry, ...]] = {None: group.postings}
             if view == "orders" or "order_id" in filters:
                 orders = defaultdict(list)
                 for posting in group.postings:
@@ -244,8 +281,10 @@ def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict
                         orders[posting.order_id].append(posting)
                 selected = {key: tuple(value) for key, value in sorted(orders.items())}
             for order, postings in selected.items():
-                net_tonnes = control.tonnes if order is None else sum(
-                    (row.net_tonnes for row in postings), Decimal(0)
+                net_tonnes = (
+                    control.tonnes
+                    if order is None
+                    else sum((row.net_tonnes for row in postings), Decimal(0))
                 )
                 amounts = group.amounts
                 if order is not None:
@@ -256,24 +295,33 @@ def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict
                 net, contribution = _net_and_contribution(amounts)
                 margin = (
                     (contribution / net_tonnes).quantize(_CENTS, rounding=ROUND_HALF_UP)
-                    if contribution is not None and net_tonnes > 0 else None
+                    if contribution is not None and net_tonnes > 0
+                    else None
                 )
-                details.append({
-                    **dimensions, **({"order_id": order} if order is not None else {}),
-                    "month": latest.isoformat(), "net_tonnes": _display(net_tonnes),
-                    "net_sales_npr": _display(net), "freight_npr": _display(amounts["freight_npr"]),
-                    "credit_cost_npr": _display(amounts["credit_cost_npr"]),
-                    "variable_cost_npr": _display(amounts["variable_cost_npr"]),
-                    "contribution_npr": _display(contribution),
-                    "contribution_npr_per_tonne": _display(margin),
-                    "target_npr_per_tonne": _display(control.target_npr_per_tonne),
-                    "source_rows": list(_source_rows(group, postings)),
-                })
-    return {"rows": details, "coverage": {
-        "status": "complete" if details and all(
-            row["contribution_npr_per_tonne"] is not None for row in details
-        ) else "partial",
-        "note": "Contribution uses net posted NPR sales and signed freight, credit and variable cost "
-                "allocations from one controlled completed month. Comparisons require positive net "
-                "tonnes and an approved positive minimum target.",
-    }}
+                details.append(
+                    {
+                        **dimensions,
+                        **({"order_id": order} if order is not None else {}),
+                        "month": latest.isoformat(),
+                        "net_tonnes": _display(net_tonnes),
+                        "net_sales_npr": _display(net),
+                        "freight_npr": _display(amounts["freight_npr"]),
+                        "credit_cost_npr": _display(amounts["credit_cost_npr"]),
+                        "variable_cost_npr": _display(amounts["variable_cost_npr"]),
+                        "contribution_npr": _display(contribution),
+                        "contribution_npr_per_tonne": _display(margin),
+                        "target_npr_per_tonne": _display(control.target_npr_per_tonne),
+                        "source_rows": list(_source_rows(group, postings)),
+                    }
+                )
+    return {
+        "rows": details,
+        "coverage": {
+            "status": "complete"
+            if details and all(row["contribution_npr_per_tonne"] is not None for row in details)
+            else "partial",
+            "note": "Contribution uses net posted NPR sales and signed freight, credit and variable cost "
+            "allocations from one controlled completed month. Comparisons require positive net "
+            "tonnes and an approved positive minimum target.",
+        },
+    }

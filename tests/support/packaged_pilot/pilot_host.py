@@ -56,7 +56,9 @@ class Host:
                 require_session_context=True,
                 release_id=self.release.release_id,
                 **({"invoice_access": invoice_access[name]} if name in invoice_access else {}),
-                **({"analytics_access": analytics_access[name]} if name in analytics_access else {}),
+                **(
+                    {"analytics_access": analytics_access[name]} if name in analytics_access else {}
+                ),
             )
             profiles.append((secret, app))
         package = preview_host(

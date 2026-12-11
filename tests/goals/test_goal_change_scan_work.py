@@ -29,7 +29,8 @@ def test_snapshot_floor_keeps_in_progress_writer_and_hides_old_or_private_change
         late_id = insert_change(late, goal, "allocated-before-snapshot-committed-after")
         late.execute(
             "UPDATE semantic_runs.goal_gap_changes SET watch_keys=watch_keys||watch_keys "
-            "WHERE tenant_id=%s AND change_id=%s", (reader.tenant_id, late_id),
+            "WHERE tenant_id=%s AND change_id=%s",
+            (reader.tenant_id, late_id),
         )
         with runtime.connect() as current:
             assert next_change_ids(current, reader, frozen) == ()

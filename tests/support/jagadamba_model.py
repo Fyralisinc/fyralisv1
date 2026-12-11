@@ -69,15 +69,22 @@ def _check_evidence(evidence: dict) -> None:
     if evidence.get("interaction") == "shared_ask":
         required = {"company", "analytics", "work", "goals", "workflows", "reopen"}
         if (
-            not isinstance(checks, dict) or checks.keys() != required
+            not isinstance(checks, dict)
+            or checks.keys() != required
             or any(value is not True for value in checks.values())
             or type(evidence.get("physical_model_calls")) is not int
             or evidence["physical_model_calls"] != 0
             or not evidence.get("work")
             or not all(
-                name in (evidence.get("signed_commands") or {}) for name in (
-                    "shared-company", "shared-goal", "shared-work", "shared-workflow-explain",
-                    "shared-analytics-which", "shared-analytics-why", "shared-analytics-next",
+                name in (evidence.get("signed_commands") or {})
+                for name in (
+                    "shared-company",
+                    "shared-goal",
+                    "shared-work",
+                    "shared-workflow-explain",
+                    "shared-analytics-which",
+                    "shared-analytics-why",
+                    "shared-analytics-next",
                 )
             )
         ):
@@ -369,7 +376,12 @@ def open_real_models(
             # the same structured adapter as workflow drafting and saved-method selection.
             route = (workspace / "invoice-conversation-response.schema.json").is_file()
             return (ask if route else authoring)(
-                command, prompt, workspace, timeout, environment, abort,
+                command,
+                prompt,
+                workspace,
+                timeout,
+                environment,
+                abort,
             )
 
         yield RealModels(

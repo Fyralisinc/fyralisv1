@@ -41,7 +41,8 @@ if TYPE_CHECKING:
     from .scientific_learning import LearningHypothesisRequest, ScientificLearningSeedRequest
 
 CAPABILITY_PUBLICATION_CONTRACTS = (
-    "scientific-learning-v50", "scientific-learning-v51",
+    "scientific-learning-v50",
+    "scientific-learning-v51",
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -847,8 +848,12 @@ class PostgresCapabilityStore:
                     "b.contract_version=ANY(%s) AND "
                     "c.issued_context=%s::jsonb FOR UPDATE OF s,c,p"
                 ),
-                (str(principal.tenant_id), context.seed_id,
-                 list(CAPABILITY_PUBLICATION_CONTRACTS), context.model_dump_json()),
+                (
+                    str(principal.tenant_id),
+                    context.seed_id,
+                    list(CAPABILITY_PUBLICATION_CONTRACTS),
+                    context.model_dump_json(),
+                ),
             ).fetchone()
             if active is None:
                 raise PermissionError(

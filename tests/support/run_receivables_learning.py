@@ -21,9 +21,9 @@ from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 from fyralis.app.receivables_case_evidence import SOURCE
 from fyralis.foundation import EvidenceId, ObjectId, RunId
+from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.retrieval import RetrievalSnapshot
 from fyralis.semantic_loop import ScientificLearningFrontierRequest, ScientificLearningSeedRequest
-from fyralis.providers import CodexCliConfig, CodexCliProvider
 from scripts.migrate import apply_migrations
 from scripts.serve_company_preview import AskCalls
 from tests.product.test_receivables_learning import CASES, LIVE_PLUGIN
@@ -156,8 +156,10 @@ class LiveRun:
             before_contact=self.check,
         )
         self.learning_calls = AskCalls(
-            self.accounting / "learning", calls=MAX_LEARNING_CONTACTS,
-            resume=resume is not None, before_contact=self.check
+            self.accounting / "learning",
+            calls=MAX_LEARNING_CONTACTS,
+            resume=resume is not None,
+            before_contact=self.check,
         )
         config = CodexCliConfig(
             executable=str(executable),
@@ -280,28 +282,39 @@ class LiveRun:
                 (str(operator.tenant_id), list(pending)),
             ).fetchone()
         if (
-            not job or job[0] != "failed" or len(job[1]) != len(CASES)
+            not job
+            or job[0] != "failed"
+            or len(job[1]) != len(CASES)
             or tuple(row[0] for row in questions) != selected
             or any(
                 (status != "completed" or durable != completed[seed_id])
-                if seed_id in completed else (status not in ("queued", "testing") or durable is not None)
+                if seed_id in completed
+                else (status not in ("queued", "testing") or durable is not None)
                 for seed_id, status, durable in questions
             )
             or responses != (0,)
         ):
-            raise PermissionError("Recovery requires the acknowledged questions before publication.")
+            raise PermissionError(
+                "Recovery requires the acknowledged questions before publication."
+            )
         checkpoint = loop._checkpoint_native_budget(
-            frontier, selected,
-            {"tool": "verified_host_repair", "arguments": {
-                "failure": error["error_type"],
-                "source_bound_proof": self.seal,
-            }},
+            frontier,
+            selected,
+            {
+                "tool": "verified_host_repair",
+                "arguments": {
+                    "failure": error["error_type"],
+                    "source_bound_proof": self.seal,
+                },
+            },
         )
         assert checkpoint["checkpoint"]["reason"] == "host_repair", checkpoint
         paused = loop._finish_native_pass(frontier, seed, replayed=True)
         assert paused.status == "budget_paused" and paused.paused_seed_ids == pending
         handoff = worker.resume_failed(operator, job_id, max_passes=1)
-        assert handoff["status"] == "budget_paused" and handoff["checkpoint_reason"] == "host_repair"
+        assert (
+            handoff["status"] == "budget_paused" and handoff["checkpoint_reason"] == "host_repair"
+        )
         self.save("recovered-checkpoint", handoff)
         return job_id
 
@@ -352,28 +365,40 @@ def execute(directory, proof, executable, resume=None):
         database, oid = previous["database"], previous["oid"]
         error = json.loads((resume / "worker-result.json").read_text())
         custody = resume / "allowance-custody.json"
-        accounting = Path(json.loads(custody.read_text())["directory"]).resolve() if custody.exists() else resume
+        accounting = (
+            Path(json.loads(custody.read_text())["directory"]).resolve()
+            if custody.exists()
+            else resume
+        )
         original = json.loads((accounting / "database.json").read_text())
         known_defect = (
-            (error.get("error_type") == "ValidationError"
-             and "workspace-artifact:" in error.get("error", ""))
-            or (error.get("error_type") == "ValueError"
-                and error.get("error") == "Exploration closed after final submission")
+            error.get("error_type") == "ValidationError"
+            and "workspace-artifact:" in error.get("error", "")
+        ) or (
+            error.get("error_type") == "ValueError"
+            and error.get("error") == "Exploration closed after final submission"
         )
         if (
             not re.fullmatch(r"fyralis_receivables_learning_[0-9a-f]{12}", database)
-            or previous["retired"] is not False or type(oid) is not int
+            or previous["retired"] is not False
+            or type(oid) is not int
             or original != previous
             or not (accounting / "workspace" / "erp-receivables").is_dir()
-            or error.get("status") != "failed" or not known_defect
+            or error.get("status") != "failed"
+            or not known_defect
             or _one_pass(resume / "live.xml")
         ):
             raise PermissionError("Select the retained rehearsal for a verified host defect.")
         for phase in ("assimilation", "learning"):
             usage = json.loads((accounting / phase / "accounting.json").read_text())["usage"]
-            if any(usage[key] != 0 for key in (
-                "in_flight_calls", "reserved_input_tokens", "unknown_input_calls",
-            )):
+            if any(
+                usage[key] != 0
+                for key in (
+                    "in_flight_calls",
+                    "reserved_input_tokens",
+                    "unknown_input_calls",
+                )
+            ):
                 raise PermissionError("The previous contact usage must be fully settled.")
         with psycopg.connect(admin_dsn, autocommit=True) as admin:
             if admin.execute(
@@ -384,7 +409,9 @@ def execute(directory, proof, executable, resume=None):
         database = f"fyralis_receivables_learning_{uuid4().hex[:12]}"
         with psycopg.connect(admin_dsn, autocommit=True) as admin:
             admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
-            oid = admin.execute("SELECT oid FROM pg_database WHERE datname=%s", (database,)).fetchone()[0]
+            oid = admin.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+            ).fetchone()[0]
     dsn = make_conninfo(admin_dsn, dbname=database)
     write_json(directory / "database.json", {"database": database, "oid": oid, "retired": False})
     if resume is None:
@@ -426,7 +453,8 @@ def main():
         "--proof", type=Path, help="Run live using the exact passing audit directory."
     )
     parser.add_argument(
-        "--resume-host-repair", type=Path,
+        "--resume-host-repair",
+        type=Path,
         help="Reopen the retained artifact-locator rehearsal within its original allowance.",
     )
     args = parser.parse_args()
@@ -441,7 +469,9 @@ def main():
     directory.mkdir(parents=True, exist_ok=False)
     if args.proof:
         return execute(
-            directory, args.proof.resolve(), executable,
+            directory,
+            args.proof.resolve(),
+            executable,
             args.resume_host_repair.resolve() if args.resume_host_repair else None,
         )
     qualify(directory, executable)

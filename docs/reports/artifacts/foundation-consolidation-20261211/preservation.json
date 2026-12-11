@@ -1,0 +1,1157 @@
+{
+  "canonical": "1ce464ad",
+  "foundation": "cda4a0db",
+  "common_base": "3ae54d25",
+  "canonical_only_path_dispositions_checked": 2591,
+  "foundation_only_path_dispositions_checked": 103,
+  "overlap_paths": [
+    "Makefile",
+    "deploy/release/migrations.sha256",
+    "docs/learnings/decisions.md",
+    "docs/learnings/journey.md",
+    "docs/learnings/learnings.md",
+    "docs/learnings/todo.md",
+    "migrations/manifest.json",
+    "scripts/consolidation_guarantees.json",
+    "src/fyralis/app/authorization.py",
+    "src/fyralis/app/database_access.py",
+    "src/fyralis/app/grounding.py",
+    "src/fyralis/app/source_activation_aws.py",
+    "src/fyralis/app/source_evidence_runtime_environment.py",
+    "src/fyralis/connectors/runtime/s3.py",
+    "src/fyralis/ingestion/coordinator.py",
+    "tests/app/test_evidence_coordinator_worker.py",
+    "tests/deployment/test_migration_bundle.py",
+    "tests/deployment/test_release_build.py",
+    "tests/deployment/test_release_contract.py"
+  ],
+  "all_original_sql_bytes_preserved": true,
+  "canonical_migration_order_preserved": true,
+  "combined_migrations": 324,
+  "all_named_test_bodies_preserved_except_explicit_reviewed_changes": true,
+  "reviewed_test_changes": [
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_source_notion_webhook_postgres.py::test_configured_notion_http_custody_current_native_and_explicit_correction",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_release_build.py::test_built_runtime_inspection_must_match_the_release_policy",
+      "reason": "Canonical inventory-derived wheel/count witnesses retained; explicit current artifact count updated to324. Every SQL byte retained."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_source_activation_aws.py::test_cycle_restarts_from_preparse_custody_and_normalizes",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_jira_byoc_http.py::test_cold_enrollment_reassignment_and_backup_restore_are_fenced",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_jira_byoc_http.py::test_scoped_ca_trust_and_hostname_verification",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_trial_onboarding_http.py::test_selection_correction_saved_receipt_revisit_and_idempotent_private_files",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_miro_onboarding_without_raw_postgres.py::test_native_top_factory_oauth_preview_activate_without_publication_authority",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_sap_b1_authority_postgres.py::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+      "reason": "All original SAP body/INVOKER/replay assertions retained; isolate its original migration bundle from independent AWS convergence, separately proved natively."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_release_contract.py::test_cli_exposes_the_exact_pr_1b_command_surface",
+      "reason": "Canonical inventory-derived wheel/count witnesses retained; explicit current artifact count updated to324. Every SQL byte retained."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_source_onboarding_admin_http.py::test_responses_have_secure_headers_body_bounds_and_loopback_server_default",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_source_onboarding_runtime.py::test_composed_hub_authenticates_and_mounts_only_jira",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_source_onboarding_runtime.py::test_cli_closes_server_on_interrupt",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_source_onboarding_runtime.py::test_runtime_mounts_every_catalog_source_when_all_source_configs_are_present",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_database_access_contract.py::test_database_access_policy_is_packaged_exact_and_fail_closed",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/connectors/test_aws_native.py::test_enabled_raw_replay_emits_deterministic_access_fenced_candidate",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_upgrade_recovery_postgres.py::test_snapshot_backup_fresh_restore_and_exact_state_receipt",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_telegram_onboarding.py::test_activation_callback_writes_only_the_reference_based_installation",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_jira_byoc_service.py::test_actual_service_process_cold_restart_and_loopback_only_plaintext",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_upgrade_recovery_contract.py::test_backup_and_restore_commands_use_environment_and_standard_streams",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_upgrade_recovery_contract.py::test_archive_toc_allows_only_the_exact_application_schemas",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_upgrade_recovery_contract.py::test_artifact_evidence_is_derived_from_exact_manifest_and_wheel",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_upgrade_recovery_contract.py::test_artifact_loader_inspects_the_same_wheel_bytes_it_hashes",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_helm_contract.py::test_source_onboarding_is_one_tls_isolated_exact_secret_writer",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_bounded_source_ingestion_capability.py::test_bounded_capability_registers_one_raw_to_evidence_source_row",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_bounded_source_ingestion_capability.py::test_bounded_capability_rejects_assertions_outside_current_generation",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/deployment/test_database_access_postgres.py::test_deployment_database_roles_are_non_owner_and_fail_closed",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_notion_webhook_runtime_postgres.py::test_actual_optional_factory_bootstrap_public_callbacks_and_reviewed_custody",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "1ce464ad",
+      "target": "tests/app/test_evidence_coordinator_worker.py::test_slack_resource_control_completes_and_rejects_unknown_reasons",
+      "reason": "Canonical body is unchanged from common base; exact foundation-authored body retained. Original assertions survive with explicit CLI inline-args/optional truncated-response mapping. Backup adds --enable-row-security; obsolete inventory276 counts are superseded by complete sorted inventory/hash equality. Covered by independent-fix reports and scoped integration tests."
+    },
+    {
+      "ref": "cda4a0db",
+      "target": "tests/deployment/test_database_access_contract.py::test_database_access_policy_is_packaged_exact_and_fail_closed",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "cda4a0db",
+      "target": "tests/deployment/test_release_contract.py::test_cli_exposes_the_exact_pr_1b_command_surface",
+      "reason": "Canonical inventory-derived wheel/count witnesses retained; explicit current artifact count updated to324. Every SQL byte retained."
+    },
+    {
+      "ref": "cda4a0db",
+      "target": "tests/deployment/test_release_build.py::test_built_runtime_inspection_must_match_the_release_policy",
+      "reason": "Canonical inventory-derived wheel/count witnesses retained; explicit current artifact count updated to324. Every SQL byte retained."
+    },
+    {
+      "ref": "cda4a0db",
+      "target": "tests/deployment/test_database_access_postgres.py::test_deployment_database_roles_are_non_owner_and_fail_closed",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "cda4a0db",
+      "target": "tests/deployment/test_upgrade_recovery_postgres.py::test_snapshot_backup_fresh_restore_and_exact_state_receipt",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "cda4a0db",
+      "target": "tests/app/test_source_activation_aws.py::test_cycle_restarts_from_preparse_custody_and_normalizes",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "cda4a0db",
+      "target": "tests/app/test_trial_onboarding_http.py::test_selection_correction_saved_receipt_revisit_and_idempotent_private_files",
+      "reason": "Original assertions retained. Explicit reviewed fixture/classification or forward migration preparation; exact function inventory extended only by three SAP INVOKER signatures."
+    },
+    {
+      "ref": "cda4a0db",
+      "target": "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock",
+      "reason": "Canonical inventory-derived wheel/count witnesses retained; explicit current artifact count updated to324. Every SQL byte retained."
+    },
+    {
+      "ref": "cda4a0db",
+      "target": "tests/deployment/test_migration_bundle.py::test_fresh_wheel_runs_outside_the_checkout",
+      "reason": "Canonical inventory-derived wheel/count witnesses retained; explicit current artifact count updated to324. Every SQL byte retained."
+    }
+  ],
+  "required_guarantees": 111,
+  "reviewed_fixture_updates": [
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/semantic_loop/test_learning_provider_continuity.py::test_search_preserves_original_provider_and_same_proposal_after_two_rank_replacements",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/semantic_loop/test_learning_provider_continuity.py::test_wrong_question_provider_is_not_eligible_even_if_its_handle_is_globally_known",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/semantic_loop/test_learning_provider_continuity.py::test_question_provider_metadata_roundtrips_batch_and_restore_with_short_object_handles",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/semantic_loop/test_learning_provider_continuity.py::test_unfinished_legacy_restore_checks_reintroduced_identity_before_issuing_context",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_cross_cycle_native.py::test_nonfallback_provider_survives_native_search_reranking_and_cold",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_cross_cycle_native.py::test_cross_cycle_capability_updates_correct_finalize_and_cold_replay",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_native_phase_accounts_host_work_and_finishes_correction_publication_handoff",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_native_phase_checkpoints_unfinished_work_once_and_defers_goal",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_shared_override_is_explicit_and_standalone_allowance_unchanged",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_native_source_delivery_metadata_does_not_change_historical_page_dump",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_large_base_timeout_keeps_a_shared_goal_reserve",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_delayed_discovery_can_explicitly_acknowledge_a_valid_empty_selection",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_delayed_unacknowledged_discovery_does_not_manufacture_checkpoint_or_completion",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_delayed_resumed_context_checkpoints_without_repreparing_or_rediscovery",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_combined_bound_metadata_and_shutdown_joins_leave_base_calls_unchanged",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_native_goal_reserve_blocks_research_but_finishes_required_reads_and_correction",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_learning_phase_deadlines.py::test_existing_full_material_reserve_view_keeps_strict_native_delivery",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/providers/test_shared_learning_native_hardening.py::test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/goals/test_goal_question_preparation_handoff.py::test_ordinary_and_prepared_drivers_open_model_once_with_no_grant",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/goals/test_goal_question_preparation_handoff.py::test_preparation_failure_closes_slot_without_opening_a_model",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/goals/test_goal_question_preparation_handoff.py::test_factory_rejects_another_principal_before_preparing",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/goals/test_goal_callback_read_boundaries.py::test_native_compute_rechecks_withdrawal_after_model_yield_and_restores",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/goals/test_goal_callback_read_boundaries.py::test_post_save_read_stays_fresh_and_recovers_after_withdrawal",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "witness": "tests/goals/test_goal_callback_read_boundaries.py::test_coordinator_prepares_next_inside_reader_then_opens_native_journal",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/system/test_company_learning_conformance.py::test_cement_company_learning_preserves_gaps_history_and_execution_fences",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/goals/test_goal_temporal_conformance.py::test_late_processing_warning_marks_history_stale_and_can_be_reassessed",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/goals/test_goal_temporal_conformance.py::test_reassessment_retains_authorized_prior_originals_after_new_intake",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/goals/test_goal_temporal_conformance.py::test_new_intake_retains_old_next_but_blocks_acceptance_and_allows_reassessment",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/goals/test_goal_coverage_product_gap.py::test_new_intake_retains_authorized_assessment_as_historical",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/providers/test_learning_intent_boundaries.py::test_native_terminal_bytes_are_checked_after_acknowledgement",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/providers/test_learning_intent_boundaries.py::test_standalone_targeted_mistake_receives_actionable_correction_then_accepts",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/providers/test_learning_intent_boundaries.py::test_inquiry_lookup_model_mistake_can_correct_in_same_native_contact",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/providers/test_learning_intent_boundaries.py::test_staged_wire_fixture_omits_absent_optional_coverage_but_keeps_required_nulls",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/providers/test_learning_capability_material_handoff.py::test_native_capability_reference_hydrates_once_then_binds_only_delivered_tail",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/providers/test_learning_capability_material_handoff.py::test_native_legal_wide_capability_reads_omitted_support_then_assesses_and_cold_replays",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/semantic_loop/test_learning_intent_dispositions.py::test_targeted_decline_is_issued_as_correctable_disposition_not_acknowledged",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/semantic_loop/test_learning_intent_dispositions.py::test_untargeted_decline_remains_valid_and_batch_cannot_acknowledge_targeted_decline",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/semantic_loop/test_learning_intent_dispositions.py::test_native_schema_offers_settlement_only_for_issued_open_untargeted_inquiry",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/app/test_learning_intent_host_progress.py::test_pilot_still_stops_at_real_failure_or_budget_pause",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/app/test_learning_intent_host_progress.py::test_durable_budget_control_is_distinct_from_a_physical_failure_after_checkpoint",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_frontier_selects_relevant_state_and_keeps_exact_answer",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_answer_state_is_priority_selected_without_requiring_every_body",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/capabilities/test_human_loop_conformance.py::test_later_named_answer_learns_after_inquiry_resolution_without_reopening",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/capabilities/test_human_loop_conformance.py::test_capability_disclosure_checks_earlier_uncited_original_for_recipient",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/capabilities/test_human_loop_conformance.py::test_gap_work_stops_after_independent_answer_updates_capability_then_reassesses",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/capabilities/test_human_loop_conformance.py::test_work_answer_retries_saved_review_after_resolving_inquiry_and_access_restore",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/capabilities/test_retired_need_conformance.py::test_latest_issued_retirement_cannot_fall_back_to_an_older_active_version",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/capabilities/test_retired_need_conformance.py::test_native_host_binding_corrects_to_latest_retired_target_without_changing_saved_context",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/capabilities/test_retired_need_native.py::test_native_retired_need_corrects_without_reopening_execution_then_cold_replays",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/capabilities/test_design_program_conformance.py::test_saved_program_keeps_design_submission_distinct_from_acceptance_or_operation",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/capabilities/test_design_program_conformance.py::test_well_formed_unsupported_upgrades_fail_the_case_specific_semantic_witness",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/execution/test_retired_capability_work_history.py::test_completed_work_stays_readable_after_operational_retirement",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/semantic_loop/test_learning_historical_sources.py::test_completed_source_receipt_keeps_history_but_rechecks_actual_document_access",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/connectors/test_notion_trial_lifecycle.py::test_v2_active_revision_retains_stable_page_identity_and_complete_raw_lineage",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/connectors/test_notion_trial_lifecycle.py::test_archived_metadata_is_captured_without_body_fetch_and_v2_stages_tombstone",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/connectors/test_notion_trial_lifecycle.py::test_legacy_v1_normalizer_wire_is_exact_after_lifecycle_addition",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/connectors/test_notion_trial_lifecycle.py::test_current_command_creates_v2_then_preserves_sealed_spool_without_recapture",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/connectors/test_notion_trial_lifecycle.py::test_payload_version_cannot_be_relabelled_as_another_normalizer",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/app/test_notion_revision_import.py::test_captured_legacy_upgrade_edit_archive_is_atomic_selective_and_cold_replayable",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/app/test_notion_revision_import.py::test_first_capture_archive_has_honest_zero_body_receipt_and_no_invented_identity",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/app/test_notion_revision_import.py::test_v2_revisions_reuse_sections_and_restore_without_retiring_unrelated_native_page",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/app/test_notion_revision_import.py::test_incomplete_current_capture_cannot_replace_a_complete_native_head",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/app/test_notion_revision_import.py::test_captured_archive_upgrades_legacy_identity_without_any_new_body",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/app/test_notion_revision_import.py::test_company_snapshot_accepts_explicit_metadata_only_import_without_model_plan",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "witness": "tests/semantic_loop/test_learning_hydration_scope.py::test_known_uncached_other_question_reference_does_not_hydrate_current_capability",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/answering/test_selected_goal_identity_context.py::test_selected_identity_metadata_is_in_current_context_without_extra_acquisition",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/answering/test_selected_goal_identity_context.py::test_fresh_phase_reissues_exact_same_people_and_revocation_restoration_is_fresh",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/providers/test_goal_identity_choices.py::test_goal_correction_labels_every_current_eligible_identity",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/providers/test_goal_object_reference_continuity.py::test_sdk_prior_object_rebinds_to_same_current_identity_for_each_next_branch",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/providers/test_goal_object_reference_continuity.py::test_same_identity_person_alias_is_typed_and_permission_is_fresh_at_submission",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/providers/test_goal_object_reference_continuity.py::test_identity_alias_never_promotes_absent_wrong_kind_or_unissued_reference",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/providers/test_goal_object_reference_continuity.py::test_object_aliases_do_not_rewrite_versioned_next_conditions",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/providers/test_goal_object_reference_continuity.py::test_unemitted_candidate_does_not_gain_identity_continuity_from_current_visibility",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/providers/test_goal_object_reference_continuity.py::test_failed_packet_does_not_register_identity_choices_that_were_never_emitted",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "witness": "tests/goals/test_goal_identity_continuity.py::test_native_gap_next_preserves_canonical_person_without_reselection_and_cold",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/goals/test_learning_operation_reuse.py::test_acquisition_checks_original_bases_once_and_preserves_actual_context",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/goals/test_learning_operation_reuse.py::test_current_state_support_is_shared_across_seed_snapshots_but_not_fresh_operations",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/goals/test_learning_operation_reuse.py::test_saved_goal_uses_known_exposure_and_still_rechecks_withdrawal",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/goals/test_learning_operation_reuse.py::test_reuse_key_cannot_hide_a_changed_request_snapshot",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/answering/test_feedback_visibility_work.py::test_complete_feedback_ids_are_batched_and_reused_only_inside_one_boundary",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/answering/test_feedback_visibility_work.py::test_failed_input_verification_cannot_authorize_a_later_correction",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/semantic_loop/test_learning_authorization_work.py::test_unchanged_native_capability_read_checks_cas_without_journaling_again",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/semantic_loop/test_learning_authorization_work.py::test_capability_read_owns_returned_authority_and_publication_keeps_full_uncited_input",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/providers/test_learning_material.py::test_known_capability_catalog_reuses_delivery_but_exact_reads_and_restore_stay_complete",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "witness": "tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "product-comparison-packet-delivery",
+      "witness": "tests/answering/test_product_comparison_packet.py::test_comparison_packing_covers_subjects_in_ordinary_and_original_modes",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "product-comparison-packet-delivery",
+      "witness": "tests/answering/test_product_comparison_packet.py::test_cli_comparison_survives_real_packet_pressure_search_release_and_replay",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "witness": "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "witness": "tests/answering/test_product_context_budget.py::test_candidate_omission_keeps_authorized_relevance_and_complete_source_leads",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "witness": "tests/answering/test_product_context_budget.py::test_candidate_omission_exact_read_answers_and_authorizes_unread_leads",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "witness": "tests/answering/test_product_context_budget.py::test_many_candidate_leads_preserve_selected_answers_and_report_unlisted_coverage",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/app/test_pilot_automation.py::test_custom_saved_cadence_executes_each_prefix_once",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/app/test_pilot_automation.py::test_automatic_prefixes_are_isolated_across_tenants",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/app/test_pilot_automation.py::test_automatic_outcome_matrix_prevents_unapproved_redispatch",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/product/test_pilot_tenant_scope.py::test_foreign_goal_denial_then_own_goal_and_purpose_correction_succeed",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/answering/test_product_context_budget.py::test_irreducible_request_corrects_to_narrower_native_answer_without_limit_increase",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/product/test_company_preview.py::test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/product/test_goal_ask_cli_journey.py::test_current_cli_goal_ask_source_correction_reassessment_and_recovery",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/answering/test_product_context_budget.py::test_new_search_facet_keeps_relevance_through_merge_and_overflow",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/app/test_pilot_automation.py::test_automatic_status_storage_failure_holds_next_dispatch",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/product/test_company_preview.py::test_parallel_cli_reported_token_overrun_preserves_charge_and_holds_dispatch",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/app/test_learning_pending_recovery_contract.py::test_cli_watch_continues_only_acknowledged_publication_waiters",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "witness": "tests/app/test_pilot_cadence_migration.py::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "witness": "tests/semantic_loop/test_comparison_content_coverage.py::test_broad_title_update_and_old_facet_survive_named_subject_pressure_and_reauthorization",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "witness": "tests/semantic_loop/test_state_identity_support.py::test_source_binding_support_reaches_native_revision_and_legacy_saved_input",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "witness": "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "witness": "tests/semantic_loop/test_state_identity_support_admission.py::test_add_carries_issued_mapping_proof_and_rejects_its_withdrawal",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "witness": "tests/semantic_loop/test_learning_authorization_batching.py::test_recursive_native_context_uses_one_complete_source_and_state_union",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "witness": "tests/semantic_loop/test_learning_authorization_batching.py::test_batch_failure_clears_tentative_inputs_then_real_read_and_cold_replay_succeed",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "witness": "tests/semantic_loop/test_learning_authorization_batching.py::test_batch_keeps_uncited_source_withdrawal_fresh_then_restores",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "witness": "tests/semantic_loop/test_learning_authorization_batching.py::test_batch_scopes_principal_snapshot_and_historical_purpose",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "witness": "tests/semantic_loop/test_learning_authorization_batching.py::test_caught_nested_failure_cannot_turn_a_tentative_batch_into_authority",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "witness": "tests/providers/test_learning_host_qualification.py::test_complete_matched_success_can_qualify",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "witness": "tests/providers/test_learning_host_qualification.py::test_omitting_a_native_stage_cannot_qualify",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "witness": "tests/providers/test_learning_host_qualification.py::test_zero_time_cannot_stand_in_for_a_committed_publication",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "witness": "tests/providers/test_learning_host_qualification.py::test_command_exit_status_enforces_qualification",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "witness": "tests/providers/test_learning_host_qualification.py::test_three_matching_substitutes_cannot_replace_the_declared_retained_case",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "witness": "tests/providers/test_learning_host_qualification.py::test_faster_helpers_cannot_hide_over_budget_complete_operation",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "witness": "tests/providers/test_learning_host_qualification.py::test_partial_or_unmatched_evidence_cannot_qualify",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "witness": "tests/providers/test_learning_host_qualification.py::test_failed_or_modified_receipt_cannot_be_relabelled_as_pass",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "witness": "tests/architecture/test_consolidation_preservation.py::test_complete_learning_host_target_cannot_be_removed_or_bypass_failure",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "witness": "tests/semantic_loop/test_learning_provider_inquiry_batches.py::test_recursive_native_provider_and_inquiry_requirements_have_one_fresh_batch",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "witness": "tests/semantic_loop/test_learning_provider_inquiry_batches.py::test_provider_or_inquiry_flush_fault_discards_tentative_authority_then_recovers",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "witness": "tests/semantic_loop/test_learning_lookup_input_contract.py::test_lookup_only_inquiry_input_revocation_denies_then_restores_publication_and_cold_replay",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_learning_source_page_batches.py::test_recursive_source_pages_resolve_one_fresh_membership_then_cold_replay",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_learning_source_page_batches.py::test_source_page_flush_fault_discards_tentative_authority_then_native_retry_succeeds",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_learning_source_page_batches.py::test_batched_pages_reject_first_changed_page_before_later_offset_then_recover",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_learning_source_page_batches.py::test_uncited_unread_source_member_withdrawal_blocks_native_and_cold_replay_then_restores",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_capability_verified_receipts.py::test_verified_receipt_reuses_typed_inputs_but_rechecks_native_sources",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_capability_verified_receipts.py::test_actual_receipt_changes_invalidate_prepared_inputs_then_restore",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_capability_verified_receipts.py::test_prepared_inputs_preserve_principal_cutoff_and_private_record",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_capability_verified_receipts.py::test_caught_prepared_authorization_fault_clears_all_boundary_state",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_capability_verified_receipts.py::test_legacy_mutating_callback_never_retains_private_inputs",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/retrieval/test_notion_lookup_work.py::test_exact_notion_lookup_does_not_regex_scan_unrelated_locators",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/retrieval/test_notion_lookup_work.py::test_notion_prefilter_preserves_every_supported_optional_hyphen_alias_and_case",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/retrieval/test_notion_lookup_work.py::test_native_notion_partial_hyphen_uppercase_alias_keeps_registered_section_scope",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/semantic_loop/test_learning_authorization_work.py::test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/capabilities/test_cross_cycle_admission.py::test_local_graph_rejection_precedes_historical_basis_and_new_write",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/execution/test_work_boundary_regressions.py::test_recursive_currentness_releases_connections_before_child_reads",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "witness": "tests/execution/test_work_boundary_regressions.py::test_episode_only_grandchild_progress_preserves_compatible_parent_currentness",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_sibling_references_share_one_preparation_across_fresh_reads",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_unrelated_cached_publications_do_not_expand_requested_header_work",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_component_review_evaluates_vertices_and_edges_once",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_cold_publication_work_is_linear_independent_of_warm_cache_capacity",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_cycle_tainted_reviews_do_not_become_path_independent_memo_entries",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_operation_preparation_survives_lru_eviction_before_a_later_sibling",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_single_requested_member_does_not_fill_all_siblings_into_operation_records",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_deep_review_uses_one_push_pop_stack_and_copies_only_public_outputs",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_warm_declared_dependency_closure_primes_one_reachable_batch",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_graph_work.py::test_catalog_primes_its_actual_frontier_once_and_keeps_per_row_denial_filter",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/app/test_state_original_batching.py::test_distinct_bases_union_acquisition_once_with_serial_output_parity",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/app/test_state_original_batching.py::test_native_navigation_duplicate_selections_keep_constant_work_and_exact_output",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/app/test_state_original_batching.py::test_group_failure_preserves_every_ledger_then_explicit_correction_completes",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/app/test_state_original_batching.py::test_multiple_pages_of_one_basis_hash_full_support_once",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/providers/test_native_projection_work.py::test_native_joint_builds_zero_discarded_previews_and_preserves_exact_material",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/providers/test_native_projection_work.py::test_every_native_original_reader_producer_forwards_the_batch_owner",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/providers/test_product_preparation_owner.py::test_one_actual_product_preparation_per_contact_with_exact_fitted_accounting",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/providers/test_product_preparation_owner.py::test_full_request_nested_input_and_excluded_protocol_and_config_invalidate_preparation",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/providers/test_product_preparation_owner.py::test_failed_contact_clears_preparation_before_explicit_correction",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/providers/test_product_preparation_owner.py::test_failed_preparation_and_failed_preflight_leave_no_pending_artifact",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_verified_receipts.py::test_native_cold_reads_wide_once_and_warm_dependency_headers_batch_once",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/semantic_loop/test_capability_verified_receipts.py::test_fresh_requested_version_membership_and_metadata_survive_private_reuse",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/app/test_state_original_selection_postgres.py::test_native_changed_entry_body_reference_resolves_and_rechecks_full_source_authority",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "witness": "tests/goals/test_goal_callback_read_boundaries.py::test_history_checks_shared_input_once_per_page_and_freshly_after_withdrawal",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "witness": "tests/providers/test_learning_normal_terminal.py::test_normal_early_terminal_checkpoints_only_issued_pending_question",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "witness": "tests/app/test_learning_normal_terminal.py::test_worker_early_terminal_restart_authority_correction_completion_and_cold",
+      "fixture": "Makefile"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_leased_history_is_private_and_revocation_is_fresh",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_leased_history_is_private_and_revocation_is_fresh",
+      "fixture": "tests/app/test_sap_b1_authority_postgres.py"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_history_requires_live_lease_accepted_custody_and_isolated_context",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_history_requires_live_lease_accepted_custody_and_isolated_context",
+      "fixture": "tests/app/test_sap_b1_authority_postgres.py"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_cold_recovery_after_committed_state_refresh_has_one_effect",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_cold_recovery_after_committed_state_refresh_has_one_effect",
+      "fixture": "tests/app/test_sap_b1_authority_postgres.py"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_rejected_no_op_is_corrected_by_later_source_revision",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_rejected_no_op_is_corrected_by_later_source_revision",
+      "fixture": "tests/app/test_sap_b1_authority_postgres.py"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_history_migration_preserves_policy_oids_and_reapplies",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_history_migration_preserves_policy_oids_and_reapplies",
+      "fixture": "tests/app/test_sap_b1_authority_postgres.py"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/e2e/test_sap_b1_ceo_company.py::test_company_ingestion_answers_and_reviewed_execution",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/e2e/test_sap_b1_ceo_company.py::test_company_ingestion_answers_and_reviewed_execution",
+      "fixture": "tests/app/test_sap_b1_authority_postgres.py"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/workflows/test_recovered_processing_coverage.py::test_native_shared_runner_completes_explicit_recovery_and_idle_replay",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/workflows/test_recovered_processing_coverage.py::test_native_shared_runner_completes_explicit_recovery_and_idle_replay",
+      "fixture": "tests/app/test_sap_b1_authority_postgres.py"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_authority_postgres.py::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_authority_postgres.py::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+      "fixture": "tests/app/test_sap_b1_authority_postgres.py"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_authority_change_after_proposal_denies_stale_publication_and_recovers",
+      "fixture": "migrations/manifest.json"
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "witness": "tests/app/test_sap_b1_reconciliation_scope.py::test_authority_change_after_proposal_denies_stale_publication_and_recovers",
+      "fixture": "tests/app/test_sap_b1_authority_postgres.py"
+    }
+  ]
+}

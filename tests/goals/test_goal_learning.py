@@ -19,9 +19,14 @@ from fyralis.providers.learning_material import material_context
 from fyralis.retrieval import BootstrapMode, BootstrapRequest
 from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import render_learning_hypothesis_prompt
-from tests.goals.test_goal_outcome_service import outcomes  # noqa: F401
+from tests.goals.test_goal_outcome_service import outcomes as outcomes
 from tests.retrieval.conftest import register_object
-from tests.semantic_loop.conftest import evidence_ledger, object_registry  # noqa: F401
+from tests.semantic_loop.conftest import (
+    evidence_ledger as evidence_ledger,
+)
+from tests.semantic_loop.conftest import (
+    object_registry as object_registry,
+)
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
@@ -109,8 +114,8 @@ def test_goal_oriented_learning_claim_uses_its_existing_pool_connection(
 def test_composed_learning_freezes_goal_and_publishes_with_unchanged_authority(
     connection_factory,
     instant,
-    evidence_ledger,  # noqa: F811
-    object_registry,  # noqa: F811
+    evidence_ledger,
+    object_registry,
     tenant,
     native,
 ):
@@ -275,7 +280,7 @@ def reader_for(app, connection_factory, grant=lambda p, g: True):
 
 
 def test_existing_gap_next_and_outcome_feed_orientation_with_acceptance_distinction(
-    outcomes,  # noqa: F811
+    outcomes,
     connection_factory,
     instant,
 ):
@@ -358,8 +363,8 @@ def test_existing_gap_next_and_outcome_feed_orientation_with_acceptance_distinct
 def test_goal_access_revoked_after_discovery_stops_publication(
     connection_factory,
     instant,
-    evidence_ledger,  # noqa: F811
-    object_registry,  # noqa: F811
+    evidence_ledger,
+    object_registry,
     tenant,
     monkeypatch,
 ):
@@ -420,8 +425,8 @@ def test_goal_access_revoked_after_discovery_stops_publication(
 def test_goal_freshness_still_blocks_budget_resumption(
     connection_factory,
     instant,
-    evidence_ledger,  # noqa: F811
-    object_registry,  # noqa: F811
+    evidence_ledger,
+    object_registry,
     tenant,
 ):
     from fyralis.semantic_loop import LearningGoalContext

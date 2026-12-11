@@ -169,9 +169,9 @@ class InvoiceTextJourney(InvoiceJourney):
         ]
         if not corrected["qualification_trial_id"]:
             assert corrected["qualification_expectation"] == expectation
-            corrected = self.ask(
-                "text-confirm-rerun-b", "Please run the independent check again."
-            )["workflow"]
+            corrected = self.ask("text-confirm-rerun-b", "Please run the independent check again.")[
+                "workflow"
+            ]
         assert corrected["qualification_expectation"] == expectation
         assert corrected["qualification_trial_id"], corrected
         assert corrected["qualification_trial_id"] != bad["qualification_trial_id"]

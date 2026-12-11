@@ -1,0 +1,141 @@
+{
+  "baseline_head": "4b7f73a1",
+  "scope": "Changed frontend consumers only; full assertion and setup review maps structural changes in the report. Counts alone do not prove preservation.",
+  "records": [
+    {
+      "file": "plugins/web/client/src/app/DigestibleExperience.test.tsx",
+      "original_sha256": "dc7e26cd3bbb93bd2b433668d9f9d94b5ec0644c0093f3f6caa5d408890f91f5",
+      "candidate_sha256": "86d8df1952f9e2e3ae328f91e3a72884460af9f1eb6eda797dfc7b50129f93f6",
+      "original_named_tests": 8,
+      "candidate_named_tests": 8,
+      "original_expect_calls": 46,
+      "candidate_expect_calls": 47,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/FounderFindings.test.tsx",
+      "original_sha256": "9bffc62b6158ed3e23f2986b705eae09ac2f3901bea3a66ca4f59311e450190f",
+      "candidate_sha256": "4552565abcff18da221eb7a5bee1c025bf4f8a3b5e7b0a1e1aeadeca65e8e4e9",
+      "original_named_tests": 13,
+      "candidate_named_tests": 13,
+      "original_expect_calls": 53,
+      "candidate_expect_calls": 58,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/GoalAttention.test.tsx",
+      "original_sha256": "f1eca84ff01740820fca7997ad8f933fd03e91e83fee0066deb210a0e433996b",
+      "candidate_sha256": "825c6a5ea3c4ae5673431a92f41c08e611b17f1b7fcd5e9095a9dadc39afed54",
+      "original_named_tests": 6,
+      "candidate_named_tests": 6,
+      "original_expect_calls": 29,
+      "candidate_expect_calls": 29,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/GoalCalm.test.tsx",
+      "original_sha256": "55f38b15f6fe3302bf9233c846abc3fad63416fc1ad85a6fccd4361af34a4a84",
+      "candidate_sha256": "083b8ae47a33dab8bcae8fc238944b830b9eed8a1784a9214b0837d2a4b210ec",
+      "original_named_tests": 3,
+      "candidate_named_tests": 3,
+      "original_expect_calls": 15,
+      "candidate_expect_calls": 16,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/HomeCoverageRepairs.test.tsx",
+      "original_sha256": "5cdd0c1458f427cfa2af5551a443cac3205c02f8f3fb9564d16d5427fc1b658c",
+      "candidate_sha256": "45b5d0dc9faeeb1a75069dd0491b94771f51167c7bfcaa4ffacabb6c87d239a8",
+      "original_named_tests": 1,
+      "candidate_named_tests": 1,
+      "original_expect_calls": 5,
+      "candidate_expect_calls": 6,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/HomeRefinement.test.tsx",
+      "original_sha256": "dbe1c7f8f205bd97e8707699614a8ba81b5b84a9737dee4094afde445fdf001d",
+      "candidate_sha256": "3c99307003d7d3fa5245fde62f1f816578d90787e8f42ed1f0bfed9731503140",
+      "original_named_tests": 6,
+      "candidate_named_tests": 6,
+      "original_expect_calls": 29,
+      "candidate_expect_calls": 31,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/HomeRelationships.test.tsx",
+      "original_sha256": "870b25a5c6c0cf54e031e9672840fbbe639f7456eee870eccb7efdc289b86b53",
+      "candidate_sha256": "4960f4177cd79b0a6a5547ac742aa9104908b22bf35de79638c4da5fba1183fa",
+      "original_named_tests": 1,
+      "candidate_named_tests": 1,
+      "original_expect_calls": 11,
+      "candidate_expect_calls": 12,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/MorningBrief.test.tsx",
+      "original_sha256": "26d98d1d22f578a6bb5fc8aae890f1ad6c0f96883ea504e4909a2fe4f0368de2",
+      "candidate_sha256": "59196b0e7de42a9473743cb819817fa031dff7ff66dea8c5ea84621bab9f06d0",
+      "original_named_tests": 10,
+      "candidate_named_tests": 10,
+      "original_expect_calls": 120,
+      "candidate_expect_calls": 120,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/WorkHub.test.tsx",
+      "original_sha256": "65c371c597c0c4a2e221f99b6828096451fb3c4014bfb969263cb0bde0262c7f",
+      "candidate_sha256": "ac1c1ca025a082faf235edda6c5ea0c4e802e7aaaa55170cb838478111f949d6",
+      "original_named_tests": 18,
+      "candidate_named_tests": 19,
+      "original_expect_calls": 94,
+      "candidate_expect_calls": 100,
+      "removed_named_tests": [],
+      "new_named_tests": [
+        "keeps an enabled assignment read unknown until explicit recovery confirms it empty"
+      ],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/WorkHubRecovery.test.tsx",
+      "original_sha256": "0ff12686d8738252c5a57863b8f867eb1bc5a40392de65fbc70d7ad6e05dc393",
+      "candidate_sha256": "b275bdfbe60787e3b48e7d0ac618c0d8a8abacb1c134114fddd9e25057a02f22",
+      "original_named_tests": 9,
+      "candidate_named_tests": 9,
+      "original_expect_calls": 49,
+      "candidate_expect_calls": 49,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    },
+    {
+      "file": "plugins/web/client/src/app/WorkNativeContext.test.tsx",
+      "original_sha256": "d675849a3c2087ce0e40abcb0bf45367a942900f32f05ce8ae38bb61d6c5025c",
+      "candidate_sha256": "f787da1025d70d06c79b537cd1775fb7982ab0237811bb2d1848c451cab740ec",
+      "original_named_tests": 3,
+      "candidate_named_tests": 3,
+      "original_expect_calls": 14,
+      "candidate_expect_calls": 15,
+      "removed_named_tests": [],
+      "new_named_tests": [],
+      "new_skips_or_only": false
+    }
+  ],
+  "proof_status": "Full frontend executed all827 cases; seven final consumer corrections pass. This is static inventory, not a final complete-suite pass receipt."
+}

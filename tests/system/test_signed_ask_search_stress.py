@@ -120,10 +120,7 @@ class ScriptedComparison:
             for context in (turn.context, *(search.results for search in turn.search_results))
             for item in context.visible_evidence
         }
-        assert all(
-            "archived draft" not in item.content
-            for item in evidence.values()
-        )
+        assert all("archived draft" not in item.content for item in evidence.values())
         issues = [] if turn.repair_scope is None else [i.code for i in turn.repair_scope.issues]
         self.trace.append(
             {
@@ -197,7 +194,8 @@ class ScriptedComparison:
 
 
 def test_signed_ask_repairs_bounded_search_and_reopens_each_current_certificate(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     viewer = _principal(tenant, "relay-ops-reader")
     original_ids = publish_corpus(connection_factory, tenant, viewer)
@@ -205,8 +203,9 @@ def test_signed_ask_repairs_bounded_search_and_reopens_each_current_certificate(
     clock = FrozenClock(NOW)
     runtime = compose_runtime(connection_factory, model, clock=clock)
     actor = register_object(runtime.objects, tenant, "Lina", "relay-reader", kind=ObjectKind.PERSON)
-    owner = register_object(runtime.objects, tenant, "Portico", "relay-company",
-                            kind=ObjectKind.ORGANIZATION)
+    owner = register_object(
+        runtime.objects, tenant, "Portico", "relay-company", kind=ObjectKind.ORGANIZATION
+    )
     policy = GoalHostPolicy(
         principal=viewer,
         actor_object_id=actor.object_id,
@@ -216,11 +215,15 @@ def test_signed_ask_repairs_bounded_search_and_reopens_each_current_certificate(
     cold, _, cold_headers = browser(compose_runtime(connection_factory, model, clock=clock), policy)
 
     async def exercise():
-        answer = await ask(app, headers, {
-            "request_id": "ask-stress-comparison",
-            "question": f"{COMPARISON} {QUESTION}",
-            "message_text": f"{COMPARISON} {QUESTION}",
-        })
+        answer = await ask(
+            app,
+            headers,
+            {
+                "request_id": "ask-stress-comparison",
+                "question": f"{COMPARISON} {QUESTION}",
+                "message_text": f"{COMPARISON} {QUESTION}",
+            },
+        )
         path = "/ask/" + answer["conversation_id"]
         status, saved = await request(cold, cold_headers, path)
         assert status == 200 and saved["segments"] == answer["segments"]
@@ -232,12 +235,17 @@ def test_signed_ask_repairs_bounded_search_and_reopens_each_current_certificate(
         assert model.calls == {"comparison": 3, "exhaustion": 0}, model.trace
 
         status, stopped = await request(
-            cold, cold_headers, "/ask", "POST",
+            cold,
+            cold_headers,
+            "/ask",
+            "POST",
             {"request_id": "ask-stress-exhaustion", "question": QUESTION, "message_text": QUESTION},
         )
         if status == 202:
             status, stopped = await request(
-                cold, cold_headers, "/ask/" + stopped["conversation_id"] + "/events",
+                cold,
+                cold_headers,
+                "/ask/" + stopped["conversation_id"] + "/events",
             )
         assert status in {200, 422} and stopped.get("error") == "answer_unavailable"
         assert set(stopped).isdisjoint({"answer", "segments", "message_receipt"})
@@ -250,12 +258,14 @@ def test_signed_ask_repairs_bounded_search_and_reopens_each_current_certificate(
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT count(*) FROM evidence.items WHERE tenant_id=%s "
-            "AND source_instance_id='fyralis:human-feedback:v1'", (tenant,),
+            "AND source_instance_id='fyralis:human-feedback:v1'",
+            (tenant,),
         ).fetchone() == (0,)
         assert connection.execute(
             "SELECT semantic_run_id,semantic_calls,search_count,repair_count,"
             "terminal_outcome->>'error_code' FROM semantic_runs.runs "
-            "WHERE tenant_id=%s AND mode='question' ORDER BY semantic_run_id", (tenant,),
+            "WHERE tenant_id=%s AND mode='question' ORDER BY semantic_run_id",
+            (tenant,),
         ).fetchall() == [
             ("product-ask:ask-stress-comparison", 3, 1, 1, None),
             ("product-ask:ask-stress-exhaustion", 2, 1, 0, "search_budget_exhausted"),

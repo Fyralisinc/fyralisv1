@@ -79,7 +79,12 @@ def source_identity():
 def journey(browser, host, signed, clock):
     ceo, sales, stores = (Session(host, role) for role in ROLES)
     phases = {}
-    attention_ready = {"do": "signed-response", "method": "GET", "path": ATTENTION, "timeout": 60000}
+    attention_ready = {
+        "do": "signed-response",
+        "method": "GET",
+        "path": ATTENTION,
+        "timeout": 60000,
+    }
 
     def phase(name, *steps, role=OPERATOR, posts=(), **options):
         started = monotonic()

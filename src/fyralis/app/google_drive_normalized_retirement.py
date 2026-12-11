@@ -19,26 +19,23 @@ from fyralis.app.google_drive_native_current_authority import (
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.connectors import (
+    GoogleDocsStructuralNormalizationV1,
     GoogleDriveCurrentDocumentSelectionV1,
     GoogleDriveCurrentFileSelectionV1,
     GoogleDriveDocumentAdaptationV1,
     GoogleDriveMixedContentAdaptationV1,
-    google_drive_authority_digest_v1,
-)
-from fyralis.connectors import decode_document_projection_v1, document_projection_output_v1
-from fyralis.connectors import google_drive_revision_microseconds as _microseconds
-from fyralis.connectors import (
     GoogleDriveMixedContentNormalizationV1,
     GoogleDriveMixedNormalizationStatusV1,
-)
-from fyralis.connectors import GoogleDocsStructuralNormalizationV1
-from fyralis.connectors import google_drive_adaptation_custody_v1
-from fyralis.connectors import (
     RawCaptureCommandV2,
     RawCaptureMessageV2,
     RawDeliveryV1,
+    decode_document_projection_v1,
+    document_projection_output_v1,
+    google_drive_adaptation_custody_v1,
+    google_drive_authority_digest_v1,
     raw_object_key_v2,
 )
+from fyralis.connectors import google_drive_revision_microseconds as _microseconds
 from fyralis.evidence import ConnectionFactory
 from fyralis.ingestion import DocumentProjectionEnvelopeV1
 

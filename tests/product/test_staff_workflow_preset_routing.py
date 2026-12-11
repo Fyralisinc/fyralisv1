@@ -29,7 +29,9 @@ class NativeRouter:
 
 
 def test_signed_ordinary_ask_activates_installed_staff_presets(
-    postgres_database_url, tmp_path, record_property,
+    postgres_database_url,
+    tmp_path,
+    record_property,
 ):
     cases = {case["id"]: case for case in json.loads(CORPUS.read_text())}
     assert tuple(cases) == tuple(MESSAGES)
@@ -71,8 +73,11 @@ def test_signed_ordinary_ask_activates_installed_staff_presets(
                 "POST",
                 "/api/ask",
                 {
-                    "mode": "auto", "question": message, "message_text": message,
-                    "request_id": "ordinary-" + name, "thread_id": "ordinary-" + name,
+                    "mode": "auto",
+                    "question": message,
+                    "message_text": message,
+                    "request_id": "ordinary-" + name,
+                    "thread_id": "ordinary-" + name,
                 },
                 status=(200, 202),
             )
@@ -105,7 +110,10 @@ def test_signed_ordinary_ask_activates_installed_staff_presets(
 
     with (
         ConnectionPool(
-            postgres_database_url, min_size=2, max_size=12, reset=reset_pool_connection,
+            postgres_database_url,
+            min_size=2,
+            max_size=12,
+            reset=reset_pool_connection,
         ) as pool,
         routing_model(NativeRouter()) as (model, activated),
     ):

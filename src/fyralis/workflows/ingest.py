@@ -521,7 +521,9 @@ class AssimilationWorker:
         claim = self._outbox.claim_outbox
         if source_instance_id is not None:
             claim = partial(
-                claim, source_instance_id=source_instance_id, source_principal=principal,
+                claim,
+                source_instance_id=source_instance_id,
+                source_principal=principal,
             )
         for _ in range(limit):
             claim_owner = f"{worker_id}:{uuid.uuid4().hex}"

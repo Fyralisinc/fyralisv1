@@ -551,15 +551,19 @@ def install_causal_world(
         )
     host.goal_completion_approvals = {UPDATE.tool_id: "causal-bob"}
     service = host.goal_completion
-    state = None if browser_admission else (
-        service.read_pursuit(p, reopen["pursuit_id"])
-        if reopen
+    state = (
+        None
+        if browser_admission
         else (
-            service.start_pursuit(
-                p, "complete-onboarding", "Complete this goal.", goal.goal_id, goal.version_id
+            service.read_pursuit(p, reopen["pursuit_id"])
+            if reopen
+            else (
+                service.start_pursuit(
+                    p, "complete-onboarding", "Complete this goal.", goal.goal_id, goal.version_id
+                )
+                if admit is None
+                else admit(runtime, host, p, goal, service)
             )
-            if admit is None
-            else admit(runtime, host, p, goal, service)
         )
     )
     if reopen is None:

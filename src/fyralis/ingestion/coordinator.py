@@ -47,8 +47,8 @@ from fyralis.ingestion.outcomes import (
 )
 from fyralis.ingestion.sap_b1 import (
     SAP_GROUNDING_POLICY,
+    SapB1SnapshotAdapterV1,
     TrustedSapB1AuthorityV1,
-    adapt_sap_b1_snapshot_v1,
 )
 from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.types import (
@@ -65,6 +65,7 @@ from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_w
 ConnectionFactory = Callable[[], Connection[Any]]
 _GROUNDING_POLICIES = {
     "sap_b1": SAP_GROUNDING_POLICY,
+    "aws": "aws-resource-v1",
     "jira": "jira-project-v1",
     "github": "github-repository-v1",
     "slack": "slack-channel-v1",
@@ -106,6 +107,7 @@ class IngestionCoordinator:
         accepted_normalizer_version: str = "jira-normalizer-v1",
         fault_injector: CoordinatorFaultInjector | None = None,
         accepted_normalizer_versions: frozenset[str] | None = None,
+        sap_b1_adapter: SapB1SnapshotAdapterV1 | None = None,
     ) -> None:
         if (
             source_authority_version < 1
@@ -133,6 +135,7 @@ class IngestionCoordinator:
         self._source_grounding_policy_version = source_grounding_policy_version
         self._accepted_normalizer_version = accepted_normalizer_version
         self._fault_injector = fault_injector
+        self._sap_b1_adapter = sap_b1_adapter
 
     def coordinate_jira_v1(
         self,
@@ -290,7 +293,9 @@ class IngestionCoordinator:
                 producer_versions=producer_versions,
             )
         if source_type == "sap_b1":
-            adapted = adapt_sap_b1_snapshot_v1(
+            if self._sap_b1_adapter is None:
+                raise IngestionCoordinatorError("SAP snapshot adapter is not composed")
+            adapted = self._sap_b1_adapter(
                 envelope,
                 authority=cast(TrustedSapB1AuthorityV1, authority),
                 active_descriptor=active_descriptor,

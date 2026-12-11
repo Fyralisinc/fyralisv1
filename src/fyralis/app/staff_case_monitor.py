@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
 
+from psycopg import Connection
 from pydantic import AwareDatetime, Field, field_serializer
 
 from fyralis.execution import CapabilityBindingRef
@@ -73,7 +74,7 @@ class MonitorCommandView(MonitorView):
     receipt: MonitorEvent
 
 
-def admissions_paused(conn, owner, subscription_id: str) -> bool:
+def admissions_paused(conn: Connection[Any], owner: tuple[str, str], subscription_id: str) -> bool:
     latest = conn.execute(
         "SELECT action FROM tool_execution.staff_case_monitor_commands "
         "WHERE tenant_id=%s AND principal_id=%s AND subscription_id=%s "
@@ -84,7 +85,12 @@ def admissions_paused(conn, owner, subscription_id: str) -> bool:
 
 
 def record_monitor_check(
-    conn, owner, subscription_id: str, now: datetime, *, succeeded: bool
+    conn: Connection[Any],
+    owner: tuple[str, str],
+    subscription_id: str,
+    now: datetime,
+    *,
+    succeeded: bool,
 ) -> None:
     conn.execute(
         "UPDATE tool_execution.staff_case_subscriptions SET last_checked_at=%s, "
@@ -95,7 +101,7 @@ def record_monitor_check(
     )
 
 
-def _activity(conn, owner, sid: str) -> tuple[MonitorEvent, ...]:
+def _activity(conn: Connection[Any], owner: tuple[str, str], sid: str) -> tuple[MonitorEvent, ...]:
     return tuple(
         MonitorEvent(revision=revision, action=action, actor_id=actor, occurred_at=occurred_at)
         for revision, action, actor, occurred_at in conn.execute(
@@ -111,7 +117,7 @@ def _activity(conn, owner, sid: str) -> tuple[MonitorEvent, ...]:
 def _view(
     cases: StaffCaseService,
     p: PrincipalContext,
-    conn,
+    conn: Connection[Any],
     sid: str,
     spec: StaffCaseSubscription,
     pin: CapabilityBindingRef,
@@ -120,12 +126,15 @@ def _view(
     can_control: bool,
 ) -> MonitorView:
     owner = cases._owner(p)
-    checked, successful_input, succeeded = conn.execute(
-        "SELECT last_checked_at,last_successful_input_at,last_check_succeeded "
-        "FROM tool_execution.staff_case_subscriptions "
-        "WHERE tenant_id=%s AND principal_id=%s AND subscription_id=%s",
-        (*owner, sid),
-    ).fetchone()
+    checked, successful_input, succeeded = cast(
+        tuple[Any, ...],
+        conn.execute(
+            "SELECT last_checked_at,last_successful_input_at,last_check_succeeded "
+            "FROM tool_execution.staff_case_subscriptions "
+            "WHERE tenant_id=%s AND principal_id=%s AND subscription_id=%s",
+            (*owner, sid),
+        ).fetchone(),
+    )
     activity = _activity(conn, owner, sid)
     paused = bool(activity and activity[0].action == "pause")
     expired = cases.host.clock.now() >= spec.ends_at

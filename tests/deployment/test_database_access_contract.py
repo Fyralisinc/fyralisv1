@@ -377,20 +377,22 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         {
             "schema": "evidence",
             "name": "current_document_evidence_visible",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
         },
         {
             "schema": "evidence",
             "name": "current_document_evidence_visible_before_receivables",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
+        },
+        {
+            "schema": "evidence",
+            "name": "current_document_evidence_visible_before_sap_reconciliation",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
         },
         {
             "schema": "evidence",
             "name": "current_document_evidence_visible_before_staff_collections",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
         },
         {
             "schema": "evidence",
@@ -400,8 +402,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         {
             "schema": "evidence",
             "name": "current_document_evidence_visible_ids_before_inquiry_reply",
-            "arguments": "requested_tenant text, requested_ids text[], requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_ids text[], requested_principal text, requested_groups text[]",
         },
         {
             "schema": "evidence",
@@ -411,26 +412,22 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         {
             "schema": "evidence",
             "name": "current_grounding_evidence_visible_before_inquiry_reply",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
         },
         {
             "schema": "evidence",
             "name": "current_grounding_evidence_visible_before_media",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
         },
         {
             "schema": "evidence",
             "name": "current_grounding_evidence_visible_before_receivables",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
         },
         {
             "schema": "evidence",
             "name": "current_grounding_evidence_visible_before_staff_collections",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
         },
         {
             "schema": "evidence",
@@ -440,49 +437,42 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         {
             "schema": "evidence",
             "name": "document_evidence_arrival_visible_at",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[], requested_catalog_version bigint, "
-            "requested_entitlement_version bigint",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint",
         },
         {
             "schema": "evidence",
             "name": "document_evidence_visible_at",
-            "arguments": "tenant text, item text, viewer text, groups text[], catalog bigint, "
-            "entitlement bigint",
+            "arguments": "tenant text, item text, viewer text, groups text[], catalog bigint, entitlement bigint",
         },
         {
             "schema": "evidence",
             "name": "document_evidence_visible_before_inquiry_reply_at",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[], requested_catalog_version bigint, "
-            "requested_entitlement_version bigint",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint",
         },
         {
             "schema": "evidence",
             "name": "document_evidence_visible_before_media_at",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[], requested_catalog_version bigint, "
-            "requested_entitlement_version bigint",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint",
         },
         {
             "schema": "evidence",
             "name": "document_evidence_visible_before_receivables_at",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[], requested_catalog_version bigint, "
-            "requested_entitlement_version bigint",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint",
+        },
+        {
+            "schema": "evidence",
+            "name": "document_evidence_visible_before_sap_reconciliation_at",
+            "arguments": "tenant text, item text, viewer text, groups text[], catalog bigint, entitlement bigint",
         },
         {
             "schema": "evidence",
             "name": "document_evidence_visible_before_staff_collections_at",
-            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, "
-            "requested_groups text[], requested_catalog_version bigint, "
-            "requested_entitlement_version bigint",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint",
         },
         {
             "schema": "evidence",
             "name": "document_route_ordering_neighbors",
-            "arguments": "requested_tenant text, requested_source text, requested_document text, "
-            "requested_generation bigint",
+            "arguments": "requested_tenant text, requested_source text, requested_document text, requested_generation bigint",
         },
         {"schema": "evidence", "name": "github_work_reference_keys", "arguments": "original text"},
         {
@@ -494,8 +484,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         {
             "schema": "evidence",
             "name": "human_inquiry_reply_sources_visible",
-            "arguments": "requested_tenant text, requested_reply text, requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_reply text, requested_principal text, requested_groups text[]",
         },
         {
             "schema": "evidence",
@@ -511,6 +500,11 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         },
         {
             "schema": "evidence",
+            "name": "sap_reconciliation_history_visible",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
+        },
+        {
+            "schema": "evidence",
             "name": "staff_collections_source_allowed",
             "arguments": "requested_tenant text, requested_evidence text, requested_principal text",
             "security_definer_sha256": "659dd46a6f852951f7c19ebb745629ef9f002eef85598188bc2d7962d5f0817d",
@@ -518,14 +512,12 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         {
             "schema": "objects",
             "name": "identity_alias_visible",
-            "arguments": "tenant text, object_key text, alias_key text, viewer text, compartments "
-            "text[]",
+            "arguments": "tenant text, object_key text, alias_key text, viewer text, compartments text[]",
         },
         {
             "schema": "objects",
             "name": "identity_reference_visible",
-            "arguments": "tenant text, source_key text, namespace_key text, value_key text, viewer text, "
-            "compartments text[]",
+            "arguments": "tenant text, source_key text, namespace_key text, value_key text, viewer text, compartments text[]",
         },
         {
             "schema": "objects",
@@ -545,14 +537,12 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         {
             "schema": "objects",
             "name": "native_identity_fact_visible",
-            "arguments": "tenant text, object_key text, kind_key text, fact text, viewer text, "
-            "compartments text[], cutoff bigint",
+            "arguments": "tenant text, object_key text, kind_key text, fact text, viewer text, compartments text[], cutoff bigint",
         },
         {
             "schema": "objects",
             "name": "visible_identity_ids",
-            "arguments": "requested_tenant text, requested_ids text[], requested_principal text, "
-            "requested_groups text[]",
+            "arguments": "requested_tenant text, requested_ids text[], requested_principal text, requested_groups text[]",
         },
         {
             "schema": "semantic_runs",

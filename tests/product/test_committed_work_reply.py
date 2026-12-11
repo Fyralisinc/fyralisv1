@@ -22,10 +22,14 @@ from tests.tools.test_dispatch import NOW, P
 
 
 def test_signed_reply_reopens_while_work_advances_and_other_work_replies(
-    postgres_database_url, monkeypatch,
+    postgres_database_url,
+    monkeypatch,
 ):
     with ConnectionPool(
-        postgres_database_url, min_size=2, max_size=8, reset=reset_pool_connection,
+        postgres_database_url,
+        min_size=2,
+        max_size=8,
+        reset=reset_pool_connection,
     ) as pool:
         _check_work_reply(pool.connection, monkeypatch)
 
@@ -44,17 +48,29 @@ def _check_work_reply(connect, monkeypatch):
     attention_path = "/workspace/attention"
 
     def host(key, question):
-        svc, tools, model = service(connect, [WorkDecision(
-            kind="wait", wait=WorkWait(
-                key=key, reason="human_decision", question=question,
-                expires_at=NOW + timedelta(minutes=10),
-            ),
-        )])
+        svc, tools, model = service(
+            connect,
+            [
+                WorkDecision(
+                    kind="wait",
+                    wait=WorkWait(
+                        key=key,
+                        reason="human_decision",
+                        question=question,
+                        expires_at=NOW + timedelta(minutes=10),
+                    ),
+                )
+            ],
+        )
         app, _, headers = browser(replace(runtime, work=svc), policy, shaurya_workspace=True)
 
         def signed_read(method, path, payload=None):
             status, _, data = invoke(
-                app, method=method, path=path, headers=headers, body=payload,
+                app,
+                method=method,
+                path=path,
+                headers=headers,
+                body=payload,
             )
             return status, json.loads(data)
 
@@ -66,8 +82,12 @@ def _check_work_reply(connect, monkeypatch):
     lease = svc.store.claim(P, historical.command_id, NOW, svc.lease_duration)
     assert lease is not None
     svc.store.save(
-        P, lease, lease.frame.model_copy(update={"messages": (f"Requester reply: {message}",)}),
-        "historical_message", NOW, release=True,
+        P,
+        lease,
+        lease.frame.model_copy(update={"messages": (f"Requester reply: {message}",)}),
+        "historical_message",
+        NOW,
+        release=True,
     )
     status, detail = signed("GET", f"/work/{historical.command_id}")
     assert status == 200 and detail["last_reply"] is None
@@ -106,14 +126,19 @@ def _check_work_reply(connect, monkeypatch):
         assert status == 200 and detail["last_reply"] == receipt
         assert (detail["work"]["status"], detail["work"]["version"]) == (work_status, version)
         assert detail["work"]["messages"].count(f"Requester reply: {message}") == 1
-        assert reader("GET", latest_path) == (200, {"handoff": {
-            "work_id": request.command_id,
-            "pursuit_id": None,
-            "outcome": request.outcome,
-            "status": work_status,
-            "current_version": version,
-            "last_reply": receipt,
-        }})
+        assert reader("GET", latest_path) == (
+            200,
+            {
+                "handoff": {
+                    "work_id": request.command_id,
+                    "pursuit_id": None,
+                    "outcome": request.outcome,
+                    "status": work_status,
+                    "current_version": version,
+                    "last_reply": receipt,
+                }
+            },
+        )
 
     check_handoff(signed, "queued", committed)
     assert signed("GET", attention_path) == (200, {"items": []})
@@ -154,21 +179,30 @@ def _check_work_reply(connect, monkeypatch):
     other, _, _, second = host("acceptance", "Which version should the reviewer use?")
     next_wait = other.tick(P, historical.command_id)
     other_message = "Use revision four."
-    status, newer = second("POST", f"/work/{historical.command_id}/control", {
-        "command_id": "select-old-brief",
-        "kind": "reply",
-        "message": other_message,
-        "wait_key": "acceptance",
-        "expected_version": next_wait.version,
-    })
+    status, newer = second(
+        "POST",
+        f"/work/{historical.command_id}/control",
+        {
+            "command_id": "select-old-brief",
+            "kind": "reply",
+            "message": other_message,
+            "wait_key": "acceptance",
+            "expected_version": next_wait.version,
+        },
+    )
     assert status == 200
     other_version = newer["acknowledgement"]["committed_version"]
-    assert reopened("GET", latest_path) == (200, {"handoff": {
-        "work_id": historical.command_id,
-        "pursuit_id": None,
-        "outcome": historical.outcome,
-        "status": "queued",
-        "current_version": other_version,
-        "last_reply": {"message": other_message, "committed_version": other_version},
-    }})
+    assert reopened("GET", latest_path) == (
+        200,
+        {
+            "handoff": {
+                "work_id": historical.command_id,
+                "pursuit_id": None,
+                "outcome": historical.outcome,
+                "status": "queued",
+                "current_version": other_version,
+                "last_reply": {"message": other_message, "committed_version": other_version},
+            }
+        },
+    )
     assert reopened("GET", detail_path)[1]["last_reply"] == receipt

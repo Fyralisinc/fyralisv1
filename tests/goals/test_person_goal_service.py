@@ -155,7 +155,7 @@ def test_submitted_publication_recovers_without_another_model_call(
         service.prepare(viewer, founder.object_id, "prepare-1")
     assert service.read(viewer, founder.object_id) is None
     with connection_factory() as connection:
-        legacy, = connection.execute(
+        (legacy,) = connection.execute(
             "SELECT result FROM semantic_runs.person_goal_views WHERE status='submitted'"
         ).fetchone()
         assert legacy
@@ -166,7 +166,7 @@ def test_submitted_publication_recovers_without_another_model_call(
     published = service.read(viewer, founder.object_id)
     assert published["cards"]
     with connection_factory() as connection:
-        result, = connection.execute(
+        (result,) = connection.execute(
             "SELECT result FROM semantic_runs.person_goal_views WHERE view_id=%s",
             (completed["view_id"],),
         ).fetchone()

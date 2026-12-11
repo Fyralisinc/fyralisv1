@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from fyralis.connectors import (
+    EXPANDED_CONFIG_ADAPTER,
     METHOD_CONFIG_ADAPTER,
     REAL_CONFIG_ADAPTER,
     SapB1AlternateConfig,
@@ -15,22 +16,19 @@ from fyralis.connectors import (
     SapB1CredentialsV1,
     SapB1DatabaseConfigV1,
     SapB1DatabaseConfigV2,
+    SapB1DatabaseConfigV3,
     SapB1DiApiConfigV1,
     SapB1DiApiConfigV2,
+    SapB1DiApiConfigV3,
+    SapB1ExpandedConfigV3,
     SapB1Failure,
     SapB1PageV1,
     SapB1RealConfigV2,
     SapB1ServiceLayerMethodV1,
     sap_b1_alternate_authority_digest,
     sap_b1_authority_digest,
-    sap_b1_real_authority_digest,
-)
-from fyralis.connectors.sap_b1.real_types_v3 import (
-    EXPANDED_CONFIG_ADAPTER,
-    SapB1DatabaseConfigV3,
-    SapB1DiApiConfigV3,
-    SapB1ExpandedConfigV3,
     sap_b1_expanded_authority_digest,
+    sap_b1_real_authority_digest,
 )
 
 Config = SapB1ConfigV1 | SapB1AlternateConfig | SapB1RealConfigV2 | SapB1ExpandedConfigV3
@@ -174,10 +172,7 @@ def verify_local_artifacts(config: Config, adapter: object) -> None:
         _database_factory(config, parameters).verify_local_artifacts(config)
         return
     if isinstance(config, SapB1DiApiConfigV3):
-        from fyralis.connectors.sap_b1.di_api_v3 import (
-            DiApiHelperCommandV3,
-            verify_local_helper_artifacts_v3,
-        )
+        from fyralis.connectors import DiApiHelperCommandV3, verify_local_helper_artifacts_v3
 
         verify_local_helper_artifacts_v3(config, DiApiHelperCommandV3(**parameters))
         return
@@ -205,7 +200,7 @@ def read_source_page(
     if isinstance(config, (SapB1DatabaseConfigV1, SapB1DatabaseConfigV2, SapB1DatabaseConfigV3)):
         factory = _database_factory(config, parameters)
         if isinstance(config, SapB1DatabaseConfigV3):
-            from fyralis.connectors.sap_b1.database_v3 import read_database_page_v3
+            from fyralis.connectors import read_database_page_v3
 
             return read_database_page_v3(
                 config, cursor, resolve, check_authority=check_authority, driver_factory=factory
@@ -222,7 +217,7 @@ def read_source_page(
             config, cursor, resolve, check_authority=check_authority, driver_factory=factory
         )
     if isinstance(config, SapB1DiApiConfigV3):
-        from fyralis.connectors.sap_b1.di_api_v3 import DiApiHelperCommandV3, read_di_api_page_v3
+        from fyralis.connectors import DiApiHelperCommandV3, read_di_api_page_v3
 
         return read_di_api_page_v3(
             config,

@@ -1,0 +1,80 @@
+[
+  {
+    "package": "fyralis.connectors",
+    "prior_exports": 1058,
+    "added": [
+      "DiApiHelperCommandV3",
+      "EXPANDED_CONFIG_ADAPTER",
+      "ErpNormalizationControlV1",
+      "REAL_PROFILE_V2",
+      "RESOURCE_CATALOG",
+      "RecordProof",
+      "RecordVerification",
+      "ResourceKind",
+      "SAP_RESOURCES",
+      "SapB1AttachmentContent",
+      "SapB1BoundsV1",
+      "SapB1DatabaseConfigV3",
+      "SapB1DiApiConfigV3",
+      "SapB1ExpandedConfigV3",
+      "TrustedSapB1AlternateAuthorityV1",
+      "TrustedSapB1ExpandedAuthorityV3",
+      "TrustedSapB1RealAuthorityV2",
+      "WORKFLOWS_PROFILE_V1",
+      "adapt_sap_b1_snapshot_v1",
+      "attachment_content_url",
+      "decode_projected_record_v3",
+      "native_record_key_v3",
+      "normalize_erp_synthetic_raw_page_v1",
+      "read_attachment_content",
+      "read_database_page_v3",
+      "read_di_api_page_v3",
+      "require_projection_compatibility_v3",
+      "resource_manifest_v2",
+      "resource_record_key",
+      "sap_b1_envelope_format_matches",
+      "sap_b1_expanded_authority_digest",
+      "sap_b1_expanded_binding_configs_v3",
+      "sap_b1_real_binding_configs_v2",
+      "sap_b1_registered_format",
+      "sap_b1_registered_format_v2",
+      "sap_b1_registered_format_v3",
+      "synthetic_compartments",
+      "transition_command_id",
+      "validate_native_record_v2",
+      "validate_native_record_v3",
+      "verify_local_helper_artifacts_v3"
+    ],
+    "removed": []
+  },
+  {
+    "package": "fyralis.ingestion",
+    "prior_exports": 132,
+    "added": [
+      "ERP_NORMALIZER_VERSION",
+      "ERP_REFERENCE_NAMESPACE",
+      "ERP_RELATIONSHIP",
+      "ERP_RESOURCES",
+      "SAP_GROUNDING_POLICY",
+      "SAP_NORMALIZER_VERSION",
+      "SAP_REFERENCE_NAMESPACE",
+      "SAP_RELATIONSHIP",
+      "SapB1Resource",
+      "SapB1SnapshotAdapterV1",
+      "TrustedErpSyntheticAuthorityV1",
+      "TrustedSapB1AuthorityV1",
+      "erp_access_digest",
+      "sap_compartments",
+      "sap_source_prefix"
+    ],
+    "removed": []
+  },
+  {
+    "package": "fyralis.product",
+    "prior_exports": 28,
+    "added": [
+      "StaffCasePreview"
+    ],
+    "removed": []
+  }
+]

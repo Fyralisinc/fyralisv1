@@ -1,0 +1,74 @@
+{
+  "base": "c9131f39ea24d26f62864558d88fc3e4210a4c1d",
+  "architecture": {
+    "new_violations": 0,
+    "resolved": 78,
+    "unchanged_baseline": 7,
+    "rules_and_baseline_files": "unchanged"
+  },
+  "preservation_guarantees": 111,
+  "public_contracts": {
+    "previous_unchanged": 1074,
+    "newly_exported_existing_models": 11,
+    "sap_authority_validation_and_serialization_schemas_unchanged": 4
+  },
+  "component": {
+    "passed": 278,
+    "compiled_helper_skipped": 1,
+    "edge_fixture_unavailable": 1
+  },
+  "native": {
+    "current_targets_verified": 198,
+    "missing": [],
+    "receipts": [
+      {
+        "file": "native-sap.xml",
+        "passed": 79,
+        "failed": 1
+      },
+      {
+        "file": "native-remaining.xml",
+        "passed": 33,
+        "failed": 1
+      },
+      {
+        "file": "native-final.xml",
+        "passed": 83,
+        "failed": 1
+      },
+      {
+        "file": "current-source-gate.xml",
+        "passed": 33,
+        "failed": 0
+      }
+    ],
+    "exact_original_migration_functions_collected_by_current_source_gate": true,
+    "current_source_gate_passed": 33
+  },
+  "package": "installed product passed; runtime source unchanged since receipt",
+  "lint": {
+    "inherited": 97,
+    "new": 0
+  },
+  "typing": {
+    "affected_runtime_files": 26,
+    "inherited_optional_tuple_error": 1,
+    "new": 0
+  },
+  "catalog": {
+    "exact_names_and_oids_restored": true,
+    "databases": 4,
+    "roles": 16,
+    "owned_test_databases_remaining": 0
+  },
+  "runtime": {
+    "deployment": false,
+    "provider_model_calls": false,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "worker_cpu": "2",
+    "worker_memory": "2GiB",
+    "limits_policy_and_migrations": "unchanged"
+  },
+  "qualification": "provider-free and native synthetic; no actual SAP/vendor SDK/live model/production/scale claim"
+}

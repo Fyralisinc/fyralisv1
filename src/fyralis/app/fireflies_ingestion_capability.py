@@ -27,8 +27,7 @@ from fyralis.connectors import (
     decode_document_projection_v1,
     replay_fireflies_documents_v1,
 )
-from fyralis.evidence import EvidenceLedger
-from fyralis.evidence import ConnectionFactory
+from fyralis.evidence import ConnectionFactory, EvidenceLedger
 from fyralis.foundation import Contract, PrincipalContext, PrincipalId
 from fyralis.ingestion import (
     AuthorityAssertionV1,

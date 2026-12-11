@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from fyralis.connectors import sap_b1_registered_format_v3
 from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
@@ -21,7 +22,6 @@ from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1
 from fyralis.connectors.sap_b1.types import SapB1CredentialsV1, SapB1Failure
 from fyralis.foundation import SourceInstanceId, TenantId
 from fyralis.ingestion import deserialize_normalized_envelope
-from fyralis.ingestion.sap_b1 import sap_b1_registered_format_v3
 from tests.connectors.sap_b1_expanded_fixtures import expanded_config
 from tests.connectors.test_sap_b1_expanded_database import ExpandedFixtureSession, credentials
 from tests.connectors.test_sap_b1_expanded_di import setup_v3

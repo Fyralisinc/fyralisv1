@@ -11,6 +11,12 @@ from types import SimpleNamespace
 
 import pytest
 
+from fyralis.connectors import (
+    TrustedSapB1RealAuthorityV2,
+    adapt_sap_b1_snapshot_v1,
+    sap_b1_envelope_format_matches,
+    sap_b1_registered_format_v2,
+)
 from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
@@ -27,12 +33,6 @@ from fyralis.connectors.sap_b1.types import FINAL_CURSOR
 from fyralis.foundation import SourceInstanceId, TenantId
 from fyralis.ingestion import deserialize_normalized_envelope
 from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
-from fyralis.ingestion.sap_b1 import (
-    TrustedSapB1RealAuthorityV2,
-    adapt_sap_b1_snapshot_v1,
-    sap_b1_envelope_format_matches,
-    sap_b1_registered_format_v2,
-)
 from fyralis.ingestion.types import AdaptedEvidenceCommandV1, NormalizedEnvelopeV1
 from tests.connectors.test_sap_b1_alternate_contracts import profile as old_profile
 from tests.connectors.test_sap_b1_normalization import authority_and_descriptor
@@ -210,7 +210,7 @@ def test_real_native_factory_intersects_grants_and_rechecks_exact_installation(m
     from fyralis.app import sap_b1_authority as owner
     from fyralis.app.sap_b1_ingestion_capability import sap_b1_evidence_registration_v1
     from fyralis.connectors.runtime import AcquisitionInstallationV1
-    from fyralis.ingestion.sap_b1 import SAP_NORMALIZER_VERSION
+    from fyralis.ingestion import SAP_NORMALIZER_VERSION
 
     configs, envelope = native_envelope(method, "Items")
     base, _ = authority_and_descriptor(envelope)

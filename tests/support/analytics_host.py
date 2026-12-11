@@ -214,7 +214,13 @@ def mount(
 
 
 async def signed_analytics_session(
-    installation, web, role, interpret, *, analytics_service=None, commitment_tracking=None,
+    installation,
+    web,
+    role,
+    interpret,
+    *,
+    analytics_service=None,
+    commitment_tracking=None,
     management_interpreter=None,
 ):
     """Exercise signed, CSRF-protected Analytics and Ask through the native ASGI app."""
@@ -227,13 +233,19 @@ async def signed_analytics_session(
     secret = SecretStr(f"isolated-analytics-method-rehearsal-{role}")
     app = preview_host(
         ProductGoalBrowserHttpApp(
-            runtime, policy=policy, bearer_secret=secret, origin=ORIGIN,
-            secure_cookie=False, require_session_context=True,
+            runtime,
+            policy=policy,
+            bearer_secret=secret,
+            origin=ORIGIN,
+            secure_cookie=False,
+            require_session_context=True,
             analytics_access=installation.access[role],
             analytics_service=analytics_service,
             commitment_tracking=commitment_tracking,
         ),
-        web, analytics_writes=True, work_writes=commitment_tracking is not None,
+        web,
+        analytics_writes=True,
+        work_writes=commitment_tracking is not None,
     )
     headers = [
         (b"origin", ORIGIN.encode()),
@@ -249,28 +261,43 @@ async def signed_analytics_session(
         async def send(event):
             events.append(event)
 
-        await app({
-            "type": "http", "method": method, "path": path, "headers": headers,
-            "query_string": b"",
-        }, receive, send)
+        await app(
+            {
+                "type": "http",
+                "method": method,
+                "path": path,
+                "headers": headers,
+                "query_string": b"",
+            },
+            receive,
+            send,
+        )
         expected = (status,) if isinstance(status, int) else status
         assert events[0]["status"] in expected, events[1]["body"]
         return json.loads(events[1]["body"]), dict(events[0]["headers"])
 
     data, cookies = await request("POST", "/api/session", status=201)
     headers.pop()
-    headers.extend([
-        (b"cookie", cookies[b"set-cookie"].split(b";", 1)[0]),
-        (b"x-fyralis-csrf", data["csrf_token"].encode()),
-        (b"x-fyralis-session-context", data["session_context"].encode()),
-    ])
+    headers.extend(
+        [
+            (b"cookie", cookies[b"set-cookie"].split(b";", 1)[0]),
+            (b"x-fyralis-csrf", data["csrf_token"].encode()),
+            (b"x-fyralis-session-context", data["session_context"].encode()),
+        ]
+    )
     return request
 
 
 class AnalyticsHost(Host):
     """Use the same browser session and release server as the installed pilot."""
 
-    def start(self, installation: AnalyticsInstallation, *, verify_manifest: bool = True, commitment_tracking=None):
+    def start(
+        self,
+        installation: AnalyticsInstallation,
+        *,
+        verify_manifest: bool = True,
+        commitment_tracking=None,
+    ):
         profiles = []
         for role, policy, runtime in installation.roles:
             secret = SecretStr(self.credentials[role].read_text().strip())

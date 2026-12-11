@@ -20,13 +20,13 @@ from fyralis.app.notion_single_operator_authorization import (
 )
 from fyralis.app.notion_visibility_observation import NotionVisibilityObserverV1
 from fyralis.connectors import (
+    ManagedNotionAuthorityV2,
     NotionDataSourceAuthorityV1,
     NotionInstallationAuthorityV1,
     PostgresAcquisitionState,
     RawObjectReader,
+    managed_notion_row_document_key_v2,
 )
-from fyralis.connectors import managed_notion_row_document_key_v2
-from fyralis.connectors import ManagedNotionAuthorityV2
 from fyralis.evidence import Evidence, EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import Clock, EvidenceId, PrincipalContext, TenantId
 from fyralis.ingestion import AuthorityAssertionV1

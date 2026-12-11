@@ -337,6 +337,13 @@ def test_enabled_raw_replay_emits_deterministic_access_fenced_candidate() -> Non
     assert envelope.raw_lineage.raw_object_key == result.control.raw_object_key
     assert envelope.raw_lineage.partition == 3 and envelope.raw_lineage.offset == 7
     assert envelope.normalized_at == NOW
+    assert envelope.producer_versions.normalizer_version == "aws-evidence-v2"
+    assert envelope.payload.revision_order == int(NOW.timestamp()) * 1_000_000
+    assert envelope.payload.source_updated_at is None
+    assert (
+        dict(envelope.payload.attributes)["aws_revision_order_basis"]
+        == "acquisition_observation_time"
+    )
     again = deliver_raw_message_v1(
         delivery,
         objects=run.objects,

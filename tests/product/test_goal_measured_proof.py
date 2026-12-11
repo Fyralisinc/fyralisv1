@@ -16,16 +16,23 @@ from fyralis.semantic_loop.goals import GoalSuccessCriterion
 from tests.retrieval.conftest import commit_evidence, principal
 
 
-@pytest.mark.parametrize("wording", (
-    "Raise enterprise conversion from 18% to at least 25%.",
-    "Enterprise conversion must be at least 25%.",
-    "Get enterprise conversion to 25% or higher.",
-))
+@pytest.mark.parametrize(
+    "wording",
+    (
+        "Raise enterprise conversion from 18% to at least 25%.",
+        "Enterprise conversion must be at least 25%.",
+        "Get enterprise conversion to 25% or higher.",
+    ),
+)
 def test_legacy_measured_goal_rejects_the_same_contradiction(wording):
-    measured = SimpleNamespace(candidate=SimpleNamespace(content="conversion=18%; cohort=enterprise"))
+    measured = SimpleNamespace(
+        candidate=SimpleNamespace(content="conversion=18%; cohort=enterprise")
+    )
     with pytest.raises(GoalAchievementEvidenceMissing):
         _require_no_measured_contradiction(wording, (measured,))
-    qualified = SimpleNamespace(candidate=SimpleNamespace(content="conversion=26%; cohort=enterprise"))
+    qualified = SimpleNamespace(
+        candidate=SimpleNamespace(content="conversion=26%; cohort=enterprise")
+    )
     _require_no_measured_contradiction(wording, (qualified,))
 
 
@@ -46,7 +53,9 @@ def test_declared_threshold_checks_eligible_current_measurement():
 
     def accepted(content, *, evidence_id="current", source="crm-audit"):
         candidate = SimpleNamespace(
-            tenant_id="company", source_instance_id=source, source_item_key="completion",
+            tenant_id="company",
+            source_instance_id=source,
+            source_item_key="completion",
             content=content,
         )
         original = SimpleNamespace(candidate=candidate, evidence_id=evidence_id)
@@ -60,7 +69,8 @@ def test_declared_threshold_checks_eligible_current_measurement():
 
 
 def test_prose_goal_closure_distinguishes_a_prior_revision_from_a_current_conflict(
-    postgres_database_url, tenant,
+    postgres_database_url,
+    tenant,
 ):
     ledger = EvidenceLedger(lambda: psycopg.connect(postgres_database_url))
     viewer = principal(tenant)
@@ -68,7 +78,12 @@ def test_prose_goal_closure_distinguishes_a_prior_revision_from_a_current_confli
 
     def audit(source, item, order, rate):
         return commit_evidence(
-            ledger, tenant, source=source, item=item, revision=f"r{order}", order=order,
+            ledger,
+            tenant,
+            source=source,
+            item=item,
+            revision=f"r{order}",
+            order=order,
             capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
             content=f"Independent onboarding audit for O001-O100: failure_rate={rate}%; total=100.",
         )
@@ -84,13 +99,17 @@ def test_prose_goal_closure_distinguishes_a_prior_revision_from_a_current_confli
         _require_no_measured_contradiction(target, qualified)
         for still_current in (distinct, other_source):
             conflicting = _current_closure_observations(
-                connection, viewer, (earlier, still_current, latest),
+                connection,
+                viewer,
+                (earlier, still_current, latest),
             )
             assert conflicting == (still_current, latest)
             with pytest.raises(GoalAchievementEvidenceMissing, match="measurement is 4%"):
                 _require_no_measured_contradiction(target, conflicting)
 
     audit("onboarding-qa", "current-comparison", 3, 3)
-    with psycopg.connect(postgres_database_url) as connection:
-        with pytest.raises(GoalAchievementEvidenceMissing, match="cited observation changed"):
-            _current_closure_observations(connection, viewer, (earlier, latest, distinct))
+    with (
+        psycopg.connect(postgres_database_url) as connection,
+        pytest.raises(GoalAchievementEvidenceMissing, match="cited observation changed"),
+    ):
+        _current_closure_observations(connection, viewer, (earlier, latest, distinct))

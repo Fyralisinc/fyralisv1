@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 from importlib import import_module
+from types import ModuleType
 from typing import Annotated, Any, Literal
 
 from pydantic import Field, JsonValue
@@ -46,31 +47,49 @@ class WorkflowAnalytics:
 
 WORKFLOW_ANALYTICS: dict[AnalyticsDomain, WorkflowAnalytics] = {
     "profitability": WorkflowAnalytics(
-        "low_contribution_margin", "Low sales contribution", ("low_contribution_margin",),
-        "NPR/t", "Dealer / product / region",
+        "low_contribution_margin",
+        "Low sales contribution",
+        ("low_contribution_margin",),
+        "NPR/t",
+        "Dealer / product / region",
         "Net contribution per tonne after discounts, freight, financing and variable costs "
         "against the approved contribution target for the same dealer, product and region",
     ),
     "cash_forecast": WorkflowAnalytics(
-        "cash_reserve_shortfall", "Projected cash below reserve", ("cash_reserve_shortfall",),
-        "account_currency", "Cash account",
+        "cash_reserve_shortfall",
+        "Projected cash below reserve",
+        ("cash_reserve_shortfall",),
+        "account_currency",
+        "Cash account",
         "Minimum projected cash during the next 30 covered calendar days against the approved "
         "reserve for the same cash account and currency",
     ),
     "expense_audit": WorkflowAnalytics(
-        "expense_exceptions", "Expense and payment exceptions",
-        ("duplicate_invoice", "payment_overrun", "invoice_approval_variance", "unapplied_supplier_credit"),
+        "expense_exceptions",
+        "Expense and payment exceptions",
+        (
+            "duplicate_invoice",
+            "payment_overrun",
+            "invoice_approval_variance",
+            "unapplied_supplier_credit",
+        ),
         "",
     ),
     "working_capital": WorkflowAnalytics(
-        "inventory_capital_exposure", "Excess capital in stock", ("inventory_capital_exposure",),
-        "NPR", "Plant / SKU",
+        "inventory_capital_exposure",
+        "Excess capital in stock",
+        ("inventory_capital_exposure",),
+        "NPR",
+        "Plant / SKU",
         "ERP closing stock carrying value against the approved holding ceiling for the same "
         "plant and SKU in the latest completed calendar month",
     ),
     "freight_audit": WorkflowAnalytics(
-        "freight_rate_variance", "Freight above approved cost", ("freight_rate_variance",),
-        "currency", "Carrier / route",
+        "freight_rate_variance",
+        "Freight above approved cost",
+        ("freight_rate_variance",),
+        "currency",
+        "Carrier / route",
         "Posted freight billed net of matched credits against approved expected cost for the "
         "same controlled carrier, route, currency and completed month",
     ),
@@ -147,7 +166,7 @@ class _AcceptedAnalyticsExport(Contract):
     control_total_verified: bool = False
 
 
-def _workflow_adapter(domain: AnalyticsDomain):
+def _workflow_adapter(domain: AnalyticsDomain) -> ModuleType:
     # Names come from the reviewed catalog. An export or Ask message cannot select a module.
     return import_module(f"fyralis.connectors.operations.jagadamba_{domain}")
 
@@ -226,7 +245,9 @@ def _evaluate(
         return evaluate(rows, min(as_of, source_as_of), filters)
     if domain == "receivables":
         return evaluate(
-            rows, min(as_of, source_as_of), filters,
+            rows,
+            min(as_of, source_as_of),
+            filters,
             expected_as_of=as_of if filters.get("view") == "collections_queue" else None,
         )
     operands = dict(filters)
@@ -238,8 +259,7 @@ def _evaluate(
 
 def _conditions(result: dict[str, Any], source_rows: set[int]) -> tuple[_Condition, ...]:
     conditions = tuple(
-        _Condition.model_validate_json(canonical_json(item))
-        for item in result.get("findings", ())
+        _Condition.model_validate_json(canonical_json(item)) for item in result.get("findings", ())
     )
     identities = {(entry.category, entry.key) for entry in conditions}
     if len(identities) != len(conditions) or any(
@@ -299,12 +319,14 @@ def _merge_findings(
         )
     for key, old in earlier.items():
         if old.status == "open" and old.key in resolved:
-            findings[key] = old.model_copy(update={
-                "status": "resolved",
-                "changed_at": source_as_of,
-                "source": original,
-                "source_rows": resolved[old.key],
-            })
+            findings[key] = old.model_copy(
+                update={
+                    "status": "resolved",
+                    "changed_at": source_as_of,
+                    "source": original,
+                    "source_rows": resolved[old.key],
+                }
+            )
         else:
             findings[key] = old
     return tuple(findings[key] for key in sorted(findings))
@@ -354,8 +376,12 @@ class AnalyticsService:
     @staticmethod
     def _accepted(ref: ArtifactRef, snapshot: _AcceptedAnalyticsExport) -> AnalyticsImport:
         return AnalyticsImport(
-            domain=snapshot.domain, snapshot=ref, original=snapshot.original,
-            sheet=snapshot.sheet, source_as_of=snapshot.source_as_of, rows=len(snapshot.rows),
+            domain=snapshot.domain,
+            snapshot=ref,
+            original=snapshot.original,
+            sheet=snapshot.sheet,
+            source_as_of=snapshot.source_as_of,
+            rows=len(snapshot.rows),
         )
 
     def accept(
@@ -381,10 +407,20 @@ class AnalyticsService:
         resource = ANALYTICS_RESOURCES[domain]
         cutoff = _aware(source_as_of)
         content_digest = sha256(content).hexdigest()
-        request_digest = sha256(canonical_json([
-            domain, cutoff.isoformat(), media_type, sheet, content_digest,
-            expected_rows, expected_revision, expected_total,
-        ]).encode()).hexdigest()
+        request_digest = sha256(
+            canonical_json(
+                [
+                    domain,
+                    cutoff.isoformat(),
+                    media_type,
+                    sheet,
+                    content_digest,
+                    expected_rows,
+                    expected_revision,
+                    expected_total,
+                ]
+            ).encode()
+        ).hexdigest()
         saved = self._artifacts.receipt(principal, resource, command_id)
         if saved is not None:
             saved_snapshot = self._load(principal, domain, saved)
@@ -404,7 +440,9 @@ class AnalyticsService:
         locators = {number for number, _ in recorded}
         if len(rows) != expected_rows or {row.get("source_row") for row in rows} != locators:
             raise ValueError("Normalized ERP rows must preserve their exact originals")
-        if expected_total is None and (domain in {"receivables", "sales"} or domain in WORKFLOW_ANALYTICS):
+        if expected_total is None and (
+            domain in {"receivables", "sales"} or domain in WORKFLOW_ANALYTICS
+        ):
             raise ValueError("This export requires dated Finance control totals")
         if domain == "receivables":
             receivables_validate_payment_cutoff(rows, cutoff)
@@ -429,15 +467,21 @@ class AnalyticsService:
                 and content_digest == previous.original.sha256
                 and sheet == previous.sheet
                 and media_type == previous.original.media_type
-                and (domain != "procurement" or expected_total is None or previous.control_total_verified)
+                and (
+                    domain != "procurement"
+                    or expected_total is None
+                    or previous.control_total_verified
+                )
             ):
                 return self._accepted(current, previous)
         if expected_revision != (current.logical_revision if current is not None else None):
             raise ToolRejected(
                 "revision_conflict", "Read the accepted revision before replacing it"
             )
-        protect_corrections = domain in {"receivables", "sales"} or domain in WORKFLOW_ANALYTICS or (
-            domain == "procurement" and expected_total is not None
+        protect_corrections = (
+            domain in {"receivables", "sales"}
+            or domain in WORKFLOW_ANALYTICS
+            or (domain == "procurement" and expected_total is not None)
         )
         if protect_corrections and current and previous and previous.source_as_of == cutoff:
             revision = self._artifacts.manifest(principal, current).previous_revision
@@ -455,25 +499,40 @@ class AnalyticsService:
         projection = _evaluate(domain, rows, cutoff, cutoff, {})
         conditions = _conditions(projection, locators)
         resolved = _resolution_rows(projection, locators)
-        original_id = "erp-export-" + sha256(
-            canonical_json([str(principal.principal_id), command_id]).encode()
-        ).hexdigest()
+        original_id = (
+            "erp-export-"
+            + sha256(canonical_json([str(principal.principal_id), command_id]).encode()).hexdigest()
+        )
         original = self._artifacts.put(
             principal, command_id + ":original", resource, original_id, content, media_type
         )
         snapshot = _AcceptedAnalyticsExport(
-            domain=domain, original=original, sheet=sheet, source_as_of=cutoff,
-            request_digest=request_digest, rows=tuple(rows),
+            domain=domain,
+            original=original,
+            sheet=sheet,
+            source_as_of=cutoff,
+            request_digest=request_digest,
+            rows=tuple(rows),
             control_total_verified=expected_total is not None,
             findings=_merge_findings(
-                principal, domain, previous.findings if previous else (), conditions, original,
-                cutoff, resolved,
+                principal,
+                domain,
+                previous.findings if previous else (),
+                conditions,
+                original,
+                cutoff,
+                resolved,
             ),
         )
         ref = self._artifacts.put(
-            principal, command_id, resource, artifact_id,
-            canonical_json(snapshot.model_dump(mode="json")).encode(), _JSON,
-            expected_revision=expected_revision, sources=(original,),
+            principal,
+            command_id,
+            resource,
+            artifact_id,
+            canonical_json(snapshot.model_dump(mode="json")).encode(),
+            _JSON,
+            expected_revision=expected_revision,
+            sources=(original,),
         )
         return self._accepted(ref, snapshot)
 
@@ -502,30 +561,39 @@ class AnalyticsService:
         )
         data = _evaluate(domain, list(snapshot.rows), cutoff, snapshot.source_as_of, filters)
         coverage = data.get("coverage", {})
-        stale = (
-            freshness_clock - snapshot.source_as_of > _REFRESH_INTERVAL
-            or (isinstance(coverage, dict) and coverage.get("status") == "stale")
+        stale = freshness_clock - snapshot.source_as_of > _REFRESH_INTERVAL or (
+            isinstance(coverage, dict) and coverage.get("status") == "stale"
         )
         for source in {finding.source for finding in snapshot.findings} - {snapshot.original}:
             if source.resource_id != ref.resource_id:
                 raise PermissionError("Accepted analytics finding source changed")
             self._artifacts.manifest(principal, source)
         return AnalyticsResult(
-            domain=domain, snapshot=ref, original=snapshot.original, sheet=snapshot.sheet,
-            source_as_of=snapshot.source_as_of, as_of=cutoff,
+            domain=domain,
+            snapshot=ref,
+            original=snapshot.original,
+            sheet=snapshot.sheet,
+            source_as_of=snapshot.source_as_of,
+            as_of=cutoff,
             stale=stale,
-            data=data, findings=snapshot.findings,
+            data=data,
+            findings=snapshot.findings,
         )
 
-    def collection_source(self, principal: PrincipalContext, revision: int | None = None) -> CollectionSource | None:
+    def collection_source(
+        self, principal: PrincipalContext, revision: int | None = None
+    ) -> CollectionSource | None:
         try:
             ref, snapshot = self._resolve(principal, "receivables", revision)
         except AnalyticsNotFound:
             return None
         return CollectionSource(
-            snapshot=ref, original=snapshot.original, as_of=snapshot.source_as_of,
+            snapshot=ref,
+            original=snapshot.original,
+            as_of=snapshot.source_as_of,
             findings={
-                finding.finding_id: finding.key for finding in snapshot.findings
+                finding.finding_id: finding.key
+                for finding in snapshot.findings
                 if finding.category == "overdue_receivable" and finding.status == "open"
             },
             rows=receivables_payment_rows(list(snapshot.rows), snapshot.source_as_of),
@@ -533,10 +601,14 @@ class AnalyticsService:
         )
 
     def comparison_source(
-        self, principal: PrincipalContext, domain: AnalyticsDomain,
+        self,
+        principal: PrincipalContext,
+        domain: AnalyticsDomain,
     ) -> ComparisonSource | None:
         workflow = WORKFLOW_ANALYTICS.get(domain)
-        if domain not in {"sales", "procurement"} and (workflow is None or workflow.comparison is None):
+        if domain not in {"sales", "procurement"} and (
+            workflow is None or workflow.comparison is None
+        ):
             return None
         try:
             ref, snapshot = self._resolve(principal, domain, None)
@@ -545,29 +617,43 @@ class AnalyticsService:
         if workflow is not None:
             adapter = _workflow_adapter(domain)
             return ComparisonSource(
-                snapshot=ref, original=snapshot.original, preset=workflow.preset,
-                period=adapter.period(snapshot.source_as_of), subject_label=workflow.subject,
-                unit=workflow.unit, measurements=(
+                snapshot=ref,
+                original=snapshot.original,
+                preset=workflow.preset,
+                period=adapter.period(snapshot.source_as_of),
+                subject_label=workflow.subject,
+                unit=workflow.unit,
+                measurements=(
                     adapter.measurements(list(snapshot.rows), snapshot.source_as_of)
-                    if _aware(self._clock()) - snapshot.source_as_of <= _REFRESH_INTERVAL else ()
+                    if _aware(self._clock()) - snapshot.source_as_of <= _REFRESH_INTERVAL
+                    else ()
                 ),
             )
         if domain == "procurement":
             from fyralis.connectors import jagadamba_procurement
 
             return ComparisonSource(
-                snapshot=ref, original=snapshot.original, preset="landed_price_variance",
+                snapshot=ref,
+                original=snapshot.original,
+                preset="landed_price_variance",
                 period=jagadamba_procurement.comparison_period(snapshot.source_as_of),
-                subject_label="Supplier", unit="NPR/t",
+                subject_label="Supplier",
+                unit="NPR/t",
                 measurements=(
-                    jagadamba_procurement.price_measurements(list(snapshot.rows), snapshot.source_as_of)
-                    if snapshot.control_total_verified else ()
+                    jagadamba_procurement.price_measurements(
+                        list(snapshot.rows), snapshot.source_as_of
+                    )
+                    if snapshot.control_total_verified
+                    else ()
                 ),
             )
         return ComparisonSource(
-            snapshot=ref, original=snapshot.original, preset="dealer_sales_decline",
+            snapshot=ref,
+            original=snapshot.original,
+            preset="dealer_sales_decline",
             period=sales_last_complete_month(snapshot.source_as_of),
-            subject_label="Dealer", unit="t",
+            subject_label="Dealer",
+            unit="t",
             measurements=sales_measurements(list(snapshot.rows), snapshot.source_as_of),
         )
 
@@ -590,7 +676,6 @@ class AnalyticsService:
             original = match.source
         return original, self._artifacts.read(principal, original)
 
-
     def read_original_rows(
         self,
         principal: PrincipalContext,
@@ -606,7 +691,10 @@ class AnalyticsService:
             raise PermissionError("Accepted ERP original changed.")
         positions = set(locators)
         rows = tuple(
-            (number, {key: str(value) if value is not None else None for key, value in cells.items()})
+            (
+                number,
+                {key: str(value) if value is not None else None for key, value in cells.items()},
+            )
             for number, cells in read_table_with_rows(content, source.media_type, sheet)
             if number in positions
         )

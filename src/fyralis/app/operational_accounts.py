@@ -88,12 +88,12 @@ def operational_bindings(
     if raw is None or not raw.strip():
         raise ValueError("The configured operational credential reference is unavailable")
     from fyralis.connectors import (
+        OperationalHttpClient,
         jira_bindings,
         jira_work_bindings,
         slack_bindings,
         slack_work_bindings,
     )
-    from fyralis.connectors import OperationalHttpClient
 
     client = OperationalHttpClient(
         base_url=account.base_url,

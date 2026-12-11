@@ -110,9 +110,12 @@ def test_current_id_visibility_matches_content_read_through_entitlement_recovery
     requested = (*ids, missing, ids[0])
 
     def same_visibility():
-        expected = frozenset(item.evidence_id for item in ledger.get_many(tenant, requested, viewer))
+        expected = frozenset(
+            item.evidence_id for item in ledger.get_many(tenant, requested, viewer)
+        )
         assert ledger.visible_ids(tenant, requested, viewer) == expected
         with connection_factory() as connection:
+
             def full_support(evidence_ids):
                 return connection.execute(
                     "SELECT objects.identity_support_visible(%s,%s,%s,%s::text[])",
@@ -157,10 +160,13 @@ def test_current_id_visibility_matches_content_read_through_entitlement_recovery
             $$
             """
         )
-        assert connection.execute(
-            "SELECT objects.identity_support_visible(%s,%s,%s,%s::text[])",
-            (tenant, list((*ids, ids[0])), viewer.principal_id, []),
-        ).fetchone()[0] is True
+        assert (
+            connection.execute(
+                "SELECT objects.identity_support_visible(%s,%s,%s,%s::text[])",
+                (tenant, list((*ids, ids[0])), viewer.principal_id, []),
+            ).fetchone()[0]
+            is True
+        )
     assert ledger.visible_ids(tenant, requested, viewer) == frozenset(ids)
 
 

@@ -77,7 +77,10 @@ def retire_database(admin, database, identity):
 
 @contextmanager
 def isolated_database(
-    pg_socket: Path, *, preserve_failure: bool = False, preserve_success: bool = False,
+    pg_socket: Path,
+    *,
+    preserve_failure: bool = False,
+    preserve_success: bool = False,
 ):
     database = "fyralis_shaurya_demo_" + secrets.token_hex(8)
     connect = partial(psycopg.connect, host=str(pg_socket), connect_timeout=5)
@@ -130,8 +133,13 @@ class DemoMorningClock:
 
 
 async def seed(
-    connect, directory: Path, *, fresh: bool, morning: bool = False,
-    clock: Clock | None = None, staff_display_names: dict[str, str] | None = None,
+    connect,
+    directory: Path,
+    *,
+    fresh: bool,
+    morning: bool = False,
+    clock: Clock | None = None,
+    staff_display_names: dict[str, str] | None = None,
 ):
     cases = json.loads((ROOT / "tests/fixtures/staff_taught_workflows/six_cases.json").read_text())
     # The executive demo opens at 08:55 in Kathmandu before the morning meeting.
@@ -307,18 +315,24 @@ def main():
         "--staff-port", type=int, default=0, help="Sales inbox port (0 picks a port)"
     )
     parser.add_argument("--pg-socket", type=Path, default=Path("/tmp"))
-    parser.add_argument("--assets", type=Path, default=ROOT / "plugins/web/client/dist",
-                        help="Use a specific compiled web build")
+    parser.add_argument(
+        "--assets",
+        type=Path,
+        default=ROOT / "plugins/web/client/dist",
+        help="Use a specific compiled web build",
+    )
     parser.add_argument(
         "--ceo", action="store_true", help="Open the Morning brief for the synthetic operator"
     )
     scenario = parser.add_mutually_exclusive_group()
     scenario.add_argument(
-        "--changed-morning", action="store_true",
+        "--changed-morning",
+        action="store_true",
         help="Open the CEO brief after revised exports and an addressed dispatch review",
     )
     scenario.add_argument(
-        "--follow-up-morning", action="store_true",
+        "--follow-up-morning",
+        action="store_true",
         help="Open Tuesday's CEO brief with an overdue request and a partial invoice payment",
     )
     scenario.add_argument(
@@ -350,7 +364,9 @@ def main():
         clock = DemoMorningClock() if executive else None
         host, sample = asyncio.run(
             seed(
-                pool.connection, Path(directory), fresh=args.fresh_collections,
+                pool.connection,
+                Path(directory),
+                fresh=args.fresh_collections,
                 morning=executive,
                 clock=clock,
                 staff_display_names=DEMO_STAFF_NAMES if executive else None,
@@ -370,9 +386,7 @@ def main():
             asyncio.run(prepare_follow_up_requests(host))
             clock.next_morning()
             advance_follow_up_morning(host, SOURCE)
-        run_preview(
-            host, [finance, sales], static_root, question_id, ceo=executive
-        )
+        run_preview(host, [finance, sales], static_root, question_id, ceo=executive)
 
 
 if __name__ == "__main__":

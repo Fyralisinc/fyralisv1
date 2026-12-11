@@ -132,16 +132,19 @@ class DomainRecord(DomainRow):
     in_current_cohort: bool
     reason: str | None = None
     record_coverage: Literal["known", "unknown"] | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
     )
     source_refs: tuple[DomainSource, ...]
     work_ids: tuple[str, ...]
     reports: tuple[DomainReport, ...]
     reviewed_promise: DomainCollectionsPromise | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
     )
     finance_postings: tuple[DomainFinancePosting, ...] = Field(
-        default=(), exclude_if=lambda value: not value,
+        default=(),
+        exclude_if=lambda value: not value,
     )
 
     @property
@@ -153,11 +156,13 @@ class DomainRecord(DomainRow):
         for source in (*self.source_refs, promise.source, promise.baseline_source):
             key = (source.evidence_id, source.logical_revision)
             if previous := sources.get(key):
-                source = source.model_copy(update={
-                    "row_numbers": tuple(
-                        sorted(set(previous.row_numbers) | set(source.row_numbers))
-                    ),
-                })
+                source = source.model_copy(
+                    update={
+                        "row_numbers": tuple(
+                            sorted(set(previous.row_numbers) | set(source.row_numbers))
+                        ),
+                    }
+                )
             sources[key] = source
         return tuple(sources.values())
 
@@ -211,7 +216,10 @@ class DomainObservation:
 
 
 def read_finance_postings(
-    store: ArtifactStore, principal: PrincipalContext, bank: ArtifactRef, amount_column: str,
+    store: ArtifactStore,
+    principal: PrincipalContext,
+    bank: ArtifactRef,
+    amount_column: str,
 ) -> dict[int, DomainFinancePosting]:
     """Read the posting facts from a pinned accepted bank export, indexed by original row."""
     original = read_table_with_rows(store.read(principal, bank), bank.media_type)
@@ -228,8 +236,10 @@ def read_finance_postings(
             posted = None
         try:
             known[position] = DomainFinancePosting(
-                posting=str(posting), amount=str(amount),
-                posted_at=posted if posted and posted.tzinfo else None, source_row=position,
+                posting=str(posting),
+                amount=str(amount),
+                posted_at=posted if posted and posted.tzinfo else None,
+                source_row=position,
             )
         except ValueError:
             continue
@@ -250,7 +260,10 @@ def read_preset_observations(
     if service.presets is None:
         raise PermissionError("The installed workflow measurements are unavailable.")
     measurements = service.presets.measurements(
-        principal, spec, results, for_workspace=True,
+        principal,
+        spec,
+        results,
+        for_workspace=True,
         **({"workspace_shared_view": True} if workspace_shared_view else {}),
     )
     current = tuple(
@@ -261,10 +274,13 @@ def read_preset_observations(
     saved = {case.key: case for case in cases}
     bank_postings = (
         read_finance_postings(
-            service.host.artifacts, principal, results[1].sources[1],
+            service.host.artifacts,
+            principal,
+            results[1].sources[1],
             spec.settlement.sources[1].value,
         )
-        if spec.collections_cutoff is not None else {}
+        if spec.collections_cutoff is not None
+        else {}
     )
     return tuple(
         DomainObservation(
@@ -273,8 +289,13 @@ def read_preset_observations(
             opening.get(key),
             settlement.get(key),
             tuple(measure.get(key) for measure in measures),
-            tuple(bank_postings[row] for row in settlement[key].row.source_rows[1]
-                  if row in bank_postings)[-COLLECTION_POSTING_LIMIT:] if key in settlement else (),
+            tuple(
+                bank_postings[row]
+                for row in settlement[key].row.source_rows[1]
+                if row in bank_postings
+            )[-COLLECTION_POSTING_LIMIT:]
+            if key in settlement
+            else (),
         )
         for key in sorted(saved.keys() | measures[0].keys() | set(retained_keys))
     )
@@ -336,7 +357,7 @@ def _collection(
     promises: tuple[StaffCaseProgress, ...] = ()
     if observation.case:
         settled = observation.settlement
-        progress = _observations(  # type: ignore[no-untyped-call]
+        progress = _observations(
             observation.case,
             1,
             settled.row if settled else None,
@@ -442,19 +463,30 @@ def _dispatch(observation: DomainObservation) -> tuple[Status, list[DomainCell]]
         ),
     ]
     if unloaded_overage is not None:
-        cells.append(_cell(
-            "unloaded_overage", "Extra quantity recorded at unloading", unloaded_overage, ship_unit,
-        ))
+        cells.append(
+            _cell(
+                "unloaded_overage",
+                "Extra quantity recorded at unloading",
+                unloaded_overage,
+                ship_unit,
+            )
+        )
     return status, cells
 
 
 def _dispatch_excess(
-    shipped: str | None, ship_unit: str | None, received: str | None, receipt_unit: str | None,
+    shipped: str | None,
+    ship_unit: str | None,
+    received: str | None,
+    receipt_unit: str | None,
 ) -> str | None:
     # The generic progress rule rejects excess receipts. Its independently measured
     # operands still establish the discrepancy when both valid quantities share a unit.
     if (
-        shipped is not None and received is not None and ship_unit and ship_unit == receipt_unit
+        shipped is not None
+        and received is not None
+        and ship_unit
+        and ship_unit == receipt_unit
         and 0 <= Decimal(shipped) < Decimal(received)
     ):
         return _format(Decimal(received) - Decimal(shipped))
@@ -541,8 +573,10 @@ _VISUALS: dict[Preset, tuple[VisualKind, str]] = {
 
 def _domain_source(ref: ArtifactRef, positions: tuple[int, ...]) -> DomainSource:
     return DomainSource(
-        resource_id=ref.resource_id, artifact_id=ref.artifact_id,
-        logical_revision=ref.logical_revision, evidence_id=ref.evidence_id,
+        resource_id=ref.resource_id,
+        artifact_id=ref.artifact_id,
+        logical_revision=ref.logical_revision,
+        evidence_id=ref.evidence_id,
         row_numbers=positions,
     )
 
@@ -553,10 +587,7 @@ def _source_refs(observation: DomainObservation) -> tuple[DomainSource, ...]:
         if checked:
             for ref, rows in zip(checked.sources, checked.row.source_rows, strict=True):
                 by_source.setdefault(ref, set()).update(rows)
-    return tuple(
-        _domain_source(ref, tuple(sorted(rows)))
-        for ref, rows in by_source.items()
-    )
+    return tuple(_domain_source(ref, tuple(sorted(rows))) for ref, rows in by_source.items())
 
 
 def _selected(
@@ -638,7 +669,10 @@ def _record(
 
 
 def project_workflow_record(
-    kind: Preset, observation: DomainObservation, *, scope_id: str,
+    kind: Preset,
+    observation: DomainObservation,
+    *,
+    scope_id: str,
 ) -> DomainRecord:
     """The native business figures for one non-Collections record, without a display limit."""
     with localcontext() as exact:
@@ -705,8 +739,12 @@ def _collection_rows(
         promise = observation.case.collection_promise
         (progress,) = promises
         reviewed = DomainCollectionsPromise(
-            staff=promise.staff, amount=promise.amount, due_at=promise.due_at,
-            reported_at=promise.reported_at, text=promise.text, status=progress.status,
+            staff=promise.staff,
+            amount=promise.amount,
+            due_at=promise.due_at,
+            reported_at=promise.reported_at,
+            text=promise.text,
+            status=progress.status,
             posted_since_baseline=progress.posted,
             source=_domain_source(promise.source, (promise.source_row,)),
             baseline_source=_domain_source(progress.baseline_sources[1], progress.baseline_rows),
@@ -777,8 +815,12 @@ def _pipeline_cells(lines: Sequence[DomainRecord]) -> tuple[DomainCell, ...]:
 
 
 def find_workflow_records(
-    kind: Preset, observations: Sequence[DomainObservation], selectors: set[str], *,
-    as_of: datetime, scope_id: str,
+    kind: Preset,
+    observations: Sequence[DomainObservation],
+    selectors: set[str],
+    *,
+    as_of: datetime,
+    scope_id: str,
 ) -> dict[str, DomainRecord]:
     """Open exact authorized rows even when their groups fall outside the summary limit."""
     found = {}
@@ -790,7 +832,8 @@ def find_workflow_records(
             with localcontext() as exact:
                 exact.prec = 512
                 record = (
-                    _collection_rows(observation, scope_id, as_of)[0] if kind == "collections"
+                    _collection_rows(observation, scope_id, as_of)[0]
+                    if kind == "collections"
                     else project_workflow_record(kind, observation, scope_id=scope_id)
                 )
             found.update(dict.fromkeys(matching, record))
@@ -1112,16 +1155,18 @@ def workflow_work_inputs_changed(frame: WorkFrame, refs: tuple[ArtifactRef, ...]
     current = {(ref.resource_id, ref.artifact_id): ref for ref in refs}
     for result in frame.results:
         if (
-            result.tool != MEASURE_RECORDS or result.status != "completed"
+            result.tool != MEASURE_RECORDS
+            or result.status != "completed"
             or result.command_id in frame.invalidated_commands
         ):
             continue
-        measures = RecordMeasurementsResult.model_validate_json(result.data_json)
+        measures = RecordMeasurementsResult.model_validate_json(cast(str, result.data_json))
         for measure in measures.results:
             for ref in measure.sources:
                 head = current.get((ref.resource_id, ref.artifact_id))
                 if head and (head.logical_revision, head.sha256) != (
-                    ref.logical_revision, ref.sha256,
+                    ref.logical_revision,
+                    ref.sha256,
                 ):
                     return True
     return False
@@ -1136,26 +1181,36 @@ def historical_workflow_collection_postings(
     """Replay the accepted bank revision with the subscription's reviewed NPR selector."""
     bank = spec.settlement.sources[1]
     if (bank.source.resource_id, bank.source.artifact_id) != (
-        source.resource_id, source.artifact_id,
+        source.resource_id,
+        source.artifact_id,
     ):
         return {}
     ref = service.host.artifacts.reference(
-        principal, source.resource_id, source.artifact_id, source.logical_revision,
+        principal,
+        source.resource_id,
+        source.artifact_id,
+        source.logical_revision,
     )
     accepted = service._accepted(principal, ref)
     if accepted.evidence_id != source.evidence_id:
         return {}
     result = evaluate_records(
-        service.host.artifacts, principal, RecordCheck(
+        service.host.artifacts,
+        principal,
+        RecordCheck(
             sources=(bank.model_copy(update={"source": accepted}),),
-            operation="sum", comparison="ge", threshold="0",
+            operation="sum",
+            comparison="ge",
+            threshold="0",
         ),
     )
     return {row.key: row for row in result.rows}
 
 
 def read_staff_original_rows(
-    store: ArtifactStore, principal: PrincipalContext, ref: ArtifactRef,
+    store: ArtifactStore,
+    principal: PrincipalContext,
+    ref: ArtifactRef,
     positions: frozenset[int] | None,
 ) -> list[tuple[int, dict[str, Any]]]:
     """Read an authorized accepted CSV, optionally restricted to exact contributing rows."""
@@ -1171,7 +1226,9 @@ def read_staff_original_rows(
 
 
 def inspect_staff_export(
-    raw: bytes, media_type: str, columns: Sequence[str],
+    raw: bytes,
+    media_type: str,
+    columns: Sequence[str],
 ) -> tuple[int, tuple[int, dict[str, str]] | None]:
     """Check the preset's required columns and return its reviewed row count and sample."""
     if media_type != STAFF_EXPORT_MEDIA_TYPE:
@@ -1191,7 +1248,7 @@ def inspect_staff_export(
     if not rows:
         return 0, None
     row, record = rows[0]
-    return len(rows), (row, {
-        field: str(record[field])[:240] if record[field] is not None else ""
-        for field in columns
-    })
+    return len(rows), (
+        row,
+        {field: str(record[field])[:240] if record[field] is not None else "" for field in columns},
+    )

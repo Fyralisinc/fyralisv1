@@ -19,8 +19,19 @@ from fyralis.app.notion_visibility_observation import (
 )
 from fyralis.connectors import (
     AcquisitionInstallationV1,
+    ManagedNotionAuthorityV2,
+    ManagedNotionDocumentAdaptationV2,
+    ManagedNotionDocumentAdaptationV3,
+    ManagedNotionPreparedDataSourceWindowV2,
+    ManagedNotionPreparedRowObservationV1,
+    NotionCoverageIssueV1,
+    NotionCoverageLimited,
     NotionDataSourceAuthorityV1,
+    NotionDocumentAdaptationV1,
     NotionInstallationAuthorityV1,
+    NotionPreparedDataSourceWindowV1,
+    NotionUnsupportedCoverage,
+    NotionUnsupportedDocumentCapture,
     PostgresAcquisitionState,
     RawCustodyReceiptV3,
     RawObjectReader,
@@ -28,34 +39,16 @@ from fyralis.connectors import (
     adapt_notion_document_capture_v1,
     canonical_notion_object_id,
     load_notion_v3_capture_receipts,
+    managed_notion_data_source_view_v2,
+    managed_notion_page_view_v2,
+    managed_notion_row_adaptation_v2,
+    managed_notion_row_document_key_v2,
+    prepare_managed_notion_data_source_capture_from_v3_v2,
+    prepare_managed_notion_row_observation_from_v3_v1,
     prepare_notion_data_source_capture_from_v3,
     prepare_notion_document_capture_from_v3_receipts,
 )
 from fyralis.connectors import (
-    NotionCoverageIssueV1,
-    NotionCoverageLimited,
-    NotionUnsupportedCoverage,
-)
-from fyralis.connectors import (
-    ManagedNotionDocumentAdaptationV2,
-    ManagedNotionDocumentAdaptationV3,
-    managed_notion_row_adaptation_v2,
-    managed_notion_row_document_key_v2,
-)
-from fyralis.connectors import (
-    ManagedNotionPreparedDataSourceWindowV2,
-    ManagedNotionPreparedRowObservationV1,
-    prepare_managed_notion_data_source_capture_from_v3_v2,
-    prepare_managed_notion_row_observation_from_v3_v1,
-)
-from fyralis.connectors import (
-    ManagedNotionAuthorityV2,
-    managed_notion_data_source_view_v2,
-    managed_notion_page_view_v2,
-)
-from fyralis.connectors import NotionPreparedDataSourceWindowV1, NotionUnsupportedDocumentCapture
-from fyralis.connectors import (
-    NotionDocumentAdaptationV1,
     notion_document_blocks as _document_blocks,
 )
 from fyralis.evidence import DocumentEntitlement, DocumentEvidenceWriter

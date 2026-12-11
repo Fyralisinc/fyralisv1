@@ -17,8 +17,7 @@ from fyralis.app.figma_authority import (
 )
 from fyralis.app.ingestion_composition import IngestionSourceCapabilityV1
 from fyralis.app.source_activation_figma import PersistedFigmaRawNormalizerV1
-from fyralis.connectors import FigmaError
-from fyralis.connectors import PostgresAcquisitionState, RawDeliveryV1, RawObjectReader
+from fyralis.connectors import FigmaError, PostgresAcquisitionState, RawDeliveryV1, RawObjectReader
 from fyralis.ingestion import (
     AuthorityAssertionV1,
     IngestionCoordinator,

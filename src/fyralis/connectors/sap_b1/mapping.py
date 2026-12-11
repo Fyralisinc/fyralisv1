@@ -14,7 +14,7 @@ import re
 from datetime import date, time
 from decimal import Decimal, DecimalException
 from importlib.resources import files
-from typing import Any
+from typing import Any, cast
 
 from .types import SapB1Failure
 
@@ -49,7 +49,7 @@ def resource_manifest_v2(
 
 
 def native_record_key_v2(resource: str, profile_version: str) -> str:
-    return resource_manifest_v2(resource, profile_version=profile_version)["key"][0]
+    return cast(str, resource_manifest_v2(resource, profile_version=profile_version)["key"][0])
 
 
 def _key_order(key: str | int, engine: str) -> bytes | int:

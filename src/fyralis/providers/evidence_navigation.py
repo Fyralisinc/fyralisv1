@@ -261,8 +261,9 @@ class EvidenceNavigation:
             contents = self._read_contents(handles)
             if set(contents) != set(handles):
                 raise ValueError("Evidence is not currently issued and authorized")
-            if any(_digest(content) != self._previewed[handle]
-                   for handle, content in contents.items()):
+            if any(
+                _digest(content) != self._previewed[handle] for handle, content in contents.items()
+            ):
                 raise ValueError("Evidence revision changed; refresh context")
             records = [
                 {**item, "content": contents[item["handle"]]}

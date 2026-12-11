@@ -123,14 +123,18 @@ export const invoiceMedia = {
 export const invoiceIntake = {
   daily: (plant: string, asOf: string, signal: AbortSignal) =>
     request<DailyReceiving>(
-      `/invoices/daily?${new URLSearchParams({ plant, as_of: asOf })}`, { signal },
+      `/invoices/daily?${new URLSearchParams({ plant, as_of: asOf })}`,
+      { signal },
     ),
   openException: (plant: string, revision: number, findingId: string) =>
-    request<{ invoice: InvoiceChoice; as_of: string }>("/invoices/daily/exception", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ plant, revision, finding_id: findingId }),
-    }),
+    request<{ invoice: InvoiceChoice; as_of: string }>(
+      "/invoices/daily/exception",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plant, revision, finding_id: findingId }),
+      },
+    ),
   importExport: (payload: ImportPayload) =>
     request<ArtifactRef>("/invoices/import", {
       method: "POST",

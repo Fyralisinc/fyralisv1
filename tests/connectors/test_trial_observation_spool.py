@@ -112,7 +112,10 @@ def test_same_revision_different_normalized_content_conflicts_and_tamper_is_reje
 @pytest.mark.parametrize("source_type", ["slack", "notion", "jira"])
 @pytest.mark.parametrize("after_manifest", [False, True])
 def test_seal_retry_retires_duplicates_and_reopens_original_observation(
-    tmp_path, monkeypatch, source_type, after_manifest,
+    tmp_path,
+    monkeypatch,
+    source_type,
+    after_manifest,
 ):
     if source_type == "jira":
         value = jira_observation("jira_issue.json")

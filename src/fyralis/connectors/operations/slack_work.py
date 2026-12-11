@@ -16,8 +16,7 @@ from pydantic import Field, model_validator
 from fyralis.connectors.http import SourceHttpError
 from fyralis.connectors.operations.company import OperationalHttpClient
 from fyralis.connectors.operations.read_feedback import with_source_read_feedback
-from fyralis.foundation import NULL_IS_VALUE
-from fyralis.foundation import AccessLabel, Contract
+from fyralis.foundation import NULL_IS_VALUE, AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
     ToolContext,
@@ -25,8 +24,8 @@ from fyralis.tools import (
     ToolRejected,
     ToolResource,
     canonical_json,
+    confirmed_readback,
 )
-from fyralis.tools import confirmed_readback
 
 UserId = Annotated[str, Field(pattern=r"^[UW][A-Z0-9]{1,40}$")]
 ConversationId = Annotated[str, Field(pattern=r"^[CGD][A-Z0-9]{1,40}$")]
@@ -98,7 +97,8 @@ class SlackDmRecord(Contract):
     content_json: str
     complete: bool
     next_cursor: str | None = Field(
-        default=None, description="Cursor for the next page. An explicit null means there is no next page.",
+        default=None,
+        description="Cursor for the next page. An explicit null means there is no next page.",
         json_schema_extra={NULL_IS_VALUE: True},
     )
 

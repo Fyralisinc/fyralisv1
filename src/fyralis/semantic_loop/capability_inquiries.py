@@ -103,9 +103,9 @@ class CapabilityHumanQuestion(Contract):
     ]
     # Read old immutable questions exactly; current authoring/publication requires value.
     value: HumanQuestionValue | None = Field(default=None, exclude_if=lambda v: v is None)
-    observation_to_record: Annotated[
-        str, Field(min_length=1, max_length=2_000, pattern=r"\S")
-    ] | None = Field(
+    observation_to_record: (
+        Annotated[str, Field(min_length=1, max_length=2_000, pattern=r"\S")] | None
+    ) = Field(
         default=None,
         exclude_if=lambda value: value is None,
         description=(
@@ -117,7 +117,8 @@ class CapabilityHumanQuestion(Contract):
         ),
     )
     work_kind: Literal["field_observation", "finance_review"] | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
         description="Use finance_review for inspecting existing bank or accounting records. "
         "Use field_observation for making a physical count or inspection. Both require "
         "observation_to_record. Leave both fields out when simply asking a question.",
@@ -151,7 +152,9 @@ class InquiryActionOption(Contract):
     kind: InquiryActionKind
     status: Literal["ready", "blocked", "unavailable"]
     reason: Text
-    recipient_object_id: ObjectId | None = Field(default=None, exclude_if=lambda value: value is None)
+    recipient_object_id: ObjectId | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     observations: Annotated[tuple[LearningObservation, ...], Field(max_length=4)] = ()
     unmet_prerequisite: Annotated[str, Field(min_length=1, max_length=300)] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -159,11 +162,19 @@ class InquiryActionOption(Contract):
 
     @model_validator(mode="after")
     def ready_and_blocked(self) -> Self:
-        if (self.status == "blocked") != bool(self.unmet_prerequisite and self.unmet_prerequisite.strip()):
+        if (self.status == "blocked") != bool(
+            self.unmet_prerequisite and self.unmet_prerequisite.strip()
+        ):
             raise ValueError("Name the specific unmet prerequisite for each blocked option")
-        if self.status == "ready" and self.kind in {"use_record", "assign"} and not self.observations:
+        if (
+            self.status == "ready"
+            and self.kind in {"use_record", "assign"}
+            and not self.observations
+        ):
             raise ValueError("Quote current evidence for a usable result or a ready assignment")
-        if (self.status == "ready" and self.kind in {"ask", "assign"}) != (self.recipient_object_id is not None):
+        if (self.status == "ready" and self.kind in {"ask", "assign"}) != (
+            self.recipient_object_id is not None
+        ):
             raise ValueError("Name an issued person for each ready employee action")
         return self
 
@@ -181,13 +192,21 @@ class InquiryAssignment(Contract):
         return self
 
     def resolve_target(
-        self, context: "LearningHypothesisRequest", output: "LearningHypothesisOutput",
+        self,
+        context: "LearningHypothesisRequest",
+        output: "LearningHypothesisOutput",
     ) -> tuple[ObjectId, str]:
         support = set(output.basis_entry_version_ids)
         if output.assessment is not None:
-            support.update(ref.entry_version_id for case in output.assessment.cases for ref in case.observations)
+            support.update(
+                ref.entry_version_id
+                for case in output.assessment.cases
+                for ref in case.observations
+            )
         subjects = {
-            entry.object_id for trajectory in context.trajectories for entry in trajectory.entries
+            entry.object_id
+            for trajectory in context.trajectories
+            for entry in trajectory.entries
             if entry.entry_version_id in support
         }
         if context.investigation is not None:
@@ -195,7 +214,8 @@ class InquiryAssignment(Contract):
         elif context.human_need is not None:
             subjects.intersection_update(context.human_need.focus_object_ids)
         targets = {
-            owner.object_id: owner.object_name for owner in context.owner_candidates
+            owner.object_id: owner.object_name
+            for owner in context.owner_candidates
             if owner.object_kind != "person" and owner.object_id in subjects
         }
         if self.target_object_id in targets:
@@ -203,34 +223,51 @@ class InquiryAssignment(Contract):
             return self.target_object_id, targets[self.target_object_id]
         if self.target_object_id is None and len(targets) == 1:
             return next(iter(targets.items()))
-        raise InvalidInquiryAction("Choose one issued case or work subject supported by the inquiry's observations")
+        raise InvalidInquiryAction(
+            "Choose one issued case or work subject supported by the inquiry's observations"
+        )
 
     def instruction(
-        self, question: CapabilityHumanQuestion, *, target_name: str | None = None,
+        self,
+        question: CapabilityHumanQuestion,
+        *,
+        target_name: str | None = None,
     ) -> CapabilityHumanQuestion:
         if target_name is not None:
             subject = f"for {target_name}."
         elif self.scope is not None:
             if len(self.scope.quote) > 300:
-                raise ValueError("Quote a short exact scope for the assignment (up to 300 characters)")
+                raise ValueError(
+                    "Quote a short exact scope for the assignment (up to 300 characters)"
+                )
             subject = f"within this scope. “{self.scope.quote}”"
         else:
             raise InvalidInquiryAction("Bind the assignment target before rendering an instruction")
         instruction, result, kind = {
-            "count": ("Count the items", "Report the observed quantity and any count limitations.",
-                      "field_observation"),
-            "inspect": ("Inspect the items or location", "Report the condition you observed and any limitations.",
-                        "field_observation"),
-            "finance_review": ("Review the financial records",
-                               "Report the verified entries and any amounts or records you could not verify.",
-                               "finance_review"),
+            "count": (
+                "Count the items",
+                "Report the observed quantity and any count limitations.",
+                "field_observation",
+            ),
+            "inspect": (
+                "Inspect the items or location",
+                "Report the condition you observed and any limitations.",
+                "field_observation",
+            ),
+            "finance_review": (
+                "Review the financial records",
+                "Report the verified entries and any amounts or records you could not verify.",
+                "finance_review",
+            ),
         }[self.operation]
-        return CapabilityHumanQuestion.model_validate({
-            **question.model_dump(),
-            "question": f"{instruction} {subject}",
-            "observation_to_record": result,
-            "work_kind": kind,
-        })
+        return CapabilityHumanQuestion.model_validate(
+            {
+                **question.model_dump(),
+                "question": f"{instruction} {subject}",
+                "observation_to_record": result,
+                "work_kind": kind,
+            }
+        )
 
 
 class InquiryNextAction(Contract):
@@ -239,7 +276,9 @@ class InquiryNextAction(Contract):
     evidence_needed: Annotated[str, Field(min_length=1, max_length=1_000, pattern=r"\S")]
     chosen: InquiryActionKind
     options: Annotated[tuple[InquiryActionOption, ...], Field(min_length=1, max_length=5)]
-    assignment: InquiryAssignment | None = Field(default=None, exclude_if=lambda value: value is None)
+    assignment: InquiryAssignment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def selection(self) -> Self:
@@ -248,39 +287,62 @@ class InquiryNextAction(Contract):
         if len(options) != len(self.options) or chosen is None or chosen.status != "ready":
             raise ValueError("Choose one ready action from distinct evaluated options")
         if self.chosen in {"ask", "assign"} and not {"use_record", "assign"} <= options.keys():
-            raise ValueError("Compare existing evidence and bounded work before contacting an employee")
+            raise ValueError(
+                "Compare existing evidence and bounded work before contacting an employee"
+            )
         ready = {option.kind for option in self.options if option.status == "ready"}
         if "use_record" in ready and self.chosen != "use_record":
             raise ValueError("Use the available record that meets this evidence need")
         if "assign" in ready and self.chosen not in {"assign", "use_record"}:
-            raise ValueError("Choose the ready assignment that supplies this evidence; defer separate blockers")
+            raise ValueError(
+                "Choose the ready assignment that supplies this evidence; defer separate blockers"
+            )
         if (self.chosen == "assign") != (self.assignment is not None):
-            raise ValueError("Specify the bounded operation and exact scope only for the chosen assignment")
+            raise ValueError(
+                "Specify the bounded operation and exact scope only for the chosen assignment"
+            )
         if (
-            self.assignment is not None and self.assignment.scope is not None
+            self.assignment is not None
+            and self.assignment.scope is not None
             and self.assignment.scope not in chosen.observations
         ):
-            raise ValueError("Select the assignment scope from the chosen option's exact evidence quotes")
+            raise ValueError(
+                "Select the assignment scope from the chosen option's exact evidence quotes"
+            )
         if self.chosen == "request_authorization" and not self.authorization_needed:
-            raise ValueError("Identify the blocked option and its missing authorization before deferring work")
+            raise ValueError(
+                "Identify the blocked option and its missing authorization before deferring work"
+            )
         return self
 
     @property
     def authorization_needed(self) -> str | None:
-        return next((option.unmet_prerequisite for option in self.options
-                     if option.kind == "assign" and option.status == "blocked"), None)
+        return next(
+            (
+                option.unmet_prerequisite
+                for option in self.options
+                if option.kind == "assign" and option.status == "blocked"
+            ),
+            None,
+        )
 
     def bind_contact(
-        self, output: "LearningHypothesisOutput", context: "LearningHypothesisRequest | None" = None,
+        self,
+        output: "LearningHypothesisOutput",
+        context: "LearningHypothesisRequest | None" = None,
     ) -> tuple[Self, CapabilityHumanQuestion | None]:
         question = output.human_question
         if (self.chosen in {"ask", "assign"}) != (question is not None):
-            raise ValueError("Only the chosen question or assignment can produce an employee request")
+            raise ValueError(
+                "Only the chosen question or assignment can produce an employee request"
+            )
         if question is None:
             return self, None
         selected = next(option for option in self.options if option.kind == self.chosen)
         if selected.recipient_object_id != question.recipient_object_id:
-            raise ValueError("Send the question or assignment to the person selected for that action")
+            raise ValueError(
+                "Send the question or assignment to the person selected for that action"
+            )
         assignment = self.assignment
         if assignment is not None:
             if assignment.scope is not None:
@@ -293,13 +355,15 @@ class InquiryNextAction(Contract):
             return action, bound.instruction(question, target_name=target_name)
         if question.observation_to_record is not None:
             raise ValueError("An assignment must pass the bounded work decision")
-        return self, CapabilityHumanQuestion.model_validate({
-            **question.model_dump(),
-            "question": (
-                "Can you share existing records or firsthand information on this topic? "
-                f"“{self.evidence_needed}”"
-            ),
-        })
+        return self, CapabilityHumanQuestion.model_validate(
+            {
+                **question.model_dump(),
+                "question": (
+                    "Can you share existing records or firsthand information on this topic? "
+                    f"“{self.evidence_needed}”"
+                ),
+            }
+        )
 
 
 class CapabilityQuestionRecipient(Contract):
@@ -363,7 +427,11 @@ def validate_capability_need_result(
 def validate_human_question(
     context: "LearningHypothesisRequest", output: "LearningHypothesisOutput"
 ) -> None:
-    question, assessment, action = output.human_question, output.request_assessment, output.next_action
+    question, assessment, action = (
+        output.human_question,
+        output.request_assessment,
+        output.next_action,
+    )
     if question is None and assessment is None and action is None:
         return
     entries = {
@@ -387,18 +455,28 @@ def validate_human_question(
             for ref in option.observations:
                 entry = entries.get(ref.entry_version_id)
                 if entry is None or resolve_learning_quote(ref.quote, entry.statement) is None:
-                    raise InvalidInquiryAction("Action selection requires exact issued State quotes")
+                    raise InvalidInquiryAction(
+                        "Action selection requires exact issued State quotes"
+                    )
         recipients = {item.object_id for item in context.question_recipients or ()}
-        if any(option.recipient_object_id is not None and option.recipient_object_id not in recipients
-               for option in action.options):
+        if any(
+            option.recipient_object_id is not None and option.recipient_object_id not in recipients
+            for option in action.options
+        ):
             raise InvalidInquiryAction("Choose employee actions from the issued recipients")
         if action.bind_contact(output, context) != (action, question):
-            raise InvalidInquiryAction("The signed request must match the chosen operation and work subject")
+            raise InvalidInquiryAction(
+                "The signed request must match the chosen operation and work subject"
+            )
         if action.chosen == "use_record":
             result = next(option for option in action.options if option.kind == "use_record")
             basis = set(output.basis_entry_version_ids)
             if output.assessment is not None:
-                basis.update(ref.entry_version_id for case in output.assessment.cases for ref in case.observations)
+                basis.update(
+                    ref.entry_version_id
+                    for case in output.assessment.cases
+                    for ref in case.observations
+                )
             if not {ref.entry_version_id for ref in result.observations} <= basis:
                 raise InvalidInquiryAction("Cite the usable record as evidence on the inquiry")
     if question is not None:

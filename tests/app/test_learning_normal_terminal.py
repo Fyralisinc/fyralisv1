@@ -13,7 +13,10 @@ from fyralis.objects import ObjectRegistry
 from fyralis.providers import CodexCliConfig
 from fyralis.retrieval import PostgresRetrieval
 from tests.support.app_background_learning import _batches
-from tests.support.learning_authored_replay import SavedMcpLearningProvider, current_authored_arguments
+from tests.support.learning_authored_replay import (
+    SavedMcpLearningProvider,
+    current_authored_arguments,
+)
 from tests.support.native_mcp import client
 from tests.support.semantic_loop_scientific_learning import _runtime
 

@@ -20,8 +20,7 @@ from fyralis.execution.preparation_contracts import (
     WorkStepBinding,
     validate_step_requirements,
 )
-from fyralis.foundation import PursuitAllowanceView
-from fyralis.foundation import AccessLabel, Contract
+from fyralis.foundation import AccessLabel, Contract, PursuitAllowanceView
 from fyralis.tools import (
     ToolDescription,
     ToolFeedback,

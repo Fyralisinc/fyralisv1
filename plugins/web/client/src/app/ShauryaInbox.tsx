@@ -49,7 +49,10 @@ const sentFollowUpSchema = z.object({
     .object({
       currency: z.literal("NPR"),
       overdue_balance: amount,
-      net_posted_since_request: z.string().regex(/^-?\d+(?:\.\d+)?$/).nullable(),
+      net_posted_since_request: z
+        .string()
+        .regex(/^-?\d+(?:\.\d+)?$/)
+        .nullable(),
       remaining_promise: amount.nullish(),
       bank_source: original,
       balance_source: original,

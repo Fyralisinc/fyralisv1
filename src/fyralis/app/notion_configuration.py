@@ -5,8 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from fyralis.connectors import ManagedNotionInstallationConfigV2
-from fyralis.connectors import NotionInstallationConfigV1
+from fyralis.connectors import ManagedNotionInstallationConfigV2, NotionInstallationConfigV1
 
 NotionInstallationConfiguration = NotionInstallationConfigV1 | ManagedNotionInstallationConfigV2
 

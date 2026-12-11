@@ -193,8 +193,21 @@ def test_selection_correction_saved_receipt_revisit_and_idempotent_private_files
         output_directory=tmp_path / "private",
         slack_oldest_timestamp="1.000000",
     )
+
     # The tested lifecycle starts after discovery. No OAuth, vault or provider is constructed.
-    service = TrialOnboardingService(configuration, SimpleNamespace(), SimpleNamespace())
+    class ReviewedService(TrialOnboardingService):
+        def save_selection(self, *, slack_conversation_ids, notion_page_ids):
+            # Discovery alone grants no access: the fixture supplies explicit reviewed labels.
+            return super().save_selection(
+                slack_conversation_ids=slack_conversation_ids,
+                notion_page_ids=notion_page_ids,
+                slack_restricted_compartments={
+                    key: frozenset({"trial-reviewed-slack"}) for key in slack_conversation_ids
+                },
+                notion_page_compartments={key: frozenset() for key in notion_page_ids},
+            )
+
+    service = ReviewedService(configuration, SimpleNamespace(), SimpleNamespace())
     discovered = FakeService().snapshot()
     service._slack, service._notion = discovered.slack, discovered.notion
     service._slack = service._slack.model_copy(
@@ -271,3 +284,135 @@ def test_selection_correction_saved_receipt_revisit_and_idempotent_private_files
     assert {path: path.read_bytes() for path in paths} == before
     assert app.handle("POST", "/selection", headers, body).status == 303
     assert app.handle("GET", "/", {}, b"").status == 401
+
+
+def test_native_partial_selection_corrects_to_private_disabled_configuration(tmp_path):
+    import json
+    import socket
+    from http.client import HTTPConnection, HTTPResponse
+    from threading import Thread
+    from types import SimpleNamespace
+
+    from fyralis.app.trial_onboarding import TrialOnboardingConfigV1, TrialOnboardingService
+    from fyralis.app.trial_onboarding_oauth import TrialOAuthSettingsV1
+    from fyralis.connectors import EnvironmentSecretReferenceV1
+    from fyralis.foundation import TenantId
+
+    configuration = TrialOnboardingConfigV1(
+        oauth=TrialOAuthSettingsV1(
+            public_base_url="https://trial.example",
+            slack_client_id="synthetic-client",
+            slack_client_secret_reference=EnvironmentSecretReferenceV1(
+                variable_name="UNUSED_SLACK_SECRET"
+            ),
+            notion_client_id="synthetic-client",
+            notion_client_secret_reference=EnvironmentSecretReferenceV1(
+                variable_name="UNUSED_NOTION_SECRET"
+            ),
+        ),
+        tenant_id=TenantId("tenant-trial"),
+        output_directory=tmp_path / "private",
+        slack_oldest_timestamp="1.000000",
+    )
+    service = TrialOnboardingService(configuration, SimpleNamespace(), SimpleNamespace())
+    # Existing public-channel contract needs no private access-label assumption.
+    service._slack = SlackDiscoveryResultV1(
+        workspace_id="T-1",
+        workspace_name="Trial",
+        authorizing_user_id="U-1",
+        conversations=(
+            SlackDiscoveredConversationV1(
+                conversation_id="C-1",
+                display_name="Public trial",
+                kind="public_channel",
+                is_member=True,
+            ),
+        ),
+    )
+    app = TrialOnboardingWebApp(
+        service,
+        public_base_url="https://trial.example",
+        operator_access_token=SecretStr("synthetic-operator"),
+        session_token_factory=lambda: "synthetic-session",
+    )
+    body = b"slack=C-1"
+    output = configuration.output_directory / "slack-installation.json"
+    server = build_trial_onboarding_server(app)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with socket.create_connection(server.server_address, timeout=2) as incomplete_headers:
+            incomplete_headers.sendall(
+                b"GET /?access=synthetic-operator HTTP/1.0\r\nX-Case: original\r\n"
+            )
+            incomplete_headers.shutdown(socket.SHUT_WR)
+            response = HTTPResponse(incomplete_headers)
+            response.begin()
+            assert response.status == 400
+            feedback = response.read()
+            assert (
+                b"resend the complete request" in feedback and b"synthetic-operator" not in feedback
+            )
+        login = HTTPConnection(*server.server_address, timeout=2)
+        try:
+            login.request("GET", "/?access=synthetic-operator", headers={"X-Case": "original"})
+            bootstrap = login.getresponse()
+            assert bootstrap.status == 303
+            cookie = bootstrap.getheader("Set-Cookie").split(";", 1)[0]
+            bootstrap.read()
+        finally:
+            login.close()
+        headers = {
+            "Cookie": cookie,
+            "Origin": "https://trial.example",
+            "Content-Type": "application/x-www-form-urlencoded",
+        }
+        with socket.create_connection(server.server_address, timeout=2) as partial:
+            wire_headers = "".join(f"{key}: {value}\r\n" for key, value in headers.items())
+            partial.sendall(
+                f"POST /selection HTTP/1.0\r\nContent-Length: {len(body) + 3}\r\n{wire_headers}\r\n".encode()
+                + body
+            )
+            partial.shutdown(socket.SHUT_WR)
+            response = HTTPResponse(partial)
+            response.begin()
+            assert response.status == 400
+            assert b"resend the complete request" in response.read()
+        assert not output.exists()
+        client = HTTPConnection(*server.server_address, timeout=2)
+        try:
+            client.request("POST", "/selection", body, {"Origin": headers["Origin"]})
+            denied = client.getresponse()
+            assert denied.status == 401
+            denied.read()
+            client.request(
+                "POST", "/selection", body, {**headers, "Origin": "https://evil.invalid"}
+            )
+            denied = client.getresponse()
+            assert denied.status == 403
+            denied.read()
+            assert not output.exists()
+            client.request("POST", "/selection", body, headers)
+            saved = client.getresponse()
+            assert saved.status == 303
+            saved.read()
+            raw = output.read_bytes()
+            value = json.loads(raw)
+            assert value["enabled"] is False and value["allowed_channel_ids"] == ["C-1"]
+            assert output.stat().st_mode & 0o777 == 0o600
+            client.request("POST", "/selection", body, headers)
+            replay = client.getresponse()
+            assert replay.status == 303
+            replay.read()
+            assert output.read_bytes() == raw
+            client.request("GET", "/", headers={"Cookie": headers["Cookie"]})
+            receipt = client.getresponse()
+            assert (
+                receipt.status == 200 and b"Disabled trial configurations saved" in receipt.read()
+            )
+        finally:
+            client.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)

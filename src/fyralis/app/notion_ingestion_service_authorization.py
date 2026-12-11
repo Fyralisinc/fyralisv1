@@ -10,10 +10,11 @@ from fyralis.app.notion_installation_authority import ConnectionFactory
 from fyralis.app.notion_single_operator_authorization import (
     PostgresNotionSingleOperatorAuthorizationStore,
 )
-from fyralis.connectors import NotionInstallationAuthorityV1, NotionInstallationConfigV1
 from fyralis.connectors import (
     ManagedNotionAuthorityV2,
     ManagedNotionInstallationConfigV2,
+    NotionInstallationAuthorityV1,
+    NotionInstallationConfigV1,
     managed_notion_authority_v2,
 )
 

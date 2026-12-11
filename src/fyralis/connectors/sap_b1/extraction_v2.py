@@ -259,7 +259,9 @@ def decode_native_extraction_v2(
             raise ValueError()
         records = validate_native_records_v2(
             config.resource,
-            tuple(_wire_record(config.resource, r, config.profile_version) for r in value["records"]),
+            tuple(
+                _wire_record(config.resource, r, config.profile_version) for r in value["records"]
+            ),
             profile_version=config.profile_version,
         )
         spec = resource_manifest_v2(config.resource, profile_version=config.profile_version)

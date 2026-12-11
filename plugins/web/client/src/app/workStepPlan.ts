@@ -94,7 +94,12 @@ function checkSummary(check: Check) {
   ) {
     return "The read returns the complete thread for the same Slack recipient.";
   }
-  if (check.equals_json === null || check.pointer === null || check.equals_json === "true") return check.description;
+  if (
+    check.equals_json === null ||
+    check.pointer === null ||
+    check.equals_json === "true"
+  )
+    return check.description;
   try {
     const expected: unknown = JSON.parse(check.equals_json);
     if (

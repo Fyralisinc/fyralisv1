@@ -25,11 +25,16 @@ from typing import Literal
 
 from pydantic import SecretStr
 
-from fyralis.connectors import RawCustodyConflict, RawObjectReceiptV3, RawObjectStore
-from fyralis.connectors import SlackAcquisitionError, SlackInstallationConfigV1
+from fyralis.connectors import (
+    RawCustodyConflict,
+    RawObjectReceiptV3,
+    RawObjectStore,
+    SlackAcquisitionError,
+    SlackInstallationConfigV1,
+    verify_slack_request_signature_v1,
+)
 from fyralis.connectors import (
     slack_event_object as _closed_object,
-    verify_slack_request_signature_v1,
 )
 
 _KINDS = {"app_uninstalled", "tokens_revoked"}

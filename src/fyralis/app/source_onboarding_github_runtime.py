@@ -44,24 +44,22 @@ from fyralis.app.source_onboarding_github_manifest import (
     GitHubAppRegistrationContextV1,
 )
 from fyralis.connectors import (
+    GitHubAppInstallationDiscoveryConfigV1,
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
+    GitHubCapabilityV1,
     GitHubCloudAcquisitionConfigV1,
     GitHubDiscoveryResultV1,
     GitHubInstallationAuthorityV1,
-    SourceHttpLimitsV1,
-    discover_github_repositories_v1,
-    mint_github_installation_token_v1,
-    uninstall_github_app_v1,
-)
-from fyralis.connectors import (
-    GitHubAppInstallationDiscoveryConfigV1,
-    GitHubCapabilityV1,
     GitHubRepositoryDiscoveryTokenConfigV1,
     GitHubSecretReferenceV1,
+    SourceHttpLimitsV1,
     discover_github_app_installation_v1,
     discover_github_installation_repositories_v1,
+    discover_github_repositories_v1,
+    mint_github_installation_token_v1,
     mint_github_repository_discovery_token_v1,
+    uninstall_github_app_v1,
 )
 from fyralis.foundation import Clock, Contract
 

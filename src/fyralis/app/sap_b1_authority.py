@@ -15,38 +15,34 @@ from fyralis.app.authorization import (
     ScopeAuthorizationV1,
 )
 from fyralis.connectors import (
+    RESOURCE_CATALOG,
+    SAP_RESOURCES,
     AcquisitionInstallationV1,
     AcquisitionLaneV1,
     PostgresAcquisitionState,
     SapB1AlternateConfig,
+    SapB1ExpandedConfigV3,
     SapB1RealConfigV2,
     SapB1Resource,
-    guard_acquisition_effects_v1,
-    sap_b1_alternate_authority_digest,
-    sap_b1_real_authority_digest,
-)
-from fyralis.connectors.sap_b1.real_types_v3 import (
-    SapB1ExpandedConfigV3,
-    sap_b1_expanded_authority_digest,
-)
-from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
-from fyralis.ingestion.sap_b1 import (
-    SAP_REFERENCE_NAMESPACE,
-    SAP_RESOURCES,
     TrustedSapB1AlternateAuthorityV1,
-    TrustedSapB1AuthorityV1,
     TrustedSapB1ExpandedAuthorityV3,
     TrustedSapB1RealAuthorityV2,
+    guard_acquisition_effects_v1,
+    sap_b1_alternate_authority_digest,
     sap_b1_envelope_format_matches,
+    sap_b1_expanded_authority_digest,
     sap_b1_expanded_binding_configs_v3,
+    sap_b1_real_authority_digest,
     sap_b1_real_binding_configs_v2,
-    sap_compartments,
-    sap_source_prefix,
 )
-from fyralis.ingestion.types import (
+from fyralis.ingestion import (
+    SAP_REFERENCE_NAMESPACE,
     EvidenceSnapshotEnvelopeV1,
     NormalizedEnvelopeV1,
+    TrustedSapB1AuthorityV1,
     TrustedSourceAuthorityV1,
+    sap_compartments,
+    sap_source_prefix,
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]

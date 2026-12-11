@@ -22,7 +22,7 @@ from fyralis.connectors.sap_b1.acquisition import SapB1CloudExecutorV1
 from fyralis.connectors.sap_b1.types import SapB1ConfigV1, SapB1CredentialsV1
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
-from fyralis.ingestion.sap_b1 import sap_compartments
+from fyralis.ingestion import sap_compartments
 from tests.app.test_sap_b1_authority_postgres import completed_grounding_fixture
 from tests.e2e.test_sap_b1_backbone import NOW, approved, native_pipeline, tls
 from tests.support.erp_synthetic import await_result, kafka_config, s3_config

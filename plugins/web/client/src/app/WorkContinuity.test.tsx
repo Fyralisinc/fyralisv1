@@ -372,17 +372,27 @@ it("resumes a private work-scoped draft against its original work after the visi
 
 it("scopes the Ask dock to the goal assignment opened from a Work link", async () => {
   const id = "goal-pursuit:pending-handoff";
-  window.history.replaceState({}, "", `/?view=work&work=${encodeURIComponent(id)}`);
+  window.history.replaceState(
+    {},
+    "",
+    `/?view=work&work=${encodeURIComponent(id)}`,
+  );
   useUI.setState({ selectedWorkId: id });
   const { fetch, user } = setup();
   expect(await screen.findByTestId("selected-job")).toHaveTextContent(id);
-  await user.click((await screen.findAllByRole("button", {
-    name: /Ask Fyralis Ask about/,
-  }))[0]);
+  await user.click(
+    (
+      await screen.findAllByRole("button", {
+        name: /Ask Fyralis Ask about/,
+      })
+    )[0],
+  );
   const dialog = screen.getByRole("region", { name: "Ask Fyralis" });
   await submit(dialog, "Where are you blocked and how can I help?");
-  expect(askBodies(fetch)).toEqual([expect.objectContaining({
-    work_id: id,
-    message_text: "Where are you blocked and how can I help?",
-  })]);
+  expect(askBodies(fetch)).toEqual([
+    expect.objectContaining({
+      work_id: id,
+      message_text: "Where are you blocked and how can I help?",
+    }),
+  ]);
 });

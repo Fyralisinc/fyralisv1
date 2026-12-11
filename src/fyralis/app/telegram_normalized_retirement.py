@@ -27,12 +27,13 @@ from fyralis.connectors import (
     RawCustodyReceiptV3,
     RawDeliveryV1,
     RawObjectReader,
+    TelegramInstallationConfigV1,
+    TelegramManagedControlV2,
+    TelegramManagedRawNormalizerV2,
+    TelegramNormalizationLimitsV1,
     deserialize_raw_capture_message,
+    raw_broker_message_bytes_v3,
 )
-from fyralis.connectors import raw_broker_message_bytes_v3
-from fyralis.connectors import TelegramInstallationConfigV1
-from fyralis.connectors import TelegramManagedControlV2, TelegramManagedRawNormalizerV2
-from fyralis.connectors import TelegramNormalizationLimitsV1
 from fyralis.evidence import RevisionCapability, SourceDescriptor
 from fyralis.ingestion import (
     AuthorityAssertionV1,

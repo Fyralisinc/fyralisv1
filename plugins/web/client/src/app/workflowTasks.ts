@@ -109,6 +109,10 @@ export const recordViewColumns: Record<
   order_pipeline: ["requested", "accepted"],
   sales_comparison: ["baseline_volume", "review_volume"],
   movement_table: ["shipped", "accepted"],
-  electricity_comparison: ["prior_intensity", "current_intensity", "billed_change"],
+  electricity_comparison: [
+    "prior_intensity",
+    "current_intensity",
+    "billed_change",
+  ],
   reconciliation_matrix: ["expected_ledger", "reported_count"],
 };

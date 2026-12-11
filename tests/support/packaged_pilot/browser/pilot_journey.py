@@ -448,14 +448,17 @@ class PilotJourney:
                     contains(exact_comment),
                 ],
             )
-            self.phase("achieved-goal", [
-                open_url(self.goal_url),
-                contains("What was achieved"),
-                {"do": "goal-achievement-layout"},
-                {"do": "size", "width": 375, "height": 812},
-                {"do": "goal-achievement-layout"},
-                {"do": "size", "width": 1440, "height": 900},
-            ])
+            self.phase(
+                "achieved-goal",
+                [
+                    open_url(self.goal_url),
+                    contains("What was achieved"),
+                    {"do": "goal-achievement-layout"},
+                    {"do": "size", "width": 375, "height": 812},
+                    {"do": "goal-achievement-layout"},
+                    {"do": "size", "width": 1440, "height": 900},
+                ],
+            )
             self.phase(
                 "achieved-home",
                 [open_url("/"), contains("Your priorities"), {"do": "home-attention-cleared"}],
@@ -487,11 +490,14 @@ class PilotJourney:
             "after-restart-home",
             [open_url("/"), contains("Your priorities"), {"do": "home-attention-cleared"}],
         )
-        self.phase("after-restart-goal", [
-            open_url(self.goal_url),
-            contains("What was achieved"),
-            {"do": "goal-achievement-layout"},
-        ])
+        self.phase(
+            "after-restart-goal",
+            [
+                open_url(self.goal_url),
+                contains("What was achieved"),
+                {"do": "goal-achievement-layout"},
+            ],
+        )
         self.phase(
             "after-restart-thread",
             [open_url(self.ask_url), contains("Goal achieved"), contains("15.5 metric tonnes")],

@@ -257,6 +257,59 @@ def test_duplicate_delivery_resumes_one_work_and_adds_only_new_lineage(
     }
 
 
+def test_explicit_recovery_namespace_preserves_canonical_handoff_and_delivery_fence(
+    postgres_database_url: str, connection_factory
+) -> None:
+    ledger = _ledger(connection_factory)
+    ledger.register_source(_descriptor())
+    coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
+    historical = _delivery()
+    first = coordinator.coordinate_jira_v1(
+        historical, authority=_authority(), active_descriptor=_descriptor()
+    )
+    current = _delivery(payload=_recaptured_wire())
+    with pytest.raises(IngestionCoordinatorError, match=r"delivery position.*different"):
+        coordinator.coordinate_jira_v1(
+            current, authority=_authority(), active_descriptor=_descriptor()
+        )
+    assert _counts(postgres_database_url)["ingestion.normalized_delivery_receipts"] == 1
+    corrected = current.model_copy(update={"cluster_id": "reviewed-recovery"})
+    for _ in range(2):
+        cold = IngestionCoordinator(
+            connection_factory, _ledger(connection_factory), clock=lambda: NOW
+        )
+        recovered = cold.coordinate_jira_v1(
+            corrected, authority=_authority(), active_descriptor=_descriptor()
+        )
+        assert recovered.evidence_id == first.evidence_id
+        assert recovered.grounding_work_id == first.grounding_work_id
+    assert _counts(postgres_database_url) == {
+        "evidence.items": 1,
+        "evidence.route_outbox": 1,
+        "evidence.route_readiness": 1,
+        "ingestion.command_receipts": 1,
+        "ingestion.grounding_readiness_work": 1,
+        "ingestion.normalized_delivery_receipts": 2,
+    }
+    with psycopg.connect(postgres_database_url) as connection:
+        rows = connection.execute(
+            "SELECT cluster_id, normalized_wire_digest FROM ingestion.normalized_delivery_receipts "
+            "ORDER BY cluster_id"
+        ).fetchall()
+        pointer = connection.execute(
+            "SELECT recovery_pointer FROM ingestion.grounding_readiness_work"
+        ).fetchone()
+    from fyralis.ingestion import normalized_wire_digest
+
+    assert rows == [
+        ("reviewed-recovery", normalized_wire_digest(corrected.envelope_bytes)),
+        ("synthetic-cluster", normalized_wire_digest(historical.envelope_bytes)),
+    ]
+    assert pointer == (
+        deserialize_normalized_envelope(historical.envelope_bytes).raw_lineage.raw_object_key,
+    )
+
+
 def test_duplicate_recapture_preserves_first_recovery_pointer_and_adds_new_lineage(
     postgres_database_url: str, connection_factory
 ) -> None:

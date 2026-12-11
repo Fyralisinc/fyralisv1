@@ -3,18 +3,24 @@
 from datetime import date
 from decimal import Decimal, localcontext
 from fractions import Fraction
-from typing import Annotated, Literal
+from typing import Annotated, Literal, cast
 
 from pydantic import Field, model_validator
-from fyralis.foundation import Contract
 
+from fyralis.foundation import Contract
 
 Decision = Literal["open", "hold", "recover", "unknown"]
 
 
 def _classify_band(
-    observed: Decimal, baseline: Decimal, opening: int, recovery: int, *,
-    direction: Literal[-1, 1], observed_divisor: Decimal, baseline_divisor: Decimal,
+    observed: Decimal,
+    baseline: Decimal,
+    opening: int,
+    recovery: int,
+    *,
+    direction: Literal[-1, 1],
+    observed_divisor: Decimal,
+    baseline_divisor: Decimal,
 ) -> Decision:
     if baseline <= 0:
         return "unknown"
@@ -38,12 +44,21 @@ class ComparisonRule(Contract):
         return self
 
     def classify(
-        self, observed: Decimal, baseline: Decimal, *,
-        observed_divisor: Decimal = Decimal(1), baseline_divisor: Decimal = Decimal(1),
+        self,
+        observed: Decimal,
+        baseline: Decimal,
+        *,
+        observed_divisor: Decimal = Decimal(1),
+        baseline_divisor: Decimal = Decimal(1),
     ) -> Decision:
         return _classify_band(
-            observed, baseline, self.open_below_pct, self.recover_at_pct, direction=-1,
-            observed_divisor=observed_divisor, baseline_divisor=baseline_divisor,
+            observed,
+            baseline,
+            self.open_below_pct,
+            self.recover_at_pct,
+            direction=-1,
+            observed_divisor=observed_divisor,
+            baseline_divisor=baseline_divisor,
         )
 
     def description(self) -> str:
@@ -61,12 +76,21 @@ class UpperComparisonRule(Contract):
         return self
 
     def classify(
-        self, observed: Decimal, baseline: Decimal, *,
-        observed_divisor: Decimal = Decimal(1), baseline_divisor: Decimal = Decimal(1),
+        self,
+        observed: Decimal,
+        baseline: Decimal,
+        *,
+        observed_divisor: Decimal = Decimal(1),
+        baseline_divisor: Decimal = Decimal(1),
     ) -> Decision:
         return _classify_band(
-            observed, baseline, self.open_above_pct, self.recover_at_pct, direction=1,
-            observed_divisor=observed_divisor, baseline_divisor=baseline_divisor,
+            observed,
+            baseline,
+            self.open_above_pct,
+            self.recover_at_pct,
+            direction=1,
+            observed_divisor=observed_divisor,
+            baseline_divisor=baseline_divisor,
         )
 
     def description(self) -> str:
@@ -87,16 +111,22 @@ class Measurement(Contract):
 
     def classify(self, rule: ComparisonBand) -> Decision:
         return rule.classify(
-            self.observed, self.baseline, observed_divisor=self.observed_divisor,
+            self.observed,
+            self.baseline,
+            observed_divisor=self.observed_divisor,
             baseline_divisor=self.baseline_divisor,
         )
 
     def values(self) -> tuple[str, str]:
         with localcontext() as arithmetic:
             arithmetic.prec = 128
-            return tuple(
-                f"{amount:f}" if divisor == 1 else f"{amount / divisor:.2f}"
-                for amount, divisor in (
-                    (self.observed, self.observed_divisor), (self.baseline, self.baseline_divisor),
-                )
+            return cast(
+                tuple[str, str],
+                tuple(
+                    f"{amount:f}" if divisor == 1 else f"{amount / divisor:.2f}"
+                    for amount, divisor in (
+                        (self.observed, self.observed_divisor),
+                        (self.baseline, self.baseline_divisor),
+                    )
+                ),
             )

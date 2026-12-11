@@ -1,7 +1,11 @@
 """Signed Ask draft and Work confirmation/verification for meeting commitments."""
 
+from __future__ import annotations
+
 import asyncio
 import re
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
 
@@ -12,15 +16,28 @@ from fyralis.app import (
     ConfirmCommitments,
     VerifyCommitment,
 )
+from fyralis.foundation import PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
 
 _ID = re.compile(r"[0-9a-f]{64}")
 
 
-async def commitment_response(service, principal, scope, receive, send):
+if TYPE_CHECKING:
+    from fyralis.app import CommitmentTracking
+    from fyralis.product.gateway_application import ASGIReceive, ASGISend
+
+
+async def commitment_response(
+    service: CommitmentTracking,
+    principal: PrincipalContext,
+    scope: Mapping[str, Any],
+    receive: ASGIReceive,
+    send: ASGISend,
+) -> None:
     path, method = scope["path"], scope["method"]
     parts = path.strip("/").split("/")
     reply = ProductAskHttpApp._send
+    command: CommitmentDraftCommand | ConfirmCommitments | VerifyCommitment
     try:
         if path == "/ask/commitments" and method == "GET":
             result = await asyncio.to_thread(service.sources, principal)
@@ -33,18 +50,24 @@ async def commitment_response(service, principal, scope, receive, send):
         elif path == "/work/commitments" and method == "GET":
             result = await asyncio.to_thread(service.tasks, principal)
         elif (
-            len(parts) == 3 and parts[:2] == ["ask", "commitments"]
-            and _ID.fullmatch(parts[2]) and method == "GET"
+            len(parts) == 3
+            and parts[:2] == ["ask", "commitments"]
+            and _ID.fullmatch(parts[2])
+            and method == "GET"
         ):
             service.member(principal, lead=True)
             sources = await asyncio.to_thread(service.intake.meeting_sources, principal, parts[2])
             if not sources:
                 raise LookupError("No readable meeting note matched")
             source = sources[0]
-            result = source.model_dump(mode="json", include={"event_id", "kind", "received_at", "text"})
+            result = source.model_dump(
+                mode="json", include={"event_id", "kind", "received_at", "text"}
+            )
         elif (
-            len(parts) == 4 and parts[:2] == ["work", "commitments"]
-            and _ID.fullmatch(parts[2]) and method == "POST"
+            len(parts) == 4
+            and parts[:2] == ["work", "commitments"]
+            and _ID.fullmatch(parts[2])
+            and method == "POST"
         ):
             identifier, operation = parts[2:]
             if operation == "confirm":

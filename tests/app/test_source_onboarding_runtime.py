@@ -106,6 +106,7 @@ def test_missing_credentials_and_non_loopback_cli_fail_without_database_work(
         == 78
     )
     assert "startup failed" in error.getvalue()
+
     error = io.StringIO()
     assert (
         main(
@@ -124,6 +125,31 @@ def test_missing_credentials_and_non_loopback_cli_fail_without_database_work(
     assert "startup failed" in error.getvalue()
 
 
+@pytest.mark.parametrize(
+    "hash_value,bootstrap", [("", ""), ("invalid", ""), ("invalid", "old-token")]
+)
+def test_managed_operator_auth_rejects_invalid_or_mixed_credentials_before_io(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    hash_value: str,
+    bootstrap: str,
+) -> None:
+    def unexpected(*args: object, **kwargs: object) -> None:
+        raise AssertionError("database was contacted")
+
+    monkeypatch.setattr(runtime.psycopg, "connect", unexpected)
+    config = _parse({**_config(tmp_path), "admin_authentication": "password"})
+    with pytest.raises(ValueError, match="password"):
+        runtime.compose_source_onboarding_runtime_v1(
+            config,
+            environment={
+                "FYRALIS_DATABASE_URL": "not-contacted",
+                "FYRALIS_SOURCE_ADMIN_PASSWORD_HASH": hash_value,
+                "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN": bootstrap,
+            },
+        )
+
+
 def test_listener_allows_only_loopback_or_explicit_tls_wildcard() -> None:
     runtime.validate_source_onboarding_listen_v1("127.0.0.1", 8790)
     runtime.validate_source_onboarding_listen_v1("0.0.0.0", 8790, tls_enabled=True)
@@ -135,8 +161,12 @@ def test_listener_allows_only_loopback_or_explicit_tls_wildcard() -> None:
         runtime.validate_source_onboarding_listen_v1("127.0.0.1", 0)
 
 
+@pytest.mark.parametrize("password_mode", [False, True])
 def test_composed_hub_authenticates_and_mounts_only_jira(
-    tmp_path: Path, postgres_database_url: str, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    postgres_database_url: str,
+    monkeypatch: pytest.MonkeyPatch,
+    password_mode: bool,
 ) -> None:
     # Use native OAuth, lifecycle/store, mount resolver and Jira clients. Only provider HTTP
     # origins and Kubernetes PATCH are substituted; no real account is contacted.
@@ -214,19 +244,29 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
             "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN": "bootstrap-secret",
             "JIRA_OAUTH_CLIENT_SECRET": "synthetic-client-secret",
         }
+        login_form = {"token": "bootstrap-secret"}
+        if password_mode:
+            from pydantic import SecretStr
+
+            from fyralis.app.source_admin_password import create_source_admin_password_hash
+
+            config = config.model_copy(update={"admin_authentication": "password"})
+            environment.pop("FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN")
+            environment["FYRALIS_SOURCE_ADMIN_PASSWORD_HASH"] = create_source_admin_password_hash(
+                SecretStr("synthetic-operator-password")
+            ).get_secret_value()
+            login_form = {"password": "synthetic-operator-password"}
         executable = runtime.compose_source_onboarding_runtime_v1(
             config, environment=environment, patch_secret=patch
         )
         app = executable.application
         headers = {"origin": config.origin, "content-type": "application/x-www-form-urlencoded"}
         assert app.handle("GET", "/sources", {}, b"").status == 401
-        logged_in = app.handle(
-            "POST", "/session", headers, urlencode({"token": "bootstrap-secret"}).encode()
-        )
+        logged_in = app.handle("POST", "/session", headers, urlencode(login_form).encode())
         assert logged_in.status == 303
         cookie = logged_in.headers["Set-Cookie"].split(";", 1)[0]
         headers["cookie"] = cookie
-        csrf = app._sessions[cookie.split("=", 1)[1]]
+        csrf = app._sessions[cookie.split("=", 1)[1]].csrf_token
         assert app.handle("GET", "/sources/notion/setup", headers, b"").status == 404
 
         def authorize():
@@ -283,7 +323,10 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
         restarted.close()
 
 
-def test_cli_closes_server_on_interrupt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("tls_enabled", [False, True])
+def test_cli_closes_server_on_interrupt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tls_enabled: bool
+) -> None:
     from fyralis.app import source_onboarding_admin_http
 
     events: list[str] = []
@@ -305,13 +348,33 @@ def test_cli_closes_server_on_interrupt(tmp_path: Path, monkeypatch: pytest.Monk
             events.append("runtime-closed")
 
     monkeypatch.setattr(runtime, "compose_source_onboarding_runtime_v1", lambda *a, **k: Runtime())
-    monkeypatch.setattr(
-        source_onboarding_admin_http,
-        "build_source_onboarding_admin_server",
-        lambda *a, **k: Server(),
-    )
+    import ssl
+
+    contexts = []
+
+    class Context:
+        def __init__(self, protocol):
+            assert protocol == ssl.PROTOCOL_TLS_SERVER
+            contexts.append(self)
+
+        def load_cert_chain(self, certificate, private_key):
+            assert (certificate, private_key) == (Path("cert.pem"), Path("key.pem"))
+
+    monkeypatch.setattr(ssl, "SSLContext", Context)
+
+    def build(application, **kwargs):
+        assert kwargs["allow_non_loopback"] == tls_enabled
+        assert kwargs["tls_context"] is (contexts[0] if tls_enabled else None)
+        if tls_enabled:
+            assert contexts[0].minimum_version == ssl.TLSVersion.TLSv1_2
+        return Server()
+
+    monkeypatch.setattr(source_onboarding_admin_http, "build_source_onboarding_admin_server", build)
     output = io.StringIO()
-    assert main(["source-onboarding", "--config", str(config_path)], stdout=output, environ={}) == 0
+    args = ["source-onboarding", "--config", str(config_path)]
+    if tls_enabled:
+        args += ["--tls-certificate", "cert.pem", "--tls-private-key", "key.pem"]
+    assert main(args, stdout=output, environ={}) == 0
     assert events == ["closed", "runtime-closed"]
     assert "bootstrap" not in output.getvalue()
 
@@ -471,7 +534,7 @@ def test_runtime_mounts_every_catalog_source_when_all_source_configs_are_present
         origin="https://fyralis.example",
         jira=object(),
         google_workspace=object(),
-        github=object(),
+        github=SimpleNamespace(policy=None),
         discord=object(),
         slack_notion=object(),
         telegram=object(),

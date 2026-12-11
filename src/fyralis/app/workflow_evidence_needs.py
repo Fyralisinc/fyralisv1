@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable
 from hashlib import sha256
 from typing import TYPE_CHECKING, Any, cast
 
 from fyralis.evidence import Evidence
 from fyralis.foundation import (
-    Clock, Contract, EvidenceId, ObjectId, PrincipalContext, PrincipalId, RunId, SourceInstanceId,
+    Clock,
+    Contract,
+    EvidenceId,
+    ObjectId,
+    PrincipalContext,
+    PrincipalId,
+    RunId,
+    SourceInstanceId,
 )
 from fyralis.objects import ContextualBindEvidenceRequest, Mention
 from fyralis.providers import decode_learning_effect
@@ -18,11 +24,11 @@ from fyralis.semantic_loop import (
     CapabilityHumanQuestion,
     HumanInquiryNeed,
     HumanQuestionValue,
-    LearningDiscoveryRequest,
-    NativeLearningQuestion,
     LearningDiscoveryOutput,
+    LearningDiscoveryRequest,
     LearningObservation,
     LearningSeedProposal,
+    NativeLearningQuestion,
     ObjectLocalStateFormationContext,
     PostgresScientificLearningLoop,
     RunCapability,
@@ -62,7 +68,8 @@ class EvidenceNeed(Contract):
     def statement(self) -> str:
         statement = (
             "An accepted source now covers the evidence required by the inquiry. " + self.resolution
-            if self.resolved else self.consequence
+            if self.resolved
+            else self.consequence
         )
         if self.actor and not self.resolved:
             statement += f" The reviewed workflow assigns this evidence to {self.actor}."
@@ -70,9 +77,15 @@ class EvidenceNeed(Contract):
 
 
 def need_for(
-    host: CompanyWorkInstallation, principal: PrincipalContext, *,
-    key: tuple[object, ...], question: str, resolution: str, consequence: str,
-    recipient: str | None, resolved: bool,
+    host: CompanyWorkInstallation,
+    principal: PrincipalContext,
+    *,
+    key: tuple[object, ...],
+    question: str,
+    resolution: str,
+    consequence: str,
+    recipient: str | None,
+    resolved: bool,
 ) -> EvidenceNeed:
     assert host.workflow_authoring_policy is not None and host.runtime is not None
     company = ObjectId(host.workflow_authoring_policy.provider_object_id)
@@ -83,9 +96,11 @@ def need_for(
     elif recipient and host.staff_questions:
         native_id = host.staff_questions.resource_id(recipient)
         choices = {
-            ObjectId(ref.canonical_id) for candidate in host.references.candidates(principal)
+            ObjectId(ref.canonical_id)
+            for candidate in host.references.candidates(principal)
             if (ref := candidate.reference).connection_id == host.connection_id
-            and ref.native_kind == "staff_channel" and ref.native_id == native_id
+            and ref.native_kind == "staff_channel"
+            and ref.native_id == native_id
             and ref.canonical_id is not None
             and host.references.current(principal, ref)
         }
@@ -94,8 +109,12 @@ def need_for(
         actor = None
     return EvidenceNeed(
         key=sha256(canonical_json(key).encode()).hexdigest(),
-        company=company, question=question, resolution=resolution, consequence=consequence,
-        recipient=PrincipalId(recipient) if recipient and actor else None, actor=actor,
+        company=company,
+        question=question,
+        resolution=resolution,
+        consequence=consequence,
+        recipient=PrincipalId(recipient) if recipient and actor else None,
+        actor=actor,
         resolved=resolved,
     )
 
@@ -117,24 +136,38 @@ class WorkflowInquiryDecision:
         assert target is not None
         needs = set(target.source_entry_version_ids)
         inquiry = next(
-            (item for item in discovery.resumable_investigations
-             if item.investigation_id == target.resume_investigation_id),
+            (
+                item
+                for item in discovery.resumable_investigations
+                if item.investigation_id == target.resume_investigation_id
+            ),
             None,
         )
         entries = {item.entry_version_id for item in discovery.frontier_entries}
-        sources = tuple(sorted(needs & entries)) or (discovery.frontier_entries[0].entry_version_id,)
-        (identifier,) = select(LearningDiscoveryOutput(seeds=(LearningSeedProposal(
-            ordinal=1,
-            hypothesis=inquiry.question if inquiry else target.requested_outcome,
-            why_useful=target.materiality,
-            focus_object_ids=inquiry.focus_object_ids if inquiry else target.focus_object_ids,
-            source_entry_version_ids=sources,
-            resume_investigation_id=target.resume_investigation_id,
-        ),)))
+        sources = tuple(sorted(needs & entries)) or (
+            discovery.frontier_entries[0].entry_version_id,
+        )
+        (identifier,) = select(
+            LearningDiscoveryOutput(
+                seeds=(
+                    LearningSeedProposal(
+                        ordinal=1,
+                        hypothesis=inquiry.question if inquiry else target.requested_outcome,
+                        why_useful=target.materiality,
+                        focus_object_ids=inquiry.focus_object_ids
+                        if inquiry
+                        else target.focus_object_ids,
+                        source_entry_version_ids=sources,
+                        resume_investigation_id=target.resume_investigation_id,
+                    ),
+                )
+            )
+        )
         tool = prepare(identifier)
         context = tool.current()
         entries_by_id = {
-            item.entry_version_id: item for trajectory in context.trajectories
+            item.entry_version_id: item
+            for trajectory in context.trajectories
             for item in trajectory.entries
         }
         supports = [entries_by_id[i] for i in sorted(needs) if i in entries_by_id]
@@ -146,17 +179,23 @@ class WorkflowInquiryDecision:
         ]
         if self.reply is not None and inquiry is None:
             payload: dict[str, Any] = {
-                "decision": "no_candidate", "reason": "The signed reply arrived after source resolution.",
+                "decision": "no_candidate",
+                "reason": "The signed reply arrived after source resolution.",
             }
         else:
             message = (
                 "Signed employee report: " + self.reply.candidate.content
-                if self.reply is not None else self.need.statement() if self.need else target.materiality
+                if self.reply is not None
+                else self.need.statement()
+                if self.need
+                else target.materiality
             )
             assert tool.explain is not None
             tool.explain(message)
             payload = {
-                "decision": "resolve_investigation" if self.need and self.need.resolved else "investigation",
+                "decision": "resolve_investigation"
+                if self.need and self.need.resolved
+                else "investigation",
                 "reason": message,
                 "observations": [item.model_dump(mode="json") for item in observations],
             }
@@ -170,13 +209,17 @@ class WorkflowInquiryDecision:
                 if self.need and not self.need.actor:
                     payload["next_needed"] += " Assign a responsible owner for this evidence."
                 target_recipient = next(
-                    (item for item in (context.question_recipients or ())
-                     if self.need and item.object_id == self.need.actor),
+                    (
+                        item
+                        for item in (context.question_recipients or ())
+                        if self.need and item.object_id == self.need.actor
+                    ),
                     None,
                 )
                 if self.need and self.reply is None and target_recipient:
                     routing = [
-                        item.model_dump(mode="json") for item in observations
+                        item.model_dump(mode="json")
+                        for item in observations
                         if item.entry_version_id in target_recipient.state_entry_version_ids
                     ]
                     if routing:
@@ -185,7 +228,9 @@ class WorkflowInquiryDecision:
                             condition=self.need.resolution,
                             recipient_object_id=target_recipient.object_id,
                             routing_reason="The reviewed workflow assigns this missing evidence to this owner.",
-                            routing_observations=tuple(LearningObservation.model_validate(row) for row in routing),
+                            routing_observations=tuple(
+                                LearningObservation.model_validate(row) for row in routing
+                            ),
                             value=HumanQuestionValue(
                                 expected_understanding=self.need.resolution,
                                 why_it_matters=self.need.consequence,
@@ -194,10 +239,15 @@ class WorkflowInquiryDecision:
                         ).model_dump(mode="json")
                 if inquiry is None:
                     assert tool.lookup_investigations is not None
-                    tool.lookup_investigations({
-                        "question": target.requested_outcome, "resolution_need": payload["next_needed"],
-                    })
-                    payload["novelty_reason"] = "The reviewed workflow tracks this exact evidence obligation."
+                    tool.lookup_investigations(
+                        {
+                            "question": target.requested_outcome,
+                            "resolution_need": payload["next_needed"],
+                        }
+                    )
+                    payload["novelty_reason"] = (
+                        "The reviewed workflow tracks this exact evidence obligation."
+                    )
         current = tool.current()
         if current.capability_review_required and not current.capability_writes:
             payload["capability_review"] = {
@@ -213,16 +263,27 @@ class WorkflowInquiryDecision:
             raise ValueError(f"Reviewed evidence need did not settle: {settled}")
 
 
-def reviewed_loop(app: RuntimeApplication, model: WorkflowInquiryDecision, *, clock: Clock) -> PostgresScientificLearningLoop:
+def reviewed_loop(
+    app: RuntimeApplication, model: WorkflowInquiryDecision, *, clock: Clock
+) -> PostgresScientificLearningLoop:
     return PostgresScientificLearningLoop(
-        app.connect, cast(ScientificLearningModel, model), app.object_states, app.learning,
-        app.investigations, clock=clock, retrieval=app.retrieval, config=app.config,
+        app.connect,
+        cast(ScientificLearningModel, model),
+        app.object_states,
+        app.learning,
+        app.investigations,
+        clock=clock,
+        retrieval=app.retrieval,
+        config=app.config,
     )
 
 
 def _record_need_state(
-    app: RuntimeApplication, principal: PrincipalContext, evidence: Evidence,
-    subject: ObjectId, need: EvidenceNeed,
+    app: RuntimeApplication,
+    principal: PrincipalContext,
+    evidence: Evidence,
+    subject: ObjectId,
+    need: EvidenceNeed,
 ) -> str:
     key = "workflow-evidence-need:" + str(evidence.evidence_id)
     entry = key + ":1"
@@ -234,68 +295,119 @@ def _record_need_state(
         offset = content.find(actor)
         if offset < 0:
             raise PermissionError("The accepted workflow record does not name its configured owner")
-        app.objects.bind(ContextualBindEvidenceRequest(
-            tenant_id=principal.tenant_id, principal=principal, evidence_id=evidence.evidence_id,
-            mention=Mention(text=actor, start=offset, end=offset + len(actor)),
-            resolver_version="reviewed-workflow-evidence-owner-v1",
-            selected_object_ids=(need.actor,),
-            support_evidence_ids=(evidence.evidence_id,),
-            expected_registry_version=app.objects.object_registry_version(principal.tenant_id),
-        ), key + ":owner")
+        app.objects.bind(
+            ContextualBindEvidenceRequest(
+                tenant_id=principal.tenant_id,
+                principal=principal,
+                evidence_id=evidence.evidence_id,
+                mention=Mention(text=actor, start=offset, end=offset + len(actor)),
+                resolver_version="reviewed-workflow-evidence-owner-v1",
+                selected_object_ids=(need.actor,),
+                support_evidence_ids=(evidence.evidence_id,),
+                expected_registry_version=app.objects.object_registry_version(principal.tenant_id),
+            ),
+            key + ":owner",
+        )
     scope = app.retrieval.bootstrap(
-        principal.tenant_id, principal, BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION, scope_id=run,
-            trigger_evidence_id=evidence.evidence_id, object_ids=(subject,),
+        principal.tenant_id,
+        principal,
+        BootstrapRequest(
+            mode=BootstrapMode.ASSIMILATION,
+            scope_id=run,
+            trigger_evidence_id=evidence.evidence_id,
+            object_ids=(subject,),
         ),
     )
-    (target,) = app.object_states.load(principal.tenant_id, principal, scope.snapshot, (subject,)).targets
-    head = target.current if target.state_access_scope_digest == scope.snapshot.access_scope_digest else None
+    (target,) = app.object_states.load(
+        principal.tenant_id, principal, scope.snapshot, (subject,)
+    ).targets
+    head = (
+        target.current
+        if target.state_access_scope_digest == scope.snapshot.access_scope_digest
+        else None
+    )
     if head and entry in head.active_entry_version_ids:
         return entry
     dimension = "Workflow evidence need " + need.key
-    predecessor = next(
-        (item for item in head.active_entries if item.dimension == dimension), None,
-    ) if head else None
+    predecessor = (
+        next(
+            (item for item in head.active_entries if item.dimension == dimension),
+            None,
+        )
+        if head
+        else None
+    )
     obj = app.objects.get(principal.tenant_id, subject, principal)
     if obj is None:
         raise PermissionError("The reviewed record is unavailable")
-    app.journal.begin_or_load(SemanticRunRequest(
-        tenant_id=principal.tenant_id, semantic_run_id=run, principal=principal,
-        mode=RunMode.ASSIMILATE, capabilities=frozenset({RunCapability.OBJECT_STATE}), context=scope,
-    ))
+    app.journal.begin_or_load(
+        SemanticRunRequest(
+            tenant_id=principal.tenant_id,
+            semantic_run_id=run,
+            principal=principal,
+            mode=RunMode.ASSIMILATE,
+            capabilities=frozenset({RunCapability.OBJECT_STATE}),
+            context=scope,
+        )
+    )
     basis = (evidence.evidence_id,)
-    grounded = (subject,) if need.resolved or need.actor is None else tuple(sorted({subject, need.actor}))
+    grounded = (
+        (subject,) if need.resolved or need.actor is None else tuple(sorted({subject, need.actor}))
+    )
     mutation = make_object_local_state_entry_mutation(
-        operation_ordinal=1, operation="revise" if predecessor else "add", dimension=dimension,
+        operation_ordinal=1,
+        operation="revise" if predecessor else "add",
+        dimension=dimension,
         entry_id=predecessor.entry_id if predecessor else key,
         entry_version=predecessor.entry_version + 1 if predecessor else 1,
-        entry_version_id=entry, statement=text,
-        basis_evidence_ids=basis, grounded_object_ids=grounded,
+        entry_version_id=entry,
+        statement=text,
+        basis_evidence_ids=basis,
+        grounded_object_ids=grounded,
         predecessor_version_id=predecessor.entry_version_id if predecessor else None,
-        close_disposition=None, close_reason=None,
+        close_disposition=None,
+        close_reason=None,
     )
-    app.object_states.apply_effects(principal.tenant_id, run, principal, (
-        make_object_local_state_entry_effect(
-            effect_ordinal=1, object_id=subject, expected_object_version=obj.object_version,
-            expected_state_version=head.state_version if head else 0,
-            expected_prior_effect_digest=head.effect_digest if head else None,
-            supporting_evidence_ids=basis, grounded_object_ids=grounded,
-            entry_mutations=(mutation,),
-            active_entry_version_ids=tuple(sorted({
-                *(head.active_entry_version_ids if head else ()), entry,
-            } - ({predecessor.entry_version_id} if predecessor else set()))),
-            access_scope_digest=scope.snapshot.access_scope_digest,
-            formation_context=ObjectLocalStateFormationContext(
-                turn_request_digest=sha256(evidence.candidate.content.encode()).hexdigest(),
-                model_evidence_ids=basis, trigger_evidence_ids=basis,
+    app.object_states.apply_effects(
+        principal.tenant_id,
+        run,
+        principal,
+        (
+            make_object_local_state_entry_effect(
+                effect_ordinal=1,
+                object_id=subject,
+                expected_object_version=obj.object_version,
+                expected_state_version=head.state_version if head else 0,
+                expected_prior_effect_digest=head.effect_digest if head else None,
+                supporting_evidence_ids=basis,
+                grounded_object_ids=grounded,
+                entry_mutations=(mutation,),
+                active_entry_version_ids=tuple(
+                    sorted(
+                        {
+                            *(head.active_entry_version_ids if head else ()),
+                            entry,
+                        }
+                        - ({predecessor.entry_version_id} if predecessor else set())
+                    )
+                ),
+                access_scope_digest=scope.snapshot.access_scope_digest,
+                formation_context=ObjectLocalStateFormationContext(
+                    turn_request_digest=sha256(evidence.candidate.content.encode()).hexdigest(),
+                    model_evidence_ids=basis,
+                    trigger_evidence_ids=basis,
+                ),
             ),
         ),
-    ))
+    )
     return entry
 
 
 def is_reviewed_workflow_question(
-    service: HumanInquiryService, principal: PrincipalContext, need: HumanInquiryNeed, question_id: str,
+    service: HumanInquiryService,
+    principal: PrincipalContext,
+    need: HumanInquiryNeed,
+    question_id: str,
 ) -> bool:
     # An ordinary Learning question can cite this same State. Only the workflow's own
     # durably issued command admits the provider-free reply interpretation.
@@ -303,7 +415,9 @@ def is_reviewed_workflow_question(
         prefix, sep, token = entry.partition(":")
         if prefix != "workflow-evidence-need" or not sep:
             continue
-        evidence = service._evidence.get(principal.tenant_id, EvidenceId(token.split(":")[0]), principal)
+        evidence = service._evidence.get(
+            principal.tenant_id, EvidenceId(token.split(":")[0]), principal
+        )
         if evidence is None:
             continue
         with service._connect() as connection:
@@ -323,17 +437,25 @@ def is_reviewed_workflow_question(
 
 
 def process_workflow_evidence_needs(
-    installation: CompanyWorkInstallation, app: RuntimeApplication, principal: PrincipalContext,
+    installation: CompanyWorkInstallation,
+    app: RuntimeApplication,
+    principal: PrincipalContext,
     source: SourceInstanceId,
 ) -> None:
     """Only one authorized poller can advance a reviewed workflow source at a time."""
     if installation.staff_cases is None or app.human_inquiry_worker is None:
         return
-    lock = canonical_json(("workflow-evidence-need", principal.tenant_id, principal.principal_id, source))
+    lock = canonical_json(
+        ("workflow-evidence-need", principal.tenant_id, principal.principal_id, source)
+    )
     with app.connect() as connection, connection.transaction():
-        (claimed,) = connection.execute(
-            "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0))", (lock,),
-        ).fetchone()
+        (claimed,) = cast(
+            tuple[Any, ...],
+            connection.execute(
+                "SELECT pg_try_advisory_xact_lock(hashtextextended(%s,0))",
+                (lock,),
+            ).fetchone(),
+        )
         if not claimed:
             return
         candidates = connection.execute(
@@ -368,7 +490,9 @@ def process_workflow_evidence_needs(
 
 
 def _advance_workflow_evidence_needs(
-    installation: CompanyWorkInstallation, app: RuntimeApplication, principal: PrincipalContext,
+    installation: CompanyWorkInstallation,
+    app: RuntimeApplication,
+    principal: PrincipalContext,
     candidates: list[tuple[str, str, str, str]],
 ) -> None:
     from fyralis.app.staff_case_monitor import admissions_paused
@@ -379,8 +503,10 @@ def _advance_workflow_evidence_needs(
     # A new need can share the recipient of a question settled by the same import.
     # Settle known needs first so native duplicate-contact protection can admit the next one.
     reviewed = sorted(
-        ((key, EvidenceNeed.model_validate_json(raw), identifier, subscription)
-         for key, raw, identifier, subscription in candidates),
+        (
+            (key, EvidenceNeed.model_validate_json(raw), identifier, subscription)
+            for key, raw, identifier, subscription in candidates
+        ),
         key=lambda item: not item[1].resolved,
     )
     for key, need, identifier, subscription in reviewed:
@@ -388,8 +514,14 @@ def _advance_workflow_evidence_needs(
             continue
         with cases._db(principal) as connection:
             spec, pin, paused = cases._subscription(connection, principal, subscription)
-            if paused or spec.ends_at <= installation.clock.now() or admissions_paused(
-                connection, cases._owner(principal), subscription,
+            if (
+                paused
+                or spec.ends_at <= installation.clock.now()
+                or admissions_paused(
+                    connection,
+                    cases._owner(principal),
+                    subscription,
+                )
             ):
                 continue
             cases._binding(principal, spec, pin)
@@ -399,9 +531,16 @@ def _advance_workflow_evidence_needs(
         if need.recipient is not None and need.actor is not None and not need.resolved:
             recipient = principal.model_copy(update={"principal_id": need.recipient})
             grant = service.contact_grant(recipient, need.company)
-            if grant is None or grant.actor_object_id != need.actor or app.evidence.get(
-                principal.tenant_id, EvidenceId(identifier), recipient,
-            ) is None:
+            if (
+                grant is None
+                or grant.actor_object_id != need.actor
+                or app.evidence.get(
+                    principal.tenant_id,
+                    EvidenceId(identifier),
+                    recipient,
+                )
+                is None
+            ):
                 continue  # A restricted source can qualify later when its reviewed grant is restored.
         start = "workflow-need:" + key
         run = service._review_run_id(principal, start)
@@ -411,24 +550,39 @@ def _advance_workflow_evidence_needs(
                 "AND learning_run_id=%s AND status='completed'",
                 (str(principal.tenant_id), str(run)),
             ).fetchone()
-        inquiry = issued[0]["investigation_ids"][0] if issued and issued[0]["investigation_ids"] else None
-        if need.resolved and (inquiry is None or inquiry not in app.investigations.current_open_ids(
-            principal, (inquiry,),
-        )):
+        inquiry = (
+            issued[0]["investigation_ids"][0] if issued and issued[0]["investigation_ids"] else None
+        )
+        if need.resolved and (
+            inquiry is None
+            or inquiry
+            not in app.investigations.current_open_ids(
+                principal,
+                (inquiry,),
+            )
+        ):
             continue
         if not need.resolved and inquiry is not None:
             # A crash can leave the canonical inquiry committed before its inbox projection.
             with app.connect() as connection:
-                if connection.execute(
-                    "SELECT 1 FROM semantic_runs.human_requests WHERE tenant_id=%s AND learning_run_id=%s",
-                    (str(principal.tenant_id), str(run)),
-                ).fetchone() is not None or need.actor is None:
+                if (
+                    connection.execute(
+                        "SELECT 1 FROM semantic_runs.human_requests WHERE tenant_id=%s AND learning_run_id=%s",
+                        (str(principal.tenant_id), str(run)),
+                    ).fetchone()
+                    is not None
+                    or need.actor is None
+                ):
                     continue
             saved = service._saved_requests(principal, run)
             if saved is not None and saved[0].human_need is not None:
                 service.review(
-                    principal, saved[0].human_need, start,
-                    loop=reviewed_loop(app, WorkflowInquiryDecision(need), clock=installation.clock),
+                    principal,
+                    saved[0].human_need,
+                    start,
+                    loop=reviewed_loop(
+                        app, WorkflowInquiryDecision(need), clock=installation.clock
+                    ),
                 )
             continue
         with app.connect() as connection:

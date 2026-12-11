@@ -1,5 +1,9 @@
 import { request, requestFile } from "./client";
-import type { GoalPursuitProjection, SavedWorkReply, WorkFrame } from "../model";
+import type {
+  GoalPursuitProjection,
+  SavedWorkReply,
+  WorkFrame,
+} from "../model";
 
 type WorkReplyHandoff = {
   work_id: string;

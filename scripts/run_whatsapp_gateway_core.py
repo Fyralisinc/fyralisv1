@@ -6,8 +6,6 @@ import os
 from pathlib import Path
 from typing import Any, NoReturn
 
-from fyralis.app.whatsapp_workspace_outcomes import WhatsAppWorkspaceOutcomeWorker
-
 from fyralis.app import compose_runtime
 from fyralis.app.whatsapp_gateway_runtime import (
     attach_environment_whatsapp_media_v1,
@@ -16,6 +14,7 @@ from fyralis.app.whatsapp_gateway_runtime import (
     run_whatsapp_gateway_core_v1,
     whatsapp_tenant_connection_factory,
 )
+from fyralis.app.whatsapp_workspace_outcomes import WhatsAppWorkspaceOutcomeWorker
 from fyralis.evidence import signal_type_catalog
 from fyralis.product.ask import ProductAskApplication
 from fyralis.product.conversation import ProductConversation

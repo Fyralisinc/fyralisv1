@@ -248,29 +248,37 @@ def test_structured_next_releases_with_selected_state_and_its_original(next_core
 
     def select_state(turn, source, _proposal):
         entry = next(
-            entry for state in turn.object_local_states for entry in state.entries
+            entry
+            for state in turn.object_local_states
+            for entry in state.entries
             if entry.entry_version_id and entry.supporting_evidence_handles
         )
         direct = next(
-            handle for handle in turn.model_evidence_handles
+            handle
+            for handle in turn.model_evidence_handles
             if handle not in entry.supporting_evidence_handles
         )
         selected.append((direct, entry.supporting_evidence_handles))
-        return GoalNextAnswer(status="ready", recommendation=GoalNextAction(
-            statement="Submit the Atlas export certificate application.",
-            intended_effect="Move the application into issuance review.",
-            rationale="The issued State and original readiness record support submission.",
-            constraints="Use the existing approved application route.",
-            subject_handles=(),
-            state_entry_version_ids=(entry.entry_version_id,),
-            capability_entry_version_ids=(),
-            basis_evidence=(direct,),
-            no_expectation_reason="Issuance depends on the authority's separate decision.",
-        ))
+        return GoalNextAnswer(
+            status="ready",
+            recommendation=GoalNextAction(
+                statement="Submit the Atlas export certificate application.",
+                intended_effect="Move the application into issuance review.",
+                rationale="The issued State and original readiness record support submission.",
+                constraints="Use the existing approved application route.",
+                subject_handles=(),
+                state_entry_version_ids=(entry.entry_version_id,),
+                capability_entry_version_ids=(),
+                basis_evidence=(direct,),
+                no_expectation_reason="Issuance depends on the authority's separate decision.",
+            ),
+        )
 
     model.recommendation = select_state
     result = service.resolve(
-        reader, goal.goal_id, GoalNextResolveRequest(
+        reader,
+        goal.goal_id,
+        GoalNextResolveRequest(
             command_id="state-backed-next-action",
             expected_goal_version_id=goal.version_id,
             expected_gap_assessment_id=assessed.assessment_id,
@@ -278,8 +286,10 @@ def test_structured_next_releases_with_selected_state_and_its_original(next_core
     )
     assert result.status == "completed" and result.answer is not None, result.failure_code
     action = result.answer.goal_next.recommendation
-    rationale, = [segment for segment in result.answer.segments if segment.text == action.rationale]
-    (direct, support), = selected
+    (rationale,) = [
+        segment for segment in result.answer.segments if segment.text == action.rationale
+    ]
+    ((direct, support),) = selected
     assert set(citation.handle for citation in rationale.citations) == {direct, *support}
     assert all(request.phase != "semantic_repair" for request in model.requests)
     assert service.read(reader, goal.goal_id, result.run_id).answer == result.answer
@@ -569,7 +579,10 @@ def test_nonexecuting_outputs_do_not_create_destinations(next_core, connection_f
 
 @pytest.mark.parametrize("legacy_frozen", [False, True])
 def test_completed_semantic_run_recovers_after_app_release_interruption(
-    next_core, monkeypatch, connection_factory, legacy_frozen,
+    next_core,
+    monkeypatch,
+    connection_factory,
+    legacy_frozen,
 ):
     from psycopg.types.json import Jsonb
 
@@ -583,7 +596,7 @@ def test_completed_semantic_run_recovers_after_app_release_interruption(
     calls = len(model.requests)
     if legacy_frozen:
         with connection_factory() as conn:
-            run_id, = conn.execute(
+            (run_id,) = conn.execute(
                 "SELECT run_id FROM semantic_runs.goal_next_runs WHERE tenant_id=%s",
                 (str(reader.tenant_id),),
             ).fetchone()
@@ -605,7 +618,9 @@ def test_completed_semantic_run_recovers_after_app_release_interruption(
 
 
 def test_next_writes_compact_inputs_and_reopens_legacy_release(
-    next_core, connection_factory, record_testsuite_property,
+    next_core,
+    connection_factory,
+    record_testsuite_property,
 ):
     from psycopg.types.json import Jsonb
 
@@ -627,13 +642,13 @@ def test_next_writes_compact_inputs_and_reopens_legacy_release(
         "FROM semantic_runs.goal_next_runs WHERE tenant_id=%s AND run_id=%s"
     )
     with connection_factory() as conn:
-        compact_bytes, = conn.execute(size_sql, key).fetchone()
+        (compact_bytes,) = conn.execute(size_sql, key).fetchone()
         conn.execute(
             "UPDATE semantic_runs.goal_next_runs SET frozen=%s,released=%s "
             "WHERE tenant_id=%s AND run_id=%s",
             (Jsonb(full.frozen.model_dump(mode="json")), Jsonb(full.model_dump(mode="json")), *key),
         )
-        legacy_bytes, = conn.execute(size_sql, key).fetchone()
+        (legacy_bytes,) = conn.execute(size_sql, key).fetchone()
     record_testsuite_property("goal_next_compact_bytes", compact_bytes)
     record_testsuite_property("goal_next_legacy_bytes", legacy_bytes)
     record_testsuite_property("goal_next_original_count", len(packet[2]))

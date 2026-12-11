@@ -69,7 +69,9 @@ def module(read_work):
                     tool = result.tool.tool_id
                     data = json.loads(result.data_json)
                     if tool in {"table.reconcile", "document.render"}:
-                        generated.update(ArtifactRef.model_validate(ref) for ref in data["artifacts"])
+                        generated.update(
+                            ArtifactRef.model_validate(ref) for ref in data["artifacts"]
+                        )
                     elif tool in {"artifact.preview", "table.inspect"}:
                         ref = ArtifactRef.model_validate(
                             data["ref"] if tool == "artifact.preview" else data["source"]

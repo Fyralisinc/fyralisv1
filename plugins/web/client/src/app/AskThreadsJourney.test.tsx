@@ -32,30 +32,58 @@ it("opens a linked older reply in its own place without resubmitting the thread"
   const thread = "linked-thread";
   const target = "product-ask:linked-older";
   const latest = "product-ask:linked-newer";
-  window.history.replaceState({}, "", `/?thread=${thread}&reply=${encodeURIComponent(target)}`);
+  window.history.replaceState(
+    {},
+    "",
+    `/?thread=${thread}&reply=${encodeURIComponent(target)}`,
+  );
   const base = `/api/ask/threads/${thread}`;
   const row = (id: string, text: string) => ({
-    conversation_id: id, status: "completed", mode: "quick_answer", query: text, answer: text,
+    conversation_id: id,
+    status: "completed",
+    mode: "quick_answer",
+    query: text,
+    answer: text,
   });
   const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input);
-    if (path === base || path === `${base}?before=${encodeURIComponent(latest)}`) {
+    if (
+      path === base ||
+      path === `${base}?before=${encodeURIComponent(latest)}`
+    ) {
       return Response.json({
-        thread_id: thread, goal_id: null, title: "Saved discussion", updated_at: "",
-        draft: "", draft_revision: 0,
-        messages: path === base ? [row(latest, "Current reply")] : [row(target, "Requested older reply")],
+        thread_id: thread,
+        goal_id: null,
+        title: "Saved discussion",
+        updated_at: "",
+        draft: "",
+        draft_revision: 0,
+        messages:
+          path === base
+            ? [row(latest, "Current reply")]
+            : [row(target, "Requested older reply")],
         earlier_cursor: path === base ? latest : null,
       });
     }
     return preview.fetch(input, init);
   });
   vi.stubGlobal("fetch", fetch);
-  render(<QueryClientProvider client={new QueryClient()}><App /></QueryClientProvider>);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <App />
+    </QueryClientProvider>,
+  );
   const chat = await findAskSurface();
-  const linked = await within(chat).findByText("Requested older reply", {selector: ".conversation-question"});
+  const linked = await within(chat).findByText("Requested older reply", {
+    selector: ".conversation-question",
+  });
   expect(linked.closest("article")).toHaveFocus();
   expect(new URLSearchParams(location.search).get("reply")).toBe(target);
-  expect(fetch.mock.calls.some(([path, init]) => String(path) === "/api/ask" && init?.method === "POST")).toBe(false);
+  expect(
+    fetch.mock.calls.some(
+      ([path, init]) => String(path) === "/api/ask" && init?.method === "POST",
+    ),
+  ).toBe(false);
 });
 
 it("lets a reopened failed question return to the composer without resending it", async () => {
@@ -66,48 +94,92 @@ it("lets a reopened failed question return to the composer without resending it"
   const question = "Which proposal has an independent check?";
   const submissions: Record<string, unknown>[] = [];
   window.history.replaceState({}, "", `/?thread=${thread}`);
-  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = String(input);
-    if (path === `/api/ask/threads/${thread}`) {
-      return Response.json({
-        thread_id: thread,
-        goal_id: null,
-        title: question,
-        updated_at: "2026-11-21T18:00:00Z",
-        draft: "",
-        draft_revision: 0,
-        latest_request_id: requestId,
-        latest_request_status: "failed",
-        messages: [{ conversation_id: requestId, status: "failed", query: question, mode: "quick_answer" }],
-      });
-    }
-    if (path === "/api/ask" && init?.method === "POST") {
-      const body = JSON.parse(String(init.body));
-      submissions.push(body);
-      return Response.json({ conversation_id: `product-ask:${body.request_id}`, status: "completed",
-        query: body.question, mode: "quick_answer", answer: "The independent check is saved." });
-    }
-    return preview.fetch(input, init);
-  }));
-  vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      if (path === `/api/ask/threads/${thread}`) {
+        return Response.json({
+          thread_id: thread,
+          goal_id: null,
+          title: question,
+          updated_at: "2026-11-21T18:00:00Z",
+          draft: "",
+          draft_revision: 0,
+          latest_request_id: requestId,
+          latest_request_status: "failed",
+          messages: [
+            {
+              conversation_id: requestId,
+              status: "failed",
+              query: question,
+              mode: "quick_answer",
+            },
+          ],
+        });
+      }
+      if (path === "/api/ask" && init?.method === "POST") {
+        const body = JSON.parse(String(init.body));
+        submissions.push(body);
+        return Response.json({
+          conversation_id: `product-ask:${body.request_id}`,
+          status: "completed",
+          query: body.question,
+          mode: "quick_answer",
+          answer: "The independent check is saved.",
+        });
+      }
+      return preview.fetch(input, init);
+    }),
+  );
+  vi.stubGlobal(
+    "EventSource",
+    class extends EventTarget {
+      close() {}
+    },
+  );
   const user = userEvent.setup();
-  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <App />
+    </QueryClientProvider>,
+  );
   const chat = await findAskSurface();
-  const input = await within(chat).findByRole("textbox", { name: "Ask Fyralis" });
-  const useQuestion = await within(chat).findByRole("button", { name: "Use question again" });
+  const input = await within(chat).findByRole("textbox", {
+    name: "Ask Fyralis",
+  });
+  const useQuestion = await within(chat).findByRole("button", {
+    name: "Use question again",
+  });
   fireEvent.change(input, { target: { value: "Keep my next question" } });
-  expect(within(chat).queryByRole("button", { name: "Use question again" })).toBeNull();
+  expect(
+    within(chat).queryByRole("button", { name: "Use question again" }),
+  ).toBeNull();
   expect(input).toHaveValue("Keep my next question");
   fireEvent.change(input, { target: { value: "" } });
-  await user.click(await within(chat).findByRole("button", { name: "Use question again" }));
+  await user.click(
+    await within(chat).findByRole("button", { name: "Use question again" }),
+  );
   expect(useQuestion).not.toBeInTheDocument();
   expect(input).toHaveValue(question);
   expect(input).toHaveFocus();
   expect(submissions).toHaveLength(0);
-  await user.click(within(chat).getByRole("button", { name: "Send to Fyralis" }));
-  expect(await within(chat).findByText("The independent check is saved.")).toBeVisible();
+  await user.click(
+    within(chat).getByRole("button", { name: "Send to Fyralis" }),
+  );
+  expect(
+    await within(chat).findByText("The independent check is saved."),
+  ).toBeVisible();
   expect(submissions).toHaveLength(1);
-  expect(submissions[0]).toMatchObject({ question, thread_id: thread, parent_request_id: requestId });
+  expect(submissions[0]).toMatchObject({
+    question,
+    thread_id: thread,
+    parent_request_id: requestId,
+  });
 });
 
 it("does not claim an offline question was saved and explicitly recovers exact writing", async () => {

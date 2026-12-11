@@ -26,18 +26,23 @@ from fyralis.evidence import (
     RevisionCapability,
     SourceDescriptor,
 )
-from fyralis.execution import WorkConflict, WorkFrame, WorkInput, WorkNotFound, WorkWait
-from fyralis.execution import GoalCompletionBasis, GoalCriterion
-from fyralis.execution import PreparationRecipe
 from fyralis.execution import (
     CompletionCheckTemplate,
+    GoalCompletionBasis,
     GoalCompletionPreparationContext,
+    GoalCriterion,
     LiteralValue,
     PreparationCommand,
     PreparationFeedback,
+    PreparationRecipe,
     PreparationSlot,
     PreparationTemplate,
     ResourceSelector,
+    WorkConflict,
+    WorkFrame,
+    WorkInput,
+    WorkNotFound,
+    WorkWait,
 )
 from fyralis.foundation import (
     AccessLabel,
@@ -729,7 +734,8 @@ class GoalWorkService(GoalPursuitCoordinator):
                                 }
                             )
             checks = tuple(
-                c for c in frame.request.checks
+                c
+                for c in frame.request.checks
                 if c.tool == result.tool and c.equals_json is not None
             )
             verified = result.command_id in frame.completion_commands and (

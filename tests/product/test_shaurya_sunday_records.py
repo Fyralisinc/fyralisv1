@@ -241,14 +241,17 @@ def test_sunday_signed_pair_counts_one_match_and_never_acts_on_a_partial_pair(
         assert (await ceo("GET", "/api/evidence/" + partial_evidence))[0] == unknown
         await outsider("GET", "/api/evidence/" + partial_evidence, status=(403, 404))
         with connect() as conn:
+
             def document_event(observation):
                 return conn.execute(
                     "SELECT event_id, created_at FROM evidence.document_route_outbox "
                     "WHERE tenant_id=%s AND source_instance_id=%s "
                     "AND document_key=%s AND revision_key=%s",
                     (
-                        str(TENANT), str(observation.source_instance_id),
-                        observation.document_key, observation.revision_key,
+                        str(TENANT),
+                        str(observation.source_instance_id),
+                        observation.document_key,
+                        observation.revision_key,
                     ),
                 ).fetchone()
 

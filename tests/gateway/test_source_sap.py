@@ -30,6 +30,14 @@ from fyralis.gateway.contracts.source import SourceOperation
 from fyralis.gateway.core import GatewayCore
 from fyralis.gateway.registry import TrustedRegistry
 from fyralis.ingestion.gateway_application import bind_sap_b1_source_executors
+
+# Keep both historical source-upgrade witnesses in the current SAP source gate.
+from tests.app.test_erp_synthetic_authority_postgres import (
+    test_synthetic_guard_forward_migration_preserves_old_body_and_invoker as test_synthetic_guard_forward_migration_preserves_old_body_and_invoker,
+)
+from tests.app.test_sap_b1_resource_access_postgres import (
+    test_resource_audit_forward_upgrade_and_reapply_preserves_old_events as test_resource_audit_forward_upgrade_and_reapply_preserves_old_events,
+)
 from tests.connectors.test_sap_b1_acquisition_postgres import NOW, Native
 from tests.connectors.test_sap_b1_acquisition_postgres import native as native
 from tests.connectors.test_sap_b1_real_contracts import profile
@@ -464,3 +472,100 @@ def test_source_plugin_four_resources_native_recovery_canonical_grounding_app(
     )
     assert_native_app_controls(native.connect, native.installation, clock=clock)
     assert calls == list(RESOURCES)
+
+
+def test_uncomposed_sap_adapter_requires_explicit_correction_then_durable_replay(native: Native):
+    """No implicit connector import; the same exact normalized bytes can be corrected."""
+    from fyralis.app.sap_b1_ingestion_capability import sap_b1_evidence_registration_v1
+    from fyralis.connectors import (
+        RawDeliveryV1,
+        SapB1RawNormalizerV1,
+        adapt_sap_b1_snapshot_v1,
+        deserialize_raw_capture_message,
+    )
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.ingestion import (
+        IngestionCoordinator,
+        IngestionCoordinatorError,
+        NormalizedDeliveryV1,
+        deserialize_normalized_envelope,
+    )
+    from tests.connectors.test_sap_b1_acquisition_postgres import alternate_executor
+    from tests.connectors.test_sap_b1_normalization import authority_and_descriptor
+
+    executor, page = alternate_executor(native, "database")
+    executor.process_one(resource_id="Items:live")
+    raw = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.sap_b1",
+        partition=0,
+        offset=1,
+        message=native.broker.messages[0],
+    )
+    bindings = {
+        (str(native.installation.tenant_id), str(native.installation.source_instance_id)): (
+            executor.config,
+        )
+    }
+    outputs = SapB1RawNormalizerV1(bindings)(
+        deserialize_raw_capture_message(raw.message), page.raw_response, raw
+    )
+    envelope = deserialize_normalized_envelope(outputs[0].payload)
+    _, descriptor = authority_and_descriptor(envelope)
+    ledger = EvidenceLedger(native.connect)
+    ledger.register_source(descriptor)
+    registration = sap_b1_evidence_registration_v1(
+        native.connect,
+        (native.installation,),
+        authority_connect=native.connect,
+        clock=lambda: NOW,
+        bindings=bindings,
+    )
+    authority = registration.authority_loader(envelope.authority_assertion)
+    registration.authority_observer(envelope, authority)
+    delivery = NormalizedDeliveryV1(
+        cluster_id="explicit-adapter-fixture",
+        stream_name="fyralis.v1.normalized.sap_b1",
+        partition=0,
+        offset=1,
+        envelope_bytes=outputs[0].payload,
+    )
+    coordinator = IngestionCoordinator(
+        native.connect,
+        ledger,
+        clock=lambda: NOW,
+        accepted_normalizer_version=envelope.producer_versions.normalizer_version,
+    )
+    with pytest.raises(IngestionCoordinatorError, match="SAP snapshot adapter is not composed"):
+        coordinator.coordinate_sap_b1_v1(
+            delivery, authority=authority, active_descriptor=descriptor
+        )
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.normalized_delivery_receipts"
+        ).fetchone() == (0,)
+    corrected = IngestionCoordinator(
+        native.connect,
+        ledger,
+        clock=lambda: NOW,
+        accepted_normalizer_version=envelope.producer_versions.normalizer_version,
+        sap_b1_adapter=adapt_sap_b1_snapshot_v1,
+    )
+    outcome = corrected.coordinate_sap_b1_v1(
+        delivery, authority=authority, active_descriptor=descriptor
+    )
+    assert outcome.outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+    # Reconstruct the actual composition, not a manually retained callback, for cold replay.
+    recovered = sap_b1_evidence_registration_v1(
+        native.connect,
+        (native.installation,),
+        authority_connect=native.connect,
+        clock=lambda: NOW,
+        bindings=bindings,
+    )
+    assert recovered.coordinator(delivery, authority, descriptor) == outcome
+    with native.connect() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (1,)
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.normalized_delivery_receipts"
+        ).fetchone() == (1,)

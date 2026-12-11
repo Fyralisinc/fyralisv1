@@ -1,11 +1,14 @@
 """Signed preview, activation and review of staff-taught case subscriptions."""
 
+from __future__ import annotations
+
 import asyncio
 from collections.abc import Callable, Mapping
-from typing import Annotated, Literal
+from datetime import datetime
+from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
 from urllib.parse import parse_qs
 
-from pydantic import AwareDatetime, Field, field_serializer
+from pydantic import AwareDatetime, BaseModel, Field, field_serializer
 
 from fyralis.app import (
     STAFF_PRESET_PREFIX,
@@ -15,6 +18,7 @@ from fyralis.app import (
     MonitorConflict,
     MonitorControl,
     ReviewPending,
+    StaffCase,
     StaffCaseReplyReview,
     StaffCaseService,
     StaffCaseSubscription,
@@ -24,6 +28,11 @@ from fyralis.app import (
 from fyralis.execution import CapabilityBindingRef, StaffPresetName
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.tools import ToolRejected, canonical_json
+
+if TYPE_CHECKING:
+    from fyralis.app import StaffQuestionView
+    from fyralis.product.gateway_application import ASGIReceive, ASGISend
+    from fyralis.product.workflow_workspace import WorkflowWorkspace
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
 _INTERNAL_CASE_FIELDS = {"pending", "needs_run"}
@@ -66,7 +75,7 @@ class StaffCasePreview(ConfirmationRequest):
     title: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @field_serializer("expires_at")
-    def serialize_expiry(self, value):
+    def serialize_expiry(self, value: datetime) -> str:
         return value.isoformat()
 
 
@@ -83,7 +92,9 @@ def requested_staff_preset(text: str) -> StaffPresetName | None:
     )
 
 
-def _preview_view(cases, principal, token: str, review: ActivationReview) -> StaffCasePreview:
+def _preview_view(
+    cases: StaffCaseService, principal: PrincipalContext, token: str, review: ActivationReview
+) -> StaffCasePreview:
     spec = StaffCaseSubscription.model_validate_json(canonical_json(review.plan))
     current = cases.preview(principal, spec)
     if current != review.method:
@@ -98,11 +109,19 @@ def _preview_view(cases, principal, token: str, review: ActivationReview) -> Sta
     )
 
 
-def _issue_preview(cases, reviews, principal, request_id, authoring_id, instruction, planner):
+def _issue_preview(
+    cases: StaffCaseService,
+    reviews: ActivationReviews,
+    principal: PrincipalContext,
+    request_id: str,
+    authoring_id: str,
+    instruction: str,
+    planner: Callable[[], StaffCaseSubscription],
+) -> StaffCasePreview:
     cases.authoring.operator(principal, "author")
     cases.authoring.operator(principal, "use")
 
-    def propose():
+    def propose() -> tuple[CapabilityBindingRef, dict[str, Any]]:
         spec = planner()
         return cases.preview(principal, spec), spec.model_dump(mode="json")
 
@@ -117,7 +136,7 @@ class StaffPresetActivation:
         reviews: ActivationReviews,
         planner: Callable[[PrincipalContext, StaffPresetName], StaffCaseSubscription],
         installed: Mapping[str, str],
-    ):
+    ) -> None:
         self.cases = cases
         self.reviews = reviews
         self.planner = planner
@@ -133,18 +152,25 @@ class StaffPresetActivation:
             return {}
         return self.installed.copy()
 
-    def preview(self, principal: PrincipalContext, request_id: str, preset: StaffPresetName):
+    def preview(
+        self, principal: PrincipalContext, request_id: str, preset: StaffPresetName
+    ) -> StaffCasePreview:
         return _issue_preview(
-            self.cases, self.reviews, principal, "ask:" + request_id, "installed:" + preset, preset,
+            self.cases,
+            self.reviews,
+            principal,
+            "ask:" + request_id,
+            "installed:" + preset,
+            preset,
             lambda: self.planner(principal, preset),
         )
 
-    def read(self, principal: PrincipalContext, token: str):
+    def read(self, principal: PrincipalContext, token: str) -> StaffCasePreview:
         self.cases.authoring.operator(principal, "use")
         return _preview_view(self.cases, principal, token, self.reviews.read(principal, token))
 
 
-def _workspace_query(scope, allowed):
+def _workspace_query(scope: Mapping[str, Any], allowed: set[str]) -> dict[str, str]:
     fields = parse_qs(
         scope.get("query_string", b"").decode("utf-8"),
         keep_blank_values=True,
@@ -158,15 +184,24 @@ def _workspace_query(scope, allowed):
     return {field: values[0] for field, values in fields.items()}
 
 
-def _workspace_read(workspace, principal, path, scope):
+def _workspace_read(
+    workspace: WorkflowWorkspace,
+    principal: PrincipalContext,
+    path: list[str],
+    scope: Mapping[str, Any],
+) -> dict[str, Any]:
     if path == ["workspace"]:
         return workspace.index(principal).model_dump(mode="json")
+    result: BaseModel
     kind = path[1]
     if len(path) == 2:
         filters = _workspace_query(scope, {"subscription_id", "case_id", "offset"})
         return workspace.detail(
-            principal, kind, subscription_id=filters.get("subscription_id"),
-            case_id=filters.get("case_id"), offset=int(filters.get("offset", "0")),
+            principal,
+            kind,
+            subscription_id=filters.get("subscription_id"),
+            case_id=filters.get("case_id"),
+            offset=int(filters.get("offset", "0")),
         ).model_dump(mode="json")
     if len(path) == 3 and path[2] == "setup":
         return workspace.setup(principal, kind).model_dump(mode="json")
@@ -177,22 +212,31 @@ def _workspace_read(workspace, principal, path, scope):
         if set(filters) != {"subscription_id", "snapshot_id"}:
             raise ValueError("Open the exact workflow subscription and snapshot first.")
         result = workspace.case_evidence(
-            principal, kind, filters["subscription_id"], filters["snapshot_id"],
-            path[3] if case_source else None, path[-1],
+            principal,
+            kind,
+            filters["subscription_id"],
+            filters["snapshot_id"],
+            path[3] if case_source else None,
+            path[-1],
         )
         return result.model_dump(mode="json")
     evidence = len(path) == 9 and path[6:8] == ["understanding", "evidence"]
     record_detail = len(path) == 7 and path[-1] in {"original", "understanding"}
     if (
         (len(path) == 5 or record_detail or evidence)
-        and path[2] == "metrics" and path[4] == "records"
+        and path[2] == "metrics"
+        and path[4] == "records"
     ):
         allowed = {"subscription_id", "snapshot_id"}
         filters = _workspace_query(scope, allowed | ({"offset"} if len(path) == 5 else set()))
         if not allowed <= filters.keys():
             raise ValueError("Open the exact workflow subscription and metric snapshot first.")
         result = workspace.metric(
-            principal, kind, filters["subscription_id"], filters["snapshot_id"], path[3],
+            principal,
+            kind,
+            filters["subscription_id"],
+            filters["snapshot_id"],
+            path[3],
             offset=int(filters.get("offset", "0")),
             record_id=path[5] if len(path) >= 7 else None,
             operation="evidence" if evidence else path[6] if len(path) == 7 else None,
@@ -203,8 +247,16 @@ def _workspace_read(workspace, principal, path, scope):
 
 
 async def staff_case_response(
-    cases, reviews, planner, principal, scope, receive, send, *, workspace=None,
-):
+    cases: StaffCaseService | None,
+    reviews: ActivationReviews | None,
+    planner: Callable[[PrincipalContext, str, str], StaffCaseSubscription] | None,
+    principal: PrincipalContext | None,
+    scope: Mapping[str, Any],
+    receive: ASGIReceive,
+    send: ASGISend,
+    *,
+    workspace: WorkflowWorkspace | None = None,
+) -> None:
     from fyralis.product.ask import ProductAskHttpApp
 
     respond = ProductAskHttpApp._send
@@ -213,11 +265,7 @@ async def staff_case_response(
         return
     method = scope["method"]
     path = scope["path"].strip("/").split("/")[2:]
-    workspace_read = (
-        method == "GET"
-        and path[:1] == ["workspace"]
-        and path[1:2] != ["monitor"]
-    )
+    workspace_read = method == "GET" and path[:1] == ["workspace"] and path[1:2] != ["monitor"]
     workspace_setup = method == "GET" and len(path) == 2 and path[0] == "setup"
     if path[:1] in (["workspace"], ["setup"]) and workspace is None:
         await respond(send, 404, {"error": "workspace_unavailable"})
@@ -226,6 +274,10 @@ async def staff_case_response(
         await respond(send, 403, {"error": "case_subscriptions_unavailable"})
         return
 
+    cases = cast(StaffCaseService, cases)
+    reviews = cast(ActivationReviews, reviews)
+    workspace = cast("WorkflowWorkspace", workspace)
+    entries: tuple[StaffCase, ...] | tuple[StaffQuestionView, ...]
     try:
         if workspace_read:
             result = await asyncio.to_thread(_workspace_read, workspace, principal, path, scope)
@@ -279,7 +331,10 @@ async def staff_case_response(
             elif path == ["confirm"]:
                 confirmation = ConfirmationRequest.model_validate_json(body)
                 subscription_id, binding = await asyncio.to_thread(
-                    reviews.confirm, principal, confirmation.token, cases,
+                    reviews.confirm,
+                    principal,
+                    confirmation.token,
+                    cases,
                 )
                 result = {
                     "subscription_id": subscription_id,
@@ -292,9 +347,9 @@ async def staff_case_response(
                 )
                 result = {"case": entry.model_dump(mode="json", exclude=_INTERNAL_CASE_FIELDS)}
             elif len(path) == 3 and path[-1] == "promise-review":
-                review = CollectionsPromiseReview.model_validate_json(body)
+                promise_review = CollectionsPromiseReview.model_validate_json(body)
                 entry = await asyncio.to_thread(
-                    cases.review_collection_promise, principal, path[0], path[1], review
+                    cases.review_collection_promise, principal, path[0], path[1], promise_review
                 )
                 result = {"case": entry.model_dump(mode="json", exclude=_INTERNAL_CASE_FIELDS)}
             elif len(path) == 3 and path[:2] == ["workspace", "monitor"]:

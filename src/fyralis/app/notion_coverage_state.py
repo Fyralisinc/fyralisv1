@@ -21,11 +21,14 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.connectors import (
     UNSUPPORTED_BLOCK_TYPES,
     UNSUPPORTED_PROPERTY_TYPES,
+    AcquisitionInstallationV1,
+    ManagedNotionAuthorityV2,
     NotionCoverageIssueV1,
+    NotionDataSourceAuthorityV1,
+    NotionInstallationAuthorityV1,
+    RawCustodyReceiptV3,
+    managed_notion_scope_ids_v2,
 )
-from fyralis.connectors import ManagedNotionAuthorityV2, managed_notion_scope_ids_v2
-from fyralis.connectors import NotionDataSourceAuthorityV1, NotionInstallationAuthorityV1
-from fyralis.connectors import AcquisitionInstallationV1, RawCustodyReceiptV3
 from fyralis.foundation import TenantId
 
 ConnectionFactory = Callable[[], Connection[Any]]

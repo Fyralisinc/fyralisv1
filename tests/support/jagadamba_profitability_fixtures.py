@@ -15,7 +15,8 @@ def sample_rows(
         current = date.fromisoformat(f"{month}-01")
         previous = (
             current.replace(month=current.month - 1)
-            if current.month > 1 else current.replace(year=current.year - 1, month=12)
+            if current.month > 1
+            else current.replace(year=current.year - 1, month=12)
         )
         periods.insert(0, (previous.strftime("%Y-%m"), prior_margin))
     rows = []
@@ -30,16 +31,30 @@ def sample_rows(
             }
             dimensions = {"dealer_id": dealer, "product_id": "CEM", "region_id": "EAST"}
             posting = f"{dealer}-{month}"
-            rows.extend([
-                {
-                    **amounts, **dimensions, "kind": "sale", "date": f"{month}-12",
-                    "posting_id": posting, "order_id": f"ORDER-{posting}", "tonnes": "10",
-                    "posting_count": "", "target_npr_per_tonne": "",
-                },
-                {
-                    **amounts, **dimensions, "kind": "control", "date": f"{month}-01",
-                    "posting_id": "", "order_id": "", "tonnes": "10",
-                    "posting_count": "1", "target_npr_per_tonne": "100",
-                },
-            ])
+            rows.extend(
+                [
+                    {
+                        **amounts,
+                        **dimensions,
+                        "kind": "sale",
+                        "date": f"{month}-12",
+                        "posting_id": posting,
+                        "order_id": f"ORDER-{posting}",
+                        "tonnes": "10",
+                        "posting_count": "",
+                        "target_npr_per_tonne": "",
+                    },
+                    {
+                        **amounts,
+                        **dimensions,
+                        "kind": "control",
+                        "date": f"{month}-01",
+                        "posting_id": "",
+                        "order_id": "",
+                        "tonnes": "10",
+                        "posting_count": "1",
+                        "target_npr_per_tonne": "100",
+                    },
+                ]
+            )
     return rows

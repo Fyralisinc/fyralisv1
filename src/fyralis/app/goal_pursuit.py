@@ -1,11 +1,11 @@
 """GoalWorkService's finite coordinator; all execution stays in the existing Work service."""
 
 import json
+import logging
 import re
 from collections.abc import Callable
 from contextlib import AbstractContextManager, suppress
 from datetime import datetime, timedelta
-import logging
 from typing import TYPE_CHECKING, Any, Literal, NoReturn, TypeGuard, cast
 
 from psycopg import Connection
@@ -18,9 +18,7 @@ from fyralis.answering import (
     ReleasedGoalNext,
 )
 from fyralis.evidence import Evidence
-from fyralis.execution import WorkFrame
-from fyralis.execution import CapabilityBindingRef
-from fyralis.execution import RETRYABLE_POLL_ERRORS
+from fyralis.execution import RETRYABLE_POLL_ERRORS, CapabilityBindingRef, WorkFrame
 from fyralis.foundation import (
     AccessLabel,
     EvidenceId,
@@ -30,6 +28,7 @@ from fyralis.foundation import (
     TenantId,
 )
 from fyralis.semantic_loop import (
+    GoalNextAdmissionError,
     GoalNextAssignmentHistory,
     GoalNextContext,
     GoalNextDecisionAuthority,
@@ -38,10 +37,12 @@ from fyralis.semantic_loop import (
     GoalNextRecommendation,
     GoalNextTool,
     GoalNextVerification,
+    GoalSuccessCriterion,
+    GoalVersion,
+    GoalWorkProof,
+    GoalWorkReadProof,
+    validate_goal_next_execution_choice,
 )
-from fyralis.semantic_loop import GoalNextAdmissionError, validate_goal_next_execution_choice
-from fyralis.semantic_loop import GoalVersion, GoalWorkProof, GoalWorkReadProof
-from fyralis.semantic_loop import GoalSuccessCriterion
 
 if TYPE_CHECKING:
     from fyralis.app.company_work_installation import CompanyWorkInstallation
@@ -50,52 +51,66 @@ if TYPE_CHECKING:
 from fyralis.answering import GoalNextAcceptRequest, GoalNextConflict, GoalNextResolveRequest
 from fyralis.app.preparation import PreparationOrigin
 from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability, SourceDescriptor
-from fyralis.execution import CompletionCheck, WorkConflict, WorkInput, WorkRequest
-from fyralis.execution import PreparationEnvelope
-from fyralis.execution import json_pointer
-from fyralis.foundation import (
-    GOAL_ASSESSMENT_SOURCES,
-    GOAL_STEP_ORIGINALS,
-    GoalInputCapacity,
-    GOAL_EXECUTION_BINDINGS,
-    GOAL_MANAGED_DESTINATIONS,
-)
-
 from fyralis.execution import (
+    AskPreparationContext,
+    CompletionCheck,
+    CompletionCheckTemplate,
+    GoalPreparationContext,
     GoalPursuit,
     GoalPursuitFailure,
     GoalPursuitGrant,
     GoalPursuitRestartAuthorization,
+    GoalPursuitStore,
     GoalResultRequirement,
     GoalStepBasis,
     GoalWorkRetirement,
-    goal_pursuit_PursuitAllowance as PursuitAllowance,
-    business_transition,
-    pursuit_digest,
-)
-from fyralis.execution import GoalPursuitStore
-from fyralis.execution import PreparationRecipe
-from fyralis.execution import (
-    AskPreparationContext,
-    CompletionCheckTemplate,
-    GoalPreparationContext,
     LiteralValue,
     PreparationCommand,
+    PreparationEnvelope,
     PreparationFeedback,
+    PreparationRecipe,
     PreparationSlot,
     PreparationTemplate,
     PursuitBoundStep,
     ResourceSelector,
     SlotArgument,
+    TrustedVerificationProfile,
+    WorkConflict,
+    WorkflowDraft,
+    WorkInput,
+    WorkRequest,
+    business_transition,
+    compile_workflow,
+    json_pointer,
+    pursuit_digest,
 )
-from fyralis.execution import TrustedVerificationProfile, WorkflowDraft, compile_workflow
-from fyralis.foundation import FyralisError, PursuitDispatchDenied, SourceInstanceId
-from fyralis.providers import PursuitDispatch, allowance_view, model_call, pursuit_dispatch
-from fyralis.providers import WorkflowAuthoringRequest, WorkflowTeachingExample
-from fyralis.semantic_loop import GoalNextAction, GoalNextGoal, GoalNextQuestion
+from fyralis.execution import (
+    goal_pursuit_PursuitAllowance as PursuitAllowance,
+)
+from fyralis.foundation import (
+    GOAL_ASSESSMENT_SOURCES,
+    GOAL_EXECUTION_BINDINGS,
+    GOAL_MANAGED_DESTINATIONS,
+    GOAL_STEP_ORIGINALS,
+    FyralisError,
+    GoalInputCapacity,
+    PursuitDispatchDenied,
+    SourceInstanceId,
+)
+from fyralis.providers import (
+    PursuitDispatch,
+    WorkflowAuthoringRequest,
+    WorkflowTeachingExample,
+    allowance_view,
+    model_call,
+    pursuit_dispatch,
+)
 from fyralis.semantic_loop import (
     GoalAssessmentContext,
     GoalAssessmentSource,
+    GoalNextAction,
+    GoalNextGoal,
+    GoalNextQuestion,
     NativeGoalPursuitReceipt,
 )
 from fyralis.tools import (
@@ -129,6 +144,9 @@ class GoalPursuitCoordinator:
         def _source_label(
             self, p: PrincipalContext, evidence: set[EvidenceId], objects: set[ObjectId]
         ) -> AccessLabel: ...
+        def observations_current(
+            self, p: PrincipalContext, frame: WorkFrame, ids: tuple[str, ...]
+        ) -> bool: ...
         def observe(self, p: PrincipalContext, frame: WorkFrame) -> None: ...
         def poll(self, p: PrincipalContext, work_id: str) -> None: ...
         def _approval_receipt(
@@ -1814,7 +1832,7 @@ class GoalPursuitCoordinator:
         references = self.host.workflow_resource_references(p, tuple(offered[ref] for ref in reads))
         slots: dict[tuple[str, str], PreparationSlot] = {}
         locked: dict[str, JsonValue] = {}
-        checks = []
+        checks: list[CompletionCheckTemplate] = []
         steps = []
         arguments: list[SlotArgument] = []
         work_id = "goal-step:" + pursuit_digest([state.pursuit_id, state.next_run_id])
@@ -1883,7 +1901,7 @@ class GoalPursuitCoordinator:
                 tools=(ref,),
             )
             steps.append(step)
-            proofs = ()
+            proofs: tuple[GoalWorkReadProof, ...] = ()
             if len(reads) == 1:
                 goal = self.runtime.goal_gaps.read_goal(p, state.goal_id)
                 if goal.version_id != state.goal_version:
@@ -2094,7 +2112,9 @@ class GoalPursuitCoordinator:
                 and (reader := tools.get(check.tool)) is not None
                 and reader.connection_id == proof.connection_id
                 and proof.resource_id in reader.resource_ids
-                and (resources is None or resources.get(check.key) == {proof.resource_id})
+                and (
+                    resources is None or resources.get(check.key) == frozenset({proof.resource_id})
+                )
                 and any(
                     binding.ref == reader.tool
                     and binding.effect == "read"
@@ -2544,7 +2564,7 @@ class GoalPursuitCoordinator:
         proposal_digest = visible.proposal_digest
         if intent is None:
             values = {}
-            criterion_keys = ()
+            criterion_keys: tuple[str, ...] = ()
             if isinstance(action, GoalNextGoal):
                 managed = None
                 if action.existing_goal_id:
@@ -3531,7 +3551,9 @@ class GoalPursuitCoordinator:
         intent = self.pursuits.receipt(p, state.pursuit_id, key, "outcome_intent")
         if intent is None:
             expectation = self.runtime.goal_outcomes.read(p, state.goal_id, state.expectation_id)
-            assessment = self.runtime.goal_gaps._store.get_assessment(p, state.assessment_id)
+            assessment = self.runtime.goal_gaps._store.get_assessment(
+                p, cast(str, state.assessment_id)
+            )
             if assessment is None:
                 raise WorkConflict("Outcome requires the committed business assessment")
             request = assessment.released.receipt.request

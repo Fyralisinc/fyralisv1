@@ -96788,6 +96788,123 @@
       "sent_at"
     ]
   },
+  "fyralis.app.staff_questions.StaffQuestionView": {
+    "$defs": {
+      "StaffReply": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "default": "simulated_whatsapp",
+            "enum": [
+              "simulated_whatsapp",
+              "web"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "message_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id",
+          "text",
+          "received_at"
+        ],
+        "title": "StaffReply",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Case Id",
+        "type": "string"
+      },
+      "channel": {
+        "default": "simulated_whatsapp",
+        "enum": [
+          "simulated_whatsapp",
+          "web"
+        ],
+        "title": "Channel",
+        "type": "string"
+      },
+      "closed": {
+        "default": false,
+        "title": "Closed",
+        "type": "boolean"
+      },
+      "owner_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Owner Id",
+        "type": "string"
+      },
+      "question": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Question",
+        "type": "string"
+      },
+      "question_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Question Id",
+        "type": "string"
+      },
+      "recipient": {
+        "maxLength": 200,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Recipient",
+        "type": "string"
+      },
+      "replies": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/StaffReply"
+        },
+        "title": "Replies",
+        "type": "array"
+      },
+      "sent_at": {
+        "format": "date-time",
+        "title": "Sent At",
+        "type": "string"
+      }
+    },
+    "required": [
+      "question_id",
+      "case_id",
+      "owner_id",
+      "recipient",
+      "question",
+      "sent_at"
+    ]
+  },
   "fyralis.app.staff_workflow_records.DomainProjection": {
     "$defs": {
       "DomainCell": {
@@ -104576,6 +104693,57 @@
       }
     },
     "required": []
+  },
+  "fyralis.connectors.erp_synthetic.normalization.ErpNormalizationControlV1": {
+    "additionalProperties": false,
+    "properties": {
+      "capture_id": {
+        "pattern": "^[a-f0-9]{32}$",
+        "title": "Capture Id",
+        "type": "string"
+      },
+      "company_id": {
+        "enum": [
+          "synthetic_company_a",
+          "synthetic_company_b"
+        ],
+        "title": "Company Id",
+        "type": "string"
+      },
+      "raw_content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Raw Content Digest",
+        "type": "string"
+      },
+      "reason": {
+        "const": "empty_page",
+        "default": "empty_page",
+        "title": "Reason",
+        "type": "string"
+      },
+      "resource_kind": {
+        "enum": [
+          "parties",
+          "products",
+          "invoices",
+          "inventory_movements"
+        ],
+        "title": "Resource Kind",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "erp-synthetic-control-v1",
+        "default": "erp-synthetic-control-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "company_id",
+      "resource_kind",
+      "capture_id",
+      "raw_content_digest"
+    ]
   },
   "fyralis.connectors.figma.native.FigmaAuthorityV1": {
     "additionalProperties": false,
@@ -140597,6 +140765,28 @@
       "complete"
     ]
   },
+  "fyralis.connectors.operations.workflow_records.RecordProof": {
+    "additionalProperties": false,
+    "properties": {
+      "complete": {
+        "title": "Complete",
+        "type": "boolean"
+      },
+      "met": {
+        "title": "Met",
+        "type": "boolean"
+      },
+      "valid": {
+        "title": "Valid",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "valid",
+      "complete",
+      "met"
+    ]
+  },
   "fyralis.connectors.operations.workflow_records.RecordReport": {
     "$defs": {
       "ArtifactRef": {
@@ -141610,6 +141800,391 @@
       "source",
       "keys",
       "value"
+    ]
+  },
+  "fyralis.connectors.operations.workflow_records.RecordVerification": {
+    "$defs": {
+      "ArtifactRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "byte_count": {
+            "maximum": 16777216,
+            "minimum": 0,
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "evidence_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Evidence Id"
+          },
+          "logical_revision": {
+            "minimum": 1,
+            "title": "Logical Revision",
+            "type": "integer"
+          },
+          "media_type": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Media Type",
+            "type": "string"
+          },
+          "payload_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Payload Digest"
+          },
+          "resource_id": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource_id",
+          "artifact_id",
+          "logical_revision",
+          "sha256",
+          "media_type",
+          "byte_count"
+        ],
+        "title": "ArtifactRef",
+        "type": "object"
+      },
+      "NumericPredicate": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "comparison",
+          "threshold"
+        ],
+        "title": "NumericPredicate",
+        "type": "object"
+      },
+      "RecordCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison": {
+            "enum": [
+              "eq",
+              "lt",
+              "le",
+              "gt",
+              "ge"
+            ],
+            "title": "Comparison",
+            "type": "string"
+          },
+          "operation": {
+            "description": "Use the keys in the first source. Difference subtracts later weighted operands from the first. Ratio divides the first weighted operand by the second. Sum adds all. Sum_products adds weighted terms defined by zero-based source indexes in products. For quantity progress supply requested, accepted and received, in that order, with matching units. accepted_pending is accepted minus received, unallocated is requested minus accepted, and unfulfilled is requested minus received.",
+            "enum": [
+              "difference",
+              "ratio",
+              "sum",
+              "sum_products",
+              "accepted_pending",
+              "unallocated",
+              "unfulfilled"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "products": {
+            "default": [],
+            "description": "Each term is one operand or the product of two weighted operands.",
+            "items": {
+              "items": {
+                "maximum": 7,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            "maxItems": 8,
+            "title": "Products",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/$defs/RecordSource"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "threshold": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sources",
+          "operation",
+          "comparison",
+          "threshold"
+        ],
+        "title": "RecordCheck",
+        "type": "object"
+      },
+      "RecordGroupAnchor": {
+        "additionalProperties": false,
+        "properties": {
+          "column": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RecordGroupAnchor",
+        "type": "object"
+      },
+      "RecordSource": {
+        "additionalProperties": false,
+        "properties": {
+          "aggregate": {
+            "default": "one",
+            "description": "Use one row per key, sum distinct rows, or average an exact row count.",
+            "enum": [
+              "one",
+              "sum",
+              "average"
+            ],
+            "title": "Aggregate",
+            "type": "string"
+          },
+          "expected_rows": {
+            "anyOf": [
+              {
+                "maximum": 50000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Rows"
+          },
+          "group_anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RecordGroupAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Require exactly one selected row with this column value in each group."
+          },
+          "keys": {
+            "description": "Exact match columns, in the same key order in each source.",
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Keys",
+            "type": "array"
+          },
+          "multiply_by": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Multiply the value by this column within each source row.",
+            "title": "Multiply By"
+          },
+          "row_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Row Id"
+          },
+          "row_id_scope": {
+            "default": "source",
+            "description": "Choose group when row IDs are unique only within each exact key.",
+            "enum": [
+              "source",
+              "group"
+            ],
+            "title": "Row Id Scope",
+            "type": "string"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sheet"
+          },
+          "source": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Unit"
+          },
+          "value": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          },
+          "weight": {
+            "default": "1",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Weight",
+            "type": "string"
+          },
+          "where": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 12,
+            "propertyNames": {
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "title": "Where",
+            "type": "object"
+          },
+          "where_numeric": {
+            "default": [],
+            "description": "All numeric filters must pass.",
+            "items": {
+              "$ref": "#/$defs/NumericPredicate"
+            },
+            "maxItems": 12,
+            "title": "Where Numeric",
+            "type": "array"
+          }
+        },
+        "required": [
+          "source",
+          "keys",
+          "value"
+        ],
+        "title": "RecordSource",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "report": {
+        "$ref": "#/$defs/ArtifactRef"
+      },
+      "request": {
+        "$ref": "#/$defs/RecordCheck"
+      }
+    },
+    "required": [
+      "request",
+      "report"
     ]
   },
   "fyralis.connectors.runtime.acquisition.AcquisitionCaptureAttemptV1": {
@@ -145530,6 +146105,2688 @@
       "config"
     ]
   },
+  "fyralis.connectors.sap_b1.evidence.TrustedSapB1AlternateAuthorityV1": {
+    "$defs": {
+      "SapB1DatabaseBoundsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "contact_timeout_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Contact Timeout Seconds",
+            "type": "number"
+          },
+          "deadline_seconds": {
+            "default": 12.0,
+            "maximum": 12.0,
+            "minimum": 12.0,
+            "title": "Deadline Seconds",
+            "type": "number"
+          },
+          "max_cleanup_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Cleanup Calls",
+            "type": "integer"
+          },
+          "max_connect_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Connect Calls",
+            "type": "integer"
+          },
+          "max_identity_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Identity Calls",
+            "type": "integer"
+          },
+          "max_pages": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_physical_calls": {
+            "const": 5,
+            "default": 5,
+            "title": "Max Physical Calls",
+            "type": "integer"
+          },
+          "max_query_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Query Calls",
+            "type": "integer"
+          },
+          "max_records": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Records",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "const": 65536,
+            "default": 65536,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retries": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "max_schema_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Schema Calls",
+            "type": "integer"
+          }
+        },
+        "title": "SapB1DatabaseBoundsV1",
+        "type": "object"
+      },
+      "SapB1DatabaseConfigV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authentication": {
+            "const": "database_credentials",
+            "default": "database_credentials",
+            "title": "Authentication",
+            "type": "string"
+          },
+          "bounds": {
+            "$ref": "#/$defs/SapB1DatabaseBoundsV1"
+          },
+          "company_db": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Company Db",
+            "type": "string"
+          },
+          "consistency": {
+            "enum": [
+              "owner_stable_extract",
+              "immutable_fixture"
+            ],
+            "title": "Consistency",
+            "type": "string"
+          },
+          "credential_ref": {
+            "pattern": "^secret://[A-Za-z0-9][A-Za-z0-9_./-]{0,240}$",
+            "title": "Credential Ref",
+            "type": "string"
+          },
+          "cutoff_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Cutoff Ref",
+            "type": "string"
+          },
+          "database": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Database",
+            "type": "string"
+          },
+          "driver_profile": {
+            "$ref": "#/$defs/SapB1DriverProfileV1"
+          },
+          "engine": {
+            "enum": [
+              "sqlserver",
+              "hana"
+            ],
+            "title": "Engine",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host",
+            "type": "string"
+          },
+          "independent_control_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Independent Control Ref",
+            "type": "string"
+          },
+          "method": {
+            "const": "database",
+            "title": "Method",
+            "type": "string"
+          },
+          "port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "Port",
+            "type": "integer"
+          },
+          "projection_version": {
+            "const": "sap-b1-items-core-v1",
+            "default": "sap-b1-items-core-v1",
+            "title": "Projection Version",
+            "type": "string"
+          },
+          "query_set_version": {
+            "const": "sap-b1-items-select-v1",
+            "default": "sap-b1-items-select-v1",
+            "title": "Query Set Version",
+            "type": "string"
+          },
+          "resource": {
+            "const": "Items",
+            "default": "Items",
+            "title": "Resource",
+            "type": "string"
+          },
+          "schema_name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Schema Name",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "sap-b1-database-config-v1",
+            "default": "sap-b1-database-config-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "stable_extract_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Stable Extract Id",
+            "type": "string"
+          },
+          "tls": {
+            "$ref": "#/$defs/SapB1TlsProfileV1"
+          },
+          "visibility_policy_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Visibility Policy Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company_db",
+          "credential_ref",
+          "visibility_policy_ref",
+          "independent_control_ref",
+          "stable_extract_id",
+          "cutoff_ref",
+          "consistency",
+          "method",
+          "engine",
+          "host",
+          "port",
+          "database",
+          "schema_name",
+          "driver_profile",
+          "tls"
+        ],
+        "title": "SapB1DatabaseConfigV1",
+        "type": "object"
+      },
+      "SapB1DiApiBoundsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "contact_timeout_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Contact Timeout Seconds",
+            "type": "number"
+          },
+          "deadline_seconds": {
+            "default": 28.0,
+            "maximum": 28.0,
+            "minimum": 28.0,
+            "title": "Deadline Seconds",
+            "type": "number"
+          },
+          "max_cleanup_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Cleanup Calls",
+            "type": "integer"
+          },
+          "max_connect_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Connect Calls",
+            "type": "integer"
+          },
+          "max_enumeration_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Enumeration Calls",
+            "type": "integer"
+          },
+          "max_identity_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Identity Calls",
+            "type": "integer"
+          },
+          "max_object_read_calls": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Object Read Calls",
+            "type": "integer"
+          },
+          "max_pages": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_physical_calls": {
+            "const": 12,
+            "default": 12,
+            "title": "Max Physical Calls",
+            "type": "integer"
+          },
+          "max_records": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Records",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "const": 65536,
+            "default": 65536,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retries": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "termination_grace_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Termination Grace Seconds",
+            "type": "number"
+          }
+        },
+        "title": "SapB1DiApiBoundsV1",
+        "type": "object"
+      },
+      "SapB1DiApiConfigV1": {
+        "additionalProperties": false,
+        "properties": {
+          "authentication": {
+            "const": "company_credentials",
+            "default": "company_credentials",
+            "title": "Authentication",
+            "type": "string"
+          },
+          "bounds": {
+            "$ref": "#/$defs/SapB1DiApiBoundsV1"
+          },
+          "company_db": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Company Db",
+            "type": "string"
+          },
+          "consistency": {
+            "enum": [
+              "owner_stable_extract",
+              "immutable_fixture"
+            ],
+            "title": "Consistency",
+            "type": "string"
+          },
+          "credential_ref": {
+            "pattern": "^secret://[A-Za-z0-9][A-Za-z0-9_./-]{0,240}$",
+            "title": "Credential Ref",
+            "type": "string"
+          },
+          "cutoff_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Cutoff Ref",
+            "type": "string"
+          },
+          "db_server_type": {
+            "enum": [
+              "dst_MSSQL2019",
+              "dst_HANADB"
+            ],
+            "title": "Db Server Type",
+            "type": "string"
+          },
+          "enumeration_version": {
+            "const": "sap-b1-items-keys-v1",
+            "default": "sap-b1-items-keys-v1",
+            "title": "Enumeration Version",
+            "type": "string"
+          },
+          "independent_control_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Independent Control Ref",
+            "type": "string"
+          },
+          "method": {
+            "const": "di_api",
+            "title": "Method",
+            "type": "string"
+          },
+          "projection_version": {
+            "const": "sap-b1-items-core-v1",
+            "default": "sap-b1-items-core-v1",
+            "title": "Projection Version",
+            "type": "string"
+          },
+          "resource": {
+            "const": "Items",
+            "default": "Items",
+            "title": "Resource",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "sap-b1-di-api-config-v1",
+            "default": "sap-b1-di-api-config-v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sdk_profile": {
+            "$ref": "#/$defs/SapB1SdkProfileV1"
+          },
+          "server": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Server",
+            "type": "string"
+          },
+          "sld_port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "Sld Port",
+            "type": "integer"
+          },
+          "sld_server": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Sld Server",
+            "type": "string"
+          },
+          "stable_extract_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Stable Extract Id",
+            "type": "string"
+          },
+          "visibility_policy_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Visibility Policy Ref",
+            "type": "string"
+          },
+          "windows_identity_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Windows Identity Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company_db",
+          "credential_ref",
+          "visibility_policy_ref",
+          "independent_control_ref",
+          "stable_extract_id",
+          "cutoff_ref",
+          "consistency",
+          "method",
+          "server",
+          "sld_server",
+          "sld_port",
+          "db_server_type",
+          "windows_identity_ref",
+          "sdk_profile"
+        ],
+        "title": "SapB1DiApiConfigV1",
+        "type": "object"
+      },
+      "SapB1DriverProfileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Artifact Sha256",
+            "type": "string"
+          },
+          "name": {
+            "enum": [
+              "odbc18",
+              "hdbcli"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "artifact_sha256"
+        ],
+        "title": "SapB1DriverProfileV1",
+        "type": "object"
+      },
+      "SapB1SdkProfileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "b1_patch": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "B1 Patch",
+            "type": "string"
+          },
+          "bitness": {
+            "enum": [
+              32,
+              64
+            ],
+            "title": "Bitness",
+            "type": "integer"
+          },
+          "sdk_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Sdk Version",
+            "type": "string"
+          },
+          "windows_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Windows Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "b1_patch",
+          "sdk_version",
+          "bitness",
+          "windows_version"
+        ],
+        "title": "SapB1SdkProfileV1",
+        "type": "object"
+      },
+      "SapB1TlsProfileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "ca_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Ca Ref",
+            "type": "string"
+          },
+          "verify_certificate": {
+            "const": true,
+            "default": true,
+            "title": "Verify Certificate",
+            "type": "boolean"
+          },
+          "verify_hostname": {
+            "const": true,
+            "default": true,
+            "title": "Verify Hostname",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ca_ref"
+        ],
+        "title": "SapB1TlsProfileV1",
+        "type": "object"
+      },
+      "TrustedSourceAuthorityV1": {
+        "additionalProperties": false,
+        "description": "Installation identity reloaded by a trusted caller, never built from an envelope.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "TrustedSourceAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_resources": {
+        "items": {
+          "enum": [
+            "Items",
+            "BusinessPartners",
+            "Orders",
+            "Invoices",
+            "IncomingPayments",
+            "CreditNotes",
+            "InternalReconciliations",
+            "DeliveryNotes",
+            "Returns",
+            "PickLists",
+            "PurchaseOrders",
+            "PurchaseDeliveryNotes",
+            "PurchaseInvoices",
+            "VendorPayments",
+            "Warehouses",
+            "StockTransfers",
+            "InventoryGenEntries",
+            "InventoryGenExits",
+            "InventoryCountings",
+            "InventoryPostings",
+            "ProductionOrders",
+            "ProductTrees",
+            "Resources",
+            "JournalEntries",
+            "ChartOfAccounts",
+            "BankStatements",
+            "Quotations",
+            "SalesOpportunities",
+            "PriceLists",
+            "SpecialPrices",
+            "EmployeesInfo",
+            "SalesPersons",
+            "Activities",
+            "ServiceCalls",
+            "Attachments2"
+          ],
+          "type": "string"
+        },
+        "title": "Allowed Resources",
+        "type": "array"
+      },
+      "approved_config": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SapB1DatabaseConfigV1"
+          },
+          {
+            "$ref": "#/$defs/SapB1DiApiConfigV1"
+          }
+        ],
+        "title": "Approved Config"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "installation": {
+        "$ref": "#/$defs/TrustedSourceAuthorityV1"
+      },
+      "required_compartments": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "installation",
+      "authority_digest",
+      "required_compartments",
+      "allowed_resources",
+      "approved_config"
+    ]
+  },
+  "fyralis.connectors.sap_b1.evidence.TrustedSapB1ExpandedAuthorityV3": {
+    "$defs": {
+      "SapB1DatabaseBoundsV3": {
+        "additionalProperties": false,
+        "properties": {
+          "contact_timeout_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Contact Timeout Seconds",
+            "type": "number"
+          },
+          "deadline_seconds": {
+            "default": 24.0,
+            "maximum": 24.0,
+            "minimum": 24.0,
+            "title": "Deadline Seconds",
+            "type": "number"
+          },
+          "max_child_calls": {
+            "const": 5,
+            "default": 5,
+            "title": "Max Child Calls",
+            "type": "integer"
+          },
+          "max_child_rows": {
+            "const": 129,
+            "default": 129,
+            "title": "Max Child Rows",
+            "type": "integer"
+          },
+          "max_cleanup_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Cleanup Calls",
+            "type": "integer"
+          },
+          "max_connect_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Connect Calls",
+            "type": "integer"
+          },
+          "max_document_lines": {
+            "const": 16,
+            "default": 16,
+            "title": "Max Document Lines",
+            "type": "integer"
+          },
+          "max_header_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Header Calls",
+            "type": "integer"
+          },
+          "max_header_rows": {
+            "const": 9,
+            "default": 9,
+            "title": "Max Header Rows",
+            "type": "integer"
+          },
+          "max_identity_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Identity Calls",
+            "type": "integer"
+          },
+          "max_page_lines": {
+            "const": 128,
+            "default": 128,
+            "title": "Max Page Lines",
+            "type": "integer"
+          },
+          "max_pages": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_physical_calls": {
+            "const": 10,
+            "default": 10,
+            "title": "Max Physical Calls",
+            "type": "integer"
+          },
+          "max_records": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Records",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "const": 1048576,
+            "default": 1048576,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retries": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "max_schema_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Schema Calls",
+            "type": "integer"
+          }
+        },
+        "title": "SapB1DatabaseBoundsV3",
+        "type": "object"
+      },
+      "SapB1DatabaseConfigV3": {
+        "additionalProperties": false,
+        "properties": {
+          "authentication": {
+            "const": "database_credentials",
+            "title": "Authentication",
+            "type": "string"
+          },
+          "bounds": {
+            "$ref": "#/$defs/SapB1DatabaseBoundsV3"
+          },
+          "company_db": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Company Db",
+            "type": "string"
+          },
+          "consistency": {
+            "enum": [
+              "owner_stable_extract",
+              "immutable_fixture"
+            ],
+            "title": "Consistency",
+            "type": "string"
+          },
+          "credential_ref": {
+            "pattern": "^secret://[A-Za-z0-9][A-Za-z0-9_./-]{0,240}$",
+            "title": "Credential Ref",
+            "type": "string"
+          },
+          "cutoff_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Cutoff Ref",
+            "type": "string"
+          },
+          "database": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Database",
+            "type": "string"
+          },
+          "driver_profile": {
+            "$ref": "#/$defs/SapB1DriverProfileV1"
+          },
+          "engine": {
+            "enum": [
+              "sqlserver",
+              "hana"
+            ],
+            "title": "Engine",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host",
+            "type": "string"
+          },
+          "independent_control_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Independent Control Ref",
+            "type": "string"
+          },
+          "method": {
+            "const": "database",
+            "title": "Method",
+            "type": "string"
+          },
+          "port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "Port",
+            "type": "integer"
+          },
+          "profile_version": {
+            "const": "sap-b1-expanded-schema-v3",
+            "title": "Profile Version",
+            "type": "string"
+          },
+          "projection_version": {
+            "const": "sap-b1-expanded-fixed-v3",
+            "title": "Projection Version",
+            "type": "string"
+          },
+          "query_set_version": {
+            "const": "sap-b1-expanded-select-v3",
+            "title": "Query Set Version",
+            "type": "string"
+          },
+          "resource": {
+            "enum": [
+              "Items",
+              "BusinessPartners",
+              "Orders",
+              "Invoices",
+              "IncomingPayments",
+              "CreditNotes",
+              "InternalReconciliations",
+              "DeliveryNotes",
+              "Returns",
+              "PickLists",
+              "PurchaseOrders",
+              "PurchaseDeliveryNotes",
+              "PurchaseInvoices",
+              "VendorPayments",
+              "Warehouses",
+              "StockTransfers",
+              "InventoryGenEntries",
+              "InventoryGenExits",
+              "InventoryCountings",
+              "InventoryPostings",
+              "ProductionOrders",
+              "ProductTrees",
+              "Resources",
+              "JournalEntries",
+              "ChartOfAccounts",
+              "BankStatements",
+              "Quotations",
+              "SalesOpportunities",
+              "PriceLists",
+              "SpecialPrices",
+              "EmployeesInfo",
+              "SalesPersons",
+              "Activities",
+              "ServiceCalls",
+              "Attachments2"
+            ],
+            "title": "Resource",
+            "type": "string"
+          },
+          "schema_name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Schema Name",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "sap-b1-database-config-v3",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "stable_extract_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Stable Extract Id",
+            "type": "string"
+          },
+          "tls": {
+            "$ref": "#/$defs/SapB1TlsProfileV1"
+          },
+          "udf_policy": {
+            "const": "exclude_all_v3",
+            "title": "Udf Policy",
+            "type": "string"
+          },
+          "visibility_policy_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Visibility Policy Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company_db",
+          "resource",
+          "credential_ref",
+          "profile_version",
+          "projection_version",
+          "udf_policy",
+          "visibility_policy_ref",
+          "independent_control_ref",
+          "stable_extract_id",
+          "cutoff_ref",
+          "consistency",
+          "schema_version",
+          "method",
+          "engine",
+          "host",
+          "port",
+          "database",
+          "schema_name",
+          "driver_profile",
+          "tls",
+          "authentication",
+          "query_set_version"
+        ],
+        "title": "SapB1DatabaseConfigV3",
+        "type": "object"
+      },
+      "SapB1DiApiBoundsV3": {
+        "additionalProperties": false,
+        "description": "Recordset-only source reads; <=10 permits, including five child tables and cleanup.",
+        "properties": {
+          "contact_timeout_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Contact Timeout Seconds",
+            "type": "number"
+          },
+          "deadline_seconds": {
+            "default": 32.0,
+            "maximum": 32.0,
+            "minimum": 32.0,
+            "title": "Deadline Seconds",
+            "type": "number"
+          },
+          "max_child_calls": {
+            "const": 5,
+            "default": 5,
+            "title": "Max Child Calls",
+            "type": "integer"
+          },
+          "max_child_rows": {
+            "const": 129,
+            "default": 129,
+            "title": "Max Child Rows",
+            "type": "integer"
+          },
+          "max_cleanup_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Cleanup Calls",
+            "type": "integer"
+          },
+          "max_connect_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Connect Calls",
+            "type": "integer"
+          },
+          "max_document_lines": {
+            "const": 16,
+            "default": 16,
+            "title": "Max Document Lines",
+            "type": "integer"
+          },
+          "max_enumeration_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Enumeration Calls",
+            "type": "integer"
+          },
+          "max_eof_checks": {
+            "const": 4104,
+            "default": 4104,
+            "title": "Max Eof Checks",
+            "type": "integer"
+          },
+          "max_field_cells": {
+            "const": 524288,
+            "default": 524288,
+            "title": "Max Field Cells",
+            "type": "integer"
+          },
+          "max_header_rows": {
+            "const": 9,
+            "default": 9,
+            "title": "Max Header Rows",
+            "type": "integer"
+          },
+          "max_identity_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Identity Calls",
+            "type": "integer"
+          },
+          "max_move_next_calls": {
+            "const": 4096,
+            "default": 4096,
+            "title": "Max Move Next Calls",
+            "type": "integer"
+          },
+          "max_object_read_calls": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Object Read Calls",
+            "type": "integer"
+          },
+          "max_page_lines": {
+            "const": 128,
+            "default": 128,
+            "title": "Max Page Lines",
+            "type": "integer"
+          },
+          "max_pages": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_physical_calls": {
+            "const": 10,
+            "default": 10,
+            "title": "Max Physical Calls",
+            "type": "integer"
+          },
+          "max_records": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Records",
+            "type": "integer"
+          },
+          "max_recordset_rows": {
+            "const": 4096,
+            "default": 4096,
+            "title": "Max Recordset Rows",
+            "type": "integer"
+          },
+          "max_release_calls": {
+            "const": 524288,
+            "default": 524288,
+            "title": "Max Release Calls",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "const": 1048576,
+            "default": 1048576,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retries": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "max_schema_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Schema Calls",
+            "type": "integer"
+          },
+          "termination_grace_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Termination Grace Seconds",
+            "type": "number"
+          }
+        },
+        "title": "SapB1DiApiBoundsV3",
+        "type": "object"
+      },
+      "SapB1DiApiConfigV3": {
+        "additionalProperties": false,
+        "properties": {
+          "authentication": {
+            "const": "sld_company_credentials",
+            "title": "Authentication",
+            "type": "string"
+          },
+          "bounds": {
+            "$ref": "#/$defs/SapB1DiApiBoundsV3"
+          },
+          "company_db": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Company Db",
+            "type": "string"
+          },
+          "consistency": {
+            "enum": [
+              "owner_stable_extract",
+              "immutable_fixture"
+            ],
+            "title": "Consistency",
+            "type": "string"
+          },
+          "credential_ref": {
+            "pattern": "^secret://[A-Za-z0-9][A-Za-z0-9_./-]{0,240}$",
+            "title": "Credential Ref",
+            "type": "string"
+          },
+          "cutoff_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Cutoff Ref",
+            "type": "string"
+          },
+          "enumeration_version": {
+            "const": "sap-b1-expanded-select-v3",
+            "title": "Enumeration Version",
+            "type": "string"
+          },
+          "independent_control_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Independent Control Ref",
+            "type": "string"
+          },
+          "method": {
+            "const": "di_api",
+            "title": "Method",
+            "type": "string"
+          },
+          "profile_version": {
+            "const": "sap-b1-expanded-schema-v3",
+            "title": "Profile Version",
+            "type": "string"
+          },
+          "projection_version": {
+            "const": "sap-b1-expanded-fixed-v3",
+            "title": "Projection Version",
+            "type": "string"
+          },
+          "resource": {
+            "enum": [
+              "Items",
+              "BusinessPartners",
+              "Orders",
+              "Invoices",
+              "IncomingPayments",
+              "CreditNotes",
+              "InternalReconciliations",
+              "DeliveryNotes",
+              "Returns",
+              "PickLists",
+              "PurchaseOrders",
+              "PurchaseDeliveryNotes",
+              "PurchaseInvoices",
+              "VendorPayments",
+              "Warehouses",
+              "StockTransfers",
+              "InventoryGenEntries",
+              "InventoryGenExits",
+              "InventoryCountings",
+              "InventoryPostings",
+              "ProductionOrders",
+              "ProductTrees",
+              "Resources",
+              "JournalEntries",
+              "ChartOfAccounts",
+              "BankStatements",
+              "Quotations",
+              "SalesOpportunities",
+              "PriceLists",
+              "SpecialPrices",
+              "EmployeesInfo",
+              "SalesPersons",
+              "Activities",
+              "ServiceCalls",
+              "Attachments2"
+            ],
+            "title": "Resource",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "sap-b1-di-api-config-v3",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sdk_profile": {
+            "$ref": "#/$defs/SapB1SdkProfileV3"
+          },
+          "server": {
+            "discriminator": {
+              "mapping": {
+                "dst_HANADB": "#/$defs/SapB1HanaEndpointV3",
+                "dst_MSSQL2019": "#/$defs/SapB1SqlServerEndpointV3"
+              },
+              "propertyName": "db_server_type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SapB1SqlServerEndpointV3"
+              },
+              {
+                "$ref": "#/$defs/SapB1HanaEndpointV3"
+              }
+            ],
+            "title": "Server"
+          },
+          "sld_port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "Sld Port",
+            "type": "integer"
+          },
+          "sld_server": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Sld Server",
+            "type": "string"
+          },
+          "stable_extract_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Stable Extract Id",
+            "type": "string"
+          },
+          "udf_policy": {
+            "const": "exclude_all_v3",
+            "title": "Udf Policy",
+            "type": "string"
+          },
+          "visibility_policy_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Visibility Policy Ref",
+            "type": "string"
+          },
+          "windows_identity_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Windows Identity Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company_db",
+          "resource",
+          "credential_ref",
+          "profile_version",
+          "projection_version",
+          "udf_policy",
+          "visibility_policy_ref",
+          "independent_control_ref",
+          "stable_extract_id",
+          "cutoff_ref",
+          "consistency",
+          "schema_version",
+          "method",
+          "server",
+          "sld_server",
+          "sld_port",
+          "windows_identity_ref",
+          "sdk_profile",
+          "authentication",
+          "enumeration_version"
+        ],
+        "title": "SapB1DiApiConfigV3",
+        "type": "object"
+      },
+      "SapB1DriverProfileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Artifact Sha256",
+            "type": "string"
+          },
+          "name": {
+            "enum": [
+              "odbc18",
+              "hdbcli"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "artifact_sha256"
+        ],
+        "title": "SapB1DriverProfileV1",
+        "type": "object"
+      },
+      "SapB1HanaEndpointV3": {
+        "additionalProperties": false,
+        "properties": {
+          "db_server_type": {
+            "const": "dst_HANADB",
+            "title": "Db Server Type",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host",
+            "type": "string"
+          },
+          "system_port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "System Port",
+            "type": "integer"
+          },
+          "tenant_database": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Tenant Database",
+            "type": "string"
+          }
+        },
+        "required": [
+          "db_server_type",
+          "host",
+          "system_port",
+          "tenant_database"
+        ],
+        "title": "SapB1HanaEndpointV3",
+        "type": "object"
+      },
+      "SapB1SdkProfileV3": {
+        "additionalProperties": false,
+        "description": "Manifest bytes are independently trusted composition inputs, never discovered grants.",
+        "properties": {
+          "approved_manifest_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Approved Manifest Sha256",
+            "type": "string"
+          },
+          "b1_patch": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "B1 Patch",
+            "type": "string"
+          },
+          "bitness": {
+            "enum": [
+              32,
+              64
+            ],
+            "title": "Bitness",
+            "type": "integer"
+          },
+          "expected_company_version": {
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647,
+            "title": "Expected Company Version",
+            "type": "integer"
+          },
+          "sdk_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Sdk Version",
+            "type": "string"
+          },
+          "windows_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Windows Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "b1_patch",
+          "sdk_version",
+          "bitness",
+          "windows_version",
+          "expected_company_version",
+          "approved_manifest_sha256"
+        ],
+        "title": "SapB1SdkProfileV3",
+        "type": "object"
+      },
+      "SapB1SqlServerEndpointV3": {
+        "additionalProperties": false,
+        "properties": {
+          "db_server_type": {
+            "const": "dst_MSSQL2019",
+            "title": "Db Server Type",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host",
+            "type": "string"
+          }
+        },
+        "required": [
+          "db_server_type",
+          "host"
+        ],
+        "title": "SapB1SqlServerEndpointV3",
+        "type": "object"
+      },
+      "SapB1TlsProfileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "ca_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Ca Ref",
+            "type": "string"
+          },
+          "verify_certificate": {
+            "const": true,
+            "default": true,
+            "title": "Verify Certificate",
+            "type": "boolean"
+          },
+          "verify_hostname": {
+            "const": true,
+            "default": true,
+            "title": "Verify Hostname",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ca_ref"
+        ],
+        "title": "SapB1TlsProfileV1",
+        "type": "object"
+      },
+      "TrustedSourceAuthorityV1": {
+        "additionalProperties": false,
+        "description": "Installation identity reloaded by a trusted caller, never built from an envelope.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "TrustedSourceAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_resources": {
+        "items": {
+          "enum": [
+            "Items",
+            "BusinessPartners",
+            "Orders",
+            "Invoices",
+            "IncomingPayments",
+            "CreditNotes",
+            "InternalReconciliations",
+            "DeliveryNotes",
+            "Returns",
+            "PickLists",
+            "PurchaseOrders",
+            "PurchaseDeliveryNotes",
+            "PurchaseInvoices",
+            "VendorPayments",
+            "Warehouses",
+            "StockTransfers",
+            "InventoryGenEntries",
+            "InventoryGenExits",
+            "InventoryCountings",
+            "InventoryPostings",
+            "ProductionOrders",
+            "ProductTrees",
+            "Resources",
+            "JournalEntries",
+            "ChartOfAccounts",
+            "BankStatements",
+            "Quotations",
+            "SalesOpportunities",
+            "PriceLists",
+            "SpecialPrices",
+            "EmployeesInfo",
+            "SalesPersons",
+            "Activities",
+            "ServiceCalls",
+            "Attachments2"
+          ],
+          "type": "string"
+        },
+        "title": "Allowed Resources",
+        "type": "array"
+      },
+      "approved_configs": {
+        "items": {
+          "discriminator": {
+            "mapping": {
+              "sap-b1-database-config-v3": "#/$defs/SapB1DatabaseConfigV3",
+              "sap-b1-di-api-config-v3": "#/$defs/SapB1DiApiConfigV3"
+            },
+            "propertyName": "schema_version"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SapB1DatabaseConfigV3"
+            },
+            {
+              "$ref": "#/$defs/SapB1DiApiConfigV3"
+            }
+          ]
+        },
+        "title": "Approved Configs",
+        "type": "array"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "installation": {
+        "$ref": "#/$defs/TrustedSourceAuthorityV1"
+      },
+      "required_compartments": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "installation",
+      "authority_digest",
+      "required_compartments",
+      "allowed_resources",
+      "approved_configs"
+    ]
+  },
+  "fyralis.connectors.sap_b1.evidence.TrustedSapB1RealAuthorityV2": {
+    "$defs": {
+      "SapB1DatabaseBoundsV2": {
+        "additionalProperties": false,
+        "description": "Canonical baseline limits bound into existing authority and custody artifacts.",
+        "properties": {
+          "contact_timeout_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Contact Timeout Seconds",
+            "type": "number"
+          },
+          "deadline_seconds": {
+            "default": 16.0,
+            "maximum": 16.0,
+            "minimum": 16.0,
+            "title": "Deadline Seconds",
+            "type": "number"
+          },
+          "max_child_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Child Calls",
+            "type": "integer"
+          },
+          "max_child_rows": {
+            "const": 129,
+            "default": 129,
+            "title": "Max Child Rows",
+            "type": "integer"
+          },
+          "max_cleanup_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Cleanup Calls",
+            "type": "integer"
+          },
+          "max_connect_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Connect Calls",
+            "type": "integer"
+          },
+          "max_document_lines": {
+            "const": 16,
+            "default": 16,
+            "title": "Max Document Lines",
+            "type": "integer"
+          },
+          "max_header_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Header Calls",
+            "type": "integer"
+          },
+          "max_header_rows": {
+            "const": 9,
+            "default": 9,
+            "title": "Max Header Rows",
+            "type": "integer"
+          },
+          "max_identity_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Identity Calls",
+            "type": "integer"
+          },
+          "max_page_lines": {
+            "const": 128,
+            "default": 128,
+            "title": "Max Page Lines",
+            "type": "integer"
+          },
+          "max_pages": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_physical_calls": {
+            "const": 6,
+            "default": 6,
+            "title": "Max Physical Calls",
+            "type": "integer"
+          },
+          "max_records": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Records",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "const": 65536,
+            "default": 65536,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retries": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "max_schema_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Schema Calls",
+            "type": "integer"
+          }
+        },
+        "title": "SapB1DatabaseBoundsV2",
+        "type": "object"
+      },
+      "SapB1DatabaseConfigV2": {
+        "additionalProperties": false,
+        "properties": {
+          "authentication": {
+            "const": "database_credentials",
+            "title": "Authentication",
+            "type": "string"
+          },
+          "bounds": {
+            "$ref": "#/$defs/SapB1DatabaseBoundsV2"
+          },
+          "company_db": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Company Db",
+            "type": "string"
+          },
+          "consistency": {
+            "enum": [
+              "owner_stable_extract",
+              "immutable_fixture"
+            ],
+            "title": "Consistency",
+            "type": "string"
+          },
+          "credential_ref": {
+            "pattern": "^secret://[A-Za-z0-9][A-Za-z0-9_./-]{0,240}$",
+            "title": "Credential Ref",
+            "type": "string"
+          },
+          "cutoff_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Cutoff Ref",
+            "type": "string"
+          },
+          "database": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Database",
+            "type": "string"
+          },
+          "driver_profile": {
+            "$ref": "#/$defs/SapB1DriverProfileV1"
+          },
+          "engine": {
+            "enum": [
+              "sqlserver",
+              "hana"
+            ],
+            "title": "Engine",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host",
+            "type": "string"
+          },
+          "independent_control_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Independent Control Ref",
+            "type": "string"
+          },
+          "method": {
+            "const": "database",
+            "title": "Method",
+            "type": "string"
+          },
+          "port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "Port",
+            "type": "integer"
+          },
+          "profile_version": {
+            "enum": [
+              "sap-b1-real-schema-v2",
+              "sap-b1-real-schema-collections-v1",
+              "sap-b1-real-schema-workflows-v1"
+            ],
+            "title": "Profile Version",
+            "type": "string"
+          },
+          "projection_version": {
+            "enum": [
+              "sap-b1-four-resource-core-v2",
+              "sap-b1-collections-core-v1",
+              "sap-b1-workflows-core-v1"
+            ],
+            "title": "Projection Version",
+            "type": "string"
+          },
+          "query_set_version": {
+            "enum": [
+              "sap-b1-four-resource-select-v2",
+              "sap-b1-collections-select-v1",
+              "sap-b1-workflows-select-v1"
+            ],
+            "title": "Query Set Version",
+            "type": "string"
+          },
+          "resource": {
+            "enum": [
+              "Items",
+              "BusinessPartners",
+              "Orders",
+              "Invoices",
+              "IncomingPayments",
+              "CreditNotes",
+              "InternalReconciliations",
+              "DeliveryNotes",
+              "Returns",
+              "PickLists",
+              "PurchaseOrders",
+              "PurchaseDeliveryNotes",
+              "PurchaseInvoices",
+              "VendorPayments",
+              "Warehouses",
+              "StockTransfers",
+              "InventoryGenEntries",
+              "InventoryGenExits",
+              "InventoryCountings",
+              "InventoryPostings",
+              "ProductionOrders",
+              "ProductTrees",
+              "Resources",
+              "JournalEntries",
+              "ChartOfAccounts",
+              "BankStatements",
+              "Quotations",
+              "SalesOpportunities",
+              "PriceLists",
+              "SpecialPrices",
+              "EmployeesInfo",
+              "SalesPersons",
+              "Activities",
+              "ServiceCalls",
+              "Attachments2"
+            ],
+            "title": "Resource",
+            "type": "string"
+          },
+          "schema_name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Schema Name",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "sap-b1-database-config-v2",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "stable_extract_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Stable Extract Id",
+            "type": "string"
+          },
+          "tls": {
+            "$ref": "#/$defs/SapB1TlsProfileV1"
+          },
+          "udf_policy": {
+            "const": "exclude_all_v2",
+            "title": "Udf Policy",
+            "type": "string"
+          },
+          "visibility_policy_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Visibility Policy Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company_db",
+          "resource",
+          "credential_ref",
+          "profile_version",
+          "projection_version",
+          "udf_policy",
+          "visibility_policy_ref",
+          "independent_control_ref",
+          "stable_extract_id",
+          "cutoff_ref",
+          "consistency",
+          "schema_version",
+          "method",
+          "engine",
+          "host",
+          "port",
+          "database",
+          "schema_name",
+          "driver_profile",
+          "tls",
+          "authentication",
+          "query_set_version"
+        ],
+        "title": "SapB1DatabaseConfigV2",
+        "type": "object"
+      },
+      "SapB1DiApiBoundsV2": {
+        "additionalProperties": false,
+        "description": "14 source calls; local startup and two-second teardown fit within 32 seconds.",
+        "properties": {
+          "contact_timeout_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Contact Timeout Seconds",
+            "type": "number"
+          },
+          "deadline_seconds": {
+            "default": 32.0,
+            "maximum": 32.0,
+            "minimum": 32.0,
+            "title": "Deadline Seconds",
+            "type": "number"
+          },
+          "max_child_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Child Calls",
+            "type": "integer"
+          },
+          "max_child_rows": {
+            "const": 129,
+            "default": 129,
+            "title": "Max Child Rows",
+            "type": "integer"
+          },
+          "max_cleanup_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Cleanup Calls",
+            "type": "integer"
+          },
+          "max_connect_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Connect Calls",
+            "type": "integer"
+          },
+          "max_document_lines": {
+            "const": 16,
+            "default": 16,
+            "title": "Max Document Lines",
+            "type": "integer"
+          },
+          "max_enumeration_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Enumeration Calls",
+            "type": "integer"
+          },
+          "max_eof_checks": {
+            "const": 163,
+            "default": 163,
+            "title": "Max Eof Checks",
+            "type": "integer"
+          },
+          "max_field_cells": {
+            "const": 4096,
+            "default": 4096,
+            "title": "Max Field Cells",
+            "type": "integer"
+          },
+          "max_header_rows": {
+            "const": 9,
+            "default": 9,
+            "title": "Max Header Rows",
+            "type": "integer"
+          },
+          "max_identity_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Identity Calls",
+            "type": "integer"
+          },
+          "max_move_next_calls": {
+            "const": 160,
+            "default": 160,
+            "title": "Max Move Next Calls",
+            "type": "integer"
+          },
+          "max_object_read_calls": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Object Read Calls",
+            "type": "integer"
+          },
+          "max_page_lines": {
+            "const": 128,
+            "default": 128,
+            "title": "Max Page Lines",
+            "type": "integer"
+          },
+          "max_pages": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_physical_calls": {
+            "const": 14,
+            "default": 14,
+            "title": "Max Physical Calls",
+            "type": "integer"
+          },
+          "max_records": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Records",
+            "type": "integer"
+          },
+          "max_recordset_rows": {
+            "const": 160,
+            "default": 160,
+            "title": "Max Recordset Rows",
+            "type": "integer"
+          },
+          "max_release_calls": {
+            "const": 64,
+            "default": 64,
+            "title": "Max Release Calls",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "const": 65536,
+            "default": 65536,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retries": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "max_schema_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Schema Calls",
+            "type": "integer"
+          },
+          "termination_grace_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Termination Grace Seconds",
+            "type": "number"
+          }
+        },
+        "title": "SapB1DiApiBoundsV2",
+        "type": "object"
+      },
+      "SapB1DiApiConfigV2": {
+        "additionalProperties": false,
+        "properties": {
+          "authentication": {
+            "const": "sld_company_credentials",
+            "title": "Authentication",
+            "type": "string"
+          },
+          "bounds": {
+            "$ref": "#/$defs/SapB1DiApiBoundsV2"
+          },
+          "company_db": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Company Db",
+            "type": "string"
+          },
+          "consistency": {
+            "enum": [
+              "owner_stable_extract",
+              "immutable_fixture"
+            ],
+            "title": "Consistency",
+            "type": "string"
+          },
+          "credential_ref": {
+            "pattern": "^secret://[A-Za-z0-9][A-Za-z0-9_./-]{0,240}$",
+            "title": "Credential Ref",
+            "type": "string"
+          },
+          "cutoff_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Cutoff Ref",
+            "type": "string"
+          },
+          "enumeration_version": {
+            "enum": [
+              "sap-b1-four-resource-select-v2",
+              "sap-b1-collections-select-v1",
+              "sap-b1-workflows-select-v1"
+            ],
+            "title": "Enumeration Version",
+            "type": "string"
+          },
+          "independent_control_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Independent Control Ref",
+            "type": "string"
+          },
+          "method": {
+            "const": "di_api",
+            "title": "Method",
+            "type": "string"
+          },
+          "profile_version": {
+            "enum": [
+              "sap-b1-real-schema-v2",
+              "sap-b1-real-schema-collections-v1",
+              "sap-b1-real-schema-workflows-v1"
+            ],
+            "title": "Profile Version",
+            "type": "string"
+          },
+          "projection_version": {
+            "enum": [
+              "sap-b1-four-resource-core-v2",
+              "sap-b1-collections-core-v1",
+              "sap-b1-workflows-core-v1"
+            ],
+            "title": "Projection Version",
+            "type": "string"
+          },
+          "resource": {
+            "enum": [
+              "Items",
+              "BusinessPartners",
+              "Orders",
+              "Invoices",
+              "IncomingPayments",
+              "CreditNotes",
+              "InternalReconciliations",
+              "DeliveryNotes",
+              "Returns",
+              "PickLists",
+              "PurchaseOrders",
+              "PurchaseDeliveryNotes",
+              "PurchaseInvoices",
+              "VendorPayments",
+              "Warehouses",
+              "StockTransfers",
+              "InventoryGenEntries",
+              "InventoryGenExits",
+              "InventoryCountings",
+              "InventoryPostings",
+              "ProductionOrders",
+              "ProductTrees",
+              "Resources",
+              "JournalEntries",
+              "ChartOfAccounts",
+              "BankStatements",
+              "Quotations",
+              "SalesOpportunities",
+              "PriceLists",
+              "SpecialPrices",
+              "EmployeesInfo",
+              "SalesPersons",
+              "Activities",
+              "ServiceCalls",
+              "Attachments2"
+            ],
+            "title": "Resource",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "sap-b1-di-api-config-v2",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sdk_profile": {
+            "$ref": "#/$defs/SapB1SdkProfileV2"
+          },
+          "server": {
+            "discriminator": {
+              "mapping": {
+                "dst_HANADB": "#/$defs/SapB1HanaEndpointV2",
+                "dst_MSSQL2019": "#/$defs/SapB1SqlServerEndpointV2"
+              },
+              "propertyName": "db_server_type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/SapB1SqlServerEndpointV2"
+              },
+              {
+                "$ref": "#/$defs/SapB1HanaEndpointV2"
+              }
+            ],
+            "title": "Server"
+          },
+          "sld_port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "Sld Port",
+            "type": "integer"
+          },
+          "sld_server": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Sld Server",
+            "type": "string"
+          },
+          "stable_extract_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Stable Extract Id",
+            "type": "string"
+          },
+          "udf_policy": {
+            "const": "exclude_all_v2",
+            "title": "Udf Policy",
+            "type": "string"
+          },
+          "visibility_policy_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Visibility Policy Ref",
+            "type": "string"
+          },
+          "windows_identity_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Windows Identity Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "company_db",
+          "resource",
+          "credential_ref",
+          "profile_version",
+          "projection_version",
+          "udf_policy",
+          "visibility_policy_ref",
+          "independent_control_ref",
+          "stable_extract_id",
+          "cutoff_ref",
+          "consistency",
+          "schema_version",
+          "method",
+          "server",
+          "sld_server",
+          "sld_port",
+          "windows_identity_ref",
+          "sdk_profile",
+          "authentication",
+          "enumeration_version"
+        ],
+        "title": "SapB1DiApiConfigV2",
+        "type": "object"
+      },
+      "SapB1DriverProfileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Artifact Sha256",
+            "type": "string"
+          },
+          "name": {
+            "enum": [
+              "odbc18",
+              "hdbcli"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "artifact_sha256"
+        ],
+        "title": "SapB1DriverProfileV1",
+        "type": "object"
+      },
+      "SapB1HanaEndpointV2": {
+        "additionalProperties": false,
+        "properties": {
+          "db_server_type": {
+            "const": "dst_HANADB",
+            "title": "Db Server Type",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host",
+            "type": "string"
+          },
+          "system_port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "System Port",
+            "type": "integer"
+          },
+          "tenant_database": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Tenant Database",
+            "type": "string"
+          }
+        },
+        "required": [
+          "db_server_type",
+          "host",
+          "system_port",
+          "tenant_database"
+        ],
+        "title": "SapB1HanaEndpointV2",
+        "type": "object"
+      },
+      "SapB1SdkProfileV2": {
+        "additionalProperties": false,
+        "description": "Manifest bytes are independently trusted composition inputs, never discovered grants.",
+        "properties": {
+          "approved_manifest_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Approved Manifest Sha256",
+            "type": "string"
+          },
+          "b1_patch": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "B1 Patch",
+            "type": "string"
+          },
+          "bitness": {
+            "enum": [
+              32,
+              64
+            ],
+            "title": "Bitness",
+            "type": "integer"
+          },
+          "expected_company_version": {
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647,
+            "title": "Expected Company Version",
+            "type": "integer"
+          },
+          "sdk_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Sdk Version",
+            "type": "string"
+          },
+          "windows_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Windows Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "b1_patch",
+          "sdk_version",
+          "bitness",
+          "windows_version",
+          "expected_company_version",
+          "approved_manifest_sha256"
+        ],
+        "title": "SapB1SdkProfileV2",
+        "type": "object"
+      },
+      "SapB1SqlServerEndpointV2": {
+        "additionalProperties": false,
+        "properties": {
+          "db_server_type": {
+            "const": "dst_MSSQL2019",
+            "title": "Db Server Type",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host",
+            "type": "string"
+          }
+        },
+        "required": [
+          "db_server_type",
+          "host"
+        ],
+        "title": "SapB1SqlServerEndpointV2",
+        "type": "object"
+      },
+      "SapB1TlsProfileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "ca_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Ca Ref",
+            "type": "string"
+          },
+          "verify_certificate": {
+            "const": true,
+            "default": true,
+            "title": "Verify Certificate",
+            "type": "boolean"
+          },
+          "verify_hostname": {
+            "const": true,
+            "default": true,
+            "title": "Verify Hostname",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ca_ref"
+        ],
+        "title": "SapB1TlsProfileV1",
+        "type": "object"
+      },
+      "TrustedSourceAuthorityV1": {
+        "additionalProperties": false,
+        "description": "Installation identity reloaded by a trusted caller, never built from an envelope.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "TrustedSourceAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_resources": {
+        "items": {
+          "enum": [
+            "Items",
+            "BusinessPartners",
+            "Orders",
+            "Invoices",
+            "IncomingPayments",
+            "CreditNotes",
+            "InternalReconciliations",
+            "DeliveryNotes",
+            "Returns",
+            "PickLists",
+            "PurchaseOrders",
+            "PurchaseDeliveryNotes",
+            "PurchaseInvoices",
+            "VendorPayments",
+            "Warehouses",
+            "StockTransfers",
+            "InventoryGenEntries",
+            "InventoryGenExits",
+            "InventoryCountings",
+            "InventoryPostings",
+            "ProductionOrders",
+            "ProductTrees",
+            "Resources",
+            "JournalEntries",
+            "ChartOfAccounts",
+            "BankStatements",
+            "Quotations",
+            "SalesOpportunities",
+            "PriceLists",
+            "SpecialPrices",
+            "EmployeesInfo",
+            "SalesPersons",
+            "Activities",
+            "ServiceCalls",
+            "Attachments2"
+          ],
+          "type": "string"
+        },
+        "title": "Allowed Resources",
+        "type": "array"
+      },
+      "approved_configs": {
+        "items": {
+          "discriminator": {
+            "mapping": {
+              "sap-b1-database-config-v2": "#/$defs/SapB1DatabaseConfigV2",
+              "sap-b1-di-api-config-v2": "#/$defs/SapB1DiApiConfigV2"
+            },
+            "propertyName": "schema_version"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SapB1DatabaseConfigV2"
+            },
+            {
+              "$ref": "#/$defs/SapB1DiApiConfigV2"
+            }
+          ]
+        },
+        "title": "Approved Configs",
+        "type": "array"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "installation": {
+        "$ref": "#/$defs/TrustedSourceAuthorityV1"
+      },
+      "required_compartments": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "installation",
+      "authority_digest",
+      "required_compartments",
+      "allowed_resources",
+      "approved_configs"
+    ]
+  },
   "fyralis.connectors.sap_b1.real_types.SapB1DatabaseBoundsV2": {
     "additionalProperties": false,
     "properties": {
@@ -146850,6 +150107,884 @@
       "db_server_type",
       "host"
     ]
+  },
+  "fyralis.connectors.sap_b1.real_types_v3.SapB1DatabaseConfigV3": {
+    "$defs": {
+      "SapB1DatabaseBoundsV3": {
+        "additionalProperties": false,
+        "properties": {
+          "contact_timeout_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Contact Timeout Seconds",
+            "type": "number"
+          },
+          "deadline_seconds": {
+            "default": 24.0,
+            "maximum": 24.0,
+            "minimum": 24.0,
+            "title": "Deadline Seconds",
+            "type": "number"
+          },
+          "max_child_calls": {
+            "const": 5,
+            "default": 5,
+            "title": "Max Child Calls",
+            "type": "integer"
+          },
+          "max_child_rows": {
+            "const": 129,
+            "default": 129,
+            "title": "Max Child Rows",
+            "type": "integer"
+          },
+          "max_cleanup_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Cleanup Calls",
+            "type": "integer"
+          },
+          "max_connect_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Connect Calls",
+            "type": "integer"
+          },
+          "max_document_lines": {
+            "const": 16,
+            "default": 16,
+            "title": "Max Document Lines",
+            "type": "integer"
+          },
+          "max_header_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Header Calls",
+            "type": "integer"
+          },
+          "max_header_rows": {
+            "const": 9,
+            "default": 9,
+            "title": "Max Header Rows",
+            "type": "integer"
+          },
+          "max_identity_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Identity Calls",
+            "type": "integer"
+          },
+          "max_page_lines": {
+            "const": 128,
+            "default": 128,
+            "title": "Max Page Lines",
+            "type": "integer"
+          },
+          "max_pages": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_physical_calls": {
+            "const": 10,
+            "default": 10,
+            "title": "Max Physical Calls",
+            "type": "integer"
+          },
+          "max_records": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Records",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "const": 1048576,
+            "default": 1048576,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retries": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "max_schema_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Schema Calls",
+            "type": "integer"
+          }
+        },
+        "title": "SapB1DatabaseBoundsV3",
+        "type": "object"
+      },
+      "SapB1DriverProfileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Artifact Sha256",
+            "type": "string"
+          },
+          "name": {
+            "enum": [
+              "odbc18",
+              "hdbcli"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[0-9]+(?:\\.[0-9]+){1,3}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "artifact_sha256"
+        ],
+        "title": "SapB1DriverProfileV1",
+        "type": "object"
+      },
+      "SapB1TlsProfileV1": {
+        "additionalProperties": false,
+        "properties": {
+          "ca_ref": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Ca Ref",
+            "type": "string"
+          },
+          "verify_certificate": {
+            "const": true,
+            "default": true,
+            "title": "Verify Certificate",
+            "type": "boolean"
+          },
+          "verify_hostname": {
+            "const": true,
+            "default": true,
+            "title": "Verify Hostname",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ca_ref"
+        ],
+        "title": "SapB1TlsProfileV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authentication": {
+        "const": "database_credentials",
+        "title": "Authentication",
+        "type": "string"
+      },
+      "bounds": {
+        "$ref": "#/$defs/SapB1DatabaseBoundsV3"
+      },
+      "company_db": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "title": "Company Db",
+        "type": "string"
+      },
+      "consistency": {
+        "enum": [
+          "owner_stable_extract",
+          "immutable_fixture"
+        ],
+        "title": "Consistency",
+        "type": "string"
+      },
+      "credential_ref": {
+        "pattern": "^secret://[A-Za-z0-9][A-Za-z0-9_./-]{0,240}$",
+        "title": "Credential Ref",
+        "type": "string"
+      },
+      "cutoff_ref": {
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+        "title": "Cutoff Ref",
+        "type": "string"
+      },
+      "database": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "title": "Database",
+        "type": "string"
+      },
+      "driver_profile": {
+        "$ref": "#/$defs/SapB1DriverProfileV1"
+      },
+      "engine": {
+        "enum": [
+          "sqlserver",
+          "hana"
+        ],
+        "title": "Engine",
+        "type": "string"
+      },
+      "host": {
+        "maxLength": 253,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+        "title": "Host",
+        "type": "string"
+      },
+      "independent_control_ref": {
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+        "title": "Independent Control Ref",
+        "type": "string"
+      },
+      "method": {
+        "const": "database",
+        "title": "Method",
+        "type": "string"
+      },
+      "port": {
+        "maximum": 65535,
+        "minimum": 1,
+        "title": "Port",
+        "type": "integer"
+      },
+      "profile_version": {
+        "const": "sap-b1-expanded-schema-v3",
+        "title": "Profile Version",
+        "type": "string"
+      },
+      "projection_version": {
+        "const": "sap-b1-expanded-fixed-v3",
+        "title": "Projection Version",
+        "type": "string"
+      },
+      "query_set_version": {
+        "const": "sap-b1-expanded-select-v3",
+        "title": "Query Set Version",
+        "type": "string"
+      },
+      "resource": {
+        "enum": [
+          "Items",
+          "BusinessPartners",
+          "Orders",
+          "Invoices",
+          "IncomingPayments",
+          "CreditNotes",
+          "InternalReconciliations",
+          "DeliveryNotes",
+          "Returns",
+          "PickLists",
+          "PurchaseOrders",
+          "PurchaseDeliveryNotes",
+          "PurchaseInvoices",
+          "VendorPayments",
+          "Warehouses",
+          "StockTransfers",
+          "InventoryGenEntries",
+          "InventoryGenExits",
+          "InventoryCountings",
+          "InventoryPostings",
+          "ProductionOrders",
+          "ProductTrees",
+          "Resources",
+          "JournalEntries",
+          "ChartOfAccounts",
+          "BankStatements",
+          "Quotations",
+          "SalesOpportunities",
+          "PriceLists",
+          "SpecialPrices",
+          "EmployeesInfo",
+          "SalesPersons",
+          "Activities",
+          "ServiceCalls",
+          "Attachments2"
+        ],
+        "title": "Resource",
+        "type": "string"
+      },
+      "schema_name": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "title": "Schema Name",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "sap-b1-database-config-v3",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "stable_extract_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+        "title": "Stable Extract Id",
+        "type": "string"
+      },
+      "tls": {
+        "$ref": "#/$defs/SapB1TlsProfileV1"
+      },
+      "udf_policy": {
+        "const": "exclude_all_v3",
+        "title": "Udf Policy",
+        "type": "string"
+      },
+      "visibility_policy_ref": {
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+        "title": "Visibility Policy Ref",
+        "type": "string"
+      }
+    },
+    "required": [
+      "company_db",
+      "resource",
+      "credential_ref",
+      "profile_version",
+      "projection_version",
+      "udf_policy",
+      "visibility_policy_ref",
+      "independent_control_ref",
+      "stable_extract_id",
+      "cutoff_ref",
+      "consistency",
+      "schema_version",
+      "method",
+      "engine",
+      "host",
+      "port",
+      "database",
+      "schema_name",
+      "driver_profile",
+      "tls",
+      "authentication",
+      "query_set_version"
+    ]
+  },
+  "fyralis.connectors.sap_b1.real_types_v3.SapB1DiApiConfigV3": {
+    "$defs": {
+      "SapB1DiApiBoundsV3": {
+        "additionalProperties": false,
+        "description": "Recordset-only source reads; <=10 permits, including five child tables and cleanup.",
+        "properties": {
+          "contact_timeout_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Contact Timeout Seconds",
+            "type": "number"
+          },
+          "deadline_seconds": {
+            "default": 32.0,
+            "maximum": 32.0,
+            "minimum": 32.0,
+            "title": "Deadline Seconds",
+            "type": "number"
+          },
+          "max_child_calls": {
+            "const": 5,
+            "default": 5,
+            "title": "Max Child Calls",
+            "type": "integer"
+          },
+          "max_child_rows": {
+            "const": 129,
+            "default": 129,
+            "title": "Max Child Rows",
+            "type": "integer"
+          },
+          "max_cleanup_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Cleanup Calls",
+            "type": "integer"
+          },
+          "max_connect_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Connect Calls",
+            "type": "integer"
+          },
+          "max_document_lines": {
+            "const": 16,
+            "default": 16,
+            "title": "Max Document Lines",
+            "type": "integer"
+          },
+          "max_enumeration_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Enumeration Calls",
+            "type": "integer"
+          },
+          "max_eof_checks": {
+            "const": 4104,
+            "default": 4104,
+            "title": "Max Eof Checks",
+            "type": "integer"
+          },
+          "max_field_cells": {
+            "const": 524288,
+            "default": 524288,
+            "title": "Max Field Cells",
+            "type": "integer"
+          },
+          "max_header_rows": {
+            "const": 9,
+            "default": 9,
+            "title": "Max Header Rows",
+            "type": "integer"
+          },
+          "max_identity_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Identity Calls",
+            "type": "integer"
+          },
+          "max_move_next_calls": {
+            "const": 4096,
+            "default": 4096,
+            "title": "Max Move Next Calls",
+            "type": "integer"
+          },
+          "max_object_read_calls": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Object Read Calls",
+            "type": "integer"
+          },
+          "max_page_lines": {
+            "const": 128,
+            "default": 128,
+            "title": "Max Page Lines",
+            "type": "integer"
+          },
+          "max_pages": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_physical_calls": {
+            "const": 10,
+            "default": 10,
+            "title": "Max Physical Calls",
+            "type": "integer"
+          },
+          "max_records": {
+            "const": 8,
+            "default": 8,
+            "title": "Max Records",
+            "type": "integer"
+          },
+          "max_recordset_rows": {
+            "const": 4096,
+            "default": 4096,
+            "title": "Max Recordset Rows",
+            "type": "integer"
+          },
+          "max_release_calls": {
+            "const": 524288,
+            "default": 524288,
+            "title": "Max Release Calls",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "const": 1048576,
+            "default": 1048576,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retries": {
+            "const": 0,
+            "default": 0,
+            "title": "Max Retries",
+            "type": "integer"
+          },
+          "max_schema_calls": {
+            "const": 1,
+            "default": 1,
+            "title": "Max Schema Calls",
+            "type": "integer"
+          },
+          "termination_grace_seconds": {
+            "default": 2.0,
+            "maximum": 2.0,
+            "minimum": 2.0,
+            "title": "Termination Grace Seconds",
+            "type": "number"
+          }
+        },
+        "title": "SapB1DiApiBoundsV3",
+        "type": "object"
+      },
+      "SapB1HanaEndpointV3": {
+        "additionalProperties": false,
+        "properties": {
+          "db_server_type": {
+            "const": "dst_HANADB",
+            "title": "Db Server Type",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host",
+            "type": "string"
+          },
+          "system_port": {
+            "maximum": 65535,
+            "minimum": 1,
+            "title": "System Port",
+            "type": "integer"
+          },
+          "tenant_database": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "title": "Tenant Database",
+            "type": "string"
+          }
+        },
+        "required": [
+          "db_server_type",
+          "host",
+          "system_port",
+          "tenant_database"
+        ],
+        "title": "SapB1HanaEndpointV3",
+        "type": "object"
+      },
+      "SapB1SdkProfileV3": {
+        "additionalProperties": false,
+        "description": "Manifest bytes are independently trusted composition inputs, never discovered grants.",
+        "properties": {
+          "approved_manifest_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Approved Manifest Sha256",
+            "type": "string"
+          },
+          "b1_patch": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "B1 Patch",
+            "type": "string"
+          },
+          "bitness": {
+            "enum": [
+              32,
+              64
+            ],
+            "title": "Bitness",
+            "type": "integer"
+          },
+          "expected_company_version": {
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647,
+            "title": "Expected Company Version",
+            "type": "integer"
+          },
+          "sdk_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Sdk Version",
+            "type": "string"
+          },
+          "windows_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+            "title": "Windows Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "b1_patch",
+          "sdk_version",
+          "bitness",
+          "windows_version",
+          "expected_company_version",
+          "approved_manifest_sha256"
+        ],
+        "title": "SapB1SdkProfileV3",
+        "type": "object"
+      },
+      "SapB1SqlServerEndpointV3": {
+        "additionalProperties": false,
+        "properties": {
+          "db_server_type": {
+            "const": "dst_MSSQL2019",
+            "title": "Db Server Type",
+            "type": "string"
+          },
+          "host": {
+            "maxLength": 253,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+            "title": "Host",
+            "type": "string"
+          }
+        },
+        "required": [
+          "db_server_type",
+          "host"
+        ],
+        "title": "SapB1SqlServerEndpointV3",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authentication": {
+        "const": "sld_company_credentials",
+        "title": "Authentication",
+        "type": "string"
+      },
+      "bounds": {
+        "$ref": "#/$defs/SapB1DiApiBoundsV3"
+      },
+      "company_db": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+        "title": "Company Db",
+        "type": "string"
+      },
+      "consistency": {
+        "enum": [
+          "owner_stable_extract",
+          "immutable_fixture"
+        ],
+        "title": "Consistency",
+        "type": "string"
+      },
+      "credential_ref": {
+        "pattern": "^secret://[A-Za-z0-9][A-Za-z0-9_./-]{0,240}$",
+        "title": "Credential Ref",
+        "type": "string"
+      },
+      "cutoff_ref": {
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+        "title": "Cutoff Ref",
+        "type": "string"
+      },
+      "enumeration_version": {
+        "const": "sap-b1-expanded-select-v3",
+        "title": "Enumeration Version",
+        "type": "string"
+      },
+      "independent_control_ref": {
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+        "title": "Independent Control Ref",
+        "type": "string"
+      },
+      "method": {
+        "const": "di_api",
+        "title": "Method",
+        "type": "string"
+      },
+      "profile_version": {
+        "const": "sap-b1-expanded-schema-v3",
+        "title": "Profile Version",
+        "type": "string"
+      },
+      "projection_version": {
+        "const": "sap-b1-expanded-fixed-v3",
+        "title": "Projection Version",
+        "type": "string"
+      },
+      "resource": {
+        "enum": [
+          "Items",
+          "BusinessPartners",
+          "Orders",
+          "Invoices",
+          "IncomingPayments",
+          "CreditNotes",
+          "InternalReconciliations",
+          "DeliveryNotes",
+          "Returns",
+          "PickLists",
+          "PurchaseOrders",
+          "PurchaseDeliveryNotes",
+          "PurchaseInvoices",
+          "VendorPayments",
+          "Warehouses",
+          "StockTransfers",
+          "InventoryGenEntries",
+          "InventoryGenExits",
+          "InventoryCountings",
+          "InventoryPostings",
+          "ProductionOrders",
+          "ProductTrees",
+          "Resources",
+          "JournalEntries",
+          "ChartOfAccounts",
+          "BankStatements",
+          "Quotations",
+          "SalesOpportunities",
+          "PriceLists",
+          "SpecialPrices",
+          "EmployeesInfo",
+          "SalesPersons",
+          "Activities",
+          "ServiceCalls",
+          "Attachments2"
+        ],
+        "title": "Resource",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "sap-b1-di-api-config-v3",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "sdk_profile": {
+        "$ref": "#/$defs/SapB1SdkProfileV3"
+      },
+      "server": {
+        "discriminator": {
+          "mapping": {
+            "dst_HANADB": "#/$defs/SapB1HanaEndpointV3",
+            "dst_MSSQL2019": "#/$defs/SapB1SqlServerEndpointV3"
+          },
+          "propertyName": "db_server_type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/SapB1SqlServerEndpointV3"
+          },
+          {
+            "$ref": "#/$defs/SapB1HanaEndpointV3"
+          }
+        ],
+        "title": "Server"
+      },
+      "sld_port": {
+        "maximum": 65535,
+        "minimum": 1,
+        "title": "Sld Port",
+        "type": "integer"
+      },
+      "sld_server": {
+        "maxLength": 253,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$",
+        "title": "Sld Server",
+        "type": "string"
+      },
+      "stable_extract_id": {
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+        "title": "Stable Extract Id",
+        "type": "string"
+      },
+      "udf_policy": {
+        "const": "exclude_all_v3",
+        "title": "Udf Policy",
+        "type": "string"
+      },
+      "visibility_policy_ref": {
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+        "title": "Visibility Policy Ref",
+        "type": "string"
+      },
+      "windows_identity_ref": {
+        "maxLength": 256,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$",
+        "title": "Windows Identity Ref",
+        "type": "string"
+      }
+    },
+    "required": [
+      "company_db",
+      "resource",
+      "credential_ref",
+      "profile_version",
+      "projection_version",
+      "udf_policy",
+      "visibility_policy_ref",
+      "independent_control_ref",
+      "stable_extract_id",
+      "cutoff_ref",
+      "consistency",
+      "schema_version",
+      "method",
+      "server",
+      "sld_server",
+      "sld_port",
+      "windows_identity_ref",
+      "sdk_profile",
+      "authentication",
+      "enumeration_version"
+    ]
+  },
+  "fyralis.connectors.sap_b1.types.SapB1BoundsV1": {
+    "additionalProperties": false,
+    "properties": {
+      "max_pages": {
+        "const": 1,
+        "default": 1,
+        "title": "Max Pages",
+        "type": "integer"
+      },
+      "max_physical_contacts": {
+        "default": 3,
+        "maximum": 3,
+        "minimum": 1,
+        "title": "Max Physical Contacts",
+        "type": "integer"
+      },
+      "max_records": {
+        "default": 8,
+        "maximum": 8,
+        "minimum": 1,
+        "title": "Max Records",
+        "type": "integer"
+      },
+      "max_response_bytes": {
+        "default": 65536,
+        "maximum": 65536,
+        "minimum": 1,
+        "title": "Max Response Bytes",
+        "type": "integer"
+      },
+      "timeout_seconds": {
+        "default": 2.0,
+        "exclusiveMinimum": 0,
+        "maximum": 2,
+        "title": "Timeout Seconds",
+        "type": "number"
+      }
+    },
+    "required": []
   },
   "fyralis.connectors.sap_b1.types.SapB1ConfigV1": {
     "additionalProperties": false,
@@ -188017,6 +192152,94 @@
       "candidate_digest"
     ]
   },
+  "fyralis.ingestion.erp_synthetic.TrustedErpSyntheticAuthorityV1": {
+    "$defs": {
+      "TrustedSourceAuthorityV1": {
+        "additionalProperties": false,
+        "description": "Installation identity reloaded by a trusted caller, never built from an envelope.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "TrustedSourceAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_resources": {
+        "items": {
+          "enum": [
+            "parties",
+            "products",
+            "invoices",
+            "inventory_movements"
+          ],
+          "type": "string"
+        },
+        "title": "Allowed Resources",
+        "type": "array"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "installation": {
+        "$ref": "#/$defs/TrustedSourceAuthorityV1"
+      },
+      "required_compartments": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "installation",
+      "authority_digest",
+      "required_compartments",
+      "allowed_resources"
+    ]
+  },
   "fyralis.ingestion.media.MediaFragment": {
     "additionalProperties": false,
     "properties": {
@@ -191459,6 +195682,125 @@
       "payload_digest",
       "reason",
       "committed_at"
+    ]
+  },
+  "fyralis.ingestion.sap_b1.TrustedSapB1AuthorityV1": {
+    "$defs": {
+      "TrustedSourceAuthorityV1": {
+        "additionalProperties": false,
+        "description": "Installation identity reloaded by a trusted caller, never built from an envelope.",
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "TrustedSourceAuthorityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_resources": {
+        "items": {
+          "enum": [
+            "Items",
+            "BusinessPartners",
+            "Orders",
+            "Invoices",
+            "IncomingPayments",
+            "CreditNotes",
+            "InternalReconciliations",
+            "DeliveryNotes",
+            "Returns",
+            "PickLists",
+            "PurchaseOrders",
+            "PurchaseDeliveryNotes",
+            "PurchaseInvoices",
+            "VendorPayments",
+            "Warehouses",
+            "StockTransfers",
+            "InventoryGenEntries",
+            "InventoryGenExits",
+            "InventoryCountings",
+            "InventoryPostings",
+            "ProductionOrders",
+            "ProductTrees",
+            "Resources",
+            "JournalEntries",
+            "ChartOfAccounts",
+            "BankStatements",
+            "Quotations",
+            "SalesOpportunities",
+            "PriceLists",
+            "SpecialPrices",
+            "EmployeesInfo",
+            "SalesPersons",
+            "Activities",
+            "ServiceCalls",
+            "Attachments2"
+          ],
+          "type": "string"
+        },
+        "title": "Allowed Resources",
+        "type": "array"
+      },
+      "authority_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "installation": {
+        "$ref": "#/$defs/TrustedSourceAuthorityV1"
+      },
+      "required_compartments": {
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Required Compartments",
+        "type": "array",
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "installation",
+      "authority_digest",
+      "required_compartments",
+      "allowed_resources"
     ]
   },
   "fyralis.ingestion.types.AccessAssertionV1": {

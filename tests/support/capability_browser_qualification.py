@@ -94,7 +94,9 @@ def main():
         )
         uvicorn.run(
             preview_host(
-                ProductOperatorRouter(tuple(profiles)), Path("plugins/web/client/dist"), company_writes=True
+                ProductOperatorRouter(tuple(profiles)),
+                Path("plugins/web/client/dist"),
+                company_writes=True,
             ),
             host="127.0.0.1",
             port=5188,

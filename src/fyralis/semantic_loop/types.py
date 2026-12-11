@@ -20,11 +20,11 @@ from fyralis.foundation import (
     ObjectId,
     PrincipalContext,
     PropositionId,
+    PursuitAllowanceView,
     RunHandle,
     RunId,
     TenantId,
 )
-from fyralis.foundation import PursuitAllowanceView
 from fyralis.memory import MemoryCommit
 from fyralis.retrieval import (
     BootstrapMode,

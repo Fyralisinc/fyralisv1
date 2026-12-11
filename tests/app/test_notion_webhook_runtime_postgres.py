@@ -3,6 +3,7 @@
 import base64
 import http.client
 import json
+import socket
 import threading
 from urllib.parse import urlsplit
 
@@ -179,15 +180,21 @@ def test_actual_optional_factory_bootstrap_public_callbacks_and_reviewed_custody
         thread.start()
         path = urlsplit(url.get_secret_value()).path
 
-        def post(body, *, signature=None, route=path):
+        def post(body, *, signature=None, route=path, truncated=False):
             client = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
             try:
                 headers = {"Content-Type": "application/json"}
+                if truncated:
+                    headers["Content-Length"] = str(len(body) + 1)
                 if signature is not None:
                     headers["X-Notion-Signature"] = signature
                 client.request("POST", route, body=body, headers=headers)
+                if truncated:
+                    client.sock.shutdown(socket.SHUT_WR)
                 response = client.getresponse()
-                assert response.read() == b""
+                assert response.read() == (
+                    b"incomplete request body; resend the complete request\n" if truncated else b""
+                )
                 return response.status
             finally:
                 client.close()
@@ -218,6 +225,10 @@ def test_actual_optional_factory_bootstrap_public_callbacks_and_reviewed_custody
             ui.setup.review_probe(expected_candidate_digest=fingerprint)
             assert ui.setup.configured_pins() == (INTEGRATION, SUBSCRIPTION)
             probe = json.dumps(payload()).encode()
+            before = state.cursor(installation, metadata)
+            assert post(probe, signature=signed(probe), truncated=True) == 400
+            assert objects.write_count == 0
+            assert state.cursor(installation, metadata) == before
             assert post(probe, signature=signed(probe)) == 200
             assert objects.write_count == 1
             assert state.cursor(installation, metadata).next_eligible_at <= datetime.now(UTC)

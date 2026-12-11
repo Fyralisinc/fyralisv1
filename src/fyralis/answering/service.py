@@ -62,6 +62,7 @@ from fyralis.retrieval import (
 from fyralis.semantic_loop import (
     GOAL_READING_GUIDANCE,
     AnswerSearchCoverage,
+    InvestigationDecisionEffect,
     LearningRunInput,
     PostgresCapabilityStore,
     QuestionInputClosure,
@@ -70,13 +71,12 @@ from fyralis.semantic_loop import (
     SemanticDisposition,
     SemanticExecutionConfig,
     SemanticInputDenied,
+    SemanticQuestionInputsChanged,
     SemanticRunOutcome,
     SemanticRunRequest,
     strip_citations,
+    without_conversation_history,
 )
-from fyralis.semantic_loop import SemanticQuestionInputsChanged
-from fyralis.semantic_loop import InvestigationDecisionEffect
-from fyralis.semantic_loop import without_conversation_history
 from fyralis.workflows import ReconciliationCoverageReader, SemanticRunner
 
 if TYPE_CHECKING:
@@ -393,11 +393,11 @@ class QuestionAnsweringService:
             # pointers. Reserve initial delivery for those before optional broad recall.
             from fyralis.semantic_loop import (
                 explicit_source_read,
+                linked_source_question,
                 recent_company_question,
                 requires_originals,
                 state_retrieval_question,
             )
-            from fyralis.semantic_loop import linked_source_question
 
             assignment_originals = request.message_assignment_context is not None and bool(
                 request.context_evidence_ids

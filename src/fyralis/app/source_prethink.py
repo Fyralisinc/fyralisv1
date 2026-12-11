@@ -22,6 +22,11 @@ from fyralis.app.authorization import (
     PrimaryLifecycleAuthorizationV1,
     ScopeAuthorizationV1,
 )
+from fyralis.app.aws_authority import (
+    CurrentAwsAuthorityV1,
+    current_aws_authority_v1,
+    load_current_aws_configuration_v1,
+)
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.discord_sourceauthority import load_current_discord_selection_v1
@@ -84,6 +89,7 @@ class ManagedSourcePreThinkWorker:
         load_grafana_authority: CurrentApprovedGrafanaConfigurationV1 | None = None,
         load_hr_authority: Callable[[], HRConfigurationV1 | None] | None = None,
         load_chat_authority: CurrentManagedChatAuthorityV2 | None = None,
+        load_aws_authority: CurrentAwsAuthorityV1 | None = None,
     ) -> None:
         if not 1 <= batch_size <= 100:
             raise ValueError("pre-Think batch size must be between one and 100")
@@ -104,6 +110,7 @@ class ManagedSourcePreThinkWorker:
             return connection
 
         if source_type not in {
+            "aws",
             "github",
             "jira",
             "slack",
@@ -126,6 +133,9 @@ class ManagedSourcePreThinkWorker:
             raise ValueError("HR pre-Think requires current approved authority")
         if source_type in {"discord", "telegram"} and load_chat_authority is None:
             raise ValueError("Managed chat pre-Think requires current approved authority")
+        if source_type == "aws" and load_aws_authority is None:
+            raise ValueError("AWS pre-Think requires current approved authority")
+        self._aws_authority = load_aws_authority
         self._chat_authority = load_chat_authority
         self._hr_authority = load_hr_authority
         self._miro_authority = load_miro_authority
@@ -133,6 +143,7 @@ class ManagedSourcePreThinkWorker:
         self._grafana_authority = load_grafana_authority
         self._type = source_type
         self._namespace, self._kind = {
+            "aws": ("aws.resource.arn", ObjectKind.OTHER),
             "discord": ("discord.channel.identity.v1", ObjectKind.OTHER),
             "telegram": ("telegram.dialog.identity.v2", ObjectKind.OTHER),
             "ashby": ("ashby.job.id", ObjectKind.DOCUMENT),
@@ -384,6 +395,22 @@ class ManagedSourcePreThinkWorker:
                     (self._tenant, self._source, self._namespace, hr.installation_generation),
                 ).fetchall()
             access = {row[0]: frozenset(row[1]) for row in hr_heads}
+        elif self._type == "aws":
+            assert self._aws_authority is not None
+            aws = self._aws_authority()
+            if aws is None:
+                return None
+            trusted_aws = current_aws_authority_v1(self._connect, aws)
+            if trusted_aws.installation.model_dump(exclude={"active"}) != assertion.model_dump():
+                raise PermissionError("AWS pre-Think loader differs from bound native source")
+            with self._connect() as c:
+                heads = c.execute(
+                    "SELECT reference_value,required_compartments FROM ingestion.scope_authorization_heads "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND scope_kind='primary' AND reference_namespace=%s "
+                    "AND access_state='allowed' AND installation_generation=%s",
+                    (self._tenant, self._source, self._namespace, aws.installation_generation),
+                ).fetchall()
+            access = {row[0]: frozenset(row[1]) for row in heads}
         elif self._type == "jira":
             jira = PostgresJiraInstallationAuthorityStore(self._connect).load(assertion)
             if not jira.installation.active:
@@ -414,7 +441,7 @@ class ManagedSourcePreThinkWorker:
             ).fetchall()
         for repository in (
             []
-            if self._type in {"grafana", "ashby", "hibob", "discord", "telegram"}
+            if self._type in {"aws", "grafana", "ashby", "hibob", "discord", "telegram"}
             else sorted(approved | {row[0] for row in known})
         ):
             allowed = repository in approved
@@ -592,7 +619,7 @@ def compose_managed_prethink_role_process(
         and runtime.discord is None
         and runtime.telegram is None
         and not any(
-            item.source_key in {"figma", "grafana", "ashby", "hibob"}
+            item.source_key in {"aws", "figma", "grafana", "ashby", "hibob"}
             for item in runtime.machine_sources
         )
         and load_miro_authority is None
@@ -716,7 +743,7 @@ def compose_managed_prethink_role_process(
                     )
                 )
         for machine in runtime.machine_sources:
-            if machine.source_key in {"figma", "grafana", "ashby", "hibob"}:
+            if machine.source_key in {"aws", "figma", "grafana", "ashby", "hibob"}:
                 bindings.append(
                     (
                         machine.source_key,
@@ -734,6 +761,10 @@ def compose_managed_prethink_role_process(
             configuration = machine_configs[(kind, connector)]
 
             def load() -> Any:
+                if kind == "aws":
+                    return load_current_aws_configuration_v1(
+                        configuration, store=slack_lifecycles, tenant_id=runtime.tenant_id
+                    )
                 if kind == "figma":
                     return load_current_figma_configuration_v1(
                         configuration, store=slack_lifecycles, tenant_id=runtime.tenant_id
@@ -756,6 +787,7 @@ def compose_managed_prethink_role_process(
                 connector_installation_id=connector,
                 source_type=kind,
                 load_miro_authority=load_miro_authority if kind == "miro" else None,
+                load_aws_authority=machine_loader(kind, connector) if kind == "aws" else None,
                 load_figma_authority=machine_loader(kind, connector) if kind == "figma" else None,
                 load_grafana_authority=machine_loader(kind, connector)
                 if kind == "grafana"

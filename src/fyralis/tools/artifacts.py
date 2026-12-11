@@ -74,6 +74,7 @@ class ArtifactStore(Protocol):
         offset: int = 0,
         limit: int = 100,
         *,
+        query: str = "",
         later_created_artifacts: tuple[ArtifactRef, ...] = (),
     ) -> ArtifactIndex: ...
     def label(self, principal: PrincipalContext, resource_id: str) -> AccessLabel: ...

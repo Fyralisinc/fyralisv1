@@ -671,7 +671,8 @@ class PostgresInvestigationStore:
         self, principal: PrincipalContext, investigation_ids: tuple[str, ...]
     ) -> tuple[CurrentInquiry, ...]:
         return tuple(
-            inquiry for inquiry, _ in self.read_current_with_state_evidence(principal, investigation_ids)
+            inquiry
+            for inquiry, _ in self.read_current_with_state_evidence(principal, investigation_ids)
         )
 
     def read_current_with_state_evidence(
@@ -700,11 +701,13 @@ class PostgresInvestigationStore:
                     cursor, principal.tenant_id, principal, rows, None, include_focus=True
                 )
             }
-        result = []
+        result: list[tuple[CurrentInquiry, tuple[EvidenceId, ...]]] = []
         for identifier in identifiers:
             row = visible.get(identifier)
             if row is None:
-                result.append((CurrentInquiry(investigation_id=identifier, status="unavailable"), ()))
+                result.append(
+                    (CurrentInquiry(investigation_id=identifier, status="unavailable"), ())
+                )
                 continue
             view = current_inquiry(row)
             result.append(
@@ -768,8 +771,10 @@ class PostgresInvestigationStore:
             # past inaccessible rows until the original visible ranking is filled.
             selected = []
             for offset in range(0, len(ranked), max_results):
-                batch = [entry[3] for entry in ranked[offset:offset + max_results]]
-                selected.extend(_visible_inquiry_rows(cursor, tenant_id, principal, batch, snapshot))
+                batch = [entry[3] for entry in ranked[offset : offset + max_results]]
+                selected.extend(
+                    _visible_inquiry_rows(cursor, tenant_id, principal, batch, snapshot)
+                )
                 if len(selected) >= max_results:
                     break
         selected = selected[:max_results]

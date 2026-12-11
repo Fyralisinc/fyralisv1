@@ -479,9 +479,7 @@ it("hands an investigated company change to source Ask and restores that exact i
         });
     },
   );
-  await user.click(
-    await screen.findByRole("button", { name: "Company" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   const row = await screen.findByRole("article", {
     name: "Launch Atlas for enterprise customers",
   });

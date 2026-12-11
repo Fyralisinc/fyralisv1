@@ -5,6 +5,7 @@ import json
 import subprocess
 from contextvars import ContextVar
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -12,11 +13,12 @@ from pydantic import ValidationError
 
 from fyralis.execution import (
     CommitmentReading,
+    SuggestedCommitment,
 )
 from fyralis.providers import goal_gap_wire, goal_next_wire, question_quotes
 from fyralis.providers.codex_cli import (
-    CodexCliProvider,
     _ASSIGNMENT_QUESTION_GUIDANCE,
+    CodexCliProvider,
     _parse_transport_response,
     _provider_payload,
     _strict_output_schema,
@@ -283,7 +285,9 @@ class ProductAskCliProvider(CodexCliProvider):
             tuple[SemanticTurnRequest, CodexCliConfig, _PreparedQuestion] | None
         ] = ContextVar("fyralis_product_preparation", default=None)
 
-    def draft_meeting_commitments(self, *, text, local_date, instructions):
+    def draft_meeting_commitments(
+        self, *, text: str, local_date: date, instructions: str | None
+    ) -> tuple[SuggestedCommitment, ...]:
         from fyralis.providers.workflow_authoring import _strict_schema
 
         data = {

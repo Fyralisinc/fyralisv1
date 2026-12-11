@@ -161,7 +161,7 @@ def validate_positions(
 
 def create_topics(admin: Any, state: dict[str, Any]) -> None:
     metadata = admin.list_topics(timeout=15)
-    if metadata.cluster_id == state["source_cluster_id"]:
+    if not metadata.cluster_id or metadata.cluster_id == state["source_cluster_id"]:
         raise ValueError("local recovery must use a different cluster from the source")
     if any(topic in metadata.topics for topic in state["topics"]):
         raise ValueError("local recovery requires fresh target topics")
@@ -258,6 +258,29 @@ def restore_records_archive(
     if hashlib.sha256(content).hexdigest() != expected_digest:
         raise ValueError("broker archive digest differs")
     records = [json.loads(line) for line in content.splitlines()]
+    for spec in state["topics"].values():
+        parts = spec["ranges"]
+        if (
+            not parts
+            or any(type(p["partition"]) is not int for p in parts)
+            or sorted(p["partition"] for p in parts) != list(range(len(parts)))
+            or any(
+                type(p["low"]) is not int
+                or p["low"] != 0
+                or type(p["high"]) is not int
+                or p["high"] < 0
+                for p in parts
+            )
+        ):
+            raise ValueError(
+                "fresh-topic recovery requires contiguous partitions and untruncated zero-based logs"
+            )
+    ranges = {
+        (topic, part["partition"]): (part["low"], part["high"])
+        for topic, spec in state["topics"].items()
+        for part in spec["ranges"]
+    }
+    validate_positions(state, ranges)
     expected_count = sum(
         p["high"] - p["low"] for spec in state["topics"].values() for p in spec["ranges"]
     )
@@ -275,13 +298,55 @@ def restore_records_archive(
         or {(r["topic"], r["partition"], r["offset"]) for r in records} != expected
     ):
         raise ValueError("archive does not cover the exact reviewed log")
+    decoded = []
+    next_offsets = {key: low for key, (low, _high) in ranges.items()}
     for record in records:
-        if hashlib.sha256(base64.b64decode(record["body"])).hexdigest() != record["sha256"]:
+        if (
+            type(record["partition"]) is not int
+            or type(record["offset"]) is not int
+            or record["offset"] != next_offsets[(record["topic"], record["partition"])]
+        ):
+            raise ValueError("correct archive to ascending offsets per partition and reseal it")
+        next_offsets[(record["topic"], record["partition"])] += 1
+        try:
+            body = base64.b64decode(record["body"], validate=True)
+            key = (
+                base64.b64decode(record["key"], validate=True)
+                if record["key"] is not None
+                else None
+            )
+            headers = [
+                (name, base64.b64decode(value, validate=True) if value is not None else None)
+                for name, value in record["headers"]
+            ]
+            if any(not isinstance(name, str) for name, _value in headers):
+                raise ValueError("header name must be a string")
+            if type(record["timestamp_ms"]) is not int or record["timestamp_ms"] < 0:
+                raise ValueError("timestamp must be a nonnegative integer")
+        except (ValueError, TypeError, KeyError) as error:
+            raise ValueError(
+                "correct archive key/body/headers/timestamp encoding and reseal it"
+            ) from error
+        if hashlib.sha256(body).hexdigest() != record["sha256"]:
             raise ValueError("record payload digest differs")
+        decoded.append((record, body, key, headers))
+    metadata = admin.list_topics(timeout=15)
+    if not metadata.cluster_id or metadata.cluster_id == state["source_cluster_id"]:
+        raise ValueError("local recovery must use an identified different cluster from the source")
+    all_partitions = [
+        (topic, partition)
+        for topic, info in metadata.topics.items()
+        if not topic.startswith("__")
+        for partition in info.partitions
+    ]
+    for group in state["groups"]:
+        assert_inactive(admin, group, allow_missing=True)
+        if committed(admin, group, partitions=all_partitions, allow_missing=True):
+            raise ValueError("fresh-topic recovery requires groups with no committed positions")
     create_topics(admin, state)
     failures = []
     acknowledged = []
-    for record in records:
+    for record, body, key, headers in decoded:
 
         def callback(error: Any, message: Any, original: dict[str, Any] = record) -> None:
             if error is not None or (message.topic(), message.partition(), message.offset()) != (
@@ -296,12 +361,10 @@ def restore_records_archive(
         producer.produce(
             record["topic"],
             partition=record["partition"],
-            key=base64.b64decode(record["key"]) if record["key"] is not None else None,
-            value=base64.b64decode(record["body"]),
+            key=key,
+            value=body,
             timestamp=record["timestamp_ms"],
-            headers=[
-                (n, base64.b64decode(v) if v is not None else None) for n, v in record["headers"]
-            ],
+            headers=headers,
             on_delivery=callback,
         )
     if producer.flush(30) or failures or len(acknowledged) != len(records):

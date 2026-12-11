@@ -60,7 +60,9 @@ class FollowUpCase(Contract):
 
 class FollowUpProgress(Contract):
     record: FollowUpCase
-    status: Literal["open", "awaiting_payment", "checking_erp", "missed", "part_paid", "paid", "resolved"]
+    status: Literal[
+        "open", "awaiting_payment", "checking_erp", "missed", "part_paid", "paid", "resolved"
+    ]
     due: bool
     source: ArtifactRef | None = None
     source_rows: tuple[Annotated[int, Field(ge=2)], ...] = ()

@@ -10,15 +10,13 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from fyralis.connectors import SAP_RESOURCES
 from fyralis.foundation import SourceInstanceId, TenantId
-from fyralis.ingestion import SourceGroundedPrimaryObjectClaimV1
-from fyralis.ingestion.sap_b1 import (
-    SAP_GROUNDING_POLICY as SAP_GROUNDING_POLICY,
-)
-from fyralis.ingestion.sap_b1 import (
+from fyralis.ingestion import SAP_GROUNDING_POLICY as SAP_GROUNDING_POLICY
+from fyralis.ingestion import (
     SAP_REFERENCE_NAMESPACE,
     SAP_RELATIONSHIP,
-    SAP_RESOURCES,
+    SourceGroundedPrimaryObjectClaimV1,
     sap_compartments,
     sap_source_prefix,
 )

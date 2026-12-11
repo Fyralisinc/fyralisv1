@@ -160,8 +160,11 @@ class _ReadPhasesV2:
         if len(children) > 128:
             raise SapB1Failure("invalid_real_children")
         records = assemble_native_documents_v2(
-            config.resource, self.headers, children,
-            profile_version=config.profile_version, engine=config.engine,
+            config.resource,
+            self.headers,
+            children,
+            profile_version=config.profile_version,
+            engine=config.engine,
         )
         return self._page(records)
 

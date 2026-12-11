@@ -27,7 +27,7 @@ def test_goal_handoff_compiles_an_exact_requested_read(
             if not separate_verifier:
                 operations = request.goal_next_context.operations
                 assert operations is not None and not operations.oneoff_available
-            call, = response.calls
+            (call,) = response.calls
             answer = call.goal_next
             assert answer is not None and answer.recommendation is not None
             outputs = tuple(
@@ -35,9 +35,16 @@ def test_goal_handoff_compiles_an_exact_requested_read(
                     tool_id=READ.tool_id,
                     version=READ.version,
                     pointer=field,
-                    query=(GoalNextQueryTerm(pointer="/resource_id", value_json='"company-files"'),),
+                    query=(
+                        GoalNextQueryTerm(pointer="/resource_id", value_json='"company-files"'),
+                    ),
                 )
-                for field in ("/policy_text", "/policy_evidence_id", "/enterprise_queue", "/handover_ready")
+                for field in (
+                    "/policy_text",
+                    "/policy_evidence_id",
+                    "/enterprise_queue",
+                    "/handover_ready",
+                )
             )
             proposal = (
                 GoalNextAction(
@@ -58,11 +65,17 @@ def test_goal_handoff_compiles_an_exact_requested_read(
                 if read_action
                 else answer.recommendation.model_copy(update={"required_tool_outputs": outputs})
             )
-            return response.model_copy(update={
-                "calls": (call.model_copy(update={
-                    "goal_next": answer.model_copy(update={"recommendation": proposal}),
-                }),),
-            })
+            return response.model_copy(
+                update={
+                    "calls": (
+                        call.model_copy(
+                            update={
+                                "goal_next": answer.model_copy(update={"recommendation": proposal}),
+                            }
+                        ),
+                    ),
+                }
+            )
 
         def propose(self, request):
             return WorkflowAuthoringProposal(
@@ -75,11 +88,20 @@ def test_goal_handoff_compiles_an_exact_requested_read(
 
     model = Controller()
     _, host, viewer, _, service, initial, world, _, _ = install_causal_world(
-        connection_factory, tmp_path, tenant, instant,
-        semantic_model=model, work_model=model, proposer=model,
-        verification_profiles=None if separate_verifier else (
+        connection_factory,
+        tmp_path,
+        tenant,
+        instant,
+        semantic_model=model,
+        work_model=model,
+        proposer=model,
+        verification_profiles=None
+        if separate_verifier
+        else (
             TrustedVerificationProfile(
-                profile_id="unavailable-verifier", tool=VERIFY, pointer="/done",
+                profile_id="unavailable-verifier",
+                tool=VERIFY,
+                pointer="/done",
                 semantics="This verifier requires a separate installed check.",
                 required_profiles=("unavailable-companion",),
             ),
@@ -97,12 +119,13 @@ def test_goal_handoff_compiles_an_exact_requested_read(
     assert state.work_id and state.step and state.observation_ids
     saved = host.work.read(viewer, state.work_id)
     assert saved.status == "completed" and saved.model_calls == 0
-    observed, = saved.results
+    (observed,) = saved.results
     assert observed.tool == READ and saved.completion_commands == (observed.command_id,)
     assert json.loads(observed.data_json)["policy_evidence_id"] == str(world.policy_id)
     assert TOKEN in json.loads(observed.data_json)["policy_text"]
     assert json.loads(saved.invocations[0].arguments_json) == {
-        "resource_id": "company-files", "work_id": state.work_id,
+        "resource_id": "company-files",
+        "work_id": state.work_id,
     }
     assert service.pursuits.read(viewer, state.pursuit_id) == state
     original = service.runtime.evidence.get(viewer.tenant_id, state.observation_ids[0], viewer)

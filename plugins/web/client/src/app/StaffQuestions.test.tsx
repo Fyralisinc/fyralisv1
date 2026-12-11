@@ -76,32 +76,43 @@ it("keeps an uncertain reply on its selected question, reuses its message ID, an
 
 it("keeps a closed thread's signed history readable when an open tab tries to reply", async () => {
   let closed = false;
-  vi.mocked(request).mockImplementation(async <T,>(path: string, init?: RequestInit) => {
-    expect(path).toBe("/work/web-staff-questions/prior");
-    if (init?.method === "POST") {
-      closed = true;
-      throw new ApiError(409, "staff_question_closed");
-    }
-    return {
-      question: {
-        question_id: "prior",
-        case_id: "daily-case",
-        owner_id: "finance",
-        recipient: "stores",
-        sent_at: "2026-12-07T08:00:00Z",
-        question: "Can you confirm the count?",
-        replies: [{ message_id: "prior-message", text: "I found the old survey.", received_at: "2026-12-07T09:00:00Z" }],
-        closed,
-      },
-    } as T;
-  });
+  vi.mocked(request).mockImplementation(
+    async <T,>(path: string, init?: RequestInit) => {
+      expect(path).toBe("/work/web-staff-questions/prior");
+      if (init?.method === "POST") {
+        closed = true;
+        throw new ApiError(409, "staff_question_closed");
+      }
+      return {
+        question: {
+          question_id: "prior",
+          case_id: "daily-case",
+          owner_id: "finance",
+          recipient: "stores",
+          sent_at: "2026-12-07T08:00:00Z",
+          question: "Can you confirm the count?",
+          replies: [
+            {
+              message_id: "prior-message",
+              text: "I found the old survey.",
+              received_at: "2026-12-07T09:00:00Z",
+            },
+          ],
+          closed,
+        },
+      } as T;
+    },
+  );
   const user = userEvent.setup();
   render(
     <QueryClientProvider client={new QueryClient()}>
       <StaffQuestionThread identity="stores" id="prior" channel="web" />
     </QueryClientProvider>,
   );
-  await user.type(await screen.findByRole("textbox", { name: "Your reply" }), "Trying to correct an old reply");
+  await user.type(
+    await screen.findByRole("textbox", { name: "Your reply" }),
+    "Trying to correct an old reply",
+  );
   await user.click(screen.getByRole("button", { name: "Send reply" }));
   expect(await screen.findByText("This assignment has ended.")).toBeVisible();
   expect(screen.getByText("I found the old survey.")).toBeVisible();

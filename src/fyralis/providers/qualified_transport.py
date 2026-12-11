@@ -291,7 +291,11 @@ class ModelGateway:
                     if owner.denial is None:
                         owner.denial = error
                     owner.allowance._append(
-                        {"event": "admission_denied", "code": error.error_code, "message": str(error)}
+                        {
+                            "event": "admission_denied",
+                            "code": error.error_code,
+                            "message": str(error),
+                        }
                     )
                     self.send_error(403, error.error_code)
                     return
@@ -374,14 +378,18 @@ class ModelGateway:
                     remote.close()
                     raw_response = bytes(response_raw)
                     if (
-                        recover_native_delivery and upstream_complete
+                        recover_native_delivery
+                        and upstream_complete
                         and client_failure in {"BrokenPipeError", "ConnectionResetError"}
                         and settled_http_usage(raw_response, status, failure) is not None
                     ):
-                        owner.allowance._append({
-                            "event": "native_cli_delivery_lost", "request_id": contact,
-                            "client_error": client_failure,
-                        })
+                        owner.allowance._append(
+                            {
+                                "event": "native_cli_delivery_lost",
+                                "request_id": contact,
+                                "client_error": client_failure,
+                            }
+                        )
                         failure = SETTLED_NATIVE_CLI_DELIVERY_LOSS
                     owner.allowance.finish(contact, inference, raw_response, status, failure)
 
@@ -512,7 +520,9 @@ class QualifiedPursuitTransport:
                     if terminal.prepare_contact is not None:
                         command, prompt = terminal.prepare_contact(command, prompt)
                 gateway = ModelGateway(
-                    allowance, upstream=self.upstream, native_terminal=terminal,
+                    allowance,
+                    upstream=self.upstream,
+                    native_terminal=terminal,
                     allow_model_tools=scope.allow_model_tools,
                     recover_native_delivery=recover_native_delivery,
                 )
@@ -520,7 +530,9 @@ class QualifiedPursuitTransport:
                 def check_contact() -> None:
                     if abort is not None:
                         abort()
-                    if recover_native_delivery and isinstance(gateway.denial, CodexCliInputReservation):
+                    if recover_native_delivery and isinstance(
+                        gateway.denial, CodexCliInputReservation
+                    ):
                         raise gateway.denial
                     if terminal is None or not terminal.is_set():
                         return
@@ -557,8 +569,11 @@ class QualifiedPursuitTransport:
                 }
                 (contact / "prompt.txt").write_text(prompt)
                 with confined_model_command(
-                    args, workspace=workspace, contact=contact,
-                    environment=safe, gateway_url=gateway.url,
+                    args,
+                    workspace=workspace,
+                    contact=contact,
+                    environment=safe,
+                    gateway_url=gateway.url,
                 ) as wrapped:
                     completed = _run_process(
                         wrapped,
@@ -566,7 +581,9 @@ class QualifiedPursuitTransport:
                         workspace,
                         min(timeout, allowance.real_deadline - time.monotonic()),
                         diagnostic_sink=diagnostics.append,
-                        abort=check_contact if terminal is not None or recover_native_delivery else abort,
+                        abort=check_contact
+                        if terminal is not None or recover_native_delivery
+                        else abort,
                     )
                 process_returned = True
                 return completed
@@ -599,7 +616,8 @@ class QualifiedPursuitTransport:
                     raise denial
                 if allowance is not None and (timeout_error is not None or recover_native_delivery):
                     reserved = [
-                        event["request_id"] for event in allowance.events
+                        event["request_id"]
+                        for event in allowance.events
                         if event["event"] == "reserved"
                     ]
                     settled = [event for event in allowance.events if event["event"] == "settled"]
@@ -607,17 +625,26 @@ class QualifiedPursuitTransport:
                         event["request_id"] for event in settled if event.get("known") is True
                     ]
                     if isinstance(denial, CodexCliInputReservation):
-                        denial.usage_settled = recover_native_delivery and accounted and not any(
-                            event.get("failure") or event["event"] == "transport_denied"
-                            for event in allowance.events
+                        denial.usage_settled = (
+                            recover_native_delivery
+                            and accounted
+                            and not any(
+                                event.get("failure") or event["event"] == "transport_denied"
+                                for event in allowance.events
+                            )
                         )
                         raise denial
-                    resumable_loss = recover_native_delivery and accounted and (
-                        [event["failure"] for event in settled if event.get("failure")]
-                        == [SETTLED_NATIVE_CLI_DELIVERY_LOSS]
-                    ) and not any(
-                        event["event"] in {"admission_denied", "transport_denied"}
-                        for event in allowance.events
+                    resumable_loss = (
+                        recover_native_delivery
+                        and accounted
+                        and (
+                            [event["failure"] for event in settled if event.get("failure")]
+                            == [SETTLED_NATIVE_CLI_DELIVERY_LOSS]
+                        )
+                        and not any(
+                            event["event"] in {"admission_denied", "transport_denied"}
+                            for event in allowance.events
+                        )
                     )
                     # The old gateway remains stopped. Only the native coordinator
                     # may start a fresh stage after checking its saved checkpoint.

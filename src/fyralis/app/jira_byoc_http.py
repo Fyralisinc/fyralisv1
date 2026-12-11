@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
+import ssl
 from collections.abc import Mapping
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
+from fyralis.app.bounded_ingestion_http import (
+    BoundedIngestionHttpServer,
+    CompleteHeadersRequestHandler,
+)
 from fyralis.app.jira_byoc_broker import JiraBrokerError, JiraByocBroker
 
 
@@ -95,9 +101,12 @@ class JiraBrokerHttpApp:
 
 
 def jira_broker_http_server(
-    app: JiraBrokerHttpApp, address: tuple[str, int]
+    app: JiraBrokerHttpApp, address: tuple[str, int], *, tls_context: ssl.SSLContext | None = None
 ) -> ThreadingHTTPServer:
-    class Handler(BaseHTTPRequestHandler):
+    if not ipaddress.ip_address(address[0]).is_loopback and tls_context is None:
+        raise ValueError("Nonloopback authorization service requires TLS")
+
+    class Handler(CompleteHeadersRequestHandler):
         def do_GET(self) -> None:
             self._handle()
 
@@ -106,16 +115,27 @@ def jira_broker_http_server(
 
         def _handle(self) -> None:
             try:
-                self.connection.settimeout(30)
                 length = int(self.headers.get("Content-Length", "0"))
                 if length < 0 or length > 16384:
                     self.send_error(413)
                     return
+                body = self.rfile.read(length)
+                if len(body) != length:
+                    self.send_response(400)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Cache-Control", "no-store")
+                    feedback = b'{"error":"incomplete_body","action":"resend the complete request"}'
+                    self.send_header("Content-Length", str(len(feedback)))
+                    self.end_headers()
+                    self.wfile.write(feedback)
+                    return
+                server.finish_admission()
+                self.connection.settimeout(30)
                 status, headers, body = app.handle(
                     self.command,
                     self.path,
                     {k.lower(): v for k, v in self.headers.items()},
-                    self.rfile.read(length),
+                    body,
                 )
                 self.send_response(status)
                 for key, value in headers.items():
@@ -129,4 +149,5 @@ def jira_broker_http_server(
         def log_message(self, format: str, *args: object) -> None:
             pass  # No callback codes, enrollment bearer or request bodies in access logs.
 
-    return ThreadingHTTPServer(address, Handler)
+    server = BoundedIngestionHttpServer(address, Handler, tls_context)
+    return server

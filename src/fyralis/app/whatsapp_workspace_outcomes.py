@@ -26,8 +26,9 @@ from fyralis.connectors import (
     NormalizationOutputV1,
     RecordMeasurements,
     RecordMeasurementsResult,
+    RecordProof,
+    RecordVerification,
 )
-from fyralis.connectors.operations.workflow_records import RecordProof, RecordVerification
 from fyralis.execution import WorkNotFound, completion_satisfied
 from fyralis.foundation import Contract
 

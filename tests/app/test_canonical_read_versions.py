@@ -21,7 +21,8 @@ def _stamp(scope, tenant):
 
 
 def test_route_lease_renewal_preserves_read_stamp_and_release_invalidates(
-    connection_factory, tenant,
+    connection_factory,
+    tenant,
 ):
     scope = RuntimeDatabaseScope(connection_factory)
     ledger = EvidenceLedger(connection_factory)
@@ -29,7 +30,7 @@ def test_route_lease_renewal_preserves_read_stamp_and_release_invalidates(
         ledger, tenant, source="lease-renewal", item="one", content="An issued original."
     )
     with connection_factory() as connection:
-        event_id, = connection.execute(
+        (event_id,) = connection.execute(
             "SELECT event_id FROM evidence.route_outbox WHERE tenant_id=%s AND evidence_id=%s",
             (str(tenant), str(source.evidence_id)),
         ).fetchone()

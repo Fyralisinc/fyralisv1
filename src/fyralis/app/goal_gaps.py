@@ -13,6 +13,7 @@ from psycopg import Connection
 from pydantic import Field
 
 from fyralis.answering import (
+    PURSUIT_REFRESH_PREFIX,
     GapAssessment,
     GapFrozenRequest,
     GapRefresh,
@@ -26,10 +27,9 @@ from fyralis.answering import (
     QuestionReleaseReceipt,
     QuestionRequest,
     ReleasedQuestionAnswer,
+    SavedGoalSelection,
     drive_steps,
 )
-from fyralis.answering import PURSUIT_REFRESH_PREFIX
-from fyralis.answering import SavedGoalSelection
 from fyralis.app.goal_feedback import (
     GOAL_FEEDBACK_SOURCES,
     _original_packet_config,
@@ -61,14 +61,14 @@ from fyralis.providers import current_pursuit_id
 from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
 from fyralis.semantic_loop import (
     CapabilityUse,
+    GoalAssessmentContext,
     GoalVersion,
+    InvestigationDecisionEffect,
     LearningRunInput,
     PostgresGoalStore,
     SemanticExecutionConfig,
     SemanticRunConflict,
 )
-from fyralis.semantic_loop import GoalAssessmentContext
-from fyralis.semantic_loop import InvestigationDecisionEffect
 
 
 class GoalGapDenied(PermissionError):

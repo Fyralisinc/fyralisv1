@@ -26,8 +26,8 @@ from tests.retrieval.conftest import bind_objects, commit_evidence, principal, r
 from tests.support.answer_basis import authored_answer
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG
-from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.ask_turn_wire import answer_ask_turn, ask_turn_packet
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.goal_ask_correction_loop import CORRECTION, SECRET, UPDATE, protected
 from tests.support.goal_context_pages import collect_context
 from tests.support.native_mcp import client
@@ -77,7 +77,9 @@ class WireAuthor(ProductAskCliProvider):
         if route_packet is not None:
             action = route_packet["message"] in (UPDATE, CORRECTION)
             self.route_calls.append(route_packet["message"])
-            return answer_ask_turn(command, route_packet, kwargs, route="action" if action else "answer")
+            return answer_ask_turn(
+                command, route_packet, kwargs, route="action" if action else "answer"
+            )
         self.calls += 1
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         if "QUESTION_RECORDS_JSON\n" in prompt:

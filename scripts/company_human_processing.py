@@ -8,7 +8,13 @@ from pydantic import Field, model_validator
 
 from fyralis.app import GoalHostPolicy
 from fyralis.app.runtime_settings import AutomationSettings, ProviderSettings
-from fyralis.foundation import Contract, ObjectId, PostgresSessionLocks, PrincipalContext, PrincipalId
+from fyralis.foundation import (
+    Contract,
+    ObjectId,
+    PostgresSessionLocks,
+    PrincipalContext,
+    PrincipalId,
+)
 
 
 class TeamHumanProcessing(Contract):

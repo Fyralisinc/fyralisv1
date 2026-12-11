@@ -24,9 +24,9 @@ from fyralis.app.migrations import load_migration_bundle
 from fyralis.evidence import signal_type_catalog
 from fyralis.foundation import (
     ObjectId,
+    PostgresSessionLocks,
     PrincipalContext,
     PrincipalId,
-    PostgresSessionLocks,
     PursuitDispatchDenied,
     TenantId,
 )

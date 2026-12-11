@@ -113,15 +113,17 @@ def test_inline_provider_configures_only_v2_code_search() -> None:
     assert "never invent a handle" in prompt
 
 
-
 @pytest.mark.parametrize("lookup_available", [False, True])
 def test_inline_provider_only_offers_inquiry_opening_with_lookup(lookup_available: bool) -> None:
     request = _inline_request()
 
     def run(command, prompt, workspace, timeout, environment, abort):
         schema = Path(command[command.index("--output-schema") + 1]).read_text()
-        payload = json.loads(prompt.split("SEMANTIC_TURN_REQUEST_JSON_BEGIN\n", 1)[1]
-                             .split("\nSEMANTIC_TURN_REQUEST_JSON_END", 1)[0])
+        payload = json.loads(
+            prompt.split("SEMANTIC_TURN_REQUEST_JSON_BEGIN\n", 1)[1].split(
+                "\nSEMANTIC_TURN_REQUEST_JSON_END", 1
+            )[0]
+        )
         assert ("open_investigation" in payload["allowed_tools"]) is lookup_available
         assert ('"open_investigation"' in schema) is lookup_available
         assert '"update_object_state"' in schema
@@ -133,9 +135,12 @@ def test_inline_provider_only_offers_inquiry_opening_with_lookup(lookup_availabl
 
     provider = CodexCliProvider(CodexCliConfig(), tool_runner=run)
     provider.deliberate_with_search(
-        request, lambda _: pytest.fail("unused"), lambda: request,
+        request,
+        lambda _: pytest.fail("unused"),
+        lambda: request,
         lookup_investigations=(lambda _: {"items": [], "total": 0}) if lookup_available else None,
     )
+
 
 def test_inline_provider_rejects_invalid_or_missing_required_code_executor() -> None:
     with pytest.raises(ValueError, match="mutually exclusive"):

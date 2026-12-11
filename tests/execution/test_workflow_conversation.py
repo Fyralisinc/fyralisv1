@@ -70,12 +70,15 @@ def test_ordinary_ask_routes_a_current_workflow_draft_through_the_existing_comma
     assert not authoring.begins
 
 
-@pytest.mark.parametrize("text", [
-    'The runbook says "Create a workflow for the inspection."',
-    "How do I create a workflow for inspections?",
-    "If we get approval, create a workflow for inspections.",
-    "Don't create a workflow for inspections.",
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        'The runbook says "Create a workflow for the inspection."',
+        "How do I create a workflow for inspections?",
+        "If we get approval, create a workflow for inspections.",
+        "Don't create a workflow for inspections.",
+    ],
+)
 def test_ordinary_creation_requires_a_current_direct_instruction(text):
     authoring = Authoring()
     receipt = product(authoring).apply(*values(text, creation("workflow", text)))
@@ -83,11 +86,16 @@ def test_ordinary_creation_requires_a_current_direct_instruction(text):
 
 
 def creation(kind, text, *, outcome=None, pursue=False):
-    return MessageInterpretation.model_validate({
-        "create_record": {
-            "kind": kind, "passage": text, "desired_state": outcome, "pursue": pursue,
-        },
-    })
+    return MessageInterpretation.model_validate(
+        {
+            "create_record": {
+                "kind": kind,
+                "passage": text,
+                "desired_state": outcome,
+                "pursue": pursue,
+            },
+        }
+    )
 
 
 def product(authoring, *, work=None, owned=True):

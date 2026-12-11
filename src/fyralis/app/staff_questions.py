@@ -2,16 +2,16 @@
 
 import hashlib
 from collections import Counter
-from collections.abc import Mapping
-from contextlib import contextmanager
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import AbstractContextManager, contextmanager
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, cast
 
-from psycopg import sql
+from psycopg import Connection, Cursor, sql
 from psycopg.rows import dict_row
 from pydantic import AwareDatetime, Field
 
-from fyralis.foundation import AccessLabel, Clock, Contract, PrincipalContext, can_read
+from fyralis.foundation import AccessLabel, Clock, Contract, PrincipalContext, TenantId, can_read
 from fyralis.tools import canonical_json
 
 Key = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
@@ -96,7 +96,7 @@ class ReplyCommand(Contract):
 class StaffQuestions:
     def __init__(
         self,
-        connect,
+        connect: Callable[[], AbstractContextManager[Connection[Any]]],
         tenant: str,
         members: frozenset[str],
         *,
@@ -104,7 +104,7 @@ class StaffQuestions:
         display_names: Mapping[str, str] | None = None,
         audience_compartments: Mapping[str, frozenset[str]] | None = None,
         clock: Clock | None = None,
-    ):
+    ) -> None:
         if channel not in _CHANNEL_PREFIX:
             raise ValueError("Choose an installed staff question channel.")
         self.connect, self.tenant, self.members = connect, tenant, members
@@ -146,11 +146,11 @@ class StaffQuestions:
         if recipient not in self.members:
             raise PermissionError("Choose an employee in the staff question roster.")
         return AccessLabel(
-            tenant_id=self.tenant,
+            tenant_id=cast(TenantId, self.tenant),
             required_compartments=self._audiences.get(recipient, frozenset()),
         )
 
-    def question_label(self, principal, question_id: str) -> AccessLabel:
+    def question_label(self, principal: PrincipalContext, question_id: str) -> AccessLabel:
         self.actor(principal)
         with self._db(principal) as cur:
             cur.execute(
@@ -163,7 +163,8 @@ class StaffQuestions:
             if row is None:
                 raise PermissionError("This question is unavailable.")
             label = AccessLabel(
-                tenant_id=self.tenant, required_compartments=frozenset(row["required_compartments"])
+                tenant_id=cast(TenantId, self.tenant),
+                required_compartments=frozenset(row["required_compartments"]),
             )
             if not can_read(label, principal):
                 raise PermissionError("This question is unavailable.")
@@ -185,7 +186,7 @@ class StaffQuestions:
         return hashlib.sha256(canonical_json(identity).encode()).hexdigest()
 
     @contextmanager
-    def _db(self, principal: PrincipalContext):
+    def _db(self, principal: PrincipalContext) -> Iterator[Cursor[dict[str, Any]]]:
         with self.connect() as db, db.transaction(), db.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 "SELECT set_config('fyralis.tenant_id', %s, true), "
@@ -201,7 +202,14 @@ class StaffQuestions:
             )
             yield cur
 
-    def send(self, principal, case_id, command_id, recipient, question):
+    def send(
+        self,
+        principal: PrincipalContext,
+        case_id: str,
+        command_id: str,
+        recipient: str,
+        question: str,
+    ) -> StaffQuestion:
         request = QuestionCommand(
             case_id=case_id, command_id=command_id, recipient=recipient, question=question
         )
@@ -235,7 +243,14 @@ class StaffQuestions:
                 raise ValueError("This send command already identifies a different question.")
             return row
 
-    def _question(self, cur, qid, principal, *, view=False):
+    def _question(
+        self,
+        cur: Cursor[dict[str, Any]],
+        qid: str,
+        principal: PrincipalContext,
+        *,
+        view: bool = False,
+    ) -> StaffQuestion:
         cur.execute(
             sql.SQL("""SELECT question_id, owner_id, recipient, case_id, question, sent_at,
                               channel, required_compartments{}
@@ -249,17 +264,20 @@ class StaffQuestions:
         if row is None:
             raise PermissionError("This question is unavailable.")
         label = AccessLabel(
-            tenant_id=self.tenant, required_compartments=frozenset(row.pop("required_compartments"))
+            tenant_id=cast(TenantId, self.tenant),
+            required_compartments=frozenset(row.pop("required_compartments")),
         )
         if not can_read(label, principal):
             raise PermissionError("This question is unavailable.")
         return (StaffQuestionView if view else StaffQuestion).model_validate(row)
 
-    def _question_lock(self, cur, question_id: str) -> None:
+    def _question_lock(self, cur: Cursor[dict[str, Any]], question_id: str) -> None:
         key = canonical_json(["staff-question-reply", self.tenant, self.channel, question_id])
         cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key,))
 
-    def close_settled(self, principal, question_id: str, case_id: str, now: datetime) -> None:
+    def close_settled(
+        self, principal: PrincipalContext, question_id: str, case_id: str, now: datetime
+    ) -> None:
         actor = self.actor(principal)
         with self._db(principal) as cur:
             self._question_lock(cur, question_id)
@@ -273,7 +291,7 @@ class StaffQuestions:
             if cur.rowcount != 1:
                 raise PermissionError("Choose the exact issued question to close this case.")
 
-    def inbox(self, principal):
+    def inbox(self, principal: PrincipalContext) -> tuple[StaffQuestion, ...]:
         actor = self.actor(principal)
         with self._db(principal) as cur:
             cur.execute(
@@ -313,7 +331,9 @@ class StaffQuestions:
                 threads.append((StaffQuestion.model_validate(row), reply_ids))
             return tuple(threads)
 
-    def reply(self, principal, question_id, message_id, text):
+    def reply(
+        self, principal: PrincipalContext, question_id: str, message_id: str, text: str
+    ) -> StaffReply:
         actor = self.actor(principal)
         message = ReplyCommand(message_id=message_id, text=text)
         with self._db(principal) as cur:
@@ -335,7 +355,7 @@ class StaffQuestions:
                 "WHERE tenant_id=%s AND channel=%s AND question_id=%s",
                 (self.tenant, self.channel, question_id),
             )
-            closed = closed or cur.fetchone()["settled_at"] is not None
+            closed = closed or cast(dict[str, Any], cur.fetchone())["settled_at"] is not None
             if not closed:
                 cur.execute(
                     sql.SQL("""INSERT INTO tool_execution.staff_question_replies
@@ -360,13 +380,13 @@ class StaffQuestions:
                 )
             return StaffReply.model_validate(row)
 
-    def read(self, principal, question_id):
+    def read(self, principal: PrincipalContext, question_id: str) -> StaffQuestion:
         return self._read(principal, question_id, view=False)
 
-    def view(self, principal, question_id):
-        return self._read(principal, question_id, view=True)
+    def view(self, principal: PrincipalContext, question_id: str) -> StaffQuestionView:
+        return cast(StaffQuestionView, self._read(principal, question_id, view=True))
 
-    def _read(self, principal, question_id, *, view):
+    def _read(self, principal: PrincipalContext, question_id: str, *, view: bool) -> StaffQuestion:
         actor = self.actor(principal)
         with self._db(principal) as cur:
             question = self._question(cur, question_id, principal, view=view)
@@ -379,5 +399,5 @@ class StaffQuestions:
                 (self.tenant, self.channel, question_id),
             )
             return type(question)(
-                **question.model_dump(exclude={"replies"}), replies=tuple(cur.fetchall())
+                **{**question.model_dump(exclude={"replies"}), "replies": tuple(cur.fetchall())}
             )

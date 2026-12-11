@@ -11,46 +11,10 @@ from urllib.parse import urlsplit
 from pydantic import Field, model_validator
 
 from fyralis.foundation import Contract
+from fyralis.ingestion import SapB1Resource as SapB1Resource
 
 from .resource_catalog import RESOURCE_KEYS as RESOURCE_KEYS
 
-SapB1Resource = Literal[
-    "Items",
-    "BusinessPartners",
-    "Orders",
-    "Invoices",
-    "IncomingPayments",
-    "CreditNotes",
-    "InternalReconciliations",
-    "DeliveryNotes",
-    "Returns",
-    "PickLists",
-    "PurchaseOrders",
-    "PurchaseDeliveryNotes",
-    "PurchaseInvoices",
-    "VendorPayments",
-    "Warehouses",
-    "StockTransfers",
-    "InventoryGenEntries",
-    "InventoryGenExits",
-    "InventoryCountings",
-    "InventoryPostings",
-    "ProductionOrders",
-    "ProductTrees",
-    "Resources",
-    "JournalEntries",
-    "ChartOfAccounts",
-    "BankStatements",
-    "Quotations",
-    "SalesOpportunities",
-    "PriceLists",
-    "SpecialPrices",
-    "EmployeesInfo",
-    "SalesPersons",
-    "Activities",
-    "ServiceCalls",
-    "Attachments2",
-]
 FINAL_CURSOR = "sap-b1:cycle-complete:v1"
 
 

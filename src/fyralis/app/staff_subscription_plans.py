@@ -6,7 +6,7 @@ import csv
 import io
 from collections.abc import Callable, Sequence
 from datetime import timedelta
-from typing import TYPE_CHECKING, get_args
+from typing import TYPE_CHECKING, Any, get_args
 
 from pydantic import Field, JsonValue
 
@@ -61,7 +61,9 @@ def _bind_source(source: ProposedSource, tables: Sequence[IssuedTable]) -> Recor
         value=source.value,
         where=where,
         where_numeric=tuple(
-            NumericPredicate(column=item.column, comparison=item.comparison, threshold=item.threshold)
+            NumericPredicate(
+                column=item.column, comparison=item.comparison, threshold=item.threshold
+            )
             for item in source.where_numeric
         ),
         aggregate=source.aggregate,
@@ -76,17 +78,19 @@ def _bind_source(source: ProposedSource, tables: Sequence[IssuedTable]) -> Recor
 
 
 def bind_check(check: ProposedCheck, tables: Sequence[IssuedTable]) -> RecordCheck:
-    return RecordCheck.model_validate({
-        "sources": tuple(_bind_source(source, tables) for source in check.sources),
-        "operation": check.operation,
-        "comparison": check.comparison,
-        "threshold": check.threshold,
-        "products": check.products,
-    })
+    return RecordCheck.model_validate(
+        {
+            "sources": tuple(_bind_source(source, tables) for source in check.sources),
+            "operation": check.operation,
+            "comparison": check.comparison,
+            "threshold": check.threshold,
+            "products": check.products,
+        }
+    )
 
 
 def _tables(ref: ArtifactRef, raw: bytes) -> list[IssuedTable]:
-    def table(sheet, fields):
+    def table(sheet: str | None, fields: Sequence[Any]) -> IssuedTable:
         if not fields or any(not isinstance(name, str) or not name for name in fields):
             raise ValueError("The selected source needs text column headings")
         if len(fields) != len(set(fields)):
@@ -101,7 +105,7 @@ def _tables(ref: ArtifactRef, raw: bytes) -> list[IssuedTable]:
     checked_zip(raw)
     book = load_workbook(io.BytesIO(raw), read_only=True, data_only=False, keep_links=False)
     try:
-        tables = []
+        tables: list[IssuedTable] = []
         for sheet in book.worksheets:
             if sheet.max_column is None or sheet.max_column > 128 or len(tables) >= 64:
                 raise ValueError("Use bounded worksheets when planning a workflow")

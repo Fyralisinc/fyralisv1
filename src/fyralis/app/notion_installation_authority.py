@@ -10,8 +10,11 @@ from psycopg import Connection
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from fyralis.connectors import NotionDataSourceAuthorityV1, NotionInstallationAuthorityV1
-from fyralis.connectors import ManagedNotionAuthorityV2
+from fyralis.connectors import (
+    ManagedNotionAuthorityV2,
+    NotionDataSourceAuthorityV1,
+    NotionInstallationAuthorityV1,
+)
 from fyralis.ingestion import (
     AuthorityAssertionV1,
     TrustedNotionAuthorityV1,

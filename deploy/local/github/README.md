@@ -529,6 +529,7 @@ values, source state and transport policy remain intact. Use a new private recei
 ```bash
 .venv/bin/python scripts/recover_local_onboarding_transport.py \
   --namespace fyralis-github \
+  --object-store-identity /absolute/private/trusted-object-store-identity.json \
   --kubectl /home/sarthak/.local/share/fyralis-qualification/bin/kubectl \
   --kubeconfig /home/sarthak/.local/share/fyralis-qualification/kubeconfig \
   --receipt /absolute/private/new-recovery-receipt.json --apply
@@ -542,3 +543,14 @@ Preserve all volumes and the original broker cluster identity. A second recovery
 no changed fields or restarts. This corrects current addresses; it does not pin Docker IP allocation
 or persist the host inotify sysctl. Check both again after reboot, then prove native job progress,
 current authority and actual transport delivery before claiming recovery complete.
+
+December 2 recovery safeguard: both dry runs and apply require a prior trusted private JSON
+receipt with `object_container_id` (the full Docker ID) and `mounts` (the original Docker Mounts
+array). Use retained healthy provisioning/recovery evidence; do not bless the current container
+solely to pass the check. Keep secret-bearing historical snapshots private. The reconciler checks
+ID, mounts and running state, authenticates a bounded read-only bucket HEAD using the existing
+storage credentials at the verified destination, and rechecks identity/address before mutation.
+A failed preflight changes no Secret or workload. Run without `--apply` first. An apply replaces
+workloads and may resume existing authorized work; it is not permission to resume paused work.
+It does not clear ACTION_REQUIRED: use native source verification/canary/review/activation after
+transport correction. A successful HEAD does not prove code publication or reboot-safe operation.

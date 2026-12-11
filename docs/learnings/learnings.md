@@ -1,5 +1,40 @@
 # Engineering learnings
 
+## LRN-20261211-CI-PREREQUISITES — Validate the complete declared CI target
+
+An earlier green preservation stage did not establish backend CI success: the same Make target
+then built a Node edge fixture whose dependencies the job had never installed. Inventory the
+actual target closure and supply its locked prerequisites. Formatting can reveal inherited
+strict typing debt; correct native contracts instead of widening ignores, skipping checks or
+refreshing fingerprints blindly. Compare full bound test/setup bodies and actual inputs before
+raw-file fingerprint changes. Keep existing reviewed failure baselines visible in green-check
+claims. Parsing a workflow as YAML does not prove GitHub expression-context validity: exercise
+actual Actionlint and keep runner-dependent paths at the step consumers. Preserve triggers and
+permissions and add the existing path regression to static CI. A type failure can also expose a missing runtime method: exercise its successful native
+interaction and durable read, not only its rejection branch.
+[Executed evidence and limits](../reports/pr30-ci-repair-20261211.md).
+
+## LRN-20261211-IMPORT-OWNERS — Public exports must preserve dependency direction
+
+Exporting provider helpers does not remove a reverse dependency. Keep provider decoding above
+normalized contracts and inject it at the actual app composition. Test independent cold imports:
+the prior SAP cycle fails when ingestion loads first, and eager export of an app bridge can
+reintroduce the cycle even after source imports look legal. The new boundary test checks three
+fresh-process orders and actual adapter/type identities. Transport-factory fixtures must patch
+the actual public consumer boundary after a facade move; preserve their original inputs and
+callback/cleanup assertions rather than reverting production code to private imports. A migration-specific upgrade witness
+must pin its named historical boundary, not assume it remains the global last migration; retain
+its original assertions and also apply the complete current artifact afterward.
+[Repair and executable proofs](../reports/ingestion-architecture-boundaries-20261211.md).
+
+## LRN-20261211-GUARD-CONVERGENCE — Native patches can conflict after clean Git merges
+
+Textual function patches that count a formerly unique lookup can reject an independently added
+provider branch. Preserve both historical SQL bodies; reproduce application of the combined
+manifest, then converge at the explicit retained native-tail boundary. Verify full prefix bytes,
+owner/grants/INVOKER, correction and idempotence, plus both actual authority consumers. A clean
+merge, ancestor relation or updated fingerprint alone does not establish behavior preservation.
+
 ## 2026-12-11 — A shared resource union does not expand every approved schema
 
 Consolidating workflow reads with V3 initially parameterized unsupported resources
@@ -452,6 +487,257 @@ only in a protected0600 bundle, assert it exists before dispatch, and prove the 
 Keep no-Think acceptance concrete: original custody hashes/IDs, same app originals, zero new worker
 claims on repeat, eligible yet unconsumed outbox and unchanged zero semantic/usage counters.
 [Executed failure, correction and current proof](../reports/sap-b1-plugin-20261126.md).
+## LRN-20261204-MANIFEST-RECOVERY — Preserve the native parking and correction boundary
+
+SDK nonce-topic success does not qualify strict managed manifest adapters. Use empty owned
+services to exercise those topics without adding synthetic records to existing application logs.
+A normalizer's raw ACK may follow confirmed durable DLQ publication, while canonical publication
+remains absent. Prove its declared redrive contract, exact raw identity and generation fence, then
+successful native publication/grounding; do not demand exception propagation from a parking API.
+Compare full SQL, raw versions/bytes/metadata and Kafka records/policies/commits across the actual
+shared restart. Preserve failed fixture assumptions and compact custody before retiring resources.
+Quiesced restart, process death, full-store restoration and production RTO stay separate claims.
+
+## LRN-20261204-PROCESS-ACK — Observe the durable boundary before killing the worker
+
+A new client or clean reconstruction does not prove process-death recovery. Fsync a phase receipt
+only after native canonical commit, independently inspect SQL and unset Kafka offset, terminate
+only the owned process, then recover through fresh real clients and compare the complete SQL
+snapshot before/after ACK. Missing raw custody must correct before publication, never be replaced
+by broker/SQL success. Keep nonce SDK topics distinct from managed manifest-topic qualification;
+do not mutate existing application topics to make an isolation test look like deployed coverage.
+
+## LRN-20261204-POLL-RESTORE — Bind restored checkpoints to native lane and authority behavior
+
+The managed Jira scheduler prioritizes eligible live work; a historical page can violate its
+persisted live cutoff even when the same payload is valid for backfill. Correct the fixture,
+not the lane/window fence. Keep restored checkpoint/request assertions and both credential
+composition branches. Prove pause against cold and cached runners plus canonical read/claim
+APIs while READY remains stored, then explicitly correct it. Separate SQL-native composition
+proof from synthetic transport behavior and real coordinated recovery claims.
+
+## LRN-20261204-MANAGED-RESTORE — Qualify the consumer of a restored grant
+
+Broker fencing alone does not cover SQL generation/version state, reviewed artifacts or mounted
+credentials. Prove each mismatch before exchange, explicit successor correction and cold native
+success under the real nonowner principal. Read-only fresh-process recovery with Secret writes
+blocked distinguishes durable reconstruction from a warm cache. Preserve revoked-then-replaced
+grant semantics across consent; do not weaken the fence to fit a fixture. Full-default config
+dumps can introduce forbidden credential-mode fields; round-trip the actual explicit config.
+Unfenced rollback and already copied provider bearers remain separate operational boundaries.
+
+## LRN-20261204-JOINT-RESTORE — Replay across stores before qualifying their combination
+
+An exact SQL restore and exact broker replay can coexist with a missing raw dependency. Prove
+explicit raw correction, native renormalization and the same canonical result across the joint
+cut, then acknowledge the next offset. Preserve logical delivery identity only with exact restored
+bytes/positions; a new physical broker does not authorize a new receipt scope or historical replay.
+Compare all identity fields while sorting unordered Docker mount entries; preserve wrapper
+failures separately from native operation failures. Tiny static synthetic success does not prove
+live composition, credential freshness, a concurrent cut or production RPO/RTO.
+
+## LRN-20261204-REBOOT-CUSTODY — Keep qualification observers independent of temporary setup
+
+A persisted observer that executes a `/tmp` connection helper fails across the same host restart
+it must observe. Retain self-contained setup with source/model/input pins and compare the exact
+canonical input set through fresh native authority. Reuse identity/volume/credential admission
+and endpoint-only preservation/no-op gates after address churn. A replacement pod begins a new
+cgroup/restart interval; preserve the interrupted interval instead of describing the new zero
+counters as uninterrupted overnight qualification.
+
+## LRN-20261203-PREFIX-UPGRADE — Compare registered prefixes and preserve fields deliberately
+
+A passing fresh-schema backup cannot qualify deployed databases at older, non-identical component
+prefixes. Bind actual applied checksums/counts before a synthetic upgrade, not a guessed latest
+image or bootstrap DB name. Preserve all prior row fields and require exact reviewed additions:
+a generated search document changes whole-row JSON without changing old facts, but ignoring all
+new/changed fields would discard the guarantee. Verify its declared expression, idempotent upgrade
+and subsequent exact-schema restore. Synthetic success does not bound real backfill/index cost.
+
+
+## LRN-20261203-RESPONSE-OWNER — Begin cleanup scope before validating received headers
+
+A bounded read/late finally is insufficient if an acquired response is rejected before that block.
+Close every received S3 body on header/read/size/digest failure and success, independently of SDK
+client ownership. Inventory sibling readers: raw and code shared the family, WhatsApp media already
+had the complete scope. Keep exact-close/corrected-read gates and native real-stream proof; do not
+infer live connection-pressure/OOM improvement from a source-only repair or tiny payload.
+
+
+## LRN-20261203-RESTORE-ADMISSION — Validate the complete batch before the first write
+
+A late group or SDK-field check can contain the final offset update while topics/earlier records
+have already changed. Admit all known fields and groups before creation, then retain native
+post-write readback. Exact record coverage is not publication order. Derive complete broker policy
+from the native owner: minimal synthetic settings omit writable defaults and cannot prove exact
+restoration. Prove original rejection, explicit correction and full native replay; retire only
+nonce-owned fixtures after custody, leaving existing application data and broker internals intact.
+
+
+## LRN-20261203-COMPLETE-BACKUP — Inspect the complete native archive and restored inventory
+
+Fixing RLS admission exposed a stale dump scope and then multiple missing native TOC descriptors.
+Do not repair one descriptor and assume the rest: scan the complete retained archive before
+another restore run. One verified inventory must own grants, dump, admission, schema hash and
+restore validation. Keep the full native two-tenant correction/restore gate, not just ACL/component
+checks. Bind policy bodies/roles into the receipt; guard RLS-enabled dumps against silent filtering.
+An exact-OID cleanup refusal is safety evidence: wait boundedly for closing clients, then recheck;
+never force them off. Preserve compact failures and retire unused owned fixtures after custody.
+
+
+## LRN-20261203-BACKUP-RLS — SELECT grants do not prove a complete native backup
+
+An ACL inventory can pass while pg_dump rejects COPY under RLS, including an empty table.
+Run the native backup with its actual non-owner principal before claiming recovery; ordinary
+SELECT/digest queries may silently filter rows. Preserve the failed archive and verify exact
+owned-DB cleanup. A successful backup must prove full intended multi-tenant coverage while
+ordinary runtime roles remain fenced; disabling RLS or adding BYPASSRLS is not that proof.
+
+
+## LRN-20261203-DISPOSITION-SETS — Raw existence and terminal success are separate questions
+
+Start with one frozen-producer reconstruction, then require complete input/output and terminal
+receipt digest-set coverage. Native raw bytes plus hash-verified historical typed metadata can
+account for outputs without a surviving broker log; bind actual producer modules and preserve
+quarantines explicitly. Historical reconstruction is not current authority or replay permission.
+Likewise a later rotating Secret must match a durable active version, mounted digest and continued
+native delivery before treating drift as expected. Keep the original controlled-operation pins;
+do not silently refresh them or require normal OAuth bytes to stay frozen indefinitely.
+
+## LRN-20261203-DECODER-ARTIFACT — Ready plus durable quarantine is not protocol success
+
+The November 6/19 Slack control failure recurred in a deployed image despite the current checkout's
+closed validator. Check actual producer bytes against the actual decoder; preserve old terminal
+quarantines. Copy only the evidenced existing branch to the exact active base, then require native
+SQL corrected completion/cold artifact replay, malformed/position denials and all producer reason
+contracts. Six missing standard regression parameters now cover the remaining closed reasons.
+Pin both Docker/imported node representations and compare rootfs/runtime configuration before
+assuming ID inequality means content drift. Local artifact proof still needs live promotion and
+next-record broker/durable correction; it does not relabel historical quarantines as complete.
+
+## LRN-20261203-RECOVERY-SCOPE — Verify raw custody and preserve both delivery histories
+
+A reconstructed raw message plus read_verified object bytes can establish retained custody even
+when the broker reuses positions. It cannot merge two payloads into one old offset identity.
+Qualify any explicit new receipt scope at both control and normalized owners: current authority
+and changed-byte denials remain; corrected acknowledgment, one canonical/handoff result, both
+immutable receipt histories and the first raw recovery pointer survive cold instance replay.
+The new native tests encode this core. Live use still needs an explicit recovery decision and
+actual current-broker proof; it is separate from complete historical restoration.
+
+## LRN-20261203-TRANSPORT-CONTINUITY — Original physical identity is not delivery continuity
+
+Original Kafka container/mount/cluster IDs and a Ready snapshot can coexist with different bytes
+at a retained receipt position. Keep the native payload/outcome conflict gate; compare actual
+broker bytes/positions read-only before proposing any recovery. Never turn an endpoint repair
+into receipt deletion, offset skipping or a new logical namespace. New raw captures do not prove
+canonical/pre-Think recovery. Retain per-field Secret pins before mutation, including empty Secrets;
+whole-Secret hashes cannot recover unchanged-field proof after a verifier loses its before data.
+[Executed failure and proof limits](../reports/collaboration-transport-recovery-20261203.md).
+
+## LRN-20261203-STORAGE-IDENTITY — Separate configured markers from enforced storage policy
+
+Bind storage reads to retained physical IDs/mounts and resolve actual envFrom/explicit consumers;
+service names, same-named databases and Ready status can hide stale addresses. Count current objects,
+versions and shared physical mounts separately, with listing times while ingestion continues.
+A raw-30d metadata marker does not establish an S3 lifecycle rule, and scoped policy 403 means
+unknown, not absent. Preserve the stopped original owner and its historical identity without
+inferring restart or deletion authority from successful metadata reads elsewhere.
+
+## LRN-20261203-ENV-ORDER — A later shape check cannot protect an earlier normalizer
+
+Common deployment validation already rejected scalar env entries, but GitHub normalization read
+webhook env first and crashed; name/value/reference assumptions recur in other existing consumers.
+Gate structural input before cross-workload normalization, then retain exact semantic controls.
+Exercise every current container producer and the real correction/publication helper, including
+no mutation/no value leakage and wrong-identity/no-overwrite denial. Use a separate explicit current
+bundle target for new proof, preserving historical fixture rejection. Keep broad decoder repetition
+out of the type matrix while retaining actual serialized native publication correction.
+
+## LRN-20261203-HEADER-EOF — Socket closure does not prove header rejection
+
+The shared deadline/cap bounded resources but did not prevent incomplete-header dispatch: Python's
+HTTP parser treats EOF as a terminator, including EOF produced by the deadline itself. Native
+callback assertions exposed this after a first reuse candidate appeared to fix connection bounds.
+Require an actual blank header terminator before dispatch, preserving standard parsing/buffering.
+Keep early half-close and trickled-expiry witnesses for every native builder, plus corrected native
+bootstrap/configuration/custody success and authorization denials. A structurally shared server
+without producer coverage is not enough. Preserve stale/unauthorized fixtures unchanged and use
+a supported current profile for positive proof; do not weaken authorization to make a fixture pass.
+
+## LRN-20261203-RETAINED-OBJECTS — Measure allocation multiplicity and batch lifetimes
+
+Streaming cached JSON and graph hashes did not bound the reconstructed graph: each repeated edge
+reference remained a separate frozen model, while canonical model text was retained for every
+input. Raw inventory bytes also remain reachable through temporary list/loop owners after analysis.
+Reproduce distinct-value/object multiplicity and text lifetime before changing those owners;
+prove identical canonical digests, strict validation, immutability and native checkpoint correction.
+A prefix that crosses the original failure still does not qualify a variable-shape model workload.
+Scan exact retained inputs without retaining the corpus, then exercise observed maxima with the
+resident graph, recording parent and child cgroups. Keep complete publication/restart and sustained
+operation separate from these bounded checks; preserve productive checkpoints rather than reset data
+for another matched benchmark.
+
+## LRN-20261203-PARENT-OOM — Correlate the killed container with persistent memory evidence
+
+Kubernetes Error/137 is insufficient to identify OOM, and a new container's zero OOM counters cannot
+exonerate the killed one. The parent pod cgroup persists across child restarts; kernel events naming
+the exact terminated container prove the current-default worker hit its 2 GiB limit. Preserve both
+counter scopes, kernel timestamps and runtime module hashes. Do not infer the allocating stage,
+healthy recovery or complete indexing from reset counters, a fresh lease or unchanged cache size.
+
+## LRN-20261203-HTTP-OWNERS — Reuse the admission law across actual listeners
+
+An operator-only repair did not cover the separate credential broker: a truncated begin still
+issued encrypted durable flow state, and TLS could stall accept. One shared owner plus native
+per-builder admission checks prevents two implementations drifting; actual broker correction must
+also finish callback/redemption and cold recovery. Preserve authorization/ambiguous-refresh controls.
+An endpoint recovery or newest-updated job is not proof of embedding progress: distinguish lexical
+and model jobs, exact commits, cached inputs and published vectors before reporting progress.
+
+## LRN-20261202-ADMISSION — Exercise sockets before claiming bounded login
+
+A body-size check and failed-login limiter do not bound unauthenticated connection work. Native
+HTTP accepted an early EOF containing valid credentials, while TLS on the listener could block
+accept. Prove complete framing before credential consumption, bounded worker admission and absolute
+read deadlines with trickling clients; also prove corrected login, slot recovery and continued TLS
+service. A socket idle timeout alone does not bound clients that keep supplying bytes.
+
+## LRN-20261202-AWS-READY — Prove readiness with its actual database owners
+
+A canonical row is not READY, and a passing owner connection does not qualify process-role wiring.
+The AWS native gate now crosses observer→exact object grounding→authorization→current reads and
+outbox claims using distinct existing source/Evidence/identity/assimilation roles. Raw acquisition
+locks cannot borrow the identity reader, nor do generic citation APIs imply that role has document
+read privileges. Correct the test boundary, not grants. Keep final authority-change rollback and
+stopped-projector scope narrowing as executable gates alongside corrected successor success.
+
+## LRN-20261202-AWS-CANONICAL-CORE — Prove a head, not only persisted Evidence
+
+A generic capability test and stored row hid a native composition omission and missing revision
+order. The real ledger correctly kept the row as a conflict with no usable head. A native gate now
+proves current-head advancement, older delivery, value reversion, duplicate/lost-ACK recovery and
+fresh grant/lifecycle fences. Advancing the retry clock exposed next-eligibility recomputation;
+prepared captures must retain the full cursor intent, not only bytes and capture timestamp.
+
+## LRN-20261202-REUSED-IP — Authenticate the retained service before recovery
+
+A stale Docker IP can become another healthy MinIO service and return a real403 for unchanged
+credentials. Verify retained container ID/mounts, then authenticate at its current address before
+patching. Do not send credentials to the obsolete address merely to diagnose it. CLI regressions
+now bind identity rejection, credential rejection and destination movement to zero mutations,
+followed by explicit correction/apply/no-op. This cannot clear source ACTION_REQUIRED or prove
+reboot-safe recovery; native source review and durable publication remain separate gates.
+
+## LRN-20261202-DEPENDENCY-CONSUMERS — Inventory both Kubernetes secret wiring forms
+
+A dependency endpoint can be projected through envFrom in most roles and explicit secretKeyRef
+in the code owner. Updating the Secret plus restarting only envFrom consumers leaves a stale
+process. Recovery inventory must cover both forms and verify the original object-store identity,
+native lease renewal and durable progress. A later reboot can invalidate that observation;
+preserve dated success and current failure separately instead of promising reboot persistence.
+RawObjectPermissionDenied after dependency movement is a classification to investigate, not
+permission to clear source authority or rotate provider credentials blindly.
 
 ## LRN-20261123-CI-RATCHETS — A green bootstrap must expose inherited debt
 
@@ -17930,3 +18216,23 @@ approval. Keep explicit reset controls reachable when the native conversation re
 limit, preserving original Work and history rather than weakening that limit.
 
 Selected business context needs the native typed selection receipt, not a similarly shaped result dictionary or conversation text. Bound the displayed native record separately from its full authorization receipt, then forward only its exact subscription/snapshot/selection scope through the shared native binder. Prove stale-source refusal and an explicit fresh-read correction, including saved-thread scope refresh.
+
+
+## 2026-12-12 — Trace the native test runtime before changing a journey deadline
+
+A complete App test can exceed its deadline because DOM emulation repeatedly computes styles
+for accessible-name queries. Preserve the actual workload, CSS, visibility, authority and recovery
+assertions while profiling it. A narrower helper that still fails the complete operation is an
+unsuccessful experiment, not qualification. Use a compatible upstream test-runtime correction
+when it addresses the measured cost, inventory its development-only dependency closure, and rerun
+the unchanged journey plus the full affected suite. Keep this separate from production latency
+or live-model claims. Stale UI selectors must map to current native controls while preserving
+counts and semantic assertions; private draft saves require explicit scope/payload proof rather
+than a blanket submission allowance.
+
+
+An opt-in skip can conceal a consolidation contract mismatch. Inventory the role-specific
+requirement before fixing the assertion: complete read-only backup visibility and ordinary
+tenant-filtered runtime visibility are distinct guarantees. Preserve the original denial
+controls and prove both owners through native SQL; do not weaken a complete-backup policy
+to satisfy an obsolete tenant-filter expectation on the designated backup role.

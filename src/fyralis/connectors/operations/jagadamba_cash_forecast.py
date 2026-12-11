@@ -6,13 +6,13 @@ from dataclasses import dataclass
 from datetime import date as Date
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation, localcontext
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal, cast
 from zoneinfo import ZoneInfo
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 
-from fyralis.tools import Measurement
 from fyralis.foundation import Contract
+from fyralis.tools import Measurement
 
 _KATHMANDU = ZoneInfo("Asia/Kathmandu")
 _WINDOW = timedelta(days=30)
@@ -38,7 +38,7 @@ class CashRow(Contract):
 
     @field_validator("snapshot_date", "date", "covered_through", mode="before")
     @classmethod
-    def cash_date(cls, value):
+    def cash_date(cls, value: Any) -> Any:
         if value == "":
             return None
         if isinstance(value, str):
@@ -50,7 +50,7 @@ class CashRow(Contract):
 
     @field_validator("amount", "expected_inflow", "expected_outflow", mode="before")
     @classmethod
-    def cash_amount(cls, value):
+    def cash_amount(cls, value: Any) -> Any:
         if value in (None, ""):
             return None
         if type(value) not in {str, int, Decimal} or len(str(value)) > 36:
@@ -59,13 +59,17 @@ class CashRow(Contract):
             amount = Decimal(value)
         except InvalidOperation:
             raise ValueError("Use exact decimal cash amounts.") from None
-        if not amount.is_finite() or amount.adjusted() > 20 or amount.as_tuple().exponent < -12:
+        if (
+            not amount.is_finite()
+            or amount.adjusted() > 20
+            or cast(int, amount.as_tuple().exponent) < -12
+        ):
             raise ValueError("The cash amount is outside the supported precision.")
         return amount
 
     @field_validator("record_id", "expected_count", mode="before")
     @classmethod
-    def blanks(cls, value, info):
+    def blanks(cls, value: Any, info: ValidationInfo) -> Any:
         if value == "":
             return None
         if (
@@ -145,13 +149,13 @@ def _group(entries: Iterable[CashRow]) -> dict[_SnapshotKey, list[CashRow]]:
     return dict(groups)
 
 
-def normalize(rows: list[dict]) -> list[dict]:
+def normalize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     entries = [CashRow.model_validate(row) for row in rows]
     _group(entries)
     return [row.model_dump(mode="json") for row in entries]
 
 
-def _groups(rows: list[dict]) -> dict[_SnapshotKey, list[CashRow]]:
+def _groups(rows: list[dict[str, Any]]) -> dict[_SnapshotKey, list[CashRow]]:
     return _group(CashRow.model_validate(row) for row in rows)
 
 
@@ -165,7 +169,7 @@ def period(as_of: datetime) -> Date:
     return _local_date(as_of).replace(day=1)
 
 
-def validate_cutoff(rows: list[dict], as_of: datetime) -> None:
+def validate_cutoff(rows: list[dict[str, Any]], as_of: datetime) -> None:
     current = _local_date(as_of)
     if any(snapshot > current for snapshot, _, _ in _groups(rows)):
         raise ValueError("A cash snapshot cannot be later than its accepted export cut-off.")
@@ -175,7 +179,7 @@ def _number(amount: Decimal) -> str:
     return format(amount, "f")
 
 
-def control_total(rows: list[dict]) -> dict[str, str]:
+def control_total(rows: list[dict[str, Any]]) -> dict[str, str]:
     groups = _groups(rows)
     latest = max(key[0] for key in groups)
     totals: dict[str, Decimal] = defaultdict(Decimal)
@@ -201,7 +205,7 @@ class _Forecast:
     minimum: Decimal
     minimum_date: Date
     source_rows: tuple[int, ...]
-    schedule: tuple[dict, ...]
+    schedule: tuple[dict[str, Any], ...]
 
 
 def _project(snapshot: Date, rows: list[CashRow]) -> _Forecast | str:
@@ -272,7 +276,7 @@ def _project(snapshot: Date, rows: list[CashRow]) -> _Forecast | str:
     )
 
 
-def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
+def measurements(rows: list[dict[str, Any]], as_of: datetime) -> tuple[Measurement, ...]:
     today = _local_date(as_of)
     groups = _groups(rows)
     cutoffs: dict[Date, Date] = {}
@@ -300,7 +304,9 @@ def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
     return tuple(results)
 
 
-def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict:
+def evaluate(
+    rows: list[dict[str, Any]], as_of: datetime, filters: dict[str, str]
+) -> dict[str, Any]:
     view = filters.get("view", "cash_forecast")
     if set(filters) - {"view", "account_id", "currency"} or view not in {
         "cash_forecast",
@@ -316,8 +322,8 @@ def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict
         and account == filters.get("account_id", account)
         and currency == filters.get("currency", currency)
     }
-    data = []
-    daily = []
+    data: list[dict[str, Any]] = []
+    daily: list[dict[str, Any]] = []
     for (account, currency), latest in sorted(accounts.items()):
         row = {"account_id": account, "currency": currency, "snapshot_date": current.isoformat()}
         entries = groups.get((current, account, currency), [])

@@ -22,11 +22,13 @@ from fyralis.app.ingestion_composition import IngestionSourceCapabilityV1
 from fyralis.app.raw_normalizer import RawNormalizerRegistrationV1
 from fyralis.connectors import (
     GrafanaInstallationConfigV1,
+    NormalizationOutputV1,
+    RawCaptureMessage,
+    RawDeliveryV1,
     grafana_authority_digest_v1,
     normalize_grafana_raw_capture_v1,
     trusted_grafana_authority_v1,
 )
-from fyralis.connectors import NormalizationOutputV1, RawCaptureMessage, RawDeliveryV1
 from fyralis.evidence import SourceDescriptor
 from fyralis.ingestion import (
     AuthorityAssertionV1,

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from hashlib import sha256
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from fyralis.app.staff_collection_cutoff import (
     collections_source_cutoffs,
@@ -17,15 +17,18 @@ from fyralis.app.staff_observation_document import (
     source_line,
 )
 from fyralis.app.staff_question_work import SEND, SentQuestion
-from fyralis.evidence import DocumentManifest, RevisionCapability, SourceDescriptor
+from fyralis.evidence import DocumentManifest, EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import PrincipalContext, SourceInstanceId
-from fyralis.objects import SourceReferenceInput
+from fyralis.objects import ObjectRegistry, SourceReferenceInput
 from fyralis.tools import ArtifactRef, canonical_json
 
 if TYPE_CHECKING:
+    from psycopg import Connection
+
     from fyralis.app.staff_cases import StaffCase, StaffCaseService
-    from fyralis.app.staff_questions import StaffQuestionView
+    from fyralis.app.staff_questions import StaffQuestions, StaffQuestionView
     from fyralis.app.staff_workflow_records import DomainFinancePosting
+    from fyralis.connectors import RecordRow
 
 STAFF_COLLECTIONS_SOURCE = SourceInstanceId("fyralis:staff-collections-case:v1")
 _CASE_ATTRIBUTE = "staff_collection_case"
@@ -72,7 +75,8 @@ def _posting_lines(postings: dict[int, DomainFinancePosting], rows: tuple[int, .
     for item in matched[-COLLECTION_POSTING_LIMIT:]:
         date = (
             f"The export records a posting time of {item.posted_at.isoformat()}."
-            if item.posted_at is not None else "The original has no usable posting timestamp."
+            if item.posted_at is not None
+            else "The original has no usable posting timestamp."
         )
         lines.append(
             f"Bank allocation export row {item.source_row} records posting {item.posting} "
@@ -89,7 +93,7 @@ def _posting_lines(postings: dict[int, DomainFinancePosting], rows: tuple[int, .
 
 
 class StaffCollectionsEvidence:
-    def __init__(self, cases: StaffCaseService, objects):
+    def __init__(self, cases: StaffCaseService, objects: ObjectRegistry) -> None:
         self.cases = cases
         self.host = cases.host
         self.objects = objects
@@ -134,7 +138,7 @@ class StaffCollectionsEvidence:
             ).fetchone()
         if row is None or (originals is not None and row[1] != _originals(originals)):
             return None
-        return self.host.evidence.document_manifest(
+        return cast(EvidenceLedger, self.host.evidence).document_manifest(
             tenant, STAFF_COLLECTIONS_SOURCE, row[0], principal
         )
 
@@ -179,14 +183,16 @@ class StaffCollectionsEvidence:
                 cutoff = latest_collections_cutoff(now, spec.collections_cutoff)
                 try:
                     aging_cutoff, bank_cutoff = collections_source_cutoffs(
-                        self.host.artifacts, principal, refs,
+                        self.host.artifacts,
+                        principal,
+                        refs,
                     )
                     cutoff_confirmed = aging_cutoff == bank_cutoff == cutoff
                     if aging_cutoff == cutoff and bank_cutoff < cutoff:
                         stale_bank_cutoff = bank_cutoff
                 except ValueError:
                     cutoff_confirmed = False
-            evidence = self.host.evidence.on_connection(conn)
+            evidence = cast(EvidenceLedger, self.host.evidence).on_connection(conn)
             evidence.register_source(
                 SourceDescriptor(
                     tenant_id=principal.tenant_id,
@@ -201,9 +207,13 @@ class StaffCollectionsEvidence:
             )
             postings = (
                 read_finance_postings(
-                    self.host.artifacts, principal, refs[1], spec.settlement.sources[1].value,
+                    self.host.artifacts,
+                    principal,
+                    refs[1],
+                    spec.settlement.sources[1].value,
                 )
-                if cutoff is not None and cutoff_confirmed else {}
+                if cutoff is not None and cutoff_confirmed
+                else {}
             )
             for case in cases:
                 primary = next(
@@ -239,18 +249,18 @@ class StaffCollectionsEvidence:
 
     def _publish_case(
         self,
-        principal,
-        conn,
-        evidence,
-        subscription_id,
-        case,
-        refs,
-        row,
+        principal: PrincipalContext,
+        conn: Connection[Any],
+        evidence: EvidenceLedger,
+        subscription_id: str,
+        case: StaffCase,
+        refs: tuple[ArtifactRef, ...],
+        row: RecordRow | None,
         cutoff: datetime | None,
         cutoff_confirmed: bool,
         postings: dict[int, DomainFinancePosting],
         stale_bank_cutoff: datetime | None,
-    ):
+    ) -> None:
         dealer, invoice = case.key
         name = f"Invoice {invoice} for {dealer} in NPR"
         finance = (
@@ -276,13 +286,15 @@ class StaffCollectionsEvidence:
         if row is not None and row.value is not None and cutoff_confirmed:
             lines.extend(_posting_lines(postings, row.source_rows[1]))
         staff_promise = case.collection_promise
-        extra_refs = ()
+        extra_refs: tuple[ArtifactRef, ...] = ()
         need_attributes: tuple[tuple[str, str], ...] = ()
         if staff_promise is not None:
             saved = staff_promise.source
             if not saved.evidence_id or not self.host._artifact_evidence(principal, saved):
                 raise PermissionError("The signed Collections promise original is unavailable.")
-            name_of_staff = self.host.staff_questions.display_name(staff_promise.staff)
+            name_of_staff = cast("StaffQuestions", self.host.staff_questions).display_name(
+                staff_promise.staff
+            )
             lines.append(
                 f"Sales report by {name_of_staff} ({staff_promise.staff}) "
                 f"at {staff_promise.reported_at.isoformat()}: {staff_promise.text}\n"
@@ -291,29 +303,39 @@ class StaffCollectionsEvidence:
                 f"{_source_line(saved, (staff_promise.source_row,))}"
             )
             extra_refs = (saved,)
-            if stale_bank_cutoff is not None and cutoff is not None and staff_promise.due_at <= cutoff:
+            if (
+                stale_bank_cutoff is not None
+                and cutoff is not None
+                and staff_promise.due_at <= cutoff
+            ):
                 lines.append(
                     f"Payment promised for {staff_promise.due_at.isoformat()} cannot be verified "
                     "from the available Finance files. The next Collections decision depends on "
                     "whether the allocation was recorded by the required cutoff."
                 )
         if (
-            staff_promise is not None and cutoff is not None and staff_promise.due_at <= cutoff
+            staff_promise is not None
+            and cutoff is not None
+            and staff_promise.due_at <= cutoff
             and (stale_bank_cutoff is not None or cutoff_confirmed)
         ):
             from fyralis.app.workflow_evidence_needs import need_for
 
             target = staff_promise.due_at.isoformat()
             need = need_for(
-                self.host, principal,
+                self.host,
+                principal,
                 key=(subscription_id, case.case_id, "bank-coverage", target),
                 question=f"Has the bank allocation file covering {target} arrived for invoice {invoice} for {dealer}?",
                 resolution=f"Review the accepted bank allocation file that covers the payment deadline for {invoice}.",
                 consequence=f"The due payment promise for {invoice} depends on the missing accepted bank allocation file.",
-                recipient=str(principal.principal_id), resolved=cutoff_confirmed,
+                recipient=str(principal.principal_id),
+                resolved=cutoff_confirmed,
             )
             if cutoff_confirmed:
-                lines.append(f"The accepted bank allocation file covers the payment deadline for {invoice}.")
+                lines.append(
+                    f"The accepted bank allocation file covers the payment deadline for {invoice}."
+                )
             lines.append(need.statement())
             need_attributes = need.attributes(principal)
         progress = case.progress
@@ -337,7 +359,9 @@ class StaffCollectionsEvidence:
         question = self.current_inquiry(principal, case)
         report_lines = self._report_lines(principal, case)
         if question is not None:
-            actor = self.host.staff_questions.display_name(question.recipient)
+            actor = cast("StaffQuestions", self.host.staff_questions).display_name(
+                question.recipient
+            )
             report_lines.append(
                 f"Staff Work already owns this Finance request. Work "
                 f"{case.collection_inquiry_work_id} issued question {question.question_id} to "
@@ -378,24 +402,24 @@ class StaffCollectionsEvidence:
 
     def _publish_document(
         self,
-        principal,
-        conn,
-        evidence,
-        subscription_id,
-        case,
-        name,
-        refs,
-        extra_refs,
-        lines,
-        audience,
+        principal: PrincipalContext,
+        conn: Connection[Any],
+        evidence: EvidenceLedger,
+        subscription_id: str,
+        case: StaffCase,
+        name: str,
+        refs: tuple[ArtifactRef, ...],
+        extra_refs: tuple[ArtifactRef, ...],
+        lines: list[str],
+        audience: frozenset[str],
         *,
         cutoff: datetime | None,
-        question_id=None,
-        need_attributes=(),
-    ):
+        question_id: str | None = None,
+        need_attributes: tuple[tuple[str, str], ...] = (),
+    ) -> None:
         dealer, invoice = case.key
         case_key = staff_collection_case_key(principal, dealer, invoice)
-        series = ()
+        series: tuple[tuple[str, str], ...] = ()
         if cutoff is not None:
             scope = canonical_json((case_key, cutoff.isoformat(), sorted(audience)))
             series = (
@@ -403,7 +427,10 @@ class StaffCollectionsEvidence:
                 ("route_ordering_legacy_attribute", _CASE_ATTRIBUTE),
             )
         publish_staff_observation(
-            self.host, self.objects.on_connection(conn), evidence, principal,
+            self.host,
+            self.objects.on_connection(conn),
+            evidence,
+            principal,
             format=_OBSERVATION,
             reference=staff_collection_reference(dealer, invoice),
             series_key=case_key,
@@ -443,7 +470,7 @@ class StaffCollectionsEvidence:
                 or result.command_id in work.invalidated_commands
             ):
                 continue
-            sent = SentQuestion.model_validate_json(result.data_json)
+            sent = SentQuestion.model_validate_json(cast(str, result.data_json))
             question = mailbox.view(principal, sent.native_id)
             if not question.closed and (
                 question.case_id,

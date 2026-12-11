@@ -465,14 +465,20 @@ def test_historical_reviewed_pending_requires_reassessment(
 
 
 def test_interrupted_source_decisions_reassesses_the_same_frozen_batch(
-    connection_factory, tenant, monkeypatch,
+    connection_factory,
+    tenant,
+    monkeypatch,
 ):
     app, ids, viewer, _, _ = _case(connection_factory, tenant)
     with connection_factory() as connection:
-        routes = tuple(row[0] for row in connection.execute(
-            "UPDATE evidence.route_outbox SET identity_ready=true WHERE tenant_id=%s "
-            "AND evidence_id=%s AND semantic_route='assimilate' RETURNING event_id", (str(tenant), str(ids[0])),
-        ).fetchall())
+        routes = tuple(
+            row[0]
+            for row in connection.execute(
+                "UPDATE evidence.route_outbox SET identity_ready=true WHERE tenant_id=%s "
+                "AND evidence_id=%s AND semantic_route='assimilate' RETURNING event_id",
+                (str(tenant), str(ids[0])),
+            ).fetchall()
+        )
     assert len(routes) == 1
     old = SharedIdentityBatchRunner(app, OneNativeAuthor(), CONFIG)
 
@@ -485,22 +491,27 @@ def test_interrupted_source_decisions_reassesses_the_same_frozen_batch(
     with connection_factory() as connection:
         batch_id, original = connection.execute(
             "SELECT batch_id,request_json FROM workflow_assimilation.shared_identity_sessions "
-            "WHERE tenant_id=%s", (str(tenant),),
+            "WHERE tenant_id=%s",
+            (str(tenant),),
         ).fetchone()
         original.pop("native_author_contract")
         original["contract"] = "shared-identity-batch-v27-source-decisions"
         connection.execute(
             "UPDATE workflow_assimilation.shared_identity_sessions SET request_json=%s "
-            "WHERE tenant_id=%s AND batch_id=%s", (Jsonb(original), str(tenant), batch_id),
+            "WHERE tenant_id=%s AND batch_id=%s",
+            (Jsonb(original), str(tenant), batch_id),
         )
         connection.execute(
             "UPDATE workflow_assimilation.batches SET policy_id=%s WHERE tenant_id=%s "
-            "AND batch_id=%s", (original["contract"], str(tenant), batch_id),
+            "AND batch_id=%s",
+            (original["contract"], str(tenant), batch_id),
         )
     saved = old.sessions.load(tenant, batch_id)
     previous = old.app.assimilation_batches.get_batch(tenant, batch_id)
     cold = _cold(connection_factory)
-    with pytest.raises(AssimilationEventConflict, match="changed membership, Principal, or configuration"):
+    with pytest.raises(
+        AssimilationEventConflict, match="changed membership, Principal, or configuration"
+    ):
         cold.run(viewer, ids, route_event_ids=routes)
     prepared = cold.prepare_interrupted_reassessment(viewer, batch_id)
     assert prepared.members == previous.members
@@ -510,7 +521,8 @@ def test_interrupted_source_decisions_reassesses_the_same_frozen_batch(
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT attempt_record->'shared_session'->'request_json' "
-            "FROM workflow_assimilation.batch_interruptions WHERE batch_id=%s", (batch_id,),
+            "FROM workflow_assimilation.batch_interruptions WHERE batch_id=%s",
+            (batch_id,),
         ).fetchall() == [(saved["request"],)]
 
     author = OneNativeAuthor()
@@ -525,7 +537,9 @@ def test_interrupted_source_decisions_reassesses_the_same_frozen_batch(
 
 @pytest.mark.parametrize("usage_settled", [True, False, "input_reservation"])
 def test_native_author_recovers_staged_draft_only_after_accounted_timeout(
-    connection_factory, tenant, usage_settled,
+    connection_factory,
+    tenant,
+    usage_settled,
 ):
     from fyralis.providers.codex_transport import CodexCliInputReservation, CodexCliTimeout
 
@@ -535,7 +549,11 @@ def test_native_author_recovers_staged_draft_only_after_accounted_timeout(
         def transport(self, command, prompt, workspace, timeout, environment, abort=None):
             if self.contacts == 0:
                 super().transport(command, prompt, workspace, timeout, environment, abort)
-                error = CodexCliInputReservation if usage_settled == "input_reservation" else CodexCliTimeout
+                error = (
+                    CodexCliInputReservation
+                    if usage_settled == "input_reservation"
+                    else CodexCliTimeout
+                )
                 failure = error("Author ended after native staging")
                 failure.usage_settled = bool(usage_settled)
                 raise failure

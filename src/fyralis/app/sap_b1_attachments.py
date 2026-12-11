@@ -8,18 +8,20 @@ from collections.abc import Callable
 from urllib.parse import quote
 
 from fyralis.app.sap_b1_authority import ConnectionFactory, current_sap_b1_authority_v1
-from fyralis.connectors.runtime import AcquisitionInstallationV1
-from fyralis.connectors.sap_b1.acquisition import sap_b1_authority_digest
-from fyralis.connectors.sap_b1.attachments import (
+from fyralis.connectors import (
+    AcquisitionInstallationV1,
     SapB1AttachmentContent,
+    SapB1BoundsV1,
+    SapB1ConfigV1,
+    SapB1CredentialsV1,
     attachment_content_url,
     read_attachment_content,
+    resource_record_key,
+    sap_b1_authority_digest,
 )
-from fyralis.connectors.sap_b1.resource_catalog import resource_record_key
-from fyralis.connectors.sap_b1.types import SapB1BoundsV1, SapB1ConfigV1, SapB1CredentialsV1
 from fyralis.evidence import Evidence, EvidenceLedger
 from fyralis.foundation import EvidenceId, PrincipalContext
-from fyralis.ingestion.sap_b1 import sap_source_prefix
+from fyralis.ingestion import sap_source_prefix
 
 _DEFAULT_BOUNDS = SapB1BoundsV1()
 

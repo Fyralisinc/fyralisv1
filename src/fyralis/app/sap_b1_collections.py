@@ -96,7 +96,7 @@ def _cancelled(record: Mapping[str, object]) -> bool:
 def _by_entry(
     records: Sequence[Mapping[str, object]],
 ) -> dict[int, Mapping[str, object]]:
-    by_entry = {}
+    by_entry: dict[int, Mapping[str, object]] = {}
     for record in records:
         entry = _key(_field(record, "DocEntry"))
         if entry in by_entry and by_entry[entry] != record:
@@ -160,12 +160,16 @@ def project_sap_b1_collections(
     """Produce gross invoice and applied cash CSVs only after exact cutoff reconciliation."""
     if control.cutoff.utcoffset() is None:
         return SapB1CollectionsProjection("unverified", "Finance cutoff requires a time zone.")
-    if invoices is None or payments is None or any(
-        not source.complete
-        or source.company_db != control.company_db
-        or source.cutoff.utcoffset() is None
-        or source.cutoff != control.cutoff
-        for source in (invoices, payments)
+    if (
+        invoices is None
+        or payments is None
+        or any(
+            not source.complete
+            or source.company_db != control.company_db
+            or source.cutoff.utcoffset() is None
+            or source.cutoff != control.cutoff
+            for source in (invoices, payments)
+        )
     ):
         return SapB1CollectionsProjection(
             "unverified", "Both complete SAP snapshots must cover the Finance company and cutoff."
@@ -219,7 +223,15 @@ def project_sap_b1_collections(
         ],
     )
     allocations = _csv(
-        ("account", "bill", "posting", "allocated_rupees", "currency", "reporting_cutoff", "posting_date"),
+        (
+            "account",
+            "bill",
+            "posting",
+            "allocated_rupees",
+            "currency",
+            "reporting_cutoff",
+            "posting_date",
+        ),
         [
             (
                 control.account,

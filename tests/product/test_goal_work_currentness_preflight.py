@@ -46,7 +46,9 @@ def test_native_goal_requires_authoritative_exact_current_verifier(
     model.source = SOURCE.replace("OPS-100", model.issue_key)
     seed = compose_runtime(connection_factory, model, clock=clock)
     p = principal(tenant)
-    owner = register_object(seed.objects, tenant, "Company", "company", kind=ObjectKind.ORGANIZATION)
+    owner = register_object(
+        seed.objects, tenant, "Company", "company", kind=ObjectKind.ORGANIZATION
+    )
     operator = register_object(seed.objects, tenant, "Operator", "operator", kind=ObjectKind.PERSON)
     reviewer = register_object(seed.objects, tenant, "Reviewer", "reviewer", kind=ObjectKind.PERSON)
     owners = frozenset({owner.object_id})
@@ -75,13 +77,25 @@ def test_native_goal_requires_authoritative_exact_current_verifier(
                 other = turn.goal_next_context.gap_conditions[-1].condition_id
                 (call,) = result.calls
                 answer = call.goal_next
-                return result.model_copy(update={"calls": (call.model_copy(update={
-                    "goal_next": answer.model_copy(update={
-                        "recommendation": answer.recommendation.model_copy(update={
-                            "target_condition_ids": (other,),
-                        }),
-                    }),
-                }),)})
+                return result.model_copy(
+                    update={
+                        "calls": (
+                            call.model_copy(
+                                update={
+                                    "goal_next": answer.model_copy(
+                                        update={
+                                            "recommendation": answer.recommendation.model_copy(
+                                                update={
+                                                    "target_condition_ids": (other,),
+                                                }
+                                            ),
+                                        }
+                                    ),
+                                }
+                            ),
+                        )
+                    }
+                )
 
             model.deliberate = omit_current_goal_condition
 
@@ -95,32 +109,48 @@ def test_native_goal_requires_authoritative_exact_current_verifier(
             callbacks = (
                 {READBACK: comment_is_current}
                 if case == "supported-verifier"
-                else {JIRA_ISSUE: lambda *_: True}  # Current issue identity cannot verify a comment.
+                else {
+                    JIRA_ISSUE: lambda *_: True
+                }  # Current issue identity cannot verify a comment.
             )
             return tuple(
-                replace(binding, output_is_current=callbacks[binding.ref],
-                        authoritative_output_currentness=True)
-                if binding.ref in callbacks else binding
+                replace(
+                    binding,
+                    output_is_current=callbacks[binding.ref],
+                    authoritative_output_currentness=True,
+                )
+                if binding.ref in callbacks
+                else binding
                 for binding in native_bindings(*args, **kwargs)
             )
 
         monkeypatch.setattr(journey, "operational_bindings", supported_bindings)
         simulator["issues"][ISSUE]["key"] = model.issue_key
         runtime, host, goal, source = setup(
-            connection_factory, tmp_path, tenant, clock, *policies, url, model,
+            connection_factory,
+            tmp_path,
+            tenant,
+            clock,
+            *policies,
+            url,
+            model,
             verification_profiles=(PROFILES[0], WORK_PROOF_COMMENT_PROFILE),
         )
-        goal = runtime.goal_declarations.revise(p, ReviseGoalRequest(
-            command_id="request-current-state",
-            goal_id=goal.goal_id,
-            expected_version_id=goal.version_id,
-            desired_state=goal.desired_state,
-            success_criteria=tuple(
-                criterion.model_copy(update={"requires_current_state": True})
-                if criterion.key == "jira-notice" else criterion
-                for criterion in goal.success_criteria
+        goal = runtime.goal_declarations.revise(
+            p,
+            ReviseGoalRequest(
+                command_id="request-current-state",
+                goal_id=goal.goal_id,
+                expected_version_id=goal.version_id,
+                desired_state=goal.desired_state,
+                success_criteria=tuple(
+                    criterion.model_copy(update={"requires_current_state": True})
+                    if criterion.key == "jira-notice"
+                    else criterion
+                    for criterion in goal.success_criteria
+                ),
             ),
-        )).goal
+        ).goal
         employee = BrowserRoutes(runtime, policies[0], tmp_path)
         response = employee.ask(goal)
         pursuit = response["message_receipt"]["goal_pursuit"]["pursuit_id"]
@@ -151,18 +181,27 @@ def test_native_goal_requires_authoritative_exact_current_verifier(
             return
 
         _, frame = advance_until(
-            lambda state, work: state.status == "waiting" and work and work.wait
-            and work.wait.reason == "external_event"
+            lambda state, work: (
+                state.status == "waiting"
+                and work
+                and work.wait
+                and work.wait.reason == "external_event"
+            )
         )
         outgoing = next(result for result in frame.results if result.tool == QUESTION)
         thread = json.loads(outgoing.data_json)
         timestamp = f"{int(instant.timestamp()) + 1}.000001"
         simulator["messages"][timestamp] = {
-            "ts": timestamp, "user": RECIPIENT,
-            "channel": thread["conversation_id"], "thread_ts": thread["native_id"], "text": ANSWER,
+            "ts": timestamp,
+            "user": RECIPIENT,
+            "channel": thread["conversation_id"],
+            "thread_ts": thread["native_id"],
+            "text": ANSWER,
         }
         clock._instant = instant + timedelta(seconds=40)
-        _, frame = advance_until(lambda _, work: work and work.wait and work.wait.native_decision_id)
+        _, frame = advance_until(
+            lambda _, work: work and work.wait and work.wait.native_decision_id
+        )
         assert frame.request.goal_step.criterion_keys == (
             ("jira-notice",) if case == "supported-verifier" else ()
         )
@@ -170,15 +209,26 @@ def test_native_goal_requires_authoritative_exact_current_verifier(
         approver = BrowserRoutes(runtime, policies[1], tmp_path)
         decision_path = f"/api/decisions/{frame.wait.native_decision_id}"
         decision = approver.request("GET", decision_path)
-        approver.request("POST", decision_path + "/commit", {
-            "command_id": "approve-exact-handover",
-            "expected_version": decision["version"],
-            "chosen_option_id": "approve",
-        })
+        approver.request(
+            "POST",
+            decision_path + "/commit",
+            {
+                "command_id": "approve-exact-handover",
+                "expected_version": decision["version"],
+                "chosen_option_id": "approve",
+            },
+        )
         if case == "omitted-target":
-            _, rejected = advance_until(lambda _, work: any(
-                result.tool == POST and result.status == "rejected" for result in work.results
-            ) if work else False)
+            _, rejected = advance_until(
+                lambda _, work: (
+                    any(
+                        result.tool == POST and result.status == "rejected"
+                        for result in work.results
+                    )
+                    if work
+                    else False
+                )
+            )
             result = next(result for result in rejected.results if result.tool == POST)
             assert result.feedback.code == "current_state_verifier_required"
             assert not simulator["comments"]
@@ -189,6 +239,7 @@ def test_native_goal_requires_authoritative_exact_current_verifier(
         assert detail["assignment"]["assignment_id"] == pursuit
         assert detail["assignment"]["status"] == "achieved"
         assert state.work_id == frame.request.command_id == completed.request.command_id
-        assert any(result.tool == READBACK and result.status == "completed"
-                   for result in completed.results)
+        assert any(
+            result.tool == READBACK and result.status == "completed" for result in completed.results
+        )
         assert simulator["comments"] == {ISSUE: [{"id": "800", "body": adf(COMMENT)}]}

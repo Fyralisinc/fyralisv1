@@ -8,7 +8,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Annotated, Protocol, Self
+from typing import Annotated, Literal, Protocol, Self
 from urllib.parse import urlsplit
 
 import psycopg
@@ -193,6 +193,7 @@ class MachineOnboardingRawCustodyRuntimeConfigV1(Contract):
 class SourceOnboardingRuntimeConfigV1(Contract):
     tenant_id: _Identifier
     origin: str
+    admin_authentication: Literal["local_bootstrap", "password"] = "local_bootstrap"
     jira: JiraSourceOnboardingRuntimeConfigV1 | None = None
     google_workspace: GoogleWorkspaceSourceOnboardingRuntimeConfigV1 | None = None
     github: GitHubSourceOnboardingRuntimeConfigV1 | None = None
@@ -864,8 +865,19 @@ def compose_source_onboarding_runtime_v1(
 ) -> SourceOnboardingExecutableRuntimeV1:
     database_url = environment.get("FYRALIS_DATABASE_URL", "")
     bootstrap = environment.get("FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN", "")
-    if not database_url.strip() or not bootstrap.strip():
+    password_hash = environment.get("FYRALIS_SOURCE_ADMIN_PASSWORD_HASH", "")
+    password_mode = config.admin_authentication == "password"
+    if not database_url.strip() or (not password_mode and not bootstrap.strip()):
         raise ValueError("source onboarding database and bootstrap credentials are required")
+    if password_mode and (not password_hash or bootstrap):
+        raise ValueError("password authentication requires a password hash and no bootstrap token")
+    if not password_mode and password_hash:
+        raise ValueError("operator password hash requires password authentication mode")
+    # Validate before composing any database/provider-facing dependency.
+    if password_mode:
+        from fyralis.app.source_admin_password import SourceAdminPasswordVerifier
+
+        SourceAdminPasswordVerifier(SecretStr(password_hash))
 
     def connect() -> psycopg.Connection[tuple[object, ...]]:
         connection = psycopg.connect(database_url, connect_timeout=10)
@@ -1027,7 +1039,8 @@ def compose_source_onboarding_runtime_v1(
                     ),
                 ),
             ),
-            bootstrap_token=SecretStr(bootstrap),
+            bootstrap_token=None if password_mode else SecretStr(bootstrap),
+            password_hash=SecretStr(password_hash) if password_mode else None,
             origin=config.origin,
             secure_cookie=True,
             mounted_apps=mounted_apps,

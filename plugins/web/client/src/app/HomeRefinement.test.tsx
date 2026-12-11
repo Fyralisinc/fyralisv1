@@ -190,10 +190,17 @@ describe("a compact Home preserves meaning through a decision", () => {
         name: /^Open (?:goal: )?Build 3× qualified pipeline coverage$/,
       }),
     ).toBeVisible();
-    expect(
-      within(screen.getByRole("region", { name: "Needs you" })).getAllByRole(
-        "article",
-      ),
-    ).toHaveLength(3);
+    const featured = screen
+      .getByRole("main", { name: "Your relevant goals" })
+      .querySelector<HTMLElement>(".home-brief-reading");
+    expect(featured).toBeVisible();
+    const needsYou = [
+      featured,
+      ...within(
+        screen.getByRole("region", { name: "Also needs you" }),
+      ).getAllByRole("article"),
+    ];
+    expect(needsYou).toHaveLength(3);
+    expect(new Set(needsYou).size).toBe(3);
   });
 });

@@ -75,9 +75,9 @@ def approved_file(tmp_path: Path) -> tuple[Path, Path]:
 
 @pytest.fixture
 def local_boundaries(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    import fyralis.connectors as transports
     from fyralis import connectors
     from fyralis.app import source_poll_runtime_environment as helpers
-    from fyralis.connectors import runtime as transports
 
     calls: list[str] = []
 
@@ -128,7 +128,7 @@ def local_boundaries(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     monkeypatch.setattr(transports, "KafkaManualConsumer", Consumer)
     monkeypatch.setattr(transports, "KafkaConfirmedPublisher", Publisher)
     monkeypatch.setattr(transports, "S3RawObjectStore", Objects)
-    # Imported aliases elsewhere remain untouched: this is explicit source-owned wiring.
+    # Patch the public factories consumed by SAP composition; existing imported aliases stay intact.
     assert connectors is not None
 
     def capture(self: SapB1CloudExecutorV1, **kwargs: Any) -> object:

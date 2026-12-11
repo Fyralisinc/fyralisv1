@@ -24,7 +24,10 @@ from tests.support.answer_basis import authored_answer
     ids=["ordinary", "full-packet", "paged-post-work"],
 )
 def test_company_audit_wakes_original_assignment_after_one_committed_effect(
-    goal_company, tmp_path, full_packet, paged,
+    goal_company,
+    tmp_path,
+    full_packet,
+    paged,
 ):
     runtime, host, p, goal, service, initial, model, effects, _ = completed_approved_intervention(
         goal_company, tmp_path
@@ -34,13 +37,18 @@ def test_company_audit_wakes_original_assignment_after_one_committed_effect(
     if full_packet:
         baseline = tuple(
             commit_evidence(
-                runtime.evidence, p.tenant_id, source="synthetic-crm", item=f"baseline-{index}",
+                runtime.evidence,
+                p.tenant_id,
+                source="synthetic-crm",
+                item=f"baseline-{index}",
                 content=f"CRM baseline fact {index}: enterprise conversion was 18%.",
             ).evidence_id
             for index in range(7)
         )
         service.supply_pursuit_sources(
-            p, assignment, command_id="full-baseline",
+            p,
+            assignment,
+            command_id="full-baseline",
             evidence_ids=(*initial.required_source_ids, *baseline),
         )
     worker = host.worker(principal=lambda *_: p)
@@ -55,8 +63,11 @@ def test_company_audit_wakes_original_assignment_after_one_committed_effect(
         if full_packet and request.goal_assessment_context.execution_check:
             assert len(request.goal_assessment_context.required_evidence_ids) >= 10
             assert request.remaining_search_rounds == 0
-        audits = [item for item in request.context.visible_evidence
-                  if item.content.startswith("Independent CRM audit:")]
+        audits = [
+            item
+            for item in request.context.visible_evidence
+            if item.content.startswith("Independent CRM audit:")
+        ]
         offered.extend(item.content for item in audits)
         target = next((item for item in audits if "cohort=enterprise;" in item.content), None)
         if target is None:
@@ -65,24 +76,36 @@ def test_company_audit_wakes_original_assignment_after_one_committed_effect(
         call = response.calls[0]
         basis = (target.handle,)
         declaration = make_run_handle(
-            p.tenant_id, request.context.snapshot, HandleKind.EVIDENCE,
+            p.tenant_id,
+            request.context.snapshot,
+            HandleKind.EVIDENCE,
             str(goal.operation_evidence_ids[0]),
         )
         assert any(original.handle == declaration for original in request.context.visible_evidence)
         verdict_basis = (declaration, *basis) if conversion >= 25 else basis
-        gap = call.goal_gap.model_copy(update={
-            "brief": call.goal_gap.brief.model_copy(update={
-                "position": target.content, "basis_evidence": basis,
-            }),
-            "achievement": call.goal_gap.achievement.model_copy(update={
-                "status": "achieved" if conversion >= 25 else "not_achieved",
-                "rationale": target.content, "basis_evidence": verdict_basis,
-            }),
-        })
+        gap = call.goal_gap.model_copy(
+            update={
+                "brief": call.goal_gap.brief.model_copy(
+                    update={
+                        "position": target.content,
+                        "basis_evidence": basis,
+                    }
+                ),
+                "achievement": call.goal_gap.achievement.model_copy(
+                    update={
+                        "status": "achieved" if conversion >= 25 else "not_achieved",
+                        "rationale": target.content,
+                        "basis_evidence": verdict_basis,
+                    }
+                ),
+            }
+        )
         segment = AnswerSegment(text=target.content, factual=True, citation_handles=verdict_basis)
-        return response.model_copy(update={
-            "calls": (call.model_copy(update={"goal_gap": gap, "segments": (segment,)}),),
-        })
+        return response.model_copy(
+            update={
+                "calls": (call.model_copy(update={"goal_gap": gap, "segments": (segment,)}),),
+            }
+        )
 
     model.deliberate = assess
 
@@ -97,9 +120,12 @@ def test_company_audit_wakes_original_assignment_after_one_committed_effect(
 
     def audit(item, cohort, *, conversion=26):
         original = commit_evidence(
-            runtime.evidence, p.tenant_id, source="synthetic-crm", item=item,
+            runtime.evidence,
+            p.tenant_id,
+            source="synthetic-crm",
+            item=item,
             content=f"Independent CRM audit: cohort={cohort}; conversion={conversion}%; "
-                    f"qualified population=100; organization={company.canonical_name}.",
+            f"qualified population=100; organization={company.canonical_name}.",
         )
         # Source grounding resolves a business name without knowledge of an assignment or Goal.
         bind_objects(runtime.objects, original, (company,), p)
@@ -119,19 +145,34 @@ def test_company_audit_wakes_original_assignment_after_one_committed_effect(
             assert len(prompt) + len(schema_path.read_text()) <= 65_000
             brief = json.JSONDecoder().raw_decode(prompt.split("CURRENT EXECUTION NEXT\n", 1)[1])[0]
             assert brief["current_goal_next"]["operations"]["assignment_history"] == {
-                "work_issued": True, "confirmed_writes": 1, "unsettled_writes": 0,
+                "work_issued": True,
+                "confirmed_writes": 1,
+                "unsettled_writes": 0,
             }
-            (original,) = [item for item in brief["originals"]
-                           if item.get("content", "").startswith(
-                               "Independent CRM audit: cohort=enterprise; conversion=22%;"
-                           )]
+            (original,) = [
+                item
+                for item in brief["originals"]
+                if item.get("content", "").startswith(
+                    "Independent CRM audit: cohort=enterprise; conversion=22%;"
+                )
+            ]
             contacts.append(original["content"])
-            answer = {"calls": [{
-                "tool": "answer",
-                "segments": [{"text": original["content"], "factual": True, "basis": [original["handle"]]}],
-                "coverage_statement": "The independent audit is below the target.",
-                "goal_next": {"status": "no_next", "recommendation": None},
-            }]}
+            answer = {
+                "calls": [
+                    {
+                        "tool": "answer",
+                        "segments": [
+                            {
+                                "text": original["content"],
+                                "factual": True,
+                                "basis": [original["handle"]],
+                            }
+                        ],
+                        "coverage_statement": "The independent audit is below the target.",
+                        "goal_next": {"status": "no_next", "recommendation": None},
+                    }
+                ]
+            }
             Path(command[command.index("--output-last-message") + 1]).write_text(
                 json.dumps(authored_answer(answer, schema))
             )
@@ -142,11 +183,15 @@ def test_company_audit_wakes_original_assignment_after_one_committed_effect(
 
         provider = CodexCliProvider(
             CodexCliConfig(executable="/providers-disabled/codex"),
-            runner=runner, tool_runner=reject_tool_session,
+            runner=runner,
+            tool_runner=reject_tool_session,
         )
         runtime.goal_next._reasoner = GoalReasoningCoordinator(
-            provider, runtime.answering, runtime.semantic_loop,
-            runtime.goal_gaps, runtime.goal_next,
+            provider,
+            runtime.answering,
+            runtime.semantic_loop,
+            runtime.goal_gaps,
+            runtime.goal_next,
         ).resolve
         runtime.goal_next._config = runtime.goal_next._config.model_copy(
             update={"native_context_characters": 65_000}
@@ -175,4 +220,3 @@ def test_company_audit_wakes_original_assignment_after_one_committed_effect(
     assert goal_reopened.operation_evidence_ids == (expected.evidence_id,)
     assert set(goal.operation_evidence_ids) <= set(goal_reopened.supporting_evidence_ids)
     assert effects.read_bytes() == effect
-

@@ -35,18 +35,32 @@ def scope(source, executable, *, input_names=("meeting-note.txt", "meeting.wav")
     files = {
         path
         for directory in ("src/fyralis", "migrations", "tests/support")
-        for path in (ROOT / directory).rglob("*") if path.is_file() and path.suffix in {".py", ".sql"}
+        for path in (ROOT / directory).rglob("*")
+        if path.is_file() and path.suffix in {".py", ".sql"}
     }
-    files.update(ROOT / name for name in (
-        "pyproject.toml", "uv.lock", "migrations/manifest.json", TEST, "tests/conftest.py",
-        "tests/product/test_local_preview_session.py", "scripts/serve_company_preview.py",
-    ))
+    files.update(
+        ROOT / name
+        for name in (
+            "pyproject.toml",
+            "uv.lock",
+            "migrations/manifest.json",
+            TEST,
+            "tests/conftest.py",
+            "tests/product/test_local_preview_session.py",
+            "scripts/serve_company_preview.py",
+        )
+    )
     return {
-        "root": str(ROOT), "test": TEST,
+        "root": str(ROOT),
+        "test": TEST,
         "source": {str(path.relative_to(ROOT)): _sha(path.read_bytes()) for path in sorted(files)},
         "inputs": {name: _sha((source / name).read_bytes()) for name in input_names},
-        "cli": str(executable), "cli_sha256": _sha(executable.read_bytes()),
-        "model": MODEL, "effort": REASONING_EFFORT, "calls": CALLS, "timeout_seconds": TIMEOUT,
+        "cli": str(executable),
+        "cli_sha256": _sha(executable.read_bytes()),
+        "model": MODEL,
+        "effort": REASONING_EFFORT,
+        "calls": CALLS,
+        "timeout_seconds": TIMEOUT,
     }
 
 
@@ -57,14 +71,19 @@ def require_proof(path, current_scope):
         junit = path.with_name("pytest.xml")
         transcript = path.with_name("voice-transcript.txt").read_bytes()
         if (
-            proof["kind"] != KIND or type(proof["physical_model_calls"]) is not int
-            or proof["physical_model_calls"] != 0 or proof["scope"] != current_scope
-            or proof["junit"] != _sha(junit.read_bytes()) or not _one_pass(junit)
+            proof["kind"] != KIND
+            or type(proof["physical_model_calls"]) is not int
+            or proof["physical_model_calls"] != 0
+            or proof["scope"] != current_scope
+            or proof["junit"] != _sha(junit.read_bytes())
+            or not _one_pass(junit)
             or proof["transcript"] != _sha(transcript)
         ):
             raise ValueError("Native proof mismatch")
     except (OSError, ValueError, TypeError, KeyError, ParseError) as error:
-        raise PermissionError("Missing, failed, stale or foreign management commitment proof.") from error
+        raise PermissionError(
+            "Missing, failed, stale or foreign management commitment proof."
+        ) from error
     return _sha(raw), transcript.decode()
 
 
@@ -74,8 +93,10 @@ class LiveProbe:
         self.seal = require_proof(proof, scope(source, executable))
         self.transcript = None
         self.allowed = {
-            (source / "meeting-note.txt").read_text().strip(), probe.PREVIEW,
-            probe.VOICE_PREFIX + self.seal[1], probe.CLAIM,
+            (source / "meeting-note.txt").read_text().strip(),
+            probe.PREVIEW,
+            probe.VOICE_PREFIX + self.seal[1],
+            probe.CLAIM,
         }
         admitted = ContextVar("management_commitment_admitted_message", default=None)
 
@@ -83,13 +104,19 @@ class LiveProbe:
             message = admitted.get()
             self.check()
             if self.transcript != self.seal[1] or message not in self.allowed:
-                raise PermissionError("Only the proved synthetic Ask messages may contact the model.")
+                raise PermissionError(
+                    "Only the proved synthetic Ask messages may contact the model."
+                )
             launched = False
 
             def launch(actual, *args, **kwargs):
                 nonlocal launched
                 self.check()
-                if launched or tuple(actual) != tuple(command) or tuple(actual[:2]) != (str(executable), "exec"):
+                if (
+                    launched
+                    or tuple(actual) != tuple(command)
+                    or tuple(actual[:2]) != (str(executable), "exec")
+                ):
                     raise PermissionError("Only the admitted Ask CLI command may start.")
                 launched = True
                 return _POPEN(actual, *args, **kwargs)
@@ -116,10 +143,17 @@ class LiveProbe:
                     admitted.reset(token)
 
         self.calls = AskCalls(output / "model", calls=CALLS, before_contact=self.check)
-        self.model = Model(CodexCliConfig(
-            executable=str(executable), model=MODEL, reasoning_effort=REASONING_EFFORT,
-            timeout_seconds=TIMEOUT,
-        ), runner=invoke, tool_runner=invoke, stage_preflight=self.calls.stage_preflight)
+        self.model = Model(
+            CodexCliConfig(
+                executable=str(executable),
+                model=MODEL,
+                reasoning_effort=REASONING_EFFORT,
+                timeout_seconds=TIMEOUT,
+            ),
+            runner=invoke,
+            tool_runner=invoke,
+            stage_preflight=self.calls.stage_preflight,
+        )
 
     def check(self):
         if require_proof(self.proof, scope(self.source, self.executable)) != self.seal:
@@ -164,21 +198,33 @@ def main():
 
     junit = output / "pytest.xml"
     try:
-        result = pytest.main([TEST, "--tb=short", "-p", "no:cacheprovider", f"--junitxml={junit}"],
-                             plugins=[Registration()])
+        result = pytest.main(
+            [TEST, "--tb=short", "-p", "no:cacheprovider", f"--junitxml={junit}"],
+            plugins=[Registration()],
+        )
     finally:
         usage = live.calls.budget.snapshot() if live else None
         if live:
             live.calls.close()
     passed = result == 0 and _one_pass(junit) and scope(source, executable) == start
     if usage is not None:
-        passed = passed and 0 < usage["physical_calls"] <= CALLS and usage["unknown_input_calls"] == 0
+        passed = (
+            passed and 0 < usage["physical_calls"] <= CALLS and usage["unknown_input_calls"] == 0
+        )
     elif passed:
-        _save(output / "proof.json", {
-            "kind": KIND, "physical_model_calls": 0, "scope": start, "junit": _sha(junit.read_bytes()),
-            "transcript": _sha((output / "voice-transcript.txt").read_bytes()),
-        })
-    _save(output / "result.json", {"status": "passed" if passed else "failed", "model_usage": usage})
+        _save(
+            output / "proof.json",
+            {
+                "kind": KIND,
+                "physical_model_calls": 0,
+                "scope": start,
+                "junit": _sha(junit.read_bytes()),
+                "transcript": _sha((output / "voice-transcript.txt").read_bytes()),
+            },
+        )
+    _save(
+        output / "result.json", {"status": "passed" if passed else "failed", "model_usage": usage}
+    )
     return 0 if passed else 1
 
 

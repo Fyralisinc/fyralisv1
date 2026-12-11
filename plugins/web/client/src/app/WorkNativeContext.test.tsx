@@ -55,8 +55,10 @@ it("keeps the real Work view recoverable across incomplete context, then opens t
     .setup()
     .click(screen.getByRole("button", { name: "Refresh work" }));
   const receipt = await screen.findByRole("region", { name: "Work progress" });
-  expect(within(receipt).getByText(native.work.request.outcome)).toBeVisible();
-  expect(within(receipt).getByRole("status")).toHaveTextContent("queued");
+  expect(
+    screen.getByRole("heading", { name: native.work.request.outcome }),
+  ).toBeVisible();
+  expect(within(receipt).getByRole("status")).toHaveTextContent(/queued/i);
   expect(
     fetch.mock.calls.every(
       ([, init]) =>
@@ -112,24 +114,34 @@ it("opens authorized saved Work without a capability provider on a read-only hos
     .click(screen.getByRole("button", { name: "Refresh work" }));
   const saved = await screen.findByRole("button", { name: /queued/i });
   await userEvent.setup().click(saved);
+  const progress = await screen.findByRole("region", { name: "Work progress" });
+  expect(within(progress).getByRole("status")).toHaveTextContent(/queued/i);
   expect(
-    await screen.findByRole("region", { name: "Work progress" }),
-  ).toHaveTextContent(native.work.request.outcome);
+    screen.getByRole("heading", { name: native.work.request.outcome }),
+  ).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Start an assignment" }),
   ).not.toBeInTheDocument();
 });
-
 
 it("reads Work on return without polling its context or history while hidden", async () => {
   vi.useFakeTimers();
   try {
     const fetch = vi.fn(async (input: RequestInfo | URL) => {
       const path = new URL(String(input), "http://localhost").pathname;
-      const data = path === "/api/work/context"
-        ? { actor_object_id: "operator", provider_object_id: null, workspace_ids: [] }
-        : path === "/api/work/tools" ? { tools: [] } : { items: [], next_cursor: null };
-      return new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json" } });
+      const data =
+        path === "/api/work/context"
+          ? {
+              actor_object_id: "operator",
+              provider_object_id: null,
+              workspace_ids: [],
+            }
+          : path === "/api/work/tools"
+            ? { tools: [] }
+            : { items: [], next_cursor: null };
+      return new Response(JSON.stringify(data), {
+        headers: { "Content-Type": "application/json" },
+      });
     });
     vi.stubGlobal("fetch", fetch);
     const client = new QueryClient();
@@ -139,17 +151,24 @@ it("reads Work on return without polling its context or history while hidden", a
       </QueryClientProvider>
     );
     const view = render(work(true));
-    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
     expect(screen.getByText("No saved work yet")).toBeVisible();
-    const contextReads = () => fetch.mock.calls.filter(([url]) => String(url) === "/api/work/context");
+    const contextReads = () =>
+      fetch.mock.calls.filter(([url]) => String(url) === "/api/work/context");
     expect(contextReads()).toHaveLength(1);
 
     view.rerender(work(false));
-    await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15_000);
+    });
     expect(contextReads()).toHaveLength(1);
 
     view.rerender(work(true));
-    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
     expect(contextReads()).toHaveLength(2);
     expect(screen.getByText("No saved work yet")).toBeVisible();
     view.unmount();

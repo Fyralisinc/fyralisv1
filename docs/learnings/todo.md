@@ -1,5 +1,31 @@
 # Explicitly deferred work
 
+## 2026-12-11 — PR 30 CI repair resumed by the owner
+
+IMPLEMENTED the formatting/lint/type and backend prerequisite repairs; GitHub static, WhatsApp
+and simulated-cutoff checks pass on the first pushed candidate. Correct the additional inherited
+release-workflow parser failure without changing release admission; full backend/frontend runs
+remain in progress. Preserve the seven existing architecture baseline findings. The full frontend run exposes
+stale current-control consumers and a profiled JSDOM timeout family; native Work recovery
+repairs pass; all 827 cases execute, two remaining new consumer failures are corrected and
+seven final scoped cases pass. Six exact resolutions shrink the baseline from 25 to nineteen.
+The final-head complete CI result is tracked on PR 30. Remove only exactly resolved frontend
+baseline rows with matching executed proof; no baseline expansion or deletion of semantic
+assertions is authorized. Final local/remote check results belong to the
+[CI repair report](../reports/pr30-ci-repair-20261211.md) and PR 30. Production readiness, live
+SAP/model/performance qualification, deployment and paused source campaigns remain held.
+
+## 2026-12-11 — Foundation integration preserves the readiness hold
+
+COMPLETED local preservation/conflict resolution and scoped native correction for foundation plus
+current canonical SAP/gateway/workflow/UI work; owner requests a PR, not direct canonical merge.
+The original readiness campaign remains held. The owner subsequently authorizes the 78-finding
+architecture repair, including SAP dependency direction; that bounded follow-up resolves those
+findings without baseline expansion. Seven older baselined findings remain unchanged.
+[Architecture follow-up](../reports/ingestion-architecture-boundaries-20261211.md). New source grants, pilot/
+indexing continuation, deployment, paid models and production certification remain unauthorized.
+[Dispositions, executed proof and limits](../reports/foundation-consolidation-20261211.md).
+
 ## 2026-12-11 — Existing source quality debts remain outside local collection
 
 The local-work collection preserves the source revisions and their unresolved
@@ -258,6 +284,414 @@ provider-free receipts through both cloud and edge profiles, and the replacement
 has no unowned temporary path. Only then may a separate provider-integration plan select and scope
 the first real ERP. Preserve current native connectors, migrations and proof history while this work
 is deferred.
+## 2026-12-07 — Production-readiness campaign halted; SAP takes priority
+
+HUMAN-DIRECTED HOLD: pause the remaining cross-source production-readiness campaign and work on
+other source integrations while SAP becomes the next priority. Preserve all implemented changes,
+failed/successful receipts, source data and historical qualification boundaries. This is a workstream
+hold, not a claim that existing deployed workers/connections have been stopped. No runtime shutdown,
+source disconnection, cleanup, new repository creation or SAP implementation is performed by the
+branch/carry-forward audit. Remaining indexing/recovery/capacity/release/external gates stay open;
+resume them only under the new SAP scope or a later explicit instruction. The
+[carry-forward audit](../reports/production-readiness-carry-forward-20261207.md) identifies the shared
+fixes/proofs to preserve. Provider extraction and new-repository creation are recommendations,
+not implementation performed by this audit.
+
+## 2026-12-04 — Selected managed manifest and shared-service restart core completed
+
+COMPLETED actual Jira V3 role roots with real manifest Kafka/S3/SQL, durable missing-custody DLQ,
+explicit restored-version/generation-fenced redrive, canonical/READY delivery, exact quiesced shared
+service restart and fresh-client pause/resume child-checkpoint continuation. All nine owned service
+containers/volumes/private fixtures retire after compact custody. No live change. OPEN abrupt
+shared fleet recovery, real provider refresh/all profiles, one all-store key/credential/current-
+authority restore, representative history/retention/freshness/RPO/RTO and exact release/external
+qualification. GitHub cache72,590/85,181,zero vectors at08:04:23; full indexing remains open.
+No new postponement agreement. [Executed owners, proof and boundaries](../reports/managed-transport-service-restart-20261204.md).
+
+## 2026-12-04 — Real local SDK transport and process-death core completed
+
+COMPLETED real S3/Kafka/SQL recovery with missing-object feedback/correction, independent durable
+canonical observation, owned SIGKILL before ACK and fresh-process exact replay/next-offset commit.
+Target SQL stays exact after replay; original source SQL/raw/log and existing receipts preserved.
+All owned DBs/roles/buckets/topics/groups/private configs/processes retire; no shared service or
+live source/runtime changes. OPEN full managed V3 manifest transport integration, credential
+refresh, shared service/host restart, one all-store authority/key restore, historic broker history,
+representative workload/history/retention/RPO/RTO and exact release. At05:44:16 GitHub cache
+62,510/85,181,zero vectors; full publication/read/restart stays open. No new postponement agreement.
+[Requirement, executed owners and exact limits](../reports/real-transport-restart-recovery-20261204.md).
+
+## 2026-12-04 — Selected managed polling/canonical recovery completed
+
+COMPLETED two native direct-OAuth/BYOC-format Jira poll/raw/Evidence/READY/read/claim SQL-restore
+cases under actual nonowner roles. Exact canonical/ACK replay and saved child continuation pass;
+paused cold and warm runners/read/claim owners deny while readiness stays READY. Explicit resume
+restores successful read/claim and changed-position bytes still deny ACK. Original SQL preserved;
+all owned DBs/roles/private fixtures retire; first live-cutoff fixture failure remains. No live change.
+OPEN real provider/transport lifecycle and refresh, process/service restart, one all-store recovery,
+other profiles, representative history/backfill/load/retention/freshness/RPO/RTO and exact release.
+At05:29:07 GitHub cache61,526/85,181,zero vectors; full publication/read/restart remains open.
+No new postponement agreement. [Actual native paths and limits](../reports/managed-poll-canonical-recovery-20261204.md).
+
+## 2026-12-04 — Selected managed Jira restore/correction completed
+
+COMPLETED native SQL/broker/key/mount/artifact restore with actual source-runtime nonowner writes,
+explicit fenced old-grant denial, reconnect/consent, delayed Secret feedback/correction, reviewed
+activation and fresh-process read-only recovery without Secret rewrite. Predecessor receipt
+prefix and original SQL/ciphertext remain exact. All owned DBs/roles/private fixtures retire;
+grant-phase and full-default config fixture failures remain. No live deployment/source changes.
+OPEN unfenced rollback detection, copied bearer/provider revocation, production keys/enrollment,
+managed polling/canonical read/outbox recovery, other profiles, one coordinated all-store drill,
+representative history/load/retention/RPO/RTO and exact release. GitHub cache59,230/85,181,zero
+vectors at04:56:30; full publication/read/restart remains open. No new postponement agreement.
+[Requirement, owners, proof and limits](../reports/managed-credential-recovery-20261204.md).
+
+## 2026-12-04 — Joint native storage recovery core completed
+
+COMPLETED one fictional native SQL/S3/Kafka restore with exact source/restored state, raw
+correction/renormalization, durable lost-ack canonical replay and actual next-offset acknowledgment.
+Same-position changed-byte rejection remains. All owned DBs/roles/buckets/topics/groups retire;
+first native pass/wrapper failure and strengthened pass remain. No deployed runtime/schema or
+source changes. OPEN managed composition and application-process/service restart, key/credential
+restore, stale external authority, concurrent cut, historic Fresh broker restoration, representative
+load/history/retention and measured freshness/RPO/RTO. GitHub cache56,942/85,181,zero vectors
+at04:21:54; full publication/read/restart remains open. No new postponement or owner approval.
+[Core scope, artifacts and exact proof](../reports/joint-storage-recovery-20261204.md).
+
+## 2026-12-04 — Host restart endpoint correction completed; indexing remains open
+
+COMPLETED original container/volume and credential admission, approved endpoint-only correction
+across GitHub/Slack/Fresh, exact configuration/source preservation and native post-apply no-op.
+All24 approved Deployments Ready at03:59:46 UTC; old local namespace and stopped original DB
+untouched. Completed self-contained private progress observer after `/tmp` loss; preserve both
+failures and interrupted-pod history. Native job attempt12 reclaimed; target cache55,654/85,181
+with zero published vectors at03:59:37. OPEN continued checkpoint progress, full exact vector/
+authorized-read/managed-restart qualification and existing coordinated production recovery gates.
+This is completed endpoint recovery, not measured zero-loss/RTO or uninterrupted overnight proof.
+[Requirement, actual paths and custody](../reports/ingestion-host-restart-recovery-20261204.md).
+
+## 2026-12-03 — Deployed-prefix audit, wheel staging and synthetic upgrade/restore completed
+
+COMPLETED read-only actual catalog alignment (GitHub228, collaboration245 vs candidate279),
+clean fe34da3e wheel/requirements staging and two native SQL-prefix upgrade/idempotence/exact-
+restore cases. All prior Evidence/outbox fields remain; only the reviewed generated search field
+is added and checked. Zero original data copies or live schema/grant/image changes. All owned
+DBs/roles retire; failures and compact receipts preserved. Release qualification retains the owned
+wheel/tool stage for image qualification; retire only on qualified replacement/explicit supersession,
+keeping provenance. Keep captured-prefix fixtures as upgrade witnesses until explicitly retired
+with mapped behavior coverage. OPEN real deployed-data/volume/old-new-runtime migration,
+frozen image/scan/signing/composition and coordinated restore/stale authority/history/retention/
+RPO/RTO; full indexing remains open. [Artifacts and limits](../reports/runtime-alignment-and-prefix-upgrade-20261203.md).
+
+## 2026-12-03 — Object response lifetime source fix and native restore completed
+
+COMPLETED both observed SDK response cleanup gaps: code reads and raw header-rejection path.
+Twenty-one scoped checks and actual local raw/code correction/cold-materialization proof pass;
+all8 native response streams close. Other direct S3 media reader is already correct. Owned native
+buckets/versions/repositories/cache retire; failure and compact receipts preserved. No existing
+object/credential/policy or worker change. OPEN exact artifact promotion/readback (current worker
+remains pinned), full indexing and coordinated PostgreSQL/S3/Kafka/key/credential recovery,
+representative workload/history/retention/RPO/RTO and cloud IAM/KMS/restart qualification.
+[Source/runtime distinction and lifecycle](../reports/object-stream-and-restore-20261203.md).
+
+## 2026-12-03 — Jira broker restore correction qualified; coordinated source restore still open
+
+COMPLETED the denial-only proof gap for the existing Jira broker maintenance path: actual offline
+CLI, native corrected successor consent/lease/refresh and reopened-store HTTP replay pass with
+fake provider and zero real provider calls. All original guards retained; no runtime behavior or
+live grant/source/deployment change. Both owned synthetic SQLite stores/key/config fixtures retire
+after compact custody; no owned copy remains. OPEN real provider/revoked bearer behavior,
+coordinated PostgreSQL/S3/Kafka/key/credential/source projection restore and other connectors,
+representative history/retention/RPO/RTO, exact rollout and full GitHub publication/read/restart.
+[Scope and evidence](../reports/jira-restored-successor-20261203.md).
+
+## 2026-12-03 — Kafka restore admission core completed; coordinated recovery still open
+
+COMPLETED known pre-mutation archive/topology/group admission, positive native correction and
+original-offset/binary-field/unset-commit preservation. Twenty-seven scoped component cases pass;
+native local broker proof and fresh-process fixture absence pass. All nonce-owned topics/groups
+retired; Kafka internal metadata remains under normal broker ownership. No original data, source,
+worker or configuration changes. Preserve first failed policy fixture and all receipts.
+OPEN coordinated PostgreSQL/S3/Kafka/key/credential restore, stale restored authority, actual
+historical broker restoration, broker restart/concurrent-consumer/representative-load qualification,
+agreed history/retention and measured RPO/RTO. Full record restore is still fresh-target only;
+offset-only identical resume remains supported. Full GitHub publication/read/restart remains open.
+[Proof and lifecycle](../reports/kafka-restore-admission-20261203.md).
+
+## 2026-12-03 — Local RLS backup boundary completed; production recovery remains open
+
+COMPLETED the prior native RLS blocker through explicit backup-role SELECT policies, shared
+inspection/admission, complete twelve-schema dump/restore and two-tenant canonical/cold-receipt
+proof. Ordinary-role and all historical receipt/denial controls remain. Full TOC inventory gates
+cover all observed descriptors. All owned synthetic DBs/roles retired, including safely retained
+closing-client failures; archives/logs/receipts preserved. No live permission/deployment change.
+Historical ten-schema tuple stays for receipt reading only, owned by recovery tooling; removal
+requires an explicit historical-retention decision and proof no retained reader needs it.
+OPEN coordinated Kafka/object/key/credential recovery, stale restored authority, representative
+history/retention and measured RPO/RTO, exact rollout and full GitHub publication/read/restart.
+This closes only the evidenced PostgreSQL core, not the wider Phase4 gates.
+[Executed proof and lifecycle](../reports/rls-backup-boundary-20261203.md).
+
+## 2026-12-03 — Recovery pin component completed; native RLS backup remains open
+
+COMPLETED exact current 0.8.7 image/version admission with historical 0.8.6 support and scoped
+component checks. Native synthetic backup fails at RLS-protected Gmail state despite SELECT;
+restore/correction has not run. Next required boundary is explicit backup principal access across
+all affected RLS tables, preserving ordinary tenant fences; do not use BYPASSRLS or change live
+grants to evade this failure. Both owned synthetic DBs/roles are absent; retain partial archive
+and failure receipts. No original copies/runtime changes. Full consistent recovery/RPO/RTO,
+retention/history and indexing completion stay OPEN. This records an observed blocker, not an
+agreement to abandon its repair. [Proof and scope](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).
+
+## 2026-12-03 — Fresh historical disposition audit completed; restoration remains separate
+
+COMPLETED the fixed pre-December-3 Fresh capture disposition audit: all 381 captures and 383
+outputs have exact retained terminal witnesses, with full raw-byte checks and active producer
+pins. No unknown output/receipt remains in that set; 263 quarantines are preserved, not corrected.
+Supersedes the unresolved audit portion of earlier notes, not the open historical Kafka restore/
+redrive, other-store coverage or nonempty/current-serving qualification. Native Jira version 12
+matches both mounts and a post-refresh raw/control/ack chain without manual change/restart;
+only that attributed credential field changes. OPEN representative backfill/history/retention,
+load/restore and external/exact release gates; full GitHub publication/read/restart remains open.
+No owned database/copy/observer or new compatibility path. [Proof and limits](../reports/fresh-historical-disposition-and-refresh-20261203.md).
+
+## 2026-12-03 — Approved Slack image promotion and live/cold correction completed
+
+COMPLETED the previously pending single-Evidence promotion, next actual Slack control completion
+and cold successor/raw-custody/broker/native-ack chain. The candidate is active; its pending-review
+cleanup status is superseded. Preserve v53 (other consumers/rollback), candidate and all historical
+quarantines/raw/canonical receipts. Source states, Secrets, limits and other specs remain exact.
+No owned database/copy/observer is created. OPEN full historical capture disposition/restoration,
+nonempty current snapshot/serving, representative freshness/retention/load/restore, exact release
+and external qualification. Complete GitHub publication/read/restart and sustained memory remain
+open at unchanged 2 CPU/2 GiB, Think/release disabled. No general failure-incidence claim follows.
+[Live proof, lifecycle and narrow scope](../reports/fresh-slack-decoder-promotion-20261203.md).
+
+## 2026-12-03 — Current-log scope applied/cold-checked; Slack decoder promotion pending
+
+COMPLETED explicit namespace choice/application, six consumer replacements, preserved historical
+row/source/credential checks and broker-matched Jira control successor after cold Evidence restart.
+Fresh 9/9 Ready; current Slack controls still terminally quarantine due to deployed decoder drift.
+Prepared one-branch exact-base candidate with actual-image native SQL correction/replay, all ten
+reason contracts and six malformed denials; six missing component parameters pass. OPEN explicit
+single-Evidence image promotion and subsequent real Slack control/cold proof, full historical
+capture disposition/canonical completeness and freshness/RPO/RTO qualification. Do not rewrite
+terminal receipts. One local/node candidate is retained for this pending review; maintainer retires
+only its unreferenced refs if declined/superseded, retaining proof and original images. No owned
+synthetic DB/copy/observer remains. [Exact proposal and proof](../reports/fresh-current-log-recovery-20261203.md).
+
+## 2026-12-03 — Fresh custody and recovery-scope core checked; live reconciliation pending
+
+COMPLETED native byte/receipt audit for all 389 complete pinned captures and provider-free
+control/normalized scope-isolation correction/replay proof. No live receipt namespace/offset
+change. OPEN explicit choice on the prepared one-field/six-consumer current-log namespace, live
+native correction/current authority/restart, full historical capture dispositions/canonical
+completeness and consistent recovery qualification. Missing old broker history is not silently
+closed by scoped future processing. Stopped local DB, Think/release and 2 CPU/2 GiB are preserved.
+[Proof and exact proposal](../reports/fresh-broker-reconciliation-20261203.md).
+
+## 2026-12-03 — Approved collaboration endpoint application completed; recovery not closed
+
+COMPLETED approved endpoint application and repeat no-op for both namespaces, superseding pending
+approval below. Slack 8/8 and Fresh 8/9 Ready at 09:39:23; Fresh Evidence restarts on a confirmed
+same-position/different-bytes control receipt conflict. OPEN consistent broker/receipt/raw-custody
+reconciliation and successful canonical/pre-Think/current-read recovery; no skipping/resetting/
+relabeling receipts or source activation is authorized by endpoint approval. Fresh field/spec
+preservation passes; Slack changed-Secret field-level before witness remains incomplete after
+verifier failure, with exact changed-Secret set and all owned old spec hashes verified. Stopped
+local DB remains excluded. GitHub 27,854/85,181 cached/zero published at 09:40:06; complete indexing,
+sustained memory, representative retention/history and capacity/restore qualification stay open.
+[Failure custody, precise proof and gaps](../reports/collaboration-transport-recovery-20261203.md).
+
+## 2026-12-03 — Collaboration endpoint correction prepared; application awaits scoped approval
+
+COMPLETED native dry-run and unchanged-state proof for original Slack/Fresh transport correction.
+Nine fields per namespace affect eight/nine deployments. OPEN authorized application, all-consumer
+readiness, native custody/handoff/current reads and no-op/preservation proof; no source/provider
+fault or action_required state is cleared. Stopped local-qualification database remains excluded.
+GitHub full publication/read/restart and representative capacity/retention/restore remain open.
+[Exact proposal and authorization boundary](../reports/collaboration-transport-preflight-20261203.md).
+
+## 2026-12-03 — Original storage inventory completed; policy and recovery gates remain open
+
+COMPLETED physical owner mapping for local-qualification and original-ID/mount-bound metadata
+inventory for raw/code objects, versions, physical storage and effective deployment consumers.
+Supersedes the unresolved-owner/raw-size portion of December 2; stopped owner's current catalog/
+authority remains unavailable. No start/recovery/reconnection or retention policy applied. OPEN
+representative history/backfill duration/retention agreement, scoped policy evidence, authorized
+endpoint recovery, freshness/load/restore proof and complete GitHub publication/read/restart.
+At 07:38:47 target cache 17,862/85,181, zero vectors; unchanged 2 CPU/2 GiB, Think/release disabled,
+zero OOM/restarts at 07:38:29. No copies, resources or temporary compatibility path added/removed.
+[Inventory and precise remaining gaps](../reports/ingestion-storage-inventory-20261203.md).
+
+## 2026-12-03 — Malformed environment deployment debt closed; full release still open
+
+RESUMED and COMPLETED the recorded malformed-env validator crash: pre-normalization structural
+admission and corrected private publication pass 35 focused provider-free checks, zero skips.
+The unchanged original identity/selector test now completes. The separately recorded long-name
+inspection helper and historical full-suite migration-target expectation remain unqualified; no
+blanket release result or signing/rollout is claimed. Existing fixtures and semantic guards remain.
+No Makefile/fingerprint/schema/migration/runtime/resource or source-state change. Current model
+attempt 11 remains active at 2 CPU/2 GiB, Think/release disabled, zero OOM/restart at 07:18:40 with
+reclaim pressure; 16,382/85,181 current inputs cached at 07:18:49, zero vectors published. OPEN
+full current publication/input-vector/native-read/final-restart and sustained qualification.
+No owned database, company copy or temporary compatibility path remains from this proof.
+
+## 2026-12-03 — Native listener admission closed provider-free; rollout and full indexing open
+
+COMPLETED remaining native health/trial/Telegram connection/body admission and shared complete-
+header rejection across all six ingestion builders, including native correction/configuration and
+broker/Notion custody/recovery proof. Candidate is not deployed; private HTTPS/model forwarding
+servers, external edge/load and exact release receive no qualification. Original unrelated failing
+fixtures/import cases remain preserved and unqualified in the report. No temporary compatibility
+path, test server, observer or owned fixture database remains. Current managed attempt 11 advances
+at unchanged 2 CPU/2 GiB with Think/release disabled and zero OOM/restart at 06:54:45 UTC, with
+reclaim pressure. OPEN complete current-default publication/input-vector/native-read/final-restart
+and sustained qualification; 15,038/85,181 current inputs cached at 06:53:41, zero vectors published.
+
+## 2026-12-03 — Memory ownership repair implemented; complete native qualification open
+
+COMPLETED allocation attribution, RED/positive reference/text/source lifetime gates, scoped native
+correction/recovery/authority checks and bounded actual-model largest-input proof. The v2/v3 max-
+pressure results remain visible; neither a pressure-free nor sustained-operation claim is closed.
+One managed v3 candidate is restored at 2 CPU/2 GiB, with original source/Think/release controls.
+At 06:15:50 UTC 12,302/85,181 current inputs are cached, 72,879 missing and zero vectors published;
+managed model attempt 11 is saving checkpoints without OOM/restart, with reclaim pressure visible. OPEN unchanged complete publication/exact input-vector/native-current-
+read/final-restart gate and sustained memory/capacity proof. This supersedes the pending-minimal-
+repair status below, preserving its baseline failure. Six owned diagnostic Jobs/ConfigMaps are
+retired with compact failure/live/correction/private-input receipts retained; no owned fixture DB
+or temporary compatibility path remains. No new provider/model/allowance/resource authorization.
+
+## 2026-12-03 — Webhook admission closed provider-free; current-default memory gate failing
+
+COMPLETED bounded shared webhook admission and full-body correction through all 8 route shapes and
+native configured/nonce Notion custody/wake/replay. Candidate not deployed; other standalone/probe
+listeners remain OPEN. Current-default qualification now has confirmed parent-cgroup OOM at 2 GiB,
+with 2 restarts, 85,181 chunks/0 published vectors and 58,130 cached inputs at 04:51:14 UTC. Supersedes
+unclassified-current-restart/healthy-preflight assumptions, not historical receipts. OPEN precise
+allocation-stage attribution, minimal memory repair and the same complete native workload under
+unchanged 2 CPU/2 GiB with full publication/input/vector/read/restart proof. No lowered coverage,
+model-length change, identity change, allowance increase or source pause is authorized by this
+finding. No retained owned test database or new compatibility cleanup remains from webhook proof.
+
+## 2026-12-03 — Current-default qualification choice completed; publication pending
+
+COMPLETED human target choice and versioned current-default native preflight, superseding prior
+pending-choice notes. Same source/generation/resources/flags and all 12 retired-view denials proved.
+New lexical head has 85,181 chunks; new model attempt 1 RUNNING. Original model attempt 38 is
+SUPERSEDED, not completed; cache 58,130 and zero published vectors at 04:37:12 UTC. OPEN full current
+publication/input-vector/current-read audit and final managed restart. No source/worker mutation,
+copy or background observer introduced by this decision; historical bundles remain preserved.
+
+## 2026-12-03 — Broker admission closed provider-free; snapshot and release gates open
+
+COMPLETED shared bounded operator/broker admission, truncated-begin feedback/correction/cold-grant
+proof, actual wildcard-TLS service restart and native onboarding/refresh/successor checks. Candidate
+not deployed. Other webhook/probe/standalone listeners remain OPEN. Existing GitHub transport
+recovered through reviewed identity/credential checks with endpoint-only edits; no automatic reboot
+recovery claim. New default lexical job attempt 2 differs from original model pin/attempt 37; target
+choice pending, publication remains 0 vectors with 58,130 cached inputs. Full audit/restart, exact
+release, load/restore and retention/backfill targets remain open. No retained owned proof database
+or compatibility alias remains; historical failures/receipts are preserved.
+
+## 2026-12-02 — Provisional target agreement completed; qualification remains open
+
+COMPLETED human agreement to 15-minute freshness, zero durably acknowledged event loss and one-hour
+recovery as provisional test targets. This supersedes earlier unagreed freshness/RPO/RTO notes.
+Partial retained-workload inventory measured; backfill time/retention remain OPEN. Resolve physical
+owner/current scope for local-qualification/Notion/transcripts; verify raw-store size/growth and
+representative history before proposing these remaining targets. Existing collaboration endpoints
+and several desired deployments are unavailable; no paused source was resumed. No claim of
+capacity/restore compliance, deletion authorization, runtime change or new owned proof database.
+
+## 2026-12-02 — Native operator admission closed; production gates remain open
+
+COMPLETED bounded connection/TLS/header/body admission and truncated-login correction proof.
+Managed password/server deployment and exact release qualification remain OPEN; existing running
+onboarding image is unchanged. Pilot scale/freshness/retention/RPO/RTO targets remain unagreed.
+GitHub full publication/audit/restart remains OPEN: attempt37 running,51,266cached inputs and
+0publishedvectors at13:18:35UTC. Prior exit137 is unclassified; native progress does not establish
+sustained recovery. No new compatibility path, retained proof database or cleanup debt. Broader listener inventory
+still exposes separate broker/webhook/probe/legacy standalone admission paths; these have no
+qualification from the operator fix. Native correction/custody gates are required before closing
+the corresponding ingestion-wide admission requirement.
+
+## 2026-12-02 — AWS provider-free grounding/readiness closed
+
+COMPLETED selected-metadata ARN grounding, catalog/current authorization, managed pre-Think wiring,
+current read/outbox fencing, nonowner proof and forward/idempotent057 migration/package checks.
+Historical aws-unconfigured-v1 work stays unqualified; no automatic rewrite/redrive. OPEN authorized
+live AWS cross-account lifecycle/load and exact deployment. No new compatibility cleanup or retained
+proof database. GitHub full publication/input-vector audit/final restart remains OPEN; attempt36
+continues healthy with44,050cached inputs/0publishedvectors at11:19:57UTC.
+
+## 2026-12-02 — AWS canonical core complete; later layers remain open
+
+COMPLETED provider-free native canonical intake, observation-order v2 writer and prepared-retry
+intent preservation, with thirty focused checks. No deployment/live AWS qualification. OPEN AWS
+primary grounding, catalog/current authorization and managed pre-Think composition; new work stays
+explicitly aws-unconfigured-v1/PENDING_GROUNDING. Prove semantic value at this core before adding
+later layers. Nonowner release/grant and authorized real-account lifecycle/load proofs remain open.
+No compatibility flag or retained test copy. Historical v1 receipts/conflicts remain evidence.
+
+## 2026-12-02 — Native source recovery complete; authorized indexing resumed
+
+RESUMED with explicit human approval: existing default-only local embedding campaign. Original
+source generation2 is HEALTHY after verified-TLS native recovery/canary/review/activation; attempts
+and closed-PR retirement preserved. Attempt36 holds a renewed lease; bounded cache progress40,242→40,250 is proved, not completion.
+Expired localhost certificate
+renewed with same key; historical certificate retained. Full default input/vector publication,
+current nonowner reads and final managed restart remain OPEN. No paid calls, new consent, scope,
+allowance, CPU/memory or Think change. No unattended finisher/new database copy installed.
+
+## 2026-12-02 — Live transport correction complete; native source recovery pending
+
+COMPLETED original GitHub transport correction and five-role replacement; all seven Deployments
+Ready and repeat recovery no-op. Only two address fields changed; credentials/specs/installation
+flags preserved. Source ACTION_REQUIRED remains; native reconciliation correctly hides code head.
+Attempt35/cache/vector publication unchanged. Native verification/canary/review/activation approval
+requested before resuming local inference. Final publication/current-read/restart and reboot-safe
+operation remain OPEN. No new compatibility path or owned database/copy cleanup.
+
+## 2026-12-02 — Recovery preflight implemented; live correction still open
+
+COMPLETED first takeover slice: trusted ID/mount plus credential-bound storage preflight and
+pre-apply identity/address recheck; eleven scoped CLI/helper checks and real read-only dry run.
+No live recovery was applied. Generation2 is ACTION_REQUIRED after the misbound S3 endpoint;
+transport repair alone cannot resume indexing. Preserve native verification/canary/review/activation,
+full default input/vector/current-read and managed restart gates. Existing paused/model-call and
+allowance constraints remain; no new cleanup debt or temporary compatibility path was introduced.
+
+## 2026-12-02 — Handoff retains post-reboot code recovery as open
+
+Code cache reached40,242 but job35 is stale again after reboot; code pod CrashLoopBackOff at
+RawObjectPermissionDenied readiness. Re-verify exact original object-store identity/address and
+credential response before any permission change. Host inotify128 remains an independent proxy/
+DNS blocker. Yesterday's native reclamation/progress proof is retained, not sustained/reboot-safe
+closure. No source connection reset or job SQL edits authorized. Final admin29 checks pass;
+production rollout, public-edge/SSO/MFA and full vector publication remain unqualified.
+
+## 2026-12-01 — Production foundation execution and remaining gates
+
+LOCAL CORE CLOSED: managed single-operator password-hash login, bounded attempts, idle/absolute
+expiry, logout and restart/rotation re-login; native source correction/activation tested in both
+local and managed modes. Cloud secret/identity/edge qualification remains deferred; current local
+onboarding deployment is not promoted by component/native proof. Local-bootstrap removal owner:
+ingestion team. Gate: migrate local configurations, fixtures and documented users to managed mode
+and retain successful source correction/restart gates before removing it. Production chart has no
+bootstrap compatibility path.
+
+RECOVERED: original GitHub object-store endpoint and native expired-lease job, with retained cache
+and unchanged source flags/2CPU/Think-off. OPEN full default input/vector publication/current-read
+and final restart proof; no old PR snapshots revived. OPEN reboot-safe host networking (128 inotify
+instances, kube-proxy/CoreDNS degraded; human temporary sysctl requested) and existing local
+onboarding crash-loop investigation. Preserve all old failure receipts.
+
+PHASE 0 baseline recorded in ingestion-production-closure-20261201 plan. Quantitative supported
+workload/freshness/retention/RPO/RTO agreement remains necessary before capacity/restore closure.
+Two broader Helm failures reproduce on unchanged parent (secretKeyRef assumption; malformed env
+mutation validator crash); owner: deployment engineering, close before blanket release validation.
+No cloud/account/employee-ACL/Think/model-search deferral is resumed here.
+
 ## 2026-12-01 — Resume consolidated ingestion publication
 
 LOCAL RECONCILIATION COMPLETE: all six overlaps with consolidated e668d7cd are resolved with

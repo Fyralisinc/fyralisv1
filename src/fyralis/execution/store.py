@@ -234,7 +234,10 @@ class PostgresWorkStore:
             return cast(WorkFrame, self._load(conn, principal, work_id)["frame"])
 
     def committed_reply(
-        self, principal: PrincipalContext, *, frame: WorkFrame | None = None,
+        self,
+        principal: PrincipalContext,
+        *,
+        frame: WorkFrame | None = None,
     ) -> tuple[str, int, str] | None:
         params: tuple[object, ...] = (str(principal.tenant_id), str(principal.principal_id))
         selection = ""
@@ -254,7 +257,8 @@ class PostgresWorkStore:
                 "AND c.intent_json::jsonb->>'version'=(e.version - 1)::text "
                 "AND c.result_json::jsonb->>'version'=e.version::text "
                 "AND length(c.intent_json::jsonb->>'message') BETWEEN 1 AND 4000"
-                + selection + " ORDER BY e.happened_at DESC, e.work_id, e.version DESC LIMIT 1",
+                + selection
+                + " ORDER BY e.happened_at DESC, e.work_id, e.version DESC LIMIT 1",
                 params,
             ).fetchone()
 

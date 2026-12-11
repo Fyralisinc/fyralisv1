@@ -1,0 +1,10 @@
+{
+  "original_migrations_manifests_and_named_policy_lock_baselines_checked": 330,
+  "changed_or_removed": [],
+  "no_deployment_or_runtime_policy_change": true,
+  "production_campaign_resumed": false,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "github_worker_cpu": "2",
+  "github_worker_memory": "2GiB"
+}

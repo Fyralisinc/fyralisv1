@@ -7,15 +7,13 @@ from typing import Annotated
 from pydantic import Field, model_validator
 
 from fyralis.connectors import (
+    ManagedNotionDocumentAdaptationV2,
+    ManagedNotionDocumentAdaptationV3,
     NotionAuthorityRestrictionV1,
     NotionDataSourceAuthorityRestrictionV1,
     NotionDocumentAdaptationV1,
     NotionPageTombstoneV1,
     normalize_notion_document_v1,
-)
-from fyralis.connectors import (
-    ManagedNotionDocumentAdaptationV2,
-    ManagedNotionDocumentAdaptationV3,
 )
 from fyralis.evidence import (
     DocumentEntitlement,

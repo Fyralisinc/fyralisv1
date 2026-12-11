@@ -19,8 +19,10 @@ import subprocess
 import sys
 import tempfile
 import threading
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
+from typing import cast
 from urllib.parse import urlsplit
 
 NETWORK_POLICY = (
@@ -28,13 +30,13 @@ NETWORK_POLICY = (
 )
 
 
-def _copy_streams(left, right):
+def _copy_streams(left: socket.socket, right: socket.socket) -> None:
     with selectors.DefaultSelector() as selected:
         selected.register(left, selectors.EVENT_READ, right)
         selected.register(right, selectors.EVENT_READ, left)
         while selected.get_map():
             for key, _ in selected.select(timeout=30):
-                data = key.fileobj.recv(65536)
+                data = cast(socket.socket, key.fileobj).recv(65536)
                 if data:
                     key.data.sendall(data)
                 else:
@@ -51,7 +53,7 @@ class _TcpServer(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
 
 
-def _deny_host_ipc():
+def _deny_host_ipc() -> None:
     """Inherited seccomp: no host Unix sockets, namespace escape or alternate ABI."""
     architecture = platform.machine()
     if architecture == "x86_64":
@@ -107,9 +109,9 @@ def _deny_host_ipc():
         raise OSError(ctypes.get_errno(), "Linux model seccomp admission failed")
 
 
-def _child(port, command):
+def _child(port: int, command: Sequence[str]) -> int:
     class Relay(socketserver.BaseRequestHandler):
-        def handle(self):
+        def handle(self) -> None:
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as remote:
                 remote.connect("/tmp/fyralis-model-relay/gateway.sock")
                 _copy_streams(self.request, remote)
@@ -127,7 +129,14 @@ def _child(port, command):
 
 
 @contextmanager
-def confined_model_command(command, *, workspace, contact, environment, gateway_url):
+def confined_model_command(
+    command: Sequence[str],
+    *,
+    workspace: Path,
+    contact: Path,
+    environment: Mapping[str, str],
+    gateway_url: str,
+) -> Iterator[tuple[str, ...]]:
     parsed = urlsplit(gateway_url)
     if parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or not parsed.port:
         raise ValueError("Model confinement requires the exact loopback metering gateway")
@@ -139,8 +148,10 @@ def confined_model_command(command, *, workspace, contact, environment, gateway_
         raise RuntimeError("A qualified model confinement backend is unavailable")
 
     class Relay(socketserver.BaseRequestHandler):
-        def handle(self):
-            with socket.create_connection(("127.0.0.1", parsed.port), timeout=120) as remote:
+        def handle(self) -> None:
+            with socket.create_connection(
+                ("127.0.0.1", cast(int, parsed.port)), timeout=120
+            ) as remote:
                 _copy_streams(self.request, remote)
 
     with tempfile.TemporaryDirectory(prefix="fyralis-meter-") as directory:
@@ -152,7 +163,7 @@ def confined_model_command(command, *, workspace, contact, environment, gateway_
             thread.start()
             try:
                 yield (
-                    shutil.which("bwrap"),
+                    cast(str, shutil.which("bwrap")),
                     "--die-with-parent",
                     "--unshare-user",
                     "--unshare-net",

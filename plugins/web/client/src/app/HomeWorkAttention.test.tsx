@@ -81,25 +81,38 @@ it("opens the owning assignment from the committed reply shown on Home", async (
           outcome: "Prepare the renewal brief",
           current_version: 9,
           status: "running",
-          last_reply: { message: "Mira is the reviewer.", committed_version: 8 },
+          last_reply: {
+            message: "Mira is the reviewer.",
+            committed_version: 8,
+          },
         },
       });
-    if (path.startsWith("/api/work?") || path.startsWith("/api/work/assignments"))
+    if (
+      path.startsWith("/api/work?") ||
+      path.startsWith("/api/work/assignments")
+    )
       return json({ items: [], next_cursor: null });
     return preview.fetch(url, init);
   });
   await api.session();
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const open = vi.fn();
   render(
     <QueryClientProvider client={client}>
       <HomeReplyHandoff actor="actor" onOpenWork={open} />
     </QueryClientProvider>,
   );
-  const receipt = await screen.findByRole("link", { name: /Prepare the renewal brief/ });
+  const receipt = await screen.findByRole("link", {
+    name: /Prepare the renewal brief/,
+  });
   expect(receipt).toHaveTextContent("Reply saved");
   expect(receipt).toHaveTextContent("Fyralis is working on this.");
-  expect(receipt).toHaveAttribute("href", expect.stringContaining("work=goal-pursuit%3Arenewal"));
+  expect(receipt).toHaveAttribute(
+    "href",
+    expect.stringContaining("work=goal-pursuit%3Arenewal"),
+  );
   fireEvent.click(receipt);
   expect(open).toHaveBeenCalledWith("goal-pursuit:renewal");
 });
@@ -115,7 +128,9 @@ async function setup(
   const fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     const path = String(url);
     if (path.startsWith("/api/work/assignments"))
-      return fail ? json({ error: "denied" }, 403) : json({ items: assignments, next_cursor: null });
+      return fail
+        ? json({ error: "denied" }, 403)
+        : json({ items: assignments, next_cursor: null });
     if (path.startsWith("/api/work?"))
       return fail
         ? json({ error: "offline" }, 503)
@@ -194,27 +209,59 @@ async function setup(
 }
 it("shows a stopped assessment separately from requests for input and opens the same assignment", async () => {
   const assignment: Assignment = {
-    assignment_id: "goal-pursuit:blocked", pursuit_id: "goal-pursuit:blocked",
-    goal_id: "goal", goal_version: "v1", title: "Review the renewal brief",
-    instruction: "Complete this goal.", phase: "assess", status: "needs_attention",
-    version: 3, wait_reason: "CodexCliProtocolError", current_goal: true,
+    assignment_id: "goal-pursuit:blocked",
+    pursuit_id: "goal-pursuit:blocked",
+    goal_id: "goal",
+    goal_version: "v1",
+    title: "Review the renewal brief",
+    instruction: "Complete this goal.",
+    phase: "assess",
+    status: "needs_attention",
+    version: 3,
+    wait_reason: "CodexCliProtocolError",
+    current_goal: true,
   };
-  const s = await setup([], [
-    assignment,
-    { ...assignment, assignment_id: "goal-pursuit:historical", title: "Earlier assignment", current_goal: false },
-    { ...assignment, assignment_id: "goal-pursuit:approval", title: "Pending review", next_action: "approval" },
-  ]);
-  const stopped = within(await screen.findByRole("region", { name: "Work that stopped" }));
-  const open = stopped.getByRole("button", { name: /Review the renewal brief.*Assessment stopped before approval/ });
+  const s = await setup(
+    [],
+    [
+      assignment,
+      {
+        ...assignment,
+        assignment_id: "goal-pursuit:historical",
+        title: "Earlier assignment",
+        current_goal: false,
+      },
+      {
+        ...assignment,
+        assignment_id: "goal-pursuit:approval",
+        title: "Pending review",
+        next_action: "approval",
+      },
+    ],
+  );
+  const stopped = within(
+    await screen.findByRole("region", { name: "Work that stopped" }),
+  );
+  const open = stopped.getByRole("button", {
+    name: /Review the renewal brief.*Assessment stopped before approval/,
+  });
   expect(stopped.queryByText("Earlier assignment")).toBeNull();
   expect(stopped.queryByText("Pending review")).toBeNull();
-  expect(within(screen.getByRole("region", { name: "Work needing your input" })).queryByText(assignment.title)).toBeNull();
+  expect(
+    within(
+      screen.getByRole("region", { name: "Work needing your input" }),
+    ).queryByText(assignment.title),
+  ).toBeNull();
   fireEvent.click(open);
   expect(s.onOpenWork).toHaveBeenCalledWith(assignment.assignment_id);
 
   s.deny();
   await s.client.invalidateQueries({ queryKey: ["assignments"] });
-  await waitFor(() => expect(screen.queryByRole("region", { name: "Work that stopped" })).toBeNull());
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("region", { name: "Work that stopped" }),
+    ).toBeNull(),
+  );
 });
 it("UX01 shows only owned human Work and explicitly routed delivery input, opens exact targets and reconciles after reply", async () => {
   const s = await setup();

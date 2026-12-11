@@ -1,21 +1,26 @@
 """Signed access to accepted invoice exports in the Jagadamba profile."""
 
+from __future__ import annotations
+
 import asyncio
 import base64
 import binascii
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import datetime
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import parse_qs
 
 from pydantic import AwareDatetime, Field, TypeAdapter, ValidationError, model_validator
 
-from fyralis.app import InvoiceExports, ReconciliationQuery
-from fyralis.app import DailyReceiving
-from fyralis.tools import InvoiceIdentifier as Identifier
-from fyralis.foundation import Contract
+from fyralis.app import DailyReceiving, InvoiceExports, ReconciliationQuery
+from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
-from fyralis.tools import ToolRejected
+from fyralis.tools import ArtifactStore, ToolRejected
+from fyralis.tools import InvoiceIdentifier as Identifier
+
+if TYPE_CHECKING:
+    from fyralis.app import InvoiceReconciliation
+    from fyralis.product.gateway_application import ASGIReceive, ASGISend
 
 InvoiceAccess = Literal["read", "import"]
 MAX_EXPORT_REQUEST = 24 * 1024 * 1024
@@ -35,7 +40,7 @@ class InvoiceUpload(Contract):
     expected_invoice: str | None = Field(default=None, pattern=r"^invoice-[0-9a-f]{64}$")
 
     @model_validator(mode="after")
-    def revision_target(self):
+    def revision_target(self) -> InvoiceUpload:
         if (self.expected_revision is None) != (self.expected_invoice is None):
             raise ValueError("Choose the exact invoice and accepted revision to correct")
         return self
@@ -69,14 +74,22 @@ class DailyExceptionSelection(Contract):
 
 
 class ProductInvoiceHttpApp:
-    def __init__(self, store, authenticate, access: InvoiceAccess, reconciliation=None):
+    def __init__(
+        self,
+        store: ArtifactStore,
+        authenticate: Callable[[Mapping[str, str]], PrincipalContext | None],
+        access: InvoiceAccess,
+        reconciliation: InvoiceReconciliation | None = None,
+    ) -> None:
         self.exports = InvoiceExports(store)
         self.daily_receiving = DailyReceiving(store)
         self.authenticate = authenticate
         self.access = access
         self.reconciliation = reconciliation
 
-    async def __call__(self, scope: Mapping[str, Any], receive, send) -> None:
+    async def __call__(
+        self, scope: Mapping[str, Any], receive: ASGIReceive, send: ASGISend
+    ) -> None:
         reply = ProductAskHttpApp._send
         headers = {
             key.decode("latin-1").lower(): value.decode("latin-1")
@@ -88,8 +101,10 @@ class ProductInvoiceHttpApp:
             return
         path, method = scope["path"], scope["method"]
         try:
-            if method == "POST" and path.startswith("/invoices/invoice-") and path.endswith(
-                "/reconcile"
+            if (
+                method == "POST"
+                and path.startswith("/invoices/invoice-")
+                and path.endswith("/reconcile")
             ):
                 if self.reconciliation is None:
                     raise PermissionError("Reconciliation requires a Finance session")
@@ -100,8 +115,8 @@ class ProductInvoiceHttpApp:
                 reconcile = ReconciliationQuery.model_validate_json(request_body)
                 if path != f"/invoices/{reconcile.invoice}/reconcile":
                     raise ValueError("Use the invoice selected for reconciliation")
-                result = await asyncio.to_thread(self.reconciliation.start, principal, reconcile)
-                await reply(send, 202, {"work": result.model_dump(mode="json")})
+                work = await asyncio.to_thread(self.reconciliation.start, principal, reconcile)
+                await reply(send, 202, {"work": work.model_dump(mode="json")})
             elif path == "/invoices/daily/exception" and method == "POST":
                 if self.reconciliation is None or not self.reconciliation.can_request(principal):
                     raise PermissionError("Opening a receiving exception requires Finance access")
@@ -111,8 +126,11 @@ class ProductInvoiceHttpApp:
                     return
                 selection = DailyExceptionSelection.model_validate_json(payload)
                 opened = await asyncio.to_thread(
-                    self.daily_receiving.open_exception, principal,
-                    selection.plant, selection.revision, selection.finding_id,
+                    self.daily_receiving.open_exception,
+                    principal,
+                    selection.plant,
+                    selection.revision,
+                    selection.finding_id,
                 )
                 await reply(send, 200, opened.model_dump(mode="json"))
             elif path in {"/invoices/import", "/invoices/daily"} and method == "POST":
@@ -132,8 +150,12 @@ class ProductInvoiceHttpApp:
                 if path == "/invoices/daily":
                     daily = DailyReceivingUpload.model_validate_json(body)
                     ref = await asyncio.to_thread(
-                        self.daily_receiving.publish, principal, daily.plant, daily.as_of,
-                        daily.expected_revision, daily.files(),
+                        self.daily_receiving.publish,
+                        principal,
+                        daily.plant,
+                        daily.as_of,
+                        daily.expected_revision,
+                        daily.files(),
                     )
                     result = ref.model_dump(mode="json")
                 else:
@@ -178,7 +200,7 @@ class ProductInvoiceHttpApp:
                 send, 422, {"error": "invoice_needs_correction", "detail": str(error)[:1000]}
             )
 
-    def _import(self, principal, upload: InvoiceUpload) -> dict[str, Any]:
+    def _import(self, principal: PrincipalContext, upload: InvoiceUpload) -> dict[str, Any]:
         return self.exports.accept(
             principal,
             upload.command_id,
@@ -190,10 +212,12 @@ class ProductInvoiceHttpApp:
             expected_invoice=upload.expected_invoice,
         ).model_dump(mode="json")
 
-    def _list(self, principal, offset: int, limit: int) -> dict[str, Any]:
+    def _list(self, principal: PrincipalContext, offset: int, limit: int) -> dict[str, Any]:
         return self.exports.page(principal, offset, limit).model_dump(mode="json")
 
-    def _detail(self, principal, invoice_id: str, cutoff: datetime, revision: int | None):
+    def _detail(
+        self, principal: PrincipalContext, invoice_id: str, cutoff: datetime, revision: int | None
+    ) -> dict[str, Any]:
         facts, findings = self.exports.detail(principal, invoice_id, cutoff, revision)
         return {
             **facts.model_dump(mode="json"),

@@ -101,57 +101,69 @@ def test_morning_brief_opt_in_is_per_operator_and_preserves_signed_authority(
         def deliberate(self, turn):
             self.calls += 1
             assert turn.context.trigger.question == question
-            return SemanticTurnResponse(calls=(
-                AnswerCall(
-                    segments=(AnswerSegment(text=answer, factual=False),),
-                    coverage_statement="The available records are empty.",
-                ),
-            ))
+            return SemanticTurnResponse(
+                calls=(
+                    AnswerCall(
+                        segments=(AnswerSegment(text=answer, factual=False),),
+                        coverage_statement="The available records are empty.",
+                    ),
+                )
+            )
 
     people = ("executive", "staff")
-    roster = CompanyOperators.model_validate({
-        "shaurya_workspace": True,
-        "operators": tuple(
-            {
-                "policy": GoalHostPolicy(
-                    company_name="Shaurya Finance Demo",
-                    principal=PrincipalContext(
-                        tenant_id="workspace-test", principal_id=person, policy_version=1
+    roster = CompanyOperators.model_validate(
+        {
+            "shaurya_workspace": True,
+            "operators": tuple(
+                {
+                    "policy": GoalHostPolicy(
+                        company_name="Shaurya Finance Demo",
+                        principal=PrincipalContext(
+                            tenant_id="workspace-test", principal_id=person, policy_version=1
+                        ),
                     ),
-                ),
-                "secret_file": tmp_path / person,
-                **({"shaurya_morning_brief": True} if person == "executive" else {}),
-            }
-            for person in people
-        ),
-    })
+                    "secret_file": tmp_path / person,
+                    **({"shaurya_morning_brief": True} if person == "executive" else {}),
+                }
+                for person in people
+            ),
+        }
+    )
     model = ScriptedAsk()
     runtime = compose_runtime(connection_factory, model)
     profiles = []
     for member, person in zip(roster.operators, people, strict=True):
         secret = SecretStr(SECRET + person)
-        profiles.append((
-            secret,
-            ProductGoalBrowserHttpApp(
-                runtime,
-                policy=member.policy,
-                bearer_secret=secret,
-                origin=ORIGIN,
-                secure_cookie=False,
-                require_session_context=True,
-                shaurya_workspace=roster.shaurya_workspace,
-                shaurya_morning_brief=member.shaurya_morning_brief,
-            ),
-        ))
+        profiles.append(
+            (
+                secret,
+                ProductGoalBrowserHttpApp(
+                    runtime,
+                    policy=member.policy,
+                    bearer_secret=secret,
+                    origin=ORIGIN,
+                    secure_cookie=False,
+                    require_session_context=True,
+                    shaurya_workspace=roster.shaurya_workspace,
+                    shaurya_morning_brief=member.shaurya_morning_brief,
+                ),
+            )
+        )
     app = preview_host(ProductOperatorRouter(tuple(profiles)), tmp_path)
     assert invoke(app, method="GET", path="/api/work/staff-cases/workspace")[0] == 401
 
     async def ask_and_read(headers):
-        status, result = await request(app, headers, "/api/ask", "POST", {
-            "request_id": "executive-ask-retained",
-            "question": question,
-            "mode": "quick_answer",
-        })
+        status, result = await request(
+            app,
+            headers,
+            "/api/ask",
+            "POST",
+            {
+                "request_id": "executive-ask-retained",
+                "question": question,
+                "mode": "quick_answer",
+            },
+        )
         assert status in {200, 202}, result
         if status == 202:
             status, result = await request(
@@ -239,28 +251,39 @@ def test_workspace_configuration_validates_local_date_and_analytics_grants(tmp_p
         )
 
 
-
 def test_signed_web_roster_display_names_are_separate_from_identity(tmp_path):
     from fyralis.app.staff_questions import StaffQuestions
 
     def member(actor, **fields):
         return CompanyOperator(
-            policy=GoalHostPolicy(principal=PrincipalContext(
-                tenant_id="team", principal_id=actor, policy_version=1,
-            )),
-            secret_file=tmp_path / "unused", **fields,
+            policy=GoalHostPolicy(
+                principal=PrincipalContext(
+                    tenant_id="team",
+                    principal_id=actor,
+                    policy_version=1,
+                )
+            ),
+            secret_file=tmp_path / "unused",
+            **fields,
         )
 
-    roster = CompanyOperators(operators=(
-        member("sales-east", staff_display_name="Rina Karki", web_staff_questions=True),
-        member("sales-west", commitment_name="Rina Karki", web_staff_questions=True),
-        member("stores", web_staff_questions=True),
-        member("other", commitment_name="Hidden name"),
-    ))
+    roster = CompanyOperators(
+        operators=(
+            member("sales-east", staff_display_name="Rina Karki", web_staff_questions=True),
+            member("sales-west", commitment_name="Rina Karki", web_staff_questions=True),
+            member("stores", web_staff_questions=True),
+            member("other", commitment_name="Hidden name"),
+        )
+    )
     names = roster.staff_display_names()
     assert names == {"sales-east": "Rina Karki", "sales-west": "Rina Karki"}
-    web = StaffQuestions(None, "team", frozenset({"sales-east", "sales-west", "stores"}),
-                         channel="web", display_names=names)
+    web = StaffQuestions(
+        None,
+        "team",
+        frozenset({"sales-east", "sales-west", "stores"}),
+        channel="web",
+        display_names=names,
+    )
     assert web.display_name("sales-east") == "Rina Karki (sales-east)"
     assert web.display_name("sales-west") == "Rina Karki (sales-west)"
     assert web.display_name("stores") == "Stores"

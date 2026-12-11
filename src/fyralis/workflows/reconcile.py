@@ -1097,10 +1097,16 @@ class PostgresReconciliationStore:
                 return _required_scope(cursor, claim.scope.tenant_id, claim.scope.scope_id)
             _require_admission_claim(cursor, claim, worker_id)
             outcome_json = None if outcome is None else Jsonb(outcome.model_dump(mode="json"))
-            outcome_reference = None if outcome is None else Jsonb({
-                "admission_attempt": claim.attempt.attempt_number,
-                "generation": claim.generation,
-            })
+            outcome_reference = (
+                None
+                if outcome is None
+                else Jsonb(
+                    {
+                        "admission_attempt": claim.attempt.attempt_number,
+                        "generation": claim.generation,
+                    }
+                )
+            )
             if error_code is None:
                 cursor.execute(
                     """
@@ -1304,9 +1310,15 @@ class PostgresReconciliationStore:
                 return _required_scope(cursor, claim.scope.tenant_id, claim.scope.scope_id)
             _require_claim(cursor, claim, worker_id)
             outcome_json = None if outcome is None else Jsonb(outcome.model_dump(mode="json"))
-            outcome_reference = None if outcome is None else Jsonb({
-                "target_attempt": claim.attempt.attempt_number,
-            })
+            outcome_reference = (
+                None
+                if outcome is None
+                else Jsonb(
+                    {
+                        "target_attempt": claim.attempt.attempt_number,
+                    }
+                )
+            )
             if error_code is None:
                 cursor.execute(
                     """

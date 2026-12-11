@@ -17,7 +17,7 @@ from fyralis.connectors.runtime import (
 )
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
-from fyralis.ingestion.sap_b1 import sap_compartments
+from fyralis.ingestion import sap_compartments
 from tests.support.sap_b1_native import NOW, canonical_fixture
 
 
@@ -193,7 +193,7 @@ def test_native_grounding_denial_then_explicit_correction(connection_factory, mu
 
 
 def test_existing_wrong_kind_source_identity_is_not_silently_replaced(connection_factory):
-    from fyralis.ingestion.sap_b1 import SAP_REFERENCE_NAMESPACE, sap_source_prefix
+    from fyralis.ingestion import SAP_REFERENCE_NAMESPACE, sap_source_prefix
     from fyralis.objects import (
         ObjectKind,
         ObjectRegistry,

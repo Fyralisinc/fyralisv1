@@ -21,7 +21,9 @@ THREAD_PATH = "/api/ask/threads/" + SUNDAY_THREAD
 
 
 def interpret_sunday_ask(context):
-    (record,) = [row for row in context["workspace_records"] if tuple(row["key"]) == (DEALER, INVOICE)]
+    (record,) = [
+        row for row in context["workspace_records"] if tuple(row["key"]) == (DEALER, INVOICE)
+    ]
     assert record["finance_reporting_cutoff"] == SUNDAY_CUTOFF
     postings = {row["posting"]: row for row in record["finance_postings"]}
     balance = next(row["value"] for row in record["cells"] if row["id"] == "overdue_balance")
@@ -50,7 +52,10 @@ async def _open_sources(ceo, outsider, reply, expected):
     received = {}
     for name, (ref, rows) in expected.items():
         item = citations[name]
-        assert item["evidence_id"] == ref["evidence_id"] and item["revision"] == ref["logical_revision"]
+        assert (
+            item["evidence_id"] == ref["evidence_id"]
+            and item["revision"] == ref["logical_revision"]
+        )
         assert item["rows"] == rows
         path = _source_path(item["kind"], item["scope"], item["evidence_id"])
         original, _ = await ceo("GET", path)
@@ -70,7 +75,9 @@ async def verify_sunday_ceo(ceo, outsider, *, subscription, aging, bank, matched
     workspace, _ = await ceo("GET", _record_path("collections", subscription))
     assert workspace["read_only"] and workspace["finance_reporting_cutoff"] == SUNDAY_CUTOFF
     (record,) = [row for row in workspace["domain"]["records"] if row["key"] == [DEALER, INVOICE]]
-    assert record["native_case_id"] and record["status"] == ("settled" if matched else "outstanding")
+    assert record["native_case_id"] and record["status"] == (
+        "settled" if matched else "outstanding"
+    )
     assert not record["reports"] and not record["work_ids"]
     assert not record.get("reviewed_promise") and not workspace.get("monitor")
     values = {cell["id"]: cell["value"] for cell in record["cells"]}
@@ -92,17 +99,28 @@ async def verify_sunday_ceo(ceo, outsider, *, subscription, aging, bank, matched
         assert MATCHED_POSTING in body and re.search(
             r"\b(?:0(?:\.00)?|zero|cleared|settled|paid in full|nothing (?:is )?(?:still )?due|"
             r"no (?:remaining )?(?:overdue )?balance)\b",
-            body, re.I,
+            body,
+            re.I,
         ), body
     else:
         assert OPENING_POSTING in body or re.search(r"210[,\s]?000|2\.1\s*lakh", body, re.I), body
-        assert re.search(r"\b(?:no|not|only|remain\w*|outstanding|unpaid|overdue)\b", body, re.I), body
-    expected = {aging["artifact_id"]: (aging, [2]), bank["artifact_id"]: (bank, [2, 3] if matched else [2])}
+        assert re.search(r"\b(?:no|not|only|remain\w*|outstanding|unpaid|overdue)\b", body, re.I), (
+            body
+        )
+    expected = {
+        aging["artifact_id"]: (aging, [2]),
+        bank["artifact_id"]: (bank, [2, 3] if matched else [2]),
+    }
     sources = await _open_sources(ceo, outsider, response, expected)
     return {
-        "thread_path": THREAD_PATH, "question": SUNDAY_ASK, "reply": response,
-        "workspace": workspace, "record": record, "detail_path": detail_path,
-        "expected_sources": expected, "originals": sources,
+        "thread_path": THREAD_PATH,
+        "question": SUNDAY_ASK,
+        "reply": response,
+        "workspace": workspace,
+        "record": record,
+        "detail_path": detail_path,
+        "expected_sources": expected,
+        "originals": sources,
     }
 
 

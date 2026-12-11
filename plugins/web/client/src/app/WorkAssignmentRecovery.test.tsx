@@ -32,26 +32,51 @@ afterEach(() => {
 it("resumes the original assessment when its Work access is restored", async () => {
   const id = "goal-pursuit:restored-access";
   const assignment: AssignmentDetail["assignment"] = {
-    assignment_id: id, pursuit_id: id, goal_id: "goal", goal_version: "v1",
-    title: "Verify routing behavior", instruction: "Complete this goal.",
-    version: 2, status: "needs_attention", phase: "assess",
-    wait_reason: "pursuit_authority_tools", current_goal: true,
+    assignment_id: id,
+    pursuit_id: id,
+    goal_id: "goal",
+    goal_version: "v1",
+    title: "Verify routing behavior",
+    instruction: "Complete this goal.",
+    version: 2,
+    status: "needs_attention",
+    phase: "assess",
+    wait_reason: "pursuit_authority_tools",
+    current_goal: true,
   };
   const detail: AssignmentDetail = {
-    assignment, can_resume: true,
+    assignment,
+    can_resume: true,
     blocker: {
       reason: "This assignment stopped because its Work access changed.",
       resolution: "Current access checks pass. You can resume this assignment.",
     },
-    earlier_runs: [], jobs: [], active_work_id: null, decision_id: null,
-    baseline: null, observation: null, history_limited: false,
+    earlier_runs: [],
+    jobs: [],
+    active_work_id: null,
+    decision_id: null,
+    baseline: null,
+    observation: null,
+    history_limited: false,
   };
   const read = vi.spyOn(workApi, "assignment").mockResolvedValue(detail);
-  const resume = vi.spyOn(workApi, "controlAssignment").mockImplementation(async () => {
-    const active = { ...assignment, status: "active" as const, version: 3, wait_reason: null };
-    read.mockResolvedValue({ ...detail, assignment: active, can_resume: false, blocker: undefined });
-    return { goal_pursuit: { ...active, work_id: null, message: null } };
-  });
+  const resume = vi
+    .spyOn(workApi, "controlAssignment")
+    .mockImplementation(async () => {
+      const active = {
+        ...assignment,
+        status: "active" as const,
+        version: 3,
+        wait_reason: null,
+      };
+      read.mockResolvedValue({
+        ...detail,
+        assignment: active,
+        can_resume: false,
+        blocker: undefined,
+      });
+      return { goal_pursuit: { ...active, work_id: null, message: null } };
+    });
   render(
     <QueryClientProvider client={new QueryClient()}>
       <GoalDraftProvider>
@@ -59,34 +84,62 @@ it("resumes the original assessment when its Work access is restored", async () 
       </GoalDraftProvider>
     </QueryClientProvider>,
   );
-  fireEvent.click(await screen.findByRole("button", { name: "Resume assignment" }));
-  await waitFor(() => expect(resume).toHaveBeenCalledWith(assignment, {
-    command_id: expect.any(String), expected_version: 2, kind: "resume",
-  }));
-  await waitFor(() => expect(screen.queryByRole("button", { name: "Resume assignment" }))
-    .not.toBeInTheDocument());
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Resume assignment" }),
+  );
+  await waitFor(() =>
+    expect(resume).toHaveBeenCalledWith(assignment, {
+      command_id: expect.any(String),
+      expected_version: 2,
+      kind: "resume",
+    }),
+  );
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", { name: "Resume assignment" }),
+    ).not.toBeInTheDocument(),
+  );
 });
 
 it("answers the saved clarification on the current assignment", async () => {
   const id = "goal-pursuit:slack";
   const assignment: AssignmentDetail["assignment"] = {
-    assignment_id: id, pursuit_id: id, goal_id: "goal", goal_version: "v1",
-    title: "Read the approved Slack thread", instruction: "Read the Slack thread.",
-    version: 8, status: "needs_attention", phase: "handoff",
-    wait_reason: null, current_goal: true,
+    assignment_id: id,
+    pursuit_id: id,
+    goal_id: "goal",
+    goal_version: "v1",
+    title: "Read the approved Slack thread",
+    instruction: "Read the Slack thread.",
+    version: 8,
+    status: "needs_attention",
+    phase: "handoff",
+    wait_reason: null,
+    current_goal: true,
   };
   const detail = {
-    assignment, correction_question: "Which Slack channel contains the thread?",
-    earlier_runs: [], jobs: [], active_work_id: null, decision_id: null,
-    baseline: null, observation: null, history_limited: false,
+    assignment,
+    correction_question: "Which Slack channel contains the thread?",
+    earlier_runs: [],
+    jobs: [],
+    active_work_id: null,
+    decision_id: null,
+    baseline: null,
+    observation: null,
+    history_limited: false,
   };
   const read = vi.spyOn(workApi, "assignment").mockResolvedValue(detail);
   vi.mocked(useDecision).mockReturnValue({} as ReturnType<typeof useDecision>);
-  const send = vi.spyOn(workApi, "controlAssignment").mockImplementation(async () => {
-    const active = { ...assignment, status: "active" as const, version: 9 };
-    read.mockResolvedValue({ ...detail, assignment: active, correction_question: undefined });
-    return { goal_pursuit: { ...active, work_id: null, message: null } };
-  });
+  const send = vi
+    .spyOn(workApi, "controlAssignment")
+    .mockImplementation(async () => {
+      const active = { ...assignment, status: "active" as const, version: 9 };
+      read.mockResolvedValue({
+        ...detail,
+        assignment: active,
+        correction_question: undefined,
+      });
+      return { goal_pursuit: { ...active, work_id: null, message: null } };
+    });
   render(
     <QueryClientProvider client={new QueryClient()}>
       <GoalDraftProvider>
@@ -94,15 +147,21 @@ it("answers the saved clarification on the current assignment", async () => {
       </GoalDraftProvider>
     </QueryClientProvider>,
   );
-  const reply = await screen.findByRole("textbox", { name: detail.correction_question });
+  const reply = await screen.findByRole("textbox", {
+    name: detail.correction_question,
+  });
   const submit = screen.getByRole("button", { name: "Send clarification" });
   expect(submit).toBeDisabled();
   fireEvent.change(reply, { target: { value: "Use channel CPARTNER." } });
   fireEvent.click(submit);
-  await waitFor(() => expect(send).toHaveBeenCalledWith(assignment, {
-    command_id: expect.any(String), expected_version: 8, kind: "correct",
-    clarification: "Use channel CPARTNER.",
-  }));
+  await waitFor(() =>
+    expect(send).toHaveBeenCalledWith(assignment, {
+      command_id: expect.any(String),
+      expected_version: 8,
+      kind: "correct",
+      clarification: "Use channel CPARTNER.",
+    }),
+  );
   await waitFor(() => expect(reply).not.toBeInTheDocument());
 });
 
@@ -1284,19 +1343,34 @@ it("separates a saved change from its pending independent check when tool detail
   const id = "goal-pursuit:approved-comment";
   const detail: AssignmentDetail = {
     assignment: {
-      assignment_id: id, pursuit_id: id, goal_id: "goal", goal_version: "v1",
-      title: "Post the launch notice", instruction: "Complete this goal.", version: 3,
-      status: "needs_attention", phase: "execute", current_goal: true,
+      assignment_id: id,
+      pursuit_id: id,
+      goal_id: "goal",
+      goal_version: "v1",
+      title: "Post the launch notice",
+      instruction: "Complete this goal.",
+      version: 3,
+      status: "needs_attention",
+      phase: "execute",
+      current_goal: true,
       wait_reason: "pursuit_deadline",
     },
-    earlier_runs: [], jobs: [], active_work_id: null, decision_id: null,
+    earlier_runs: [],
+    jobs: [],
+    active_work_id: null,
+    decision_id: null,
     baseline: {
-      assessment_id: "before", finding: "The notice still needs approval and posting.", evidence_ids: [],
+      assessment_id: "before",
+      finding: "The notice still needs approval and posting.",
+      evidence_ids: [],
     },
-    observation: null, history_limited: false, saved_change_awaiting_check: true,
+    observation: null,
+    history_limited: false,
+    saved_change_awaiting_check: true,
     blocker: {
       reason: "The independent check is still pending.",
-      resolution: "An authorized run with current tool access can continue from the saved change.",
+      resolution:
+        "An authorized run with current tool access can continue from the saved change.",
     },
   };
   vi.mocked(useDecision).mockReturnValue({} as ReturnType<typeof useDecision>);
@@ -1305,24 +1379,43 @@ it("separates a saved change from its pending independent check when tool detail
   render(
     <QueryClientProvider client={new QueryClient()}>
       <GoalDraftProvider>
-        <WorkAssignment id={id} onOpenGoal={vi.fn()} onOpenEvidence={vi.fn()} onAskAssignment={onAskAssignment} />
+        <WorkAssignment
+          id={id}
+          onOpenGoal={vi.fn()}
+          onOpenEvidence={vi.fn()}
+          onAskAssignment={onAskAssignment}
+        />
       </GoalDraftProvider>
     </QueryClientProvider>,
   );
-  const current = within(await screen.findByRole("region", { name: "Current step" }));
+  const current = within(
+    await screen.findByRole("region", { name: "Current step" }),
+  );
   const blocker = within(current.getByRole("region", { name: "Blocker" }));
   expect(blocker.getByText(detail.blocker!.reason)).toBeVisible();
   expect(blocker.getByText(detail.blocker!.resolution)).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Ask Fyralis about this assignment" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Ask Fyralis about this assignment" }),
+  );
   expect(onAskAssignment).toHaveBeenCalledWith(id, detail.assignment.title);
-  expect(current.queryByRole("button", { name: "Resume verification" })).toBeNull();
+  expect(
+    current.queryByRole("button", { name: "Resume verification" }),
+  ).toBeNull();
   const completed = within(screen.getByRole("region", { name: "Completed" }));
   expect(completed.getByText("The approved change was saved.")).toBeVisible();
-  expect(completed.getByText("Tool details require current access.")).toBeVisible();
+  expect(
+    completed.getByText("Tool details require current access."),
+  ).toBeVisible();
   expect(completed.getByText("Starting point")).toBeVisible();
-  expect(completed.queryByText("No tool results are available for this run yet.")).toBeNull();
+  expect(
+    completed.queryByText("No tool results are available for this run yet."),
+  ).toBeNull();
   const remaining = within(screen.getByRole("region", { name: "Remaining" }));
-  expect(remaining.getByText("Read the saved change independently and compare it with what was approved.")).toBeVisible();
+  expect(
+    remaining.getByText(
+      "Read the saved change independently and compare it with what was approved.",
+    ),
+  ).toBeVisible();
   expect(remaining.queryByText(detail.baseline!.finding)).toBeNull();
   expect(screen.queryByRole("region", { name: "Verified result" })).toBeNull();
 });
@@ -1331,14 +1424,27 @@ it("names the saved step and who needs to act when the host blocks a handoff", a
   const id = "goal-pursuit:host-blocked";
   const detail: AssignmentDetail = {
     assignment: {
-      assignment_id: id, pursuit_id: id, goal_id: "goal", goal_version: "v1",
-      title: "Check the issue for the release", instruction: "See this through.",
-      version: 4, status: "needs_attention", phase: "handoff",
-      wait_reason: "WorkConflict", current_goal: true,
+      assignment_id: id,
+      pursuit_id: id,
+      goal_id: "goal",
+      goal_version: "v1",
+      title: "Check the issue for the release",
+      instruction: "See this through.",
+      version: 4,
+      status: "needs_attention",
+      phase: "handoff",
+      wait_reason: "WorkConflict",
+      current_goal: true,
     },
-    earlier_runs: [], jobs: [], active_work_id: null, decision_id: null,
-    baseline: null, observation: null, history_limited: false,
-    handoff_step: "Read Jira issue 100 and record its current title and status.",
+    earlier_runs: [],
+    jobs: [],
+    active_work_id: null,
+    decision_id: null,
+    baseline: null,
+    observation: null,
+    history_limited: false,
+    handoff_step:
+      "Read Jira issue 100 and record its current title and status.",
     blocker: {
       reason: "Your workspace administrator needs to authorize this step.",
       resolution: "No action is needed from you.",
@@ -1353,8 +1459,12 @@ it("names the saved step and who needs to act when the host blocks a handoff", a
       </GoalDraftProvider>
     </QueryClientProvider>,
   );
-  const current = within(await screen.findByRole("region", { name: "Current step" }));
-  expect(current.getByRole("heading", { name: detail.handoff_step })).toBeVisible();
+  const current = within(
+    await screen.findByRole("region", { name: "Current step" }),
+  );
+  expect(
+    current.getByRole("heading", { name: detail.handoff_step }),
+  ).toBeVisible();
   expect(current.getByRole("status")).toHaveTextContent("Blocked");
   expect(current.getByText(detail.blocker!.reason)).toBeVisible();
   expect(current.getByText(detail.blocker!.resolution)).toBeVisible();

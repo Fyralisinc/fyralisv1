@@ -7,19 +7,28 @@ from pathlib import Path
 from typing import Any
 
 from fyralis.connectors import (
+    GitHubCapabilityV1,
     GitHubCloudAcquisitionConfigV1,
     GitHubCollectionV1,
+    GitHubInstallationAuthorityV1,
     GitHubRuntimeCredentialV1,
-    github_acquisition_array as _array,
+    TrialFileCustody,
+)
+from fyralis.connectors import (
     GitHubReadOnlyClientV1 as _GitHubReadOnlyClientV1,
+)
+from fyralis.connectors import (
+    github_acquisition_array as _array,
+)
+from fyralis.connectors import (
     github_acquisition_object as _object,
 )
 from fyralis.connectors import (
     github_capture_authority as _capture_authority,
+)
+from fyralis.connectors import (
     github_work_record as _work_record,
 )
-from fyralis.connectors import GitHubCapabilityV1, GitHubInstallationAuthorityV1
-from fyralis.connectors import TrialFileCustody
 
 
 def capture_github_onboarding_canary_v1(

@@ -129,7 +129,9 @@ def test_revoked_effect_owner_releases_prepared_follower_with_no_effect_proof(ac
         return result
 
     binding = replace(
-        binding, invoke=publish, effect_key=lambda _: "publication:1",
+        binding,
+        invoke=publish,
+        effect_key=lambda _: "publication:1",
         reconcile=confirmed_readback(lambda context, _: outputs.get(context.effect_token)),
     )
 
