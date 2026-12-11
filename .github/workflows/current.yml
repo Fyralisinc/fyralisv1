@@ -21,6 +21,10 @@ jobs:
       - run: uv sync --frozen --all-groups --extra ingestion-runtime
       - run: >-
           make consolidation-check lint typecheck architecture contracts package-check
+      - name: Check release workflow path scope
+        run: >-
+          uv run pytest -q
+          tests/deployment/test_signed_release.py::test_release_workflow_is_tag_only_pinned_and_orders_build_before_publish
 
   backend:
     name: Current backend behavior

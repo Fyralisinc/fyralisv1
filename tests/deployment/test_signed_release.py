@@ -210,7 +210,16 @@ def test_release_workflow_is_tag_only_pinned_and_orders_build_before_publish():
     for step in steps:
         if "uses" in step:
             assert len(step["uses"].split("@")[1]) == 40
-    assert job["env"]["RELEASE_OUTPUT"].startswith("${{ runner.temp }}")
+    # Runner paths must be evaluated after a runner exists, at the consuming step.
+    assert "env" not in job
+    stage = next(s for s in steps if "scripts.fetch_pinned_code_model" in s.get("run", ""))
+    build = next(s for s in steps if "scripts.build_release" in s.get("run", ""))
+    publish = next(s for s in steps if "scripts.publish_release" in s.get("run", ""))
+    assert build["env"]["RELEASE_OUTPUT"].startswith("${{ runner.temp }}")
+    assert build["env"]["RELEASE_OUTPUT"] == "${{ runner.temp }}/fyralis-release"
+    assert publish["env"]["RELEASE_OUTPUT"] == build["env"]["RELEASE_OUTPUT"]
+    assert stage["env"]["CODE_MODEL_ROOT"] == "${{ runner.temp }}/fyralis-code-model"
+    assert build["env"]["CODE_MODEL_ROOT"] == stage["env"]["CODE_MODEL_ROOT"]
 
 
 def test_deployment_rejects_unverified_signature_before_rendering(tmp_path, monkeypatch):

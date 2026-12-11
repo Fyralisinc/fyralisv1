@@ -8,9 +8,22 @@ all 111 guarantees and all 1,229 bound witness/setup bodies. The assignment stat
 requires its missing read-only capacity check, with current authority feedback and explicit
 native resume under the existing allowance. Preserve all 1,085 prior schemas; publish the
 existing consumed staff-question view through the app facade. Candidate checks and final remote
-CI remain distinct from production qualification. No merge/deployment/readiness resumption;
+CI remain distinct from production qualification. The pushed candidate also exposes an inherited
+release-workflow grammar error; relocate exact runner paths to their consuming steps and bind
+the stronger existing path regression to static CI, preserving tag-only release admission. No merge/deployment/readiness resumption;
 Think/route release disabled, worker 2 CPU/2 GiB, existing data and receipts preserved.
 [Requirement/path/proof/lifecycle report](../reports/pr30-ci-repair-20261211.md).
+
+## 2026-12-11 — Correct inherited release-workflow parsing during CI repair
+
+GitHub accepts the new strict/static, WhatsApp and simulated-cutoff checks, while the existing
+release workflow fails before any job. Retain its permissions, release environment, tag-only
+trigger, pins and command order; use the exact same runner-temp values at their actual step
+consumers. Real Actionlint rejects the original two expressions and accepts the correction.
+Map the existing path assertion to stronger staging/build/publication equality checks; preserve
+all preceding tag/pin/permission/order assertions and collect it in static CI. No release/model/
+publishing operation is invoked. Full backend/frontend runs remain separately tracked in PR 30.
+[Failure, correction, exact preservation and proof](../reports/pr30-ci-repair-20261211.md).
 
 ## 2026-12-11 — SAP dependency and public API repair for PR 30
 

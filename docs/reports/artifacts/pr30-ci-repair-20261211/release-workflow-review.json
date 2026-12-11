@@ -1,0 +1,18 @@
+{
+  "failure_run": "https://github.com/Fyralisinc/fyralisv1/actions/runs/48838279676",
+  "baseline_head": "3f1e12488b347c25c65b5b7c5bb9a1d6769fbaf4",
+  "root_cause": "runner context is unavailable in job-level env; official actionlint 1.7.12 rejects both declarations before any job starts.",
+  "only_workflow_change": "Move exact existing runner-temp values to their three actual consuming steps.",
+  "exact_trigger_permissions_environment_action_pins_step_order_and_run_commands": "unchanged by structured YAML comparison",
+  "old_test_prefix_full_body": "unchanged",
+  "mapped_old_assertion": "assert job['env']['RELEASE_OUTPUT'].startswith('${{ runner.temp }}')",
+  "stronger_replacement": "Assert release output in the actual build step still starts at runner.temp, equals the exact original path, matches publication; model staging/build use the exact same original runner-temp model path. Reject job-level env.",
+  "proof": {
+    "actionlint_before": "two expression-context errors",
+    "regression_before": "fails on original job env",
+    "actionlint_after": "passes current.yml and release.yml",
+    "regression_after": "1 passed in 0.59s"
+  },
+  "new_gate": "Existing static CI runs the corrected existing release workflow test before any tag/release.",
+  "no_release_tag_publishing_signing_model_or_deployment_command_executed": true
+}

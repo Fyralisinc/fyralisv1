@@ -8,7 +8,9 @@ actual target closure and supply its locked prerequisites. Formatting can reveal
 strict typing debt; correct native contracts instead of widening ignores, skipping checks or
 refreshing fingerprints blindly. Compare full bound test/setup bodies and actual inputs before
 raw-file fingerprint changes. Keep existing reviewed failure baselines visible in green-check
-claims. A type failure can also expose a missing runtime method: exercise its successful native
+claims. Parsing a workflow as YAML does not prove GitHub expression-context validity: exercise
+actual Actionlint and keep runner-dependent paths at the step consumers. Preserve triggers and
+permissions and add the existing path regression to static CI. A type failure can also expose a missing runtime method: exercise its successful native
 interaction and durable read, not only its rejection branch.
 [Executed evidence and limits](../reports/pr30-ci-repair-20261211.md).
 

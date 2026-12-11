@@ -16,9 +16,6 @@ jobs:
       contents: read
       packages: write
       id-token: write
-    env:
-      RELEASE_OUTPUT: ${{ runner.temp }}/fyralis-release
-      CODE_MODEL_ROOT: ${{ runner.temp }}/fyralis-code-model
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -38,14 +35,21 @@ jobs:
           assert os.environ['GITHUB_REF'] == 'refs/tags/v' + __version__
           PY
       - name: Stage the verified offline model
+        env:
+          CODE_MODEL_ROOT: ${{ runner.temp }}/fyralis-code-model
         run: .venv/bin/python -m scripts.fetch_pinned_code_model --output-dir "$CODE_MODEL_ROOT"
       - name: Build and qualify clean release candidate
+        env:
+          RELEASE_OUTPUT: ${{ runner.temp }}/fyralis-release
+          CODE_MODEL_ROOT: ${{ runner.temp }}/fyralis-code-model
         run: .venv/bin/python -m scripts.build_release --code-model-root "$CODE_MODEL_ROOT" --output-dir "$RELEASE_OUTPUT"
       - name: Authenticate publisher registry
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
       - name: Publish, sign and cryptographically verify
+        env:
+          RELEASE_OUTPUT: ${{ runner.temp }}/fyralis-release
         run: .venv/bin/python -m scripts.publish_release --output-dir "$RELEASE_OUTPUT"
       - name: Upload release proof and immutable artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
