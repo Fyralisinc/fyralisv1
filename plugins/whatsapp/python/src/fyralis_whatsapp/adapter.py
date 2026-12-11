@@ -242,3 +242,7 @@ class WhatsAppWorkspaceBinding:
     @property
     def work(self) -> Any:
         return self.application.native_workspace_actions.work
+
+    @property
+    def presets(self) -> Any:
+        return self.application.native_workspace_actions.presets

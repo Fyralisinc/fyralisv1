@@ -1,5 +1,31 @@
 # Decision record
 
+## 2026-12-11 — Read notifier owners through the installed binding
+
+Expose the existing native preset owner on WhatsAppWorkspaceBinding beside Work;
+the live notifier must not assume a raw WorkspaceActions object. Recognize older
+report completion through native completion_satisfied and the exact included
+verification command, preserving proof/source/invalidation checks. Do not create
+another owner or rewrite historical Work to populate an optional credit map.
+
+## 2026-12-11 — Keep staff message display separate from native approval
+
+Render business wording from validated staff plans rather than recursively printing
+their internal dictionaries. Use concise domain sentences only when every native
+rule field except the displayed threshold matches the installed definition; retain
+the exact detailed rule otherwise. Keep the canonical subscription/method receipt
+unchanged across channels. Add separately authorized plan/title/reuse display
+context; old saved acknowledgements remain valid with a bounded generic receipt.
+Acknowledging an existing installation never claims it is active or resumes a pause.
+
+A confirmed routine is also the originating conversation's outcome reference.
+Discover only existing admitted Work through the current owner's native subscription
+reader, then recheck membership and native Work authority before every publication.
+Keep immutable thread/Work/version delivery keys and Work-specific suppression;
+do not introduce a scheduler, competing writer or new storage schema. Report facts
+come from native measurement/verification contracts, and investigation completion
+does not establish business resolution.
+
 ## 2026-12-10 — Keep expanded SAP meanings explicit and versioned
 
 Use an explicit V3 fixed native projection/query/capture contract for expanded SAP

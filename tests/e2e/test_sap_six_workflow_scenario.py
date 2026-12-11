@@ -158,11 +158,32 @@ def test_six_workflows_whatsapp_fixture_and_real_web_staff(
             return work_id
 
         work_id = asyncio.run(staff_journey())
+        # Confirming the routine itself subscribes its originating conversation
+        # to native Work outcomes. No manual status selection is needed.
+        from fyralis.app.whatsapp_workspace_outcomes import (
+            WhatsAppWorkOutcomeV1,
+            WhatsAppWorkspaceOutcomeWorker,
+        )
+
+        notices = WhatsAppWorkspaceOutcomeWorker.from_question_worker(chat.worker())
+        assert notices is not None
+        assert notices.run_once() == 1
+        reply = WhatsAppWorkOutcomeV1.model_validate_json(chat.publisher.outputs[-1][0].payload)
+        assert reply.event_id == confirmation.event_id
+        assert reply.work_id == work_id and reply.work_status == "completed"
+        assert "report" in reply.reply_text.lower()
+        assert "records.verify" not in reply.reply_text
+        # Reconstruct the notifier against the same durable journal: no duplicate.
+        cold_notices = WhatsAppWorkspaceOutcomeWorker.from_question_worker(chat.worker())
+        assert cold_notices.run_once() == 0
         outcome = chat.send("/workspace work.read " + json.dumps({"work_id": work_id}))
         chat.drain()
         result = chat.row(outcome)
         assert result.status == "reply_published"
         assert result.outcome["action_receipt"]["result"]["work"]["status"] == "completed"
+        assert "report" in result.payload["reply_text"].lower()
+        assert "records.verify" not in result.payload["reply_text"]
+        assert "Capability version" not in result.payload["reply_text"]
         assert any(
             call["path"].startswith("/api/work/web-staff-questions/")
             and call["method"] == "POST"

@@ -1,5 +1,46 @@
 # Implementation journey
 
+## 2026-12-11 — Restart the readable WhatsApp pilot through its actual binding
+
+Current position: the bounded synthetic pilot is restarted with the same database,
+generation 2 pairing and 10/32-call ledger. Actual provider-sent completed outcomes
+cover all six routines. Phone-originated proposals and exact confirmations still
+require the owner's device; the gateway's own commands are not admitted as user
+requests, and no authenticated browser session is available.
+
+The live composition exposed a missing preset-owner property on its workspace
+binding and retained completion credit absent from the optional modern map.
+Preserve native owners, completion checks and delivery fences while repairing
+both. Twenty-eight focused checks and six actual native frame readbacks pass.
+[Restart evidence and limits](../reports/whatsapp-readable-live-20261211.md).
+
+## 2026-12-11 — Explain all six staff routines in WhatsApp
+
+Current position: proposals and brief confirmations use validated reviewed plans
+for Collections, Orders, Lost Sales, Dispatch, Management and Daily Reconciliation.
+They state the full reviewed-input scope, opening and closure rules, actual staff
+questions, channel, follow-up, expiry and total limits. Standard domain wording is
+used only after exact native rule-structure comparison; changed rules retain their
+actual detail. Native approval tokens and canonical activation receipts remain.
+
+Automatic outcome polling now follows the confirmed owner's native subscription
+to its existing Work, without scheduling or submitting anything. Fresh native
+membership, plan/method and Work reads fence publication; delivery identities remain
+per thread, Work and version. Synchronous staff status and asynchronous updates
+share readable measurements and preserve the full native decision-review path.
+Report completion is explicitly separate from business settlement. No schema,
+runtime promotion, paid/model call or physical message is introduced.
+
+Scoped proof and final lifecycle accounting are recorded in
+[the message report](../reports/whatsapp-staff-messages-20261211.md).
+The 78 component checks and 37 native checks pass, including all six automatic
+confirmation-origin outcome journeys, multiple-case publication isolation and
+unreadable-review correction through fresh explicit activation. Static lint and
+preservation checks pass; strict typing retains one reproduced pre-existing
+optional-tuple finding. Both native runner catalogs are unchanged, with zero
+other clients and successful owned test-cluster smart stop. The app was not
+restarted or promoted.
+
 ## 2026-12-10 — Merge SAP expansion into the consolidated branch with preservation checks
 
 Current position: `codex/fyralisv1-consolidated` incorporates the SAP expansion

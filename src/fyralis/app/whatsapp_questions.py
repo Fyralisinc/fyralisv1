@@ -156,16 +156,39 @@ def _review_lines(value: Any, *, indent: int = 0) -> list[str]:
 
 
 def _workspace_reply_text(payload: dict[str, Any]) -> str:
+    from fyralis.app.whatsapp_staff_messages import render_staff_message
+
+    staff_text = render_staff_message(payload)
+    if staff_text is not None:
+        return staff_text if 0 < len(staff_text) <= 8192 else OVERSIZED_ANSWER_REPLY
     if payload.get("operation") == "work.read":
         from fyralis_whatsapp.rendering import render_workspace_decision
 
         review = render_workspace_decision(payload)
         if review is not None:
             return review
+    receipt = payload.get("message_receipt") or {}
+    result = payload.get("result") or {}
+    work = (
+        payload.get("work")
+        or receipt.get("work")
+        or (result.get("work", result) if isinstance(result, dict) else {})
+    )
+    if isinstance(work, dict) and (
+        (work.get("request") or {}).get("capability_id") or ""
+    ).startswith("jagadamba-staff:"):
+        from fyralis.app.jagadamba_staff_presets import PRESETS
+        from fyralis.app.whatsapp_workspace_outcomes import WhatsAppWorkspaceOutcomeWorker
+        from fyralis.execution import WorkFrame, decision_review_basis
+
+        frame = WorkFrame.model_validate_json(json.dumps(work), strict=True)
+        if (frame.request.capability_id or "").removeprefix("jagadamba-staff:") in PRESETS and (
+            decision_review_basis(frame) is None
+        ):
+            return WhatsAppWorkspaceOutcomeWorker._text(frame)
     text = payload.get("answer") or payload.get("message")
     if not isinstance(text, str) or not text:
         text = "\n".join(_review_lines(payload))
-    receipt = payload.get("message_receipt") or {}
     for review in (
         payload.get("staff_case_preview"),
         payload.get("proposed_action"),
@@ -1246,7 +1269,9 @@ class WhatsAppQuestionWorkerV1:
             if "conversation_id" not in outcome and context["parent_request_id"] is not None:
                 outcome["conversation_id"] = context["parent_request_id"]
             text = _workspace_reply_text(payload)
-            if text == OVERSIZED_ANSWER_REPLY:
+            from fyralis.app.whatsapp_staff_messages import UNDISPLAYABLE_STAFF_REVIEW_REPLY
+
+            if text in {OVERSIZED_ANSWER_REPLY, UNDISPLAYABLE_STAFF_REVIEW_REPLY}:
                 # A bounded guidance reply did not deliver the native review.
                 outcome.pop("pending_action", None)
                 outcome.pop("workspace_scope", None)

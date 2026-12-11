@@ -85,6 +85,16 @@ def test_native_review_activation_monitor_correction_and_cold_delivery(
     }
     assert actions.presets.cases.subscriptions(principal) == (token,)
     cold.authorize(principal, "preset.confirm", {"token": token}, accepted)
+    assert accepted["staff_case_confirmation"]["plan"] == preview["result"]["plan"]
+    assert accepted["staff_case_confirmation"]["activation_reused"] is False
+    from copy import deepcopy
+
+    altered = deepcopy(accepted)
+    altered["staff_case_confirmation"]["plan"]["max_runs"] = 500
+    with pytest.raises(PermissionError, match="display differs"):
+        cold.authorize(principal, "preset.confirm", {"token": token}, altered)
+    legacy = {key: value for key, value in accepted.items() if key != "staff_case_confirmation"}
+    cold.authorize(principal, "preset.confirm", {"token": token}, legacy)
 
     current = cold.execute(
         principal, "monitor.read", {"subscription_id": token}, request_id="settings"
