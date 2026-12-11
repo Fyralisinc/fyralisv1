@@ -105,10 +105,12 @@ def observed_business_state(connect):
     )
     with connect() as connection:
         return {
-            table: connection.execute(sql.SQL(
-                "SELECT count(*), md5(coalesce(string_agg(row, ',' ORDER BY row), '')) "
-                "FROM (SELECT to_jsonb(record)::text AS row FROM {} AS record) entries"
-            ).format(sql.Identifier(*table.split(".")))).fetchone()
+            table: connection.execute(
+                sql.SQL(
+                    "SELECT count(*), md5(coalesce(string_agg(row, ',' ORDER BY row), '')) "
+                    "FROM (SELECT to_jsonb(record)::text AS row FROM {} AS record) entries"
+                ).format(sql.Identifier(*table.split(".")))
+            ).fetchone()
             for table in tables
         }
 
@@ -127,8 +129,10 @@ def press_enter(name):
 
 def assert_signed_read(observed, path, code=200):
     assert any(
-        unquote(row["path"]) == path and row["method"] == "GET"
-        and row["code"] == code and row["responseBoundToRequest"]
+        unquote(row["path"]) == path
+        and row["method"] == "GET"
+        and row["code"] == code
+        and row["responseBoundToRequest"]
         for row in observed["network"]
     ), observed["network"]
 
@@ -138,7 +142,8 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     ceo, staff, importer = (Session(host, role) for role in ROLES)
     attention_path = "/api/workspace/attention"
     (staff_item,) = [
-        item for item in staff.request("GET", attention_path)["items"]
+        item
+        for item in staff.request("GET", attention_path)["items"]
         if item["target"].get("question_id") == question_id
     ]
     staff_read_path = f"{attention_path}/{staff_item['item_id']}/read"
@@ -146,14 +151,21 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
 
     def phase(name, *steps, role=OPERATOR):
         observed = browser.perform(
-            name, steps, role=role, release_id=host.release.release_id,
-            timeout=98, same_width=True,
+            name,
+            steps,
+            role=role,
+            release_id=host.release.release_id,
+            timeout=98,
+            same_width=True,
         )
         assert observed["session"]["principal"] == role
         assert not observed["errors"], observed["errors"]
         assert all(row["code"] < 500 for row in observed["network"]), observed["network"]
-        writes = [row for row in observed["network"]
-                  if row["method"] != "GET" and row["path"] != "/api/session"]
+        writes = [
+            row
+            for row in observed["network"]
+            if row["method"] != "GET" and row["path"] != "/api/session"
+        ]
         for write in writes:
             assert role == STAFF and write["path"] == staff_read_path
             assert write["method"] == "POST" and write["code"] == 200
@@ -177,8 +189,12 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     exact_original = evidence_path + old_original["evidence_id"]
     snapshot = ceo.request("GET", case_path)["snapshot_id"]
     evidence_filters = urlencode({"subscription_id": subscription, "snapshot_id": snapshot})
-    case_params = {"view": "workflow", "workflow": "collections", "subscription": subscription,
-                   "case": case_id}
+    case_params = {
+        "view": "workflow",
+        "workflow": "collections",
+        "subscription": subscription,
+        "case": case_id,
+    }
     decision_path = "/api/decisions/" + decision.decision_id
     (basis,) = decision.basis_evidence_ids
     decision_source_path = "/api/evidence/" + basis
@@ -193,10 +209,14 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     before = observed_business_state(connect)
 
     entry = phase(
-        "ceo-signed-front-door", {"do": "login"}, show("heading", BRIEF_HEADING),
-        show("heading", "Meeting agenda"), show("heading", "Decisions for you"),
+        "ceo-signed-front-door",
+        {"do": "login"},
+        show("heading", BRIEF_HEADING),
+        show("heading", "Meeting agenda"),
+        show("heading", "Decisions for you"),
         show("link", f"Open case: {INVOICE_CASE}"),
-        contains(PRIOR_HEADLINE), contains("NPR 0 posted"),
+        contains(PRIOR_HEADLINE),
+        contains("NPR 0 posted"),
         show("button", decision.question),
     )
     assert urlsplit(entry["url"]).query == ""
@@ -211,13 +231,16 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
         contains("Company-wide margin, cash targets and plant plans are unavailable"),
     )
     opened = phase(
-        "ceo-reads-addressed-decision", {"do": "size", "width": 390, "height": 844},
-        press_enter(decision.question), contains("Review this morning."),
+        "ceo-reads-addressed-decision",
+        {"do": "size", "width": 390, "height": 844},
+        press_enter(decision.question),
+        contains("Review this morning."),
         contains("Review only. Bring your preferred option to the meeting."),
     )
     assert_signed_read(opened, decision_path)
     original = phase(
-        "ceo-reads-addressed-decision-original", press_enter("Decision source 1"),
+        "ceo-reads-addressed-decision-original",
+        press_enter("Decision source 1"),
         show("dialog", "Original source"),
         {"do": "click", "text": "Exact original text", "within": ".source-drawer"},
         contains("The meeting chair is asked to choose when Dispatch should review"),
@@ -225,19 +248,25 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     )
     assert_signed_read(original, decision_source_path)
     phase(
-        "ceo-closes-original-and-keeps-the-same-decision", press_enter("Close source"),
-        show("dialog", "Decision workspace"), show("heading", decision.question),
+        "ceo-closes-original-and-keeps-the-same-decision",
+        press_enter("Close source"),
+        show("dialog", "Decision workspace"),
+        show("heading", decision.question),
         show("button", "Review this morning."),
         {"do": "visible", "css": ".decision-panel .source-open:focus"},
     )
     phase(
-        "ceo-uses-browser-back-to-the-same-decision", click("Decision source 1"),
-        show("dialog", "Original source"), {"do": "back"},
+        "ceo-uses-browser-back-to-the-same-decision",
+        click("Decision source 1"),
+        show("dialog", "Original source"),
+        {"do": "back"},
         {"do": "absent", "role": "dialog", "name": "Original source"},
-        show("dialog", "Decision workspace"), show("heading", decision.question),
+        show("dialog", "Decision workspace"),
+        show("heading", decision.question),
     )
     phase(
-        "ceo-returns-from-decision", click("Close decision workspace"),
+        "ceo-returns-from-decision",
+        click("Close decision workspace"),
         show("heading", BRIEF_HEADING),
         {"do": "visible", "css": ".morning-brief-decisions button:focus"},
         {"do": "size", "width": 1440, "height": 900},
@@ -245,26 +274,38 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     assert ceo.request("GET", decision_path)["status"] == "open"
 
     opened = phase(
-        "ceo-opens-exact-case-and-original", link(f"Open case: {INVOICE_CASE}"),
-        {"do": "identity", "params": case_params}, show("heading", INVOICE_CASE),
+        "ceo-opens-exact-case-and-original",
+        link(f"Open case: {INVOICE_CASE}"),
+        {"do": "identity", "params": case_params},
+        show("heading", INVOICE_CASE),
         contains(PRIOR_BALANCE),
         {"do": "click", "text": "Sources", "within": "#workflow-case-inspector"},
-        click("Open aged-bills.csv"), show("dialog", "Original source"), contains("bill: F-73"),
+        click("Open aged-bills.csv"),
+        show("dialog", "Original source"),
+        contains("bill: F-73"),
     )
     assert_signed_read(opened, exact_original)
     assert "bill: F-72" not in opened["body"]
     phase(
-        "ceo-returns-from-case", click("Close source"), link("Back to morning brief"),
+        "ceo-returns-from-case",
+        click("Close source"),
+        link("Back to morning brief"),
         {"do": "identity", "params": {"view": "morning-brief"}},
-        show("heading", BRIEF_HEADING), show("link", f"Open case: {INVOICE_CASE}"),
+        show("heading", BRIEF_HEADING),
+        show("link", f"Open case: {INVOICE_CASE}"),
     )
 
     ordinary = phase(
-        "ordinary-user-keeps-signed-staff-inbox", {"do": "login"}, show("heading", "Workflows"),
+        "ordinary-user-keeps-signed-staff-inbox",
+        {"do": "login"},
+        show("heading", "Workflows"),
         {"do": "absent", "role": "link", "name": BRIEF_HEADING},
-        link("Needs my attention"), show("button", "Staff question", exact=False),
-        click("Staff question", exact=False), show("textbox", "Your reply"),
-        {"do": "identity", "params": {"question": question_id}}, role=STAFF,
+        link("Needs my attention"),
+        show("button", "Staff question", exact=False),
+        click("Staff question", exact=False),
+        show("textbox", "Your reply"),
+        {"do": "identity", "params": {"question": question_id}},
+        role=STAFF,
     )
     assert decision.question not in ordinary["body"]
     denied = phase(
@@ -273,7 +314,8 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
         contains("Morning brief is unavailable for this account."),
         {"do": "absent", "role": "heading", "name": "Meeting agenda"},
         {"do": "open", "url": "/?" + urlencode(case_params)},
-        contains("unavailable"), {"do": "absent", "role": "heading", "name": INVOICE_CASE},
+        contains("unavailable"),
+        {"do": "absent", "role": "heading", "name": INVOICE_CASE},
         role=STAFF,
     )
     assert PRIOR_BALANCE not in denied["body"]
@@ -285,15 +327,20 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     row.append(payment)
     correction = signed.source_payload(SOURCE, filename, records(row), expected_revision=1)
     accepted = importer.request(
-        "POST", "/api/artifacts", correction.model_dump(mode="json"), status=201,
+        "POST",
+        "/api/artifacts",
+        correction.model_dump(mode="json"),
+        status=201,
     )
     revised = ArtifactRef.model_validate(accepted["artifact"])
     assert revised.logical_revision == 2
     assert ceo.request("GET", COLLECTIONS)["coverage"] == "stale"
     after_import = observed_business_state(connect)
     stale = phase(
-        "ceo-refresh-with-stale-case", click("Refresh brief"),
-        {"do": "click", "text": "Other cases and visibility"}, contains("Stale source snapshot."),
+        "ceo-refresh-with-stale-case",
+        click("Refresh brief"),
+        {"do": "click", "text": "Other cases and visibility"},
+        contains("Stale source snapshot."),
     )
     assert_signed_read(stale, COLLECTIONS)
     assert PRIOR_HEADLINE not in stale["body"]
@@ -309,8 +356,10 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     assert {cell["id"]: cell["value"] for cell in row["cells"]}["overdue_balance"] == "195000"
     caught_up = observed_business_state(connect)
     refreshed = phase(
-        "ceo-refresh-sees-corrected-balance", click("Refresh brief"),
-        contains(REVISED_HEADLINE), contains("NPR 40,000 posted"),
+        "ceo-refresh-sees-corrected-balance",
+        click("Refresh brief"),
+        contains(REVISED_HEADLINE),
+        contains("NPR 40,000 posted"),
         show("link", f"Open case: {INVOICE_CASE}"),
     )
     assert_signed_read(refreshed, COLLECTIONS)
@@ -318,24 +367,32 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     assert not any(row["path"] == "/api/session" for row in refreshed["network"])
     assert PRIOR_HEADLINE not in refreshed["body"]
     revised_original = phase(
-        "ceo-reads-corrected-cited-original", link(f"Open case: {INVOICE_CASE}"),
-        {"do": "identity", "params": case_params}, show("heading", INVOICE_CASE),
+        "ceo-reads-corrected-cited-original",
+        link(f"Open case: {INVOICE_CASE}"),
+        {"do": "identity", "params": case_params},
+        show("heading", INVOICE_CASE),
         contains(REVISED_BALANCE),
         {"do": "click", "text": "Sources", "within": "#workflow-case-inspector"},
-        click("Open bank-allocations.csv"), show("dialog", "Original source"),
-        contains("posting: Z3"), contains("allocated_rupees: 40000"),
+        click("Open bank-allocations.csv"),
+        show("dialog", "Original source"),
+        contains("posting: Z3"),
+        contains("allocated_rupees: 40000"),
     )
     assert_signed_read(revised_original, evidence_path + revised.evidence_id)
     phase(
-        "ceo-mobile-returns-to-updated-brief", click("Close source"),
-        {"do": "size", "width": 390, "height": 844}, link("Back to morning brief"),
-        show("heading", BRIEF_HEADING), contains(REVISED_HEADLINE),
+        "ceo-mobile-returns-to-updated-brief",
+        click("Close source"),
+        {"do": "size", "width": 390, "height": 844},
+        link("Back to morning brief"),
+        show("heading", BRIEF_HEADING),
+        contains(REVISED_HEADLINE),
     )
     assert observed_business_state(connect) == caught_up
 
     principal = signed.principals[IMPORTER]
     authority = PostgresToolAuthority(
-        connect, can_manage=lambda p, tenant: p == principal and tenant == principal.tenant_id,
+        connect,
+        can_manage=lambda p, tenant: p == principal and tenant == principal.tenant_id,
         publication_fence=signed.work.authority.publication_fence,
     )
     grant = authority.grant(owner, RECORDS_CHECK)
@@ -343,7 +400,8 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     authority.put_grant(principal, narrowed, expected=grant)
     try:
         revoked = phase(
-            "ceo-loses-workflow-authority-during-session", click("Refresh brief"),
+            "ceo-loses-workflow-authority-during-session",
+            click("Refresh brief"),
             contains("No meeting items could be confirmed from the available records."),
             {"do": "click", "text": "Other cases and visibility"},
             contains("Unavailable to this account"),
@@ -354,8 +412,10 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
     finally:
         authority.put_grant(principal, grant, expected=narrowed)
     restored = phase(
-        "ceo-restores-workflow-visibility-with-refresh", click("Refresh brief"),
-        contains(REVISED_HEADLINE), show("link", f"Open case: {INVOICE_CASE}"),
+        "ceo-restores-workflow-visibility-with-refresh",
+        click("Refresh brief"),
+        contains(REVISED_HEADLINE),
+        show("link", f"Open case: {INVOICE_CASE}"),
     )
     assert_signed_read(restored, COLLECTIONS)
     assert observed_business_state(connect) == caught_up
@@ -369,22 +429,36 @@ def journey(browser, host, signed, connect, subscription, question_id, decision,
             "SELECT datname, oid FROM pg_database WHERE datname = current_database()"
         ).fetchone()
 
-    (receipts / "result.json").write_text(json.dumps({
-        "release": host.release.release_id,
-        "assets": assets,
-        "owned_fixture_database": {"name": db_name, "oid": db_oid, "source": "empty template"},
-        "phases": phases,
-        "business_writes_from_browser": [],
-        "ordinary_inbox_read_receipts": observed_staff_receipt,
-        "business_tables_unchanged_during_browser_phases": list(caught_up),
-        "paid_model_calls": 0,
-        "case_id": case_id,
-        "subscription_id": subscription,
-        "decision_id": decision.decision_id,
-        "source_correction": {"artifact": filename, "logical_revision": revised.logical_revision,
-                              "observed_stale_before_native_poll": True,
-                              "overdue_before_npr": 235000, "overdue_after_npr": 195000},
-    }, indent=2) + "\n")
+    (receipts / "result.json").write_text(
+        json.dumps(
+            {
+                "release": host.release.release_id,
+                "assets": assets,
+                "owned_fixture_database": {
+                    "name": db_name,
+                    "oid": db_oid,
+                    "source": "empty template",
+                },
+                "phases": phases,
+                "business_writes_from_browser": [],
+                "ordinary_inbox_read_receipts": observed_staff_receipt,
+                "business_tables_unchanged_during_browser_phases": list(caught_up),
+                "paid_model_calls": 0,
+                "case_id": case_id,
+                "subscription_id": subscription,
+                "decision_id": decision.decision_id,
+                "source_correction": {
+                    "artifact": filename,
+                    "logical_revision": revised.logical_revision,
+                    "observed_stale_before_native_poll": True,
+                    "overdue_before_npr": 235000,
+                    "overdue_after_npr": 195000,
+                },
+            },
+            indent=2,
+        )
+        + "\n"
+    )
 
 
 @pytest.mark.skipif(not RECEIPTS, reason="opt-in compiled Chrome proof")
@@ -400,20 +474,28 @@ def test_shaurya_signed_morning_brief(postgres_database_url, tmp_path):
         postgres_database_url, min_size=2, max_size=8, reset=reset_pool_connection
     ) as pool:
         pool.wait(timeout=15)
-        signed, subscription = asyncio.run(seed(
-            pool.connection, tmp_path / "fixture", fresh=False, morning=not BASELINE,
-        ))
+        signed, subscription = asyncio.run(
+            seed(
+                pool.connection,
+                tmp_path / "fixture",
+                fresh=False,
+                morning=not BASELINE,
+            )
+        )
         if not BASELINE:
             question_id = prepare_sales_question(signed, subscription)
             decision = issue_dispatch_review(signed)
         host = Host(tmp_path, release, ROOT, roles=ROLES)
         try:
             start_host(host, signed)
-            browser = PilotBrowser(receipts, {
-                "origin": host.origin,
-                "roles": list(ROLES),
-                **{role: {"credential_file": str(host.credentials[role])} for role in ROLES},
-            })
+            browser = PilotBrowser(
+                receipts,
+                {
+                    "origin": host.origin,
+                    "roles": list(ROLES),
+                    **{role: {"credential_file": str(host.credentials[role])} for role in ROLES},
+                },
+            )
             try:
                 if BASELINE:
                     browser.perform(
@@ -423,8 +505,16 @@ def test_shaurya_signed_morning_brief(postgres_database_url, tmp_path):
                         release_id=release.release_id,
                     )
                 else:
-                    journey(browser, host, signed, pool.connection, subscription, question_id,
-                            decision, receipts)
+                    journey(
+                        browser,
+                        host,
+                        signed,
+                        pool.connection,
+                        subscription,
+                        question_id,
+                        decision,
+                        receipts,
+                    )
             finally:
                 browser.close()
         finally:

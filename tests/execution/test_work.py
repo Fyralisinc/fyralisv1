@@ -505,26 +505,46 @@ def test_repeated_invalid_typed_input_stops_and_accepts_correction_on_same_work(
 
     invalid = request('{"resource_id":"F-1","count":"invalid"}', command="bad")
     corrected = request('{"resource_id":"F-1","count":2}', command="corrected")
-    svc, tool_state, model = service(work_database, [
-        WorkDecision(kind="invoke", step_key="read", invocation=invalid),
-        WorkDecision(kind="invoke", step_key="read",
-                     invocation=invalid.model_copy(update={"command_id": "repeated"})),
-        WorkDecision(kind="invoke", step_key="read", invocation=corrected),
-        WorkDecision(kind="complete", evidence_commands=("corrected",)),
-    ])
+    svc, tool_state, model = service(
+        work_database,
+        [
+            WorkDecision(kind="invoke", step_key="read", invocation=invalid),
+            WorkDecision(
+                kind="invoke",
+                step_key="read",
+                invocation=invalid.model_copy(update={"command_id": "repeated"}),
+            ),
+            WorkDecision(kind="invoke", step_key="read", invocation=corrected),
+            WorkDecision(kind="complete", evidence_commands=("corrected",)),
+        ],
+    )
     req = frame(command_id="same-work-typed-correction", max_model_calls=6).request
-    req = req.model_copy(update={"step_bindings": (
-        BoundStep(key="read", local_step_key="read", capability_id="case",
-                  capability_version=1, tools=(invalid.tool,)),
-    )})
+    req = req.model_copy(
+        update={
+            "step_bindings": (
+                BoundStep(
+                    key="read",
+                    local_step_key="read",
+                    capability_id="case",
+                    capability_version=1,
+                    tools=(invalid.tool,),
+                ),
+            )
+        }
+    )
     svc.submit(P, req)
     rejected = svc.tick(P, req.command_id)
     assert rejected.status == "running" and "Correct the typed step input" in rejected.messages[-1]
     stopped = svc.tick(P, req.command_id)
     assert stopped.status == "needs_attention" and stopped.tool_calls == 0
     assert svc.tick(P, req.command_id) == stopped and len(model.contexts) == 2
-    svc.control(P, req.command_id, kind="resume", command_id="allow-typed-correction",
-                expected_version=stopped.version)
+    svc.control(
+        P,
+        req.command_id,
+        kind="resume",
+        command_id="allow-typed-correction",
+        expected_version=stopped.version,
+    )
     svc.tick(P, req.command_id)
     complete = svc.tick(P, req.command_id)
     assert complete.status == "completed" and complete.request.command_id == req.command_id

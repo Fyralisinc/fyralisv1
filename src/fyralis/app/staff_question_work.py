@@ -465,11 +465,15 @@ class StaffQuestionIntake:
         # An older mailbox read can have a new correction while the next employee
         # is still replying. Reauthorize its custody now and let the queued Work
         # refresh that read before dispatch. Other sources must still be current.
-        refresh_after_delivery = frozenset({READ}) if (
-            frame.request.maintenance is None
-            and len(candidates) == 1
-            and self._read_wait(frame, candidates[0]) == (frame.active_step_key, wait)
-        ) else frozenset()
+        refresh_after_delivery = (
+            frozenset({READ})
+            if (
+                frame.request.maintenance is None
+                and len(candidates) == 1
+                and self._read_wait(frame, candidates[0]) == (frame.active_step_key, wait)
+            )
+            else frozenset()
+        )
         if not work.authorize(p, frame.request) or not work._context_is_current(
             p, frame, refresh_after_delivery=refresh_after_delivery
         ):

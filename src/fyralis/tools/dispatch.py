@@ -611,9 +611,12 @@ class ToolDispatcher:
                 pre_dispatch()
                 if binding.effect == "write" and not reconcile:
                     pre_write()
+
                 def check_disconnect() -> None:
                     if expected_connection is not None and self._disconnected_since(
-                        principal, expected_connection.connection_id, expected_connection.generation,
+                        principal,
+                        expected_connection.connection_id,
+                        expected_connection.generation,
                     ):
                         raise ToolRejected(
                             "write_disconnected_before_send",

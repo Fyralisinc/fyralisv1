@@ -13,7 +13,7 @@
 }
 .morning-brief h1 {
   font-size: clamp(28px, 3vw, 38px);
-  letter-spacing: -.035em;
+  letter-spacing: -0.035em;
   font-weight: 500;
 }
 .morning-brief .morning-brief-context {
@@ -29,23 +29,49 @@
   padding-bottom: 24px;
   border-bottom: 1px solid var(--line);
 }
-.morning-brief-personal h2 { margin-bottom: 12px; }
-.morning-brief-personal > section { min-width: 0; }
-.morning-brief-personal .morning-brief-decisions > li { padding-block: 12px; }
-.morning-brief-personal .morning-brief-decisions > li:first-child { padding-top: 0; }
-.morning-brief-personal .morning-brief-decisions p { margin-block: 4px; }
+.morning-brief-personal h2 {
+  margin-bottom: 12px;
+}
+.morning-brief-personal > section {
+  min-width: 0;
+}
+.morning-brief-personal .morning-brief-decisions > li {
+  padding-block: 12px;
+}
+.morning-brief-personal .morning-brief-decisions > li:first-child {
+  padding-top: 0;
+}
+.morning-brief-personal .morning-brief-decisions p {
+  margin-block: 4px;
+}
 @media (min-width: 900px) {
-  .morning-brief-personal.has-no-decisions { grid-template-columns: 1fr; gap: 20px; }
+  .morning-brief-personal.has-no-decisions {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
   .morning-brief-personal.has-no-decisions > section:first-child {
-    display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 24px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 24px;
   }
-  .morning-brief-personal.has-no-decisions > section:first-child :is(h2, p) { margin: 0; }
+  .morning-brief-personal.has-no-decisions > section:first-child :is(h2, p) {
+    margin: 0;
+  }
   .morning-brief-personal.has-no-decisions .morning-brief-decisions > li {
-    display: grid; grid-template-columns: minmax(180px, .9fr) minmax(0, 1.6fr); column-gap: 32px;
+    display: grid;
+    grid-template-columns: minmax(180px, 0.9fr) minmax(0, 1.6fr);
+    column-gap: 32px;
   }
-  .morning-brief-personal.has-no-decisions .morning-brief-decisions > li > :is(a, p) { grid-column: 1; }
+  .morning-brief-personal.has-no-decisions
+    .morning-brief-decisions
+    > li
+    > :is(a, p) {
+    grid-column: 1;
+  }
   .morning-brief-personal.has-no-decisions .morning-brief-follow-up-facts {
-    grid-column: 2; grid-row: 1 / span 3;
+    grid-column: 2;
+    grid-row: 1 / span 3;
   }
 }
 .morning-brief h2 {
@@ -175,10 +201,13 @@
   font-weight: 500;
   line-height: 1.45;
 }
-.morning-brief-agenda .morning-brief-signals > li:first-child .morning-brief-headline {
+.morning-brief-agenda
+  .morning-brief-signals
+  > li:first-child
+  .morning-brief-headline {
   font-size: clamp(22px, 2.5vw, 28px);
   line-height: 1.35;
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 .morning-brief-record-head {
   display: flex;
@@ -370,9 +399,18 @@
     border-left: 0;
     border-top: 1px solid var(--line);
   }
-  .morning-brief-personal { gap: 24px; }
-  .morning-brief-record-head { flex-wrap: wrap; }
-  .morning-brief-agenda .morning-brief-signals > li:first-child .morning-brief-headline { font-size: 23px; }
+  .morning-brief-personal {
+    gap: 24px;
+  }
+  .morning-brief-record-head {
+    flex-wrap: wrap;
+  }
+  .morning-brief-agenda
+    .morning-brief-signals
+    > li:first-child
+    .morning-brief-headline {
+    font-size: 23px;
+  }
 }
 @media (max-width: 390px) {
   .morning-brief-snapshot > div {

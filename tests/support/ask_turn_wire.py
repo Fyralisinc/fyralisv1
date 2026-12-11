@@ -30,5 +30,7 @@ def answer_ask_turn(command, packet, callbacks, *, route="answer"):
     event = {"type": "turn.completed", "usage": {"input_tokens": 10, "output_tokens": 5}}
     diagnostics = callbacks.get("diagnostic_sink")
     if diagnostics is not None:
-        diagnostics({"event": "cli_progress", "cli_event": "turn.completed", "usage": event["usage"]})
+        diagnostics(
+            {"event": "cli_progress", "cli_event": "turn.completed", "usage": event["usage"]}
+        )
     return subprocess.CompletedProcess(command, 0, json.dumps(event) + "\n", "")

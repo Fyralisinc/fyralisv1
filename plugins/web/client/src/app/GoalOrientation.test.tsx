@@ -101,9 +101,7 @@ it("shows the goal situation and remaining checks before asking for the founder'
 });
 it("makes the directory scannable and keeps assessment prose behind Preview", async () => {
   const { user } = setup();
-  await user.click(
-    await screen.findByRole("button", { name: "Company" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   const card = await screen.findByRole("article", {
     name: "Launch Atlas for enterprise customers",
   });
@@ -126,9 +124,7 @@ it("qualifies earlier check counts and never presents mismatched counts as curre
     preview.data.focuses.atlas.goal.standing = "inferred";
     preview.data.focuses.acme.gap.goal_version_id = "earlier-version";
   });
-  await user.click(
-    await screen.findByRole("button", { name: "Company" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   const atlas = await screen.findByRole("article", {
     name: "Launch Atlas for enterprise customers",
   });

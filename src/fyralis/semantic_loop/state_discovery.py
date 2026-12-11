@@ -552,7 +552,8 @@ def discover_state(
         # Another lookup published its current result first.
         stored = cursor.execute(
             "SELECT result_json FROM retrieval.state_discovery_results "
-            "WHERE tenant_id=%s AND request_digest=%s", (str(tenant_id), request_digest),
+            "WHERE tenant_id=%s AND request_digest=%s",
+            (str(tenant_id), request_digest),
         ).fetchone()
         assert stored is not None
         result = ObjectLocalStateSnapshot.model_validate_json(json.dumps(stored["result_json"]))

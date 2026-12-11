@@ -77,7 +77,9 @@ class WireAuthor(ProductAskCliProvider):
         if route_packet is not None:
             action = route_packet["message"] in (UPDATE, CORRECTION)
             self.route_calls.append(route_packet["message"])
-            return answer_ask_turn(command, route_packet, kwargs, route="action" if action else "answer")
+            return answer_ask_turn(
+                command, route_packet, kwargs, route="action" if action else "answer"
+            )
         self.calls += 1
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         if "QUESTION_RECORDS_JSON\n" in prompt:

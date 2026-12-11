@@ -635,9 +635,10 @@ def test_document_entitlement_revocation_hides_frozen_goal_and_blocks_new_revisi
         _entitlement(str(viewer.principal_id), observed_at=datetime(2026, 8, 14, tzinfo=UTC)),
         "restore",
     )
-    assert store.load(
-        tenant, viewer, context.snapshot, goal_ids=(mutation.goal_id,)
-    ).goals == published.versions
+    assert (
+        store.load(tenant, viewer, context.snapshot, goal_ids=(mutation.goal_id,)).goals
+        == published.versions
+    )
 
 
 def test_mid_publication_database_failure_rolls_back_and_retry_preserves_sequence(
@@ -892,7 +893,9 @@ def test_visibility_batches_resolvers_without_borrowing_another_goals_support(
     assert all(sources[0].evidence_id not in v.supporting_evidence_ids for v in withdrawn.goals)
 
 
-def test_goal_support_authorizes_current_and_same_snapshot_in_one_read(scenario, connection_factory):
+def test_goal_support_authorizes_current_and_same_snapshot_in_one_read(
+    scenario, connection_factory
+):
     from tests.semantic_loop.test_inquiry_lookup_visibility_work import _CountConnection
 
     tenant, viewer, sources, context, store, _, op, *_ = scenario
@@ -912,7 +915,10 @@ def test_goal_support_authorizes_current_and_same_snapshot_in_one_read(scenario,
         tenant, viewer, context.snapshot, owner_object_ids=(operations[0].owner_object_id,)
     )
     assert {goal.goal_id for goal in visible.goals} == {"visible-0", "visible-1", "visible-2"}
-    assert sum(
-        "FROM evidence.items AS item" in query and "item.access_compartments <@" in query
-        for query in reads
-    ) == 1
+    assert (
+        sum(
+            "FROM evidence.items AS item" in query and "item.access_compartments <@" in query
+            for query in reads
+        )
+        == 1
+    )

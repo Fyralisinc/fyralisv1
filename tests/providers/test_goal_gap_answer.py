@@ -44,53 +44,87 @@ def test_execution_check_only_discloses_lookups_for_visible_originals():
     context = turn.context
     evidence = make_run_handle(context.tenant_id, context.snapshot, HandleKind.EVIDENCE, identifier)
     lookup = ToolInvocation(
-        command_id="lookup", tool=ToolRef(tool_id="records.read", version=1),
+        command_id="lookup",
+        tool=ToolRef(tool_id="records.read", version=1),
         arguments_json='{"id":"saved-id","cursor":null}',
     )
     proof = GoalWorkReadProof(
-        read_tool_id="records.read", read_tool_version=1,
-        connection_id="records", resource_id="saved-id", fields={"/complete": True},
+        read_tool_id="records.read",
+        read_tool_version=1,
+        connection_id="records",
+        resource_id="saved-id",
+        fields={"/complete": True},
     )
     assessment = GoalAssessmentContext(
-        pursuit_id="pursuit", goal_id="goal", goal_version="v1", execution_check=True,
+        pursuit_id="pursuit",
+        goal_id="goal",
+        goal_version="v1",
+        execution_check=True,
         success_criteria=(
-            GoalSuccessCriterion(key="record", statement="Record the current title.", work_proof=proof),
             GoalSuccessCriterion(
-                key="revision", statement="Verify the title's current revision.", work_proof=proof,
+                key="record", statement="Record the current title.", work_proof=proof
+            ),
+            GoalSuccessCriterion(
+                key="revision",
+                statement="Verify the title's current revision.",
+                work_proof=proof,
                 requires_current_state=True,
             ),
         ),
         sources=(
             GoalAssessmentSource(evidence_id=EvidenceId("intent"), role="goal_intent"),
-            GoalAssessmentSource(evidence_id=identifier, role="observation", verified_lookup=lookup),
             GoalAssessmentSource(
-                evidence_id=EvidenceId("hidden-original"), role="observation",
+                evidence_id=identifier, role="observation", verified_lookup=lookup
+            ),
+            GoalAssessmentSource(
+                evidence_id=EvidenceId("hidden-original"),
+                role="observation",
                 verified_lookup=lookup.model_copy(update={"arguments_json": '{"id":"hidden-id"}'}),
             ),
         ),
     )
-    turn = turn.model_copy(update={
-        "goal_assessment_context": assessment,
-        "model_evidence_handles": (evidence,),
-        "context": context.model_copy(update={"visible_evidence": (
-            context.visible_evidence[0].model_copy(update={"handle": evidence}),
-        )}),
-    })
-    assert _provider_payload(turn)["verified_work_lookups"] == [{
-        "evidence": evidence.token, "tool": {"tool_id": "records.read", "version": 1},
-        "arguments": {"id": "saved-id", "cursor": None},
-    }]
-    assert "verified_work_lookups" not in _provider_payload(turn.model_copy(update={"allow_goal_gap": False}))
+    turn = turn.model_copy(
+        update={
+            "goal_assessment_context": assessment,
+            "model_evidence_handles": (evidence,),
+            "context": context.model_copy(
+                update={
+                    "visible_evidence": (
+                        context.visible_evidence[0].model_copy(update={"handle": evidence}),
+                    )
+                }
+            ),
+        }
+    )
+    assert _provider_payload(turn)["verified_work_lookups"] == [
+        {
+            "evidence": evidence.token,
+            "tool": {"tool_id": "records.read", "version": 1},
+            "arguments": {"id": "saved-id", "cursor": None},
+        }
+    ]
+    assert "verified_work_lookups" not in _provider_payload(
+        turn.model_copy(update={"allow_goal_gap": False})
+    )
     assert "verified_lookup" not in assessment.sources[0].model_dump(mode="json")
 
     from fyralis.providers.product_ask_cli import ProductAskCliProvider
     from fyralis.semantic_loop import requires_originals
 
-    question = "Assess whether the declared outcome has been achieved from the supplied original records."
+    question = (
+        "Assess whether the declared outcome has been achieved from the supplied original records."
+    )
     assert requires_originals(question)
-    turn = turn.model_copy(update={"max_input_characters": 100_000, "context": turn.context.model_copy(update={
-        "trigger": turn.context.trigger.model_copy(update={"question": question}),
-    })})
+    turn = turn.model_copy(
+        update={
+            "max_input_characters": 100_000,
+            "context": turn.context.model_copy(
+                update={
+                    "trigger": turn.context.trigger.model_copy(update={"question": question}),
+                }
+            ),
+        }
+    )
     prompt = ProductAskCliProvider(CodexCliConfig()).render_prompt(turn)
     assert '"verified_work_lookups":[' in prompt
     assert '"id":"saved-id","cursor":null' in prompt

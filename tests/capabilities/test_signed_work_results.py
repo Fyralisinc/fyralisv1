@@ -25,10 +25,13 @@ class HeldResearch(HumanLearning):
 
         def select_both(result):
             (first,) = result.seeds
-            second = first.model_copy(update={
-                "ordinal": 2, "hypothesis": "Which historical release tasks require a review budget?",
-                "why_useful": "This historical process question can wait for further research.",
-            })
+            second = first.model_copy(
+                update={
+                    "ordinal": 2,
+                    "hypothesis": "Which historical release tasks require a review budget?",
+                    "why_useful": "This historical process question can wait for further research.",
+                }
+            )
             return select(result.model_copy(update={"seeds": (first, second)}))[:1]
 
         def prepare_first(seed_id):
@@ -49,7 +52,9 @@ class ResumableFinanceReview(HumanLearning):
         self.resumed = ()
 
     def run_learning_pass_with_tools(self, request, select, prepare, **kwargs):
-        follow = request.human_need is not None and request.human_need.answer_evidence_id is not None
+        follow = (
+            request.human_need is not None and request.human_need.answer_evidence_id is not None
+        )
         saved = kwargs.get("resume_seed_ids")
         if follow and saved is not None:
             self.resumed = saved
@@ -60,11 +65,13 @@ class ResumableFinanceReview(HumanLearning):
 
             def submit(output):
                 if not follow:
-                    question = CapabilityHumanQuestion.model_validate({
-                        **output.human_question.model_dump(),
-                        "observation_to_record": "Report the posted amount or the last verified register.",
-                        "work_kind": "finance_review",
-                    })
+                    question = CapabilityHumanQuestion.model_validate(
+                        {
+                            **output.human_question.model_dump(),
+                            "observation_to_record": "Report the posted amount or the last verified register.",
+                            "work_kind": "finance_review",
+                        }
+                    )
                     return tool.submit(output.model_copy(update={"human_question": question}))
                 if self.pause_next_reply:
                     self.pause_next_reply = False
@@ -82,8 +89,12 @@ def signed_work(connection_factory, tenant, instant, request):
     owner = principal(tenant)
     employee = owner.model_copy(update={"principal_id": PrincipalId("maya-signed")})
     people = {}
-    learning = request.param() if hasattr(request, "param") else HeldResearch(
-        question="Can you confirm the missing release verification and report the record?"
+    learning = (
+        request.param()
+        if hasattr(request, "param")
+        else HeldResearch(
+            question="Can you confirm the missing release verification and report the record?"
+        )
     )
 
     def grant(viewer, scope):
@@ -92,21 +103,39 @@ def signed_work(connection_factory, tenant, instant, request):
         if viewer == employee:
             return GoalDeclarationGrant(actor_object_id=people["maya"])
         if viewer == owner:
-            return GoalDeclarationGrant(actor_object_id=people["approver"], may_assign_field_observation=True)
+            return GoalDeclarationGrant(
+                actor_object_id=people["approver"], may_assign_field_observation=True
+            )
         return None
 
     def compose():
-        return compose_runtime(connection_factory, NoModel(), identity_model=NoModel(),
-                               scientific_learning_model=learning, semantic_config=CONFIG,
-                               capability_inquiry_authorizer=grant, clock=FrozenClock(instant))
+        return compose_runtime(
+            connection_factory,
+            NoModel(),
+            identity_model=NoModel(),
+            scientific_learning_model=learning,
+            semantic_config=CONFIG,
+            capability_inquiry_authorizer=grant,
+            clock=FrozenClock(instant),
+        )
 
     app = compose()
-    company = register_object(app.objects, tenant, "Alpen", "signed-work-company", kind=ObjectKind.ORGANIZATION)
+    company = register_object(
+        app.objects, tenant, "Alpen", "signed-work-company", kind=ObjectKind.ORGANIZATION
+    )
     maya = register_object(app.objects, tenant, "Maya", "signed-work-maya", kind=ObjectKind.PERSON)
-    approver = register_object(app.objects, tenant, "Approver", "signed-work-reviewer", kind=ObjectKind.PERSON)
+    approver = register_object(
+        app.objects, tenant, "Approver", "signed-work-reviewer", kind=ObjectKind.PERSON
+    )
     people.update(company=company.object_id, maya=maya.object_id, approver=approver.object_id)
-    observed(app, owner, company, "Alpen: Maya signed two previous release checks. The current release check is missing.",
-             "signed-work-history", (maya,))
+    observed(
+        app,
+        owner,
+        company,
+        "Alpen: Maya signed two previous release checks. The current release check is missing.",
+        "signed-work-history",
+        (maya,),
+    )
     return app, compose, owner, employee, learning
 
 
@@ -122,33 +151,51 @@ def test_completed_question_is_delivered_and_answered_while_sibling_stays_paused
     assert (card["question_id"], card["investigation_id"]) == (completed.seed_id, inquiry)
     replay = restored.human_inquiries.discover(owner, "signed-work-budget-checkpoint")
     assert replay.replayed and replay.paused_seed_ids == outcome.paused_seed_ids
-    assert [(item.seed_id, item.investigation_ids) for item in replay.outcomes] == [(completed.seed_id, (inquiry,))]
+    assert [(item.seed_id, item.investigation_ids) for item in replay.outcomes] == [
+        (completed.seed_id, (inquiry,))
+    ]
     assert len(restored.human_inquiries.inbox(employee)) == 1
     with pytest.raises(PermissionError):
-        restored.human_inquiries.submit_answer(owner, HumanAnswer(command_id="wrong", question_id=completed.seed_id,
-                                                                  response_text="Review is complete."))
-    answer = HumanAnswer(command_id="maya-result", question_id=completed.seed_id,
-                         response_text="Alpen: Maya signed the missing release verification.")
+        restored.human_inquiries.submit_answer(
+            owner,
+            HumanAnswer(
+                command_id="wrong",
+                question_id=completed.seed_id,
+                response_text="Review is complete.",
+            ),
+        )
+    answer = HumanAnswer(
+        command_id="maya-result",
+        question_id=completed.seed_id,
+        response_text="Alpen: Maya signed the missing release verification.",
+    )
     receipt = restored.human_inquiries.submit_answer(employee, answer)
     assert receipt.investigation_id == inquiry
     assert restored.human_inquiries.submit_answer(employee, answer).replayed
 
 
 @pytest.mark.parametrize("signed_work", [ResumableFinanceReview], indirect=True)
-def test_signed_finance_result_resumes_same_review_without_generic_intake(signed_work, connection_factory):
+def test_signed_finance_result_resumes_same_review_without_generic_intake(
+    signed_work, connection_factory
+):
     app, compose, owner, employee, learning = signed_work
     outcome = app.human_inquiries.discover(owner, "finance-review")
     (question,) = outcome.outcomes
     (inquiry,) = question.investigation_ids
     (card,) = app.human_inquiries.inbox(employee)
     assert card["human_question"]["work_kind"] == "finance_review"
-    answer = HumanAnswer(command_id="finance-result", question_id=question.seed_id,
-                         response_text="Alpen: Maya checked today's bank register. The new posting is still unverified.")
+    answer = HumanAnswer(
+        command_id="finance-result",
+        question_id=question.seed_id,
+        response_text="Alpen: Maya checked today's bank register. The new posting is still unverified.",
+    )
     receipt = app.human_inquiries.submit_answer(employee, answer)
 
     def process(runtime):
         return runtime.human_inquiries.process_answer(
-            owner, receipt.evidence_id, runner=SharedIdentityBatchRunner(runtime, NoModel(), CONFIG),
+            owner,
+            receipt.evidence_id,
+            runner=SharedIdentityBatchRunner(runtime, NoModel(), CONFIG),
         )
 
     assert process(app).result.status == "budget_paused"
@@ -158,7 +205,9 @@ def test_signed_finance_result_resumes_same_review_without_generic_intake(signed
     review = process(restored)
     assert review.result.status == "completed" and learning.resumed
     assert review.investigation_id == receipt.investigation_id == inquiry
-    (state, sources), = restored.investigations.read_current_with_state_evidence(owner, (inquiry,))
+    ((state, sources),) = restored.investigations.read_current_with_state_evidence(
+        owner, (inquiry,)
+    )
     assert receipt.evidence_id in sources and answer.response_text in str(state)
     with connection_factory() as connection:
         routes = connection.execute(
@@ -168,4 +217,6 @@ def test_signed_finance_result_resumes_same_review_without_generic_intake(signed
     assert routes == [("published",)]
     calls = learning.calls
     assert process(restored).result.replayed and learning.calls == calls
-    assert restored.human_inquiries.submit_answer(employee, answer).evidence_id == receipt.evidence_id
+    assert (
+        restored.human_inquiries.submit_answer(employee, answer).evidence_id == receipt.evidence_id
+    )

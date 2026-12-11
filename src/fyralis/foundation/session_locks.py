@@ -22,7 +22,7 @@ class PostgresSessionLocks:
         if key in keys:
             yield False
             return
-        with (self._connect() if held is None else nullcontext(held[0])) as connection:
+        with self._connect() if held is None else nullcontext(held[0]) as connection:
             try:
                 with connection.transaction():
                     row = connection.execute(

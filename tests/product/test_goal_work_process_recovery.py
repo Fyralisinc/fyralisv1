@@ -37,10 +37,14 @@ def worker_process(function):
 
 
 def test_committed_simulator_action_survives_worker_process_kill(
-    goal_company, connection_factory, tmp_path, record_property,
+    goal_company,
+    connection_factory,
+    tmp_path,
+    record_property,
 ):
     runtime, host, viewer, goal, service, initial, _, effects = install_world(
-        goal_company, tmp_path,
+        goal_company,
+        tmp_path,
     )
     executing = advance_until(service, viewer, initial.pursuit_id, "execute")
     assert executing.phase == "execute" and executing.work_id is not None
@@ -67,9 +71,9 @@ def test_committed_simulator_action_survives_worker_process_kill(
 
         host.dispatcher._bindings[APPLY] = replace(original, invoke=apply)
         worker = host.worker(
-            principal=lambda tenant, actor: viewer
-            if (tenant, actor) == (viewer.tenant_id, viewer.principal_id)
-            else None
+            principal=lambda tenant, actor: (
+                viewer if (tenant, actor) == (viewer.tenant_id, viewer.principal_id) else None
+            )
         )
         resumed = False
         for _ in range(16):
@@ -121,14 +125,20 @@ def test_committed_simulator_action_survives_worker_process_kill(
             assert held.pending is not None and held.pending.command_id == action
             assert held.results[-1].status == "uncertain"
             host.work.control(
-                viewer, work_id, command_id="resume-crashed-work",
-                expected_version=held.version, kind="resume",
+                viewer,
+                work_id,
+                command_id="resume-crashed-work",
+                expected_version=held.version,
+                kind="resume",
             )
             pursuit = service.read_pursuit(viewer, initial.pursuit_id)
             if pursuit.status == "needs_attention":
                 service.control_pursuit(
-                    viewer, initial.pursuit_id, command_id="resume-crashed-pursuit",
-                    expected_version=pursuit.version, kind="resume",
+                    viewer,
+                    initial.pursuit_id,
+                    command_id="resume-crashed-pursuit",
+                    expected_version=pursuit.version,
+                    kind="resume",
                 )
             channel.send("resumed")
             assert channel.poll(WORKER_MILESTONE_TIMEOUT), (
@@ -152,13 +162,18 @@ def test_committed_simulator_action_survives_worker_process_kill(
 
     # This proof controls the measurement handoff to isolate process recovery.
     measurement = commit_evidence(
-        runtime.evidence, viewer.tenant_id, source="synthetic-crm", item="recovered-measurement",
+        runtime.evidence,
+        viewer.tenant_id,
+        source="synthetic-crm",
+        item="recovered-measurement",
         content="Synthetic CRM original: conversion=26%; population=100; target exceeded.",
     )
     observed = advance_until(service, viewer, initial.pursuit_id, "observe")
     assert observed.work_id == executing.work_id
     service.supply_pursuit_sources(
-        viewer, initial.pursuit_id, command_id="post-recovery-measurement",
+        viewer,
+        initial.pursuit_id,
+        command_id="post-recovery-measurement",
         evidence_ids=(measurement.evidence_id,),
     )
     advance_until(service, viewer, initial.pursuit_id, "close")
@@ -170,13 +185,18 @@ def test_committed_simulator_action_survives_worker_process_kill(
     assert reopened.observation is not None
     assert str(measurement.evidence_id) in reopened.observation.evidence_ids
     assert runtime.goal_gaps.read_goal(viewer, goal.goal_id).close_reason == "achieved"
-    record_property("process_kill", json.dumps({
-        "assignment": reopened.assignment.assignment_id,
-        "work": executing.work_id,
-        "action": action,
-        "first_worker_pid": before_pid,
-        "replacement_worker_pid": after_pid,
-        "simulator_writes": 1,
-        "baseline_originals": reopened.baseline.evidence_ids,
-        "verification_original": str(measurement.evidence_id),
-    }))
+    record_property(
+        "process_kill",
+        json.dumps(
+            {
+                "assignment": reopened.assignment.assignment_id,
+                "work": executing.work_id,
+                "action": action,
+                "first_worker_pid": before_pid,
+                "replacement_worker_pid": after_pid,
+                "simulator_writes": 1,
+                "baseline_originals": reopened.baseline.evidence_ids,
+                "verification_original": str(measurement.evidence_id),
+            }
+        ),
+    )

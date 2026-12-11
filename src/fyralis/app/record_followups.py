@@ -58,9 +58,8 @@ class FollowUpRecord(Contract):
     def opening_belongs_to_record(self) -> "FollowUpRecord":
         if self.finance_opening is not None and (
             self.workflow != "collections"
-            or self.finance_opening.bank_source.model_dump() not in (
-                ref.model_dump() for ref in self.source_refs
-            )
+            or self.finance_opening.bank_source.model_dump()
+            not in (ref.model_dump() for ref in self.source_refs)
         ):
             raise ValueError("Finance opening basis must match a recorded bank source.")
         return self
@@ -359,8 +358,14 @@ class RecordFollowUps:
                         record_label, due_date, requested_at, source, bank_source)
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                 (
-                    self.mailbox.tenant, follow_up_id, actor, reviewer_id, receipt.owner_id,
-                    receipt.record_label, receipt.due_date, receipt.requested_at,
+                    self.mailbox.tenant,
+                    follow_up_id,
+                    actor,
+                    reviewer_id,
+                    receipt.owner_id,
+                    receipt.record_label,
+                    receipt.due_date,
+                    receipt.requested_at,
                     Jsonb(source.model_dump(mode="json")) if source else None,
                     Jsonb(bank_source.model_dump(mode="json")) if bank_source else None,
                 ),
@@ -379,7 +384,9 @@ class RecordFollowUps:
             return receipt
 
     def shared(
-        self, principal: PrincipalContext, follow_up_id: str | None = None,
+        self,
+        principal: PrincipalContext,
+        follow_up_id: str | None = None,
     ) -> tuple[SharedFollowUpStatus, ...]:
         actor = self.mailbox.actor(principal)
         with self.mailbox._db(principal) as cur:

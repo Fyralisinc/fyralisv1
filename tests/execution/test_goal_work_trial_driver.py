@@ -63,15 +63,21 @@ def test_onboarding_verifier_and_published_original_measure_one_state(
     policy = commit_evidence(ledger, tenant, source="policy", item="route", content="Use blue.")
     path = tmp_path / "world.json"
     world_type = IncidentWorld if incident else CausalWorld
-    world = world_type(path, SimpleNamespace(evidence=ledger), principal(tenant), policy.evidence_id)
+    world = world_type(
+        path, SimpleNamespace(evidence=ledger), principal(tenant), policy.evidence_id
+    )
     if incident:
         world.paired_healthy = True
     clock = SimpleNamespace(now=lambda: instant)
 
     def state(queue, commands):
-        return json.dumps({
-            "enterprise_queue": queue, "handover_ready": True, "commands": commands,
-        }).encode()
+        return json.dumps(
+            {
+                "enterprise_queue": queue,
+                "handover_ready": True,
+                "commands": commands,
+            }
+        ).encode()
 
     path.write_bytes(state("legacy", {}))
     assert "failed=18; total=100" in world.publish(clock).candidate.content
@@ -110,7 +116,8 @@ def test_onboarding_verifier_and_published_original_measure_one_state(
     monkeypatch.setattr(ledger, "get", concurrent_get)
     reading = world.reading()
     assert (reading.enterprise_queue, reading.failed, reading.total) in {
-        ("wrong", 18, 100), ("blue", 0, 100)
+        ("wrong", 18, 100),
+        ("blue", 0, 100),
     }
 
 

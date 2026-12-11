@@ -151,6 +151,7 @@ def test_private_catalog_entry_does_not_block_an_authorized_method_or_hide_inter
     def catalog_page(*args, offset):
         pages.append(offset)
         return views[offset : offset + 8], (8 if offset == 0 else None)
+
     activations = tuple(
         (
             "another-employee",
@@ -303,7 +304,12 @@ def selected_method_connections(postgres_database_url):
 
 @pytest.mark.parametrize("check_scope_restoration", [False, True], ids=["positive", "scope"])
 def test_missing_case_input_and_lost_issuance_recover_same_selected_method(
-    selected_method_connections, tmp_path, tenant, instant, monkeypatch, check_scope_restoration,
+    selected_method_connections,
+    tmp_path,
+    tenant,
+    instant,
+    monkeypatch,
+    check_scope_restoration,
 ):
     connection_factory = selected_method_connections
     draft, ability = packet_ability()

@@ -32,20 +32,28 @@ class CompanyOperator(Contract):
         default=None, exclude_if=lambda value: value is None
     )
     staff_display_name: str | None = Field(
-        default=None, min_length=1, max_length=200, pattern=r"\S",
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
         exclude_if=lambda value: value is None,
     )
     web_staff_questions: bool = Field(default=False, exclude_if=lambda value: not value)
     simulated_staff_questions: bool = Field(default=False, exclude_if=lambda value: not value)
     invoice_review: bool = Field(default=False, exclude_if=lambda value: not value)
     whatsapp_text_report_profile: WhatsAppTextReportProfile | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
     )
     invoice_review_evidence: Literal["document_and_voice", "reviewed_document"] = Field(
         default="document_and_voice", exclude_if=lambda value: value == "document_and_voice"
     )
     commitment_name: str | None = Field(
-        default=None, min_length=1, max_length=200, pattern=r"\S", exclude_if=lambda value: value is None
+        default=None,
+        min_length=1,
+        max_length=200,
+        pattern=r"\S",
+        exclude_if=lambda value: value is None,
     )
     commitment_lead: bool = Field(default=False, exclude_if=lambda value: not value)
     analytics_workspaces: tuple[AnalyticsWorkspace, ...] = Field(
@@ -66,7 +74,9 @@ class CompanyOperator(Contract):
             not sid.strip() or scope.domain not in domains
             for sid, scope in self.workflow_analytics_scopes.items()
         ):
-            raise ValueError("Each subscription metric needs its own authorized analytics workspace")
+            raise ValueError(
+                "Each subscription metric needs its own authorized analytics workspace"
+            )
 
         if self.web_staff_questions and self.simulated_staff_questions:
             raise ValueError("Choose one staff channel per roster member")
@@ -76,7 +86,9 @@ class CompanyOperator(Contract):
             or text_reports.compartment not in self.policy.principal.compartments
             or set(text_reports.sender_digests) != {str(self.policy.principal.principal_id)}
         ):
-            raise ValueError("WhatsApp text reports require a reviewed sender and signed report scope")
+            raise ValueError(
+                "WhatsApp text reports require a reviewed sender and signed report scope"
+            )
         return self
 
     @property

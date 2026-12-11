@@ -94,7 +94,9 @@ def _parse_export(
     validate_invoice_rows(rows)
     with localcontext() as context:
         context.prec = 48
-        if sum(r.tonnes for r in rows if r.record_type == "invoice") != invoice_quantity(expected_total):
+        if sum(r.tonnes for r in rows if r.record_type == "invoice") != invoice_quantity(
+            expected_total
+        ):
             raise ValueError("Billed invoice total does not match the Finance control total")
     return rows
 

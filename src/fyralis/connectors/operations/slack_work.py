@@ -98,7 +98,8 @@ class SlackDmRecord(Contract):
     content_json: str
     complete: bool
     next_cursor: str | None = Field(
-        default=None, description="Cursor for the next page. An explicit null means there is no next page.",
+        default=None,
+        description="Cursor for the next page. An explicit null means there is no next page.",
         json_schema_extra={NULL_IS_VALUE: True},
     )
 

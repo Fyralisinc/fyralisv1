@@ -77,10 +77,14 @@ def context_page(
     total = len(units)
     if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset < total:
         raise ValueError("Choose an issued Goal context continuation")
-    base = context_base(packet) if offset == 0 else {
-        "status": packet.get("status", "pending"),
-        "instruction": PAGE_INSTRUCTION,
-    }
+    base = (
+        context_base(packet)
+        if offset == 0
+        else {
+            "status": packet.get("status", "pending"),
+            "instruction": PAGE_INSTRUCTION,
+        }
+    )
 
     def frame(fields: dict[str, Any], position: int) -> dict[str, Any]:
         position = max(1, position)

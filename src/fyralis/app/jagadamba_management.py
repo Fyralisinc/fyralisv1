@@ -9,7 +9,11 @@ from pydantic import AwareDatetime, Field
 from fyralis.execution import (
     ManagementBriefPolicy as ManagementBriefPolicy,
 )
-from fyralis.app.analytics_preferences import AnalyticsPreferences, AnalyticsPreferenceView, PreferenceFinding
+from fyralis.app.analytics_preferences import (
+    AnalyticsPreferences,
+    AnalyticsPreferenceView,
+    PreferenceFinding,
+)
 from fyralis.app.jagadamba_analytics import (
     ANALYTICS_RESOURCES,
     AnalyticsDomain,
@@ -110,14 +114,18 @@ class ManagementBriefing:
         return tuple(sorted(set(self._authorized_domains(principal))))
 
     def validate_policy(
-        self, principal: PrincipalContext, policy: ManagementBriefPolicy,
+        self,
+        principal: PrincipalContext,
+        policy: ManagementBriefPolicy,
     ) -> ManagementBriefPolicy:
         if not set(policy.domains) <= set(self.available_domains(principal)):
             raise PermissionError("The briefing includes an unavailable analytics workspace.")
         return policy
 
     def _workspace(
-        self, principal: PrincipalContext, domain: AnalyticsDomain,
+        self,
+        principal: PrincipalContext,
+        domain: AnalyticsDomain,
     ) -> tuple[ManagementSource, tuple[ManagementFinding, ...]]:
         try:
             current = self._service.query(principal, domain)
@@ -132,8 +140,11 @@ class ManagementBriefing:
         coverage = current.data.get("coverage")
         coverage_status = coverage.get("status") if isinstance(coverage, dict) else None
         source = ManagementSource(
-            domain=domain, status="stale" if current.stale else "current", snapshot=snapshot,
-            original=current.original, source_as_of=current.source_as_of,
+            domain=domain,
+            status="stale" if current.stale else "current",
+            snapshot=snapshot,
+            original=current.original,
+            source_as_of=current.source_as_of,
             coverage=coverage_status if isinstance(coverage_status, str) else None,
         )
         view, visible = (
@@ -156,35 +167,70 @@ class ManagementBriefing:
         }
 
         def project(
-            finding_id, category, severity, description, amount, unit, finding_source, rows,
-            changed_at, *, checking=False,
+            finding_id,
+            category,
+            severity,
+            description,
+            amount,
+            unit,
+            finding_source,
+            rows,
+            changed_at,
+            *,
+            checking=False,
         ):
             known = visible.get(finding_id)
             state = (
-                "stale" if current.stale
-                else "checking" if checking or finding_source != current.original or not rows
+                "stale"
+                if current.stale
+                else "checking"
+                if checking or finding_source != current.original or not rows
                 else "current"
             )
             action: _Action | None = None
-            if state == "current" and known is not None and (
-                known.status == "open" and known.snapshot_revision == snapshot.logical_revision
-                and known.source == finding_source and known.source_rows == rows and not known.checking
+            if (
+                state == "current"
+                and known is not None
+                and (
+                    known.status == "open"
+                    and known.snapshot_revision == snapshot.logical_revision
+                    and known.source == finding_source
+                    and known.source_rows == rows
+                    and not known.checking
+                )
             ):
                 if finding_id in tracked:
                     action = "log_follow_up"
                 elif known.category in covered:
                     action = "start_follow_up"
             return ManagementFinding(
-                domain=domain, finding_id=finding_id, category=category, severity=severity,
-                description=description, amount=amount, unit=unit, state=state,
-                source=finding_source, source_rows=rows, snapshot_revision=snapshot.logical_revision,
-                changed_at=changed_at, can_follow_up=action is not None, action=action,
+                domain=domain,
+                finding_id=finding_id,
+                category=category,
+                severity=severity,
+                description=description,
+                amount=amount,
+                unit=unit,
+                state=state,
+                source=finding_source,
+                source_rows=rows,
+                snapshot_revision=snapshot.logical_revision,
+                changed_at=changed_at,
+                can_follow_up=action is not None,
+                action=action,
             )
 
         findings = [
             project(
-                finding.finding_id, finding.category, finding.severity, finding.description,
-                finding.amount, finding.unit, finding.source, finding.source_rows, finding.changed_at,
+                finding.finding_id,
+                finding.category,
+                finding.severity,
+                finding.description,
+                finding.amount,
+                finding.unit,
+                finding.source,
+                finding.source_rows,
+                finding.changed_at,
             )
             for finding in current.findings
             if finding.status == "open"
@@ -192,12 +238,20 @@ class ManagementBriefing:
         native = {finding.finding_id for finding in current.findings}
         findings.extend(
             project(
-                finding.finding_id, finding.category, "review", finding.description, finding.amount,
-                finding.unit, finding.source, finding.source_rows, current.source_as_of,
+                finding.finding_id,
+                finding.category,
+                "review",
+                finding.description,
+                finding.amount,
+                finding.unit,
+                finding.source,
+                finding.source_rows,
+                current.source_as_of,
                 checking=finding.checking,
             )
             for finding in visible.values()
-            if finding.finding_id not in native and finding.status == "open"
+            if finding.finding_id not in native
+            and finding.status == "open"
             and finding.snapshot_revision == snapshot.logical_revision
             and finding.source == current.original
         )
@@ -213,13 +267,19 @@ class ManagementBriefing:
             findings.extend(scoped)
         findings.sort(key=lambda finding: _priority(finding, policy.priority))
         return ManagementBrief(
-            policy=policy, sources=tuple(sources), findings=tuple(findings[:policy.max_items]),
+            policy=policy,
+            sources=tuple(sources),
+            findings=tuple(findings[: policy.max_items]),
             open_count=len(findings),
         )
 
     def investigate(
-        self, principal: PrincipalContext, policy: ManagementBriefPolicy, domain: AnalyticsDomain,
-        finding_id: str, snapshot_revision: int,
+        self,
+        principal: PrincipalContext,
+        policy: ManagementBriefPolicy,
+        domain: AnalyticsDomain,
+        finding_id: str,
+        snapshot_revision: int,
     ) -> ManagementInvestigation:
         self.validate_policy(principal, policy)
         if domain not in policy.domains:
@@ -231,12 +291,20 @@ class ManagementBriefing:
         if finding is None:
             raise ValueError("Choose an open finding in the current briefing.")
         if finding.state != "current":
-            raise ValueError("This finding needs a current source. Refresh before starting an investigation.")
+            raise ValueError(
+                "This finding needs a current source. Refresh before starting an investigation."
+            )
         if finding.action is None:
-            raise ValueError("Publish a follow-up method for this finding in its analytics workspace.")
+            raise ValueError(
+                "Publish a follow-up method for this finding in its analytics workspace."
+            )
         return ManagementInvestigation(
-            domain=domain, finding_id=finding.finding_id, snapshot_revision=finding.snapshot_revision,
-            description=finding.description, source=finding.source, source_rows=finding.source_rows,
+            domain=domain,
+            finding_id=finding.finding_id,
+            snapshot_revision=finding.snapshot_revision,
+            description=finding.description,
+            source=finding.source,
+            source_rows=finding.source_rows,
             action=finding.action,
         )
 
@@ -249,11 +317,15 @@ def management_brief_text(brief: ManagementBrief) -> str:
     for source in brief.sources:
         context = f" · ERP as of {source.source_as_of.isoformat()}" if source.source_as_of else ""
         coverage = f" · coverage {source.coverage}" if source.coverage else ""
-        lines.append(f"- {source.domain.replace('_', ' ').title()} · {source.status}{context}{coverage}")
+        lines.append(
+            f"- {source.domain.replace('_', ' ').title()} · {source.status}{context}{coverage}"
+        )
     for finding in brief.findings:
         evidence = ", ".join(str(row) for row in finding.source_rows)
         amount = (
-            f" · {finding.amount} {finding.unit}" if finding.amount is not None and finding.unit else ""
+            f" · {finding.amount} {finding.unit}"
+            if finding.amount is not None and finding.unit
+            else ""
         )
         lines.append(
             f"- {finding.domain.replace('_', ' ').title()} · {finding.state}{amount} · "

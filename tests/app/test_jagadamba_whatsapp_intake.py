@@ -233,14 +233,16 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
                         position=position,
                         coverage="complete",
                         limitations=(),
-                        fragments=(MediaFragment(
-                            kind="text",
-                            text=(
-                                "Invoice G1-DAILY. Billed quantity: 17.0 tonnes."
-                                if not edge and kind == "image"
-                                else "Invoice reading 17.8 t"
+                        fragments=(
+                            MediaFragment(
+                                kind="text",
+                                text=(
+                                    "Invoice G1-DAILY. Billed quantity: 17.0 tonnes."
+                                    if not edge and kind == "image"
+                                    else "Invoice reading 17.8 t"
+                                ),
                             ),
-                        ),),
+                        ),
                     )
                     for position in positions
                 ),
@@ -469,23 +471,35 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
         assert photo_reading is not None, reading
     else:
         photo_reading = photo["readings"][0]
-    daily_rows = read_table(export("G1-DAILY", "1", [
-        ("invoice", "line-1", "", "17", "t", "2026-12-02T14:00:00+05:45"),
-        ("receipt", "line-1", "daily-1", "15.5", "t", ""),
-        ("receipt_control", "line-1", "", "15.5", "t", ""),
-    ]), CSV)
+    daily_rows = read_table(
+        export(
+            "G1-DAILY",
+            "1",
+            [
+                ("invoice", "line-1", "", "17", "t", "2026-12-02T14:00:00+05:45"),
+                ("receipt", "line-1", "daily-1", "15.5", "t", ""),
+                ("receipt_control", "line-1", "", "15.5", "t", ""),
+            ],
+        ),
+        CSV,
+    )
     daily_cutoff = query.as_of.isoformat()
     daily_rows[-1].update(posted_at=daily_cutoff, movement_count="1")
     daily_path = "/api/invoices/daily"
     daily_importer = signed_reconciliation_requests(
         invoice_store, reviewer, work, None, None, tmp_path, importer=True
     )
-    status, _, body = daily_importer("POST", daily_path, {
-        "plant": "PLANT-1", "as_of": daily_cutoff,
-        "invoices": b64encode(write_table(daily_rows[:1], CSV)).decode(),
-        "movements": b64encode(write_table(daily_rows[1:2], CSV)).decode(),
-        "controls": b64encode(write_table(daily_rows[2:], CSV)).decode(),
-    })
+    status, _, body = daily_importer(
+        "POST",
+        daily_path,
+        {
+            "plant": "PLANT-1",
+            "as_of": daily_cutoff,
+            "invoices": b64encode(write_table(daily_rows[:1], CSV)).decode(),
+            "movements": b64encode(write_table(daily_rows[1:2], CSV)).decode(),
+            "controls": b64encode(write_table(daily_rows[2:], CSV)).decode(),
+        },
+    )
     assert status == 201, body
     photo_work, photo_controller = install_reconciliation_fixture(
         connection_factory, invoice_store, reviewer, reviewer_api, document_only=True
@@ -498,33 +512,57 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
     )
     assert status == 200, body
     daily_brief = json.loads(body)
-    status, _, body = photo_session("POST", daily_path + "/exception", {
-        "plant": "PLANT-1", "revision": daily_brief["revision"]["logical_revision"],
-        "finding_id": daily_brief["report"]["findings"][0]["finding_id"],
-    })
+    status, _, body = photo_session(
+        "POST",
+        daily_path + "/exception",
+        {
+            "plant": "PLANT-1",
+            "revision": daily_brief["revision"]["logical_revision"],
+            "finding_id": daily_brief["report"]["findings"][0]["finding_id"],
+        },
+    )
     assert status == 200, body
     daily_case = json.loads(body)
     current_grants.add(daily_case["invoice"]["key"])
     daily_ref = daily_case["invoice"]["revision"]
     status, _, body = photo_session(
-        "POST", f"/api/invoices/{daily_ref['artifact_id']}/reconcile", {
-            "invoice": daily_ref["artifact_id"], "invoice_revision": daily_ref["logical_revision"],
+        "POST",
+        f"/api/invoices/{daily_ref['artifact_id']}/reconcile",
+        {
+            "invoice": daily_ref["artifact_id"],
+            "invoice_revision": daily_ref["logical_revision"],
             "as_of": daily_case["as_of"],
-        }
+        },
     )
     assert status == 202, body
     photo_command = json.loads(body)["work"]["request"]["command_id"]
     assert photo_command != work_id
     photo_wait = drive_reconciliation(photo_work, reviewer, photo_command, "waiting")
-    assert request("POST", f"/{photo_id}/review", reviewer, {
-        "expected_revision": 0, "invoice_key": daily_case["invoice"]["key"],
-        "evidence_id": photo_reading["evidence_id"],
-        "value": "Finance confirmed invoice G1-DAILY billed 17.0 tonnes",
-    })[0] == 200
-    status, _, body = photo_session("POST", f"/api/work/{photo_command}/control", {
-        "command_id": "daily-photo-reviewed", "expected_version": photo_wait.version,
-        "kind": "reply", "message": "Invoice photo reviewed", "wait_key": photo_wait.wait.key,
-    })
+    assert (
+        request(
+            "POST",
+            f"/{photo_id}/review",
+            reviewer,
+            {
+                "expected_revision": 0,
+                "invoice_key": daily_case["invoice"]["key"],
+                "evidence_id": photo_reading["evidence_id"],
+                "value": "Finance confirmed invoice G1-DAILY billed 17.0 tonnes",
+            },
+        )[0]
+        == 200
+    )
+    status, _, body = photo_session(
+        "POST",
+        f"/api/work/{photo_command}/control",
+        {
+            "command_id": "daily-photo-reviewed",
+            "expected_version": photo_wait.version,
+            "kind": "reply",
+            "message": "Invoice photo reviewed",
+            "wait_key": photo_wait.wait.key,
+        },
+    )
     assert status == 200, body
     done = drive_reconciliation(photo_work, reviewer, photo_command, "completed")
     review_result = next(
@@ -535,15 +573,23 @@ def test_intake_custody_evidence_denial_and_replay_without_whatsapp_sends(
     late_rows = [{**row, "export_revision": "2"} for row in daily_rows]
     late_rows[-1].update(quantity="17", posted_at=late_cutoff, movement_count="2")
     late_movement = {
-        **late_rows[1], "receipt_id": "daily-late", "quantity": "1.5", "posted_at": late_cutoff,
+        **late_rows[1],
+        "receipt_id": "daily-late",
+        "quantity": "1.5",
+        "posted_at": late_cutoff,
     }
-    status, _, body = daily_importer("POST", daily_path, {
-        "plant": "PLANT-1", "as_of": late_cutoff,
-        "expected_revision": daily_brief["revision"]["logical_revision"],
-        "invoices": b64encode(write_table(late_rows[:1], CSV)).decode(),
-        "movements": b64encode(write_table([late_rows[1], late_movement], CSV)).decode(),
-        "controls": b64encode(write_table(late_rows[2:], CSV)).decode(),
-    })
+    status, _, body = daily_importer(
+        "POST",
+        daily_path,
+        {
+            "plant": "PLANT-1",
+            "as_of": late_cutoff,
+            "expected_revision": daily_brief["revision"]["logical_revision"],
+            "invoices": b64encode(write_table(late_rows[:1], CSV)).decode(),
+            "movements": b64encode(write_table([late_rows[1], late_movement], CSV)).decode(),
+            "controls": b64encode(write_table(late_rows[2:], CSV)).decode(),
+        },
+    )
     assert status == 201, body
     status, _, body = photo_session(
         "GET", daily_path + "?plant=PLANT-1&as_of=" + quote(late_cutoff, safe="")

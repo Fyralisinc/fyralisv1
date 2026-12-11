@@ -18,7 +18,9 @@ def test_generic_workflow_routes_require_signed_operator_rights():
 
 
 def test_signed_natural_ask_previews_installed_workflow_after_source_correction(
-    connection_factory, tmp_path, instant,
+    connection_factory,
+    tmp_path,
+    instant,
 ):
     from pathlib import Path
     from subprocess import CompletedProcess
@@ -51,18 +53,24 @@ def test_signed_natural_ask_previews_installed_workflow_after_source_correction(
         return CompletedProcess(command, 0, json.dumps(usage) + "\n", "")
 
     host = mount_staff_workflow_host(
-        connection_factory, tmp_path, clock=FrozenClock(instant),
+        connection_factory,
+        tmp_path,
+        clock=FrozenClock(instant),
         ask_model=CodexCliProvider(CodexCliConfig(), runner=runner),
-        work_model=NoModel(), author_model=NoModel(),
-        sources=("company-records",), staff=tuple(case["staff"]),
+        work_model=NoModel(),
+        author_model=NoModel(),
+        sources=("company-records",),
+        staff=tuple(case["staff"]),
         staff_workflow_presets={
-            "daily": StaffPresetInputs.model_validate({
-                "sources": {
-                    name: {"resource_id": "company-records", "artifact_id": "fresh-" + name}
-                    for name in case["fresh"]
-                },
-                "staff": {role: role for role in case["business_checks"]["required_roles"]},
-            }),
+            "daily": StaffPresetInputs.model_validate(
+                {
+                    "sources": {
+                        name: {"resource_id": "company-records", "artifact_id": "fresh-" + name}
+                        for name in case["fresh"]
+                    },
+                    "staff": {role: role for role in case["business_checks"]["required_roles"]},
+                }
+            ),
         },
     )
 
@@ -70,10 +78,18 @@ def test_signed_natural_ask_previews_installed_workflow_after_source_correction(
         owner = await host.session("operator")
 
         async def submit(request_id, parent_request_id=None):
-            row, _ = await owner("POST", "/api/ask", {
-                "thread_id": "daily-setup", "request_id": request_id,
-                "question": wording, "message_text": wording, "parent_request_id": parent_request_id,
-            }, status=(200, 202))
+            row, _ = await owner(
+                "POST",
+                "/api/ask",
+                {
+                    "thread_id": "daily-setup",
+                    "request_id": request_id,
+                    "question": wording,
+                    "message_text": wording,
+                    "parent_request_id": parent_request_id,
+                },
+                status=(200, 202),
+            )
             deadline = time.monotonic() + 60
             while row["status"] in {"pending", "running"} and time.monotonic() < deadline:
                 await asyncio.sleep(0.15)

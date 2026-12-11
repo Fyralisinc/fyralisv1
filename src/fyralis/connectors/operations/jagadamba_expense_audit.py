@@ -16,9 +16,15 @@ _KATHMANDU = ZoneInfo("Asia/Kathmandu")
 _ZERO = Decimal(0)
 _Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")]
 _Currency = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
-_Reference = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120,
-                                                pattern=r"^[^\x00-\x1f\x7f]+$")]
-_Kind = Literal["invoice", "invoice_void", "payment", "payment_reversal", "credit", "credit_application"]
+_Reference = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=120, pattern=r"^[^\x00-\x1f\x7f]+$"
+    ),
+]
+_Kind = Literal[
+    "invoice", "invoice_void", "payment", "payment_reversal", "credit", "credit_application"
+]
 _REQUIRED = {
     "invoice": {"reference"},
     "invoice_void": {"invoice_id"},
@@ -68,25 +74,53 @@ class ExpensePosting(Contract):
             amount = Decimal(value)
         except InvalidOperation:
             raise ValueError("Use exact decimal accounting amounts") from None
-        if not amount.is_finite() or amount < 0 or amount.adjusted() > 20 or amount.as_tuple().exponent < -12:
+        if (
+            not amount.is_finite()
+            or amount < 0
+            or amount.adjusted() > 20
+            or amount.as_tuple().exponent < -12
+        ):
             raise ValueError("Accounting amounts require up to 21 whole and 12 decimal digits")
         return amount if amount else _ZERO
 
-    @field_validator("record_id", "invoice_id", "reference", "related_id", "control_kind", "posting_count", mode="before")
+    @field_validator(
+        "record_id",
+        "invoice_id",
+        "reference",
+        "related_id",
+        "control_kind",
+        "posting_count",
+        mode="before",
+    )
     @classmethod
     def _blanks(cls, value, info):
         if value == "":
             return None
-        if info.field_name == "posting_count" and isinstance(value, str) and value.isascii() and value.isdigit():
+        if (
+            info.field_name == "posting_count"
+            and isinstance(value, str)
+            and value.isascii()
+            and value.isdigit()
+        ):
             return int(value)
         return value
 
     @model_validator(mode="after")
     def _shape(self):
-        fields = {field for field in (
-            "record_id", "invoice_id", "reference", "related_id", "approved_amount", "due_date",
-            "control_kind", "posting_count",
-        ) if getattr(self, field) is not None}
+        fields = {
+            field
+            for field in (
+                "record_id",
+                "invoice_id",
+                "reference",
+                "related_id",
+                "approved_amount",
+                "due_date",
+                "control_kind",
+                "posting_count",
+            )
+            if getattr(self, field) is not None
+        }
         if self.kind == "control":
             if fields != {"control_kind", "posting_count"}:
                 raise ValueError("Expense controls require a posting type and independent count")
@@ -137,7 +171,9 @@ def _load_account(rows):
                 raise ValueError("Expense data repeats an ERP posting identity")
             entries[row.kind][row.record_id] = row
     if not controls or entries.keys() - controls.keys():
-        raise ValueError("Each posted accounting record type requires an independent amount and count control")
+        raise ValueError(
+            "Each posted accounting record type requires an independent amount and count control"
+        )
     if len({control.date for control in controls.values()}) != 1:
         raise ValueError("Supplier controls must cover the same business cutoff")
     for kind, control in controls.items():
@@ -147,7 +183,9 @@ def _load_account(rows):
             or control.amount != sum((row.amount for row in postings), _ZERO)
             or any(row.date > control.date for row in postings)
         ):
-            raise ValueError(f"Expense amount, count or date differs from control row {control.source_row}")
+            raise ValueError(
+                f"Expense amount, count or date differs from control row {control.source_row}"
+            )
     return controls, entries
 
 
@@ -164,7 +202,9 @@ def _posted_activity(entries):
     def linked(posting, by_id, identity, key):
         related = by_id.get(identity)
         if related is None or related.date > posting.date:
-            raise ValueError(f"Expense row {posting.source_row} requires its exact earlier {key} posting")
+            raise ValueError(
+                f"Expense row {posting.source_row} requires its exact earlier {key} posting"
+            )
         return related
 
     for row in entries["invoice_void"].values():
@@ -230,72 +270,136 @@ def _project_account(rows, cutoff, findings, resolved, projection):
         return sorted({item.source_row for row in postings for item in (row, controls[row.kind])})
 
     def key(category, row):
-        return "expense-" + sha256(canonical_json([category, supplier, currency, row.record_id]).encode()).hexdigest()
+        return (
+            "expense-"
+            + sha256(
+                canonical_json([category, supplier, currency, row.record_id]).encode()
+            ).hexdigest()
+        )
 
     def flag(category, row, amount, description, *evidence):
-        findings.append({"key": key(category, row), "category": category, "severity": "review",
-                         "amount": format(amount, "f"), "unit": currency, "description": description,
-                         "source_rows": sources(row, *evidence)})
+        findings.append(
+            {
+                "key": key(category, row),
+                "category": category,
+                "severity": "review",
+                "amount": format(amount, "f"),
+                "unit": currency,
+                "description": description,
+                "source_rows": sources(row, *evidence),
+            }
+        )
 
     def resolve(category, row, *evidence):
         resolved[key(category, row)] = sources(row, *evidence)
 
     # A second active document for the same supplier reference is a duplicate candidate.
     # Only the exact flagged document's posted void can settle its duplicate case.
-    for row in sorted(entries["invoice"].values(), key=lambda posting: (posting.date, posting.record_id)):
+    for row in sorted(
+        entries["invoice"].values(), key=lambda posting: (posting.date, posting.record_id)
+    ):
         reference = " ".join(row.reference.casefold().split())
         void = voided.get(row.record_id)
         if void is not None:
             resolve("duplicate_invoice", row, void)
         elif reference in active_references:
             prior = active_references[reference]
-            flag("duplicate_invoice", row, row.amount,
-                 f"Supplier {supplier} documents {prior.record_id} and {row.record_id} share invoice reference {row.reference}.", prior)
+            flag(
+                "duplicate_invoice",
+                row,
+                row.amount,
+                f"Supplier {supplier} documents {prior.record_id} and {row.record_id} share invoice reference {row.reference}.",
+                prior,
+            )
         else:
             active_references[reference] = row
         if void is not None:
             resolve("invoice_approval_variance", row, void)
         elif row.approved_amount is not None:
             if row.amount > row.approved_amount:
-                flag("invoice_approval_variance", row, row.amount - row.approved_amount,
-                     f"Invoice {row.record_id} exceeds its recorded approval for {supplier}.")
+                flag(
+                    "invoice_approval_variance",
+                    row,
+                    row.amount - row.approved_amount,
+                    f"Invoice {row.record_id} exceeds its recorded approval for {supplier}.",
+                )
             else:
                 resolve("invoice_approval_variance", row)
         payments = paid[row.record_id]
-        reversals = [entry for payment in payments for entry in reversed_payments[payment.record_id]]
+        reversals = [
+            entry for payment in payments for entry in reversed_payments[payment.record_id]
+        ]
         credits = invoice_credits[row.record_id]
-        net_paid = sum((item.amount for item in payments), _ZERO) - sum((item.amount for item in reversals), _ZERO)
+        net_paid = sum((item.amount for item in payments), _ZERO) - sum(
+            (item.amount for item in reversals), _ZERO
+        )
         applied = sum((item.amount for item in credits), _ZERO)
         gross = _ZERO if void is not None else row.amount
         proof = [*payments, *reversals, *credits] + ([void] if void is not None else [])
         if net_paid + applied > gross:
-            flag("payment_overrun", row, net_paid + applied - gross,
-                 f"Invoice {row.record_id} for {supplier} has posted payments and credits above its payable amount.", *proof)
+            flag(
+                "payment_overrun",
+                row,
+                net_paid + applied - gross,
+                f"Invoice {row.record_id} for {supplier} has posted payments and credits above its payable amount.",
+                *proof,
+            )
         elif reversals:
             resolve("payment_overrun", row, *proof)
-        projection.append({"kind": "invoice", "supplier_id": supplier, "currency": currency,
-                           "document_id": row.record_id, "amount": format(gross, "f"),
-                           "paid": format(net_paid, "f"), "credits_applied": format(applied, "f"),
-                           "source_rows": sources(row, *proof)})
+        projection.append(
+            {
+                "kind": "invoice",
+                "supplier_id": supplier,
+                "currency": currency,
+                "document_id": row.record_id,
+                "amount": format(gross, "f"),
+                "paid": format(net_paid, "f"),
+                "credits_applied": format(applied, "f"),
+                "source_rows": sources(row, *proof),
+            }
+        )
     for row in entries["credit"].values():
         applied = applications[row.record_id]
         valid = [item for item in applied if item.invoice_id not in voided]
         usable = sum((item.amount for item in valid), _ZERO)
-        proof = [*applied, *(entries["invoice"][item.invoice_id] for item in applied),
-                 *(voided[item.invoice_id] for item in applied if item.invoice_id in voided)]
+        proof = [
+            *applied,
+            *(entries["invoice"][item.invoice_id] for item in applied),
+            *(voided[item.invoice_id] for item in applied if item.invoice_id in voided),
+        ]
         if usable == row.amount:
             resolve("unapplied_supplier_credit", row, *proof)
         elif cutoff >= row.due_date:
-            flag("unapplied_supplier_credit", row, row.amount - usable,
-                 f"Supplier credit {row.record_id} for {supplier} remains unapplied to an active invoice at its due date.", *proof)
-        projection.append({"kind": "supplier_credit", "supplier_id": supplier, "currency": currency,
-                           "document_id": row.record_id, "amount": format(row.amount, "f"),
-                           "credits_applied": format(usable, "f"), "source_rows": sources(row, *proof)})
-    return sum(row.approved_amount is None for row in entries["invoice"].values() if row.record_id not in voided)
+            flag(
+                "unapplied_supplier_credit",
+                row,
+                row.amount - usable,
+                f"Supplier credit {row.record_id} for {supplier} remains unapplied to an active invoice at its due date.",
+                *proof,
+            )
+        projection.append(
+            {
+                "kind": "supplier_credit",
+                "supplier_id": supplier,
+                "currency": currency,
+                "document_id": row.record_id,
+                "amount": format(row.amount, "f"),
+                "credits_applied": format(usable, "f"),
+                "source_rows": sources(row, *proof),
+            }
+        )
+    return sum(
+        row.approved_amount is None
+        for row in entries["invoice"].values()
+        if row.record_id not in voided
+    )
 
 
 def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict:
-    if set(filters) - {"view", "supplier_id", "currency"} or filters.get("view", "expense_exceptions") != "expense_exceptions":
+    if (
+        set(filters) - {"view", "supplier_id", "currency"}
+        or filters.get("view", "expense_exceptions") != "expense_exceptions"
+    ):
         raise ValueError("Choose the expense exceptions view or a supplier and currency filter")
     cutoff = as_of.astimezone(_KATHMANDU).date()
     findings, resolved, projection = [], {}, []
@@ -303,16 +407,29 @@ def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict
     with localcontext() as arithmetic:
         arithmetic.prec = 48
         for (supplier, currency), records in sorted(_accounts(_records(rows)).items()):
-            if supplier != filters.get("supplier_id", supplier) or currency != filters.get("currency", currency):
+            if supplier != filters.get("supplier_id", supplier) or currency != filters.get(
+                "currency", currency
+            ):
                 continue
             if any(row.date > cutoff for row in records):
                 withheld += 1
                 continue
             covered += 1
             missing_approvals += _project_account(records, cutoff, findings, resolved, projection)
-    return {"rows": projection, "findings": findings, "resolved_finding_rows": resolved,
-            "summary": {"covered_accounts": covered, "open_exceptions": len(findings),
-                        "missing_invoice_approvals": missing_approvals},
-            "coverage": {"status": "complete" if covered and not withheld and not missing_approvals else "partial",
-                         "note": "Checks posted accounts-payable records against supplier and currency controls. "
-                                 "Missing approvals and uncovered records supply no clearance."}}
+    return {
+        "rows": projection,
+        "findings": findings,
+        "resolved_finding_rows": resolved,
+        "summary": {
+            "covered_accounts": covered,
+            "open_exceptions": len(findings),
+            "missing_invoice_approvals": missing_approvals,
+        },
+        "coverage": {
+            "status": "complete"
+            if covered and not withheld and not missing_approvals
+            else "partial",
+            "note": "Checks posted accounts-payable records against supplier and currency controls. "
+            "Missing approvals and uncovered records supply no clearance.",
+        },
+    }

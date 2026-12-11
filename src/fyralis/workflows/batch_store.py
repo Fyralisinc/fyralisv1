@@ -202,7 +202,8 @@ class PostgresAssimilationBatches:
             assert row is not None
             if (
                 row["principal_digest"] != _digest(principal)
-                or row["member_digest"] != _digest({"events": [_immutable_event(e) for e in events]})
+                or row["member_digest"]
+                != _digest({"events": [_immutable_event(e) for e in events]})
                 or row["target_size"] != target_size
                 or batch.current_attempt.attempt_number != 1
                 or batch.current_attempt.outcome is not None
@@ -220,7 +221,8 @@ class PostgresAssimilationBatches:
 
             session = cursor.execute(
                 "SELECT * FROM workflow_assimilation.shared_identity_sessions "
-                "WHERE tenant_id=%s AND batch_id=%s FOR UPDATE", parameters,
+                "WHERE tenant_id=%s AND batch_id=%s FOR UPDATE",
+                parameters,
             ).fetchone()
             if (
                 batch.status not in {AssimilationStatus.RUNNING, AssimilationStatus.RETRYABLE}
@@ -235,15 +237,28 @@ class PostgresAssimilationBatches:
                 request.get("contract") != old_policy
                 or request.get("principal") != principal.model_dump(mode="json")
                 or request.get("frozen_mixed_identity_routes")
-                or dict(zip(
-                    request.get("frozen_route_event_ids", ()), request.get("sources", ()),
-                    strict=True,
-                )) != {e.event_id: str(e.evidence_id) for e in events}
-                or any(recovery.get(key) for key in (
-                    "state_draft", "atomic_review", "workspace", "pending", "withdrawals",
-                ))
+                or dict(
+                    zip(
+                        request.get("frozen_route_event_ids", ()),
+                        request.get("sources", ()),
+                        strict=True,
+                    )
+                )
+                != {e.event_id: str(e.evidence_id) for e in events}
+                or any(
+                    recovery.get(key)
+                    for key in (
+                        "state_draft",
+                        "atomic_review",
+                        "workspace",
+                        "pending",
+                        "withdrawals",
+                    )
+                )
             ):
-                raise AssimilationJobConflict("Reassessment requires an exact pre-publication session")
+                raise AssimilationJobConflict(
+                    "Reassessment requires an exact pre-publication session"
+                )
             run = str(batch.current_attempt.semantic_run_id)
             cursor.execute(
                 "SELECT 1 FROM semantic_runs.runs WHERE tenant_id=%s AND semantic_run_id=%s "
@@ -280,7 +295,8 @@ class PostgresAssimilationBatches:
             )
             cursor.execute(
                 "DELETE FROM workflow_assimilation.shared_identity_sessions "
-                "WHERE tenant_id=%s AND batch_id=%s", parameters,
+                "WHERE tenant_id=%s AND batch_id=%s",
+                parameters,
             )
             return _load_batch(cursor, tenant, batch_id)
 
@@ -646,14 +662,19 @@ def _immutable_event(event: EvidenceRouteEvent) -> dict[str, object]:
 
 
 def _config_digest(
-    config: SemanticExecutionConfig, max_attempts: int, policy_id: str, target_size: int,
+    config: SemanticExecutionConfig,
+    max_attempts: int,
+    policy_id: str,
+    target_size: int,
 ) -> str:
-    return _digest({
-        "semantic_execution": config.model_dump(mode="json"),
-        "workflow_max_attempts": max_attempts,
-        "policy_id": policy_id,
-        "target_size": target_size,
-    })
+    return _digest(
+        {
+            "semantic_execution": config.model_dump(mode="json"),
+            "workflow_max_attempts": max_attempts,
+            "policy_id": policy_id,
+            "target_size": target_size,
+        }
+    )
 
 
 def _digest(value: BaseModel | dict[str, object]) -> str:

@@ -199,11 +199,18 @@ function readRecord(
       const posted = cell("net_posted", "NPR");
       const aged = cell("aged_amount", "NPR");
       const postings = record.finance_postings ?? [];
-      const latest = postings.length === 1 ? postings[0] : postings.reduce<
-        (typeof postings)[number] | undefined
-      >((current, entry) => entry.posted_at && (
-        !current?.posted_at || Date.parse(entry.posted_at) > Date.parse(current.posted_at)
-      ) ? entry : current, undefined);
+      const latest =
+        postings.length === 1
+          ? postings[0]
+          : postings.reduce<(typeof postings)[number] | undefined>(
+              (current, entry) =>
+                entry.posted_at &&
+                (!current?.posted_at ||
+                  Date.parse(entry.posted_at) > Date.parse(current.posted_at))
+                  ? entry
+                  : current,
+              undefined,
+            );
       const bank = latest ? `Bank posting ${latest.posting}` : null;
       const posting =
         posted &&
@@ -376,7 +383,9 @@ function readRecord(
       const unloaded = cell("unloaded", shipped.unit);
       const accepted = cell("accepted", shipped.unit);
       const gap = cell("awaiting_acceptance", shipped.unit);
-      const overage = cell("unloaded_overage", shipped.unit) ?? cell("signed_variance", shipped.unit);
+      const overage =
+        cell("unloaded_overage", shipped.unit) ??
+        cell("signed_variance", shipped.unit);
       const movement = comparison(
         `${shipped.text} dispatched`,
         unloaded && `${unloaded.text} unloaded`,
@@ -388,17 +397,21 @@ function readRecord(
           magnitude: share(overage.number, shipped.number),
           headline: `${overage.text} over dispatch`,
           comparison: movement,
-          importance: "Receiving recorded a higher quantity than the gate load.",
-          nextStep: "Have Receiving compare the gate load and signed note before closing this line.",
+          importance:
+            "Receiving recorded a higher quantity than the gate load.",
+          nextStep:
+            "Have Receiving compare the gate load and signed note before closing this line.",
         };
       }
       if (status === "reconciled") {
         const originals = record.source_refs.filter(
           (source) => source.evidence_id && source.row_numbers.length,
         );
-        const updatedDispatch = !tracked && aboveRoutineQuantity(shipped.unit, shipped.number)
-          && new Set(originals.map((source) => source.evidence_id)).size >= 2
-          && originals.some((source) => source.logical_revision > 1);
+        const updatedDispatch =
+          !tracked &&
+          aboveRoutineQuantity(shipped.unit, shipped.number) &&
+          new Set(originals.map((source) => source.evidence_id)).size >= 2 &&
+          originals.some((source) => source.logical_revision > 1);
         return accepted && (tracked || updatedDispatch)
           ? {
               priority: 0,
@@ -498,7 +511,8 @@ function readRecord(
         return {
           ...missing(),
           comparison: `Net recorded movement: ${movement.text}`,
-          importance: "The opening balance is missing, so the closing balance and variance are unknown.",
+          importance:
+            "The opening balance is missing, so the closing balance and variance are unknown.",
           nextStep: counted
             ? "Find the signed opening balance for this yard and cutoff."
             : "Find the signed opening balance and physical count for this yard and cutoff.",
@@ -687,8 +701,12 @@ function candidatesFor(
       nextStep: reading.nextStep,
       owner: owner ? owner[0].toUpperCase() + owner.slice(1) : null,
       asOf,
-      cutoff: workspace.kind === "daily" ? (key[1] ?? null)
-        : workspace.kind === "collections" ? (workspace.finance_reporting_cutoff ?? null) : null,
+      cutoff:
+        workspace.kind === "daily"
+          ? (key[1] ?? null)
+          : workspace.kind === "collections"
+            ? (workspace.finance_reporting_cutoff ?? null)
+            : null,
       dueAt:
         stale || reading.priority === 0 || entry?.status !== "open"
           ? null
@@ -838,7 +856,8 @@ export function buildMorningBrief(
   for (const candidate of candidates.sort(ranking)) {
     if (distinct.has(candidate.provenance)) continue;
     distinct.add(candidate.provenance);
-    if (candidate.sourceOnlyDispatchOutcome) verifiedDispatch ??= candidate.signal;
+    if (candidate.sourceOnlyDispatchOutcome)
+      verifiedDispatch ??= candidate.signal;
     else if (candidate.priority === 0) result.outcomes.push(candidate.signal);
     else if (candidate.priority >= 3) material.push(candidate);
     else result.followUps.push(candidate.signal);

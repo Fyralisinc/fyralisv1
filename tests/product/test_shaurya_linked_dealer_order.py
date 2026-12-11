@@ -328,11 +328,16 @@ async def _journey(connect, directory):
     ledger = host.runtime.evidence
     host.work.staff_cases.poll(host.principals[OWNER])
     (order_evidence_key,) = ledger.current_document_keys_by_attribute(
-        principal.tenant_id, STAFF_COLLECTIONS_SOURCE, "staff_linked_order",
+        principal.tenant_id,
+        STAFF_COLLECTIONS_SOURCE,
+        "staff_linked_order",
         canonical_json((DEALER, ORDER, LINE)),
     )
     manifest = ledger.document_manifest(
-        principal.tenant_id, STAFF_COLLECTIONS_SOURCE, order_evidence_key, principal,
+        principal.tenant_id,
+        STAFF_COLLECTIONS_SOURCE,
+        order_evidence_key,
+        principal,
     )
     assert manifest is not None
     content = " ".join(

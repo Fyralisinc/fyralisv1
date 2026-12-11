@@ -294,19 +294,24 @@ def test_collections_profile_requires_matching_versions_and_preserves_old_profil
     collections_invoice = resource_manifest_v2("Invoices", profile_version=COLLECTIONS_PROFILE_V1)
     assert [field["name"] for field in collections_invoice["fields"]] == [
         *[field["name"] for field in legacy_invoice["fields"]],
-        "DocDueDate", "DocStatus", "PaidToDate", "PaidFC",
+        "DocDueDate",
+        "DocStatus",
+        "PaidToDate",
+        "PaidFC",
     ]
 
 
 @pytest.mark.parametrize("method", ["database", "di_api"])
 def test_native_payments_attach_by_payment_entry_and_roundtrip_exact_decimal(method):
     reader = "query_set_version" if method == "database" else "enumeration_version"
-    config = REAL_CONFIG_ADAPTER.validate_python({
-        **profile(method, "IncomingPayments"),
-        "profile_version": COLLECTIONS_PROFILE_V1,
-        "projection_version": "sap-b1-collections-core-v1",
-        reader: "sap-b1-collections-select-v1",
-    })
+    config = REAL_CONFIG_ADAPTER.validate_python(
+        {
+            **profile(method, "IncomingPayments"),
+            "profile_version": COLLECTIONS_PROFILE_V1,
+            "projection_version": "sap-b1-collections-core-v1",
+            reader: "sap-b1-collections-select-v1",
+        }
+    )
     header = {
         "DocEntry": 905,
         "DocNum": 1,
@@ -319,8 +324,12 @@ def test_native_payments_attach_by_payment_entry_and_roundtrip_exact_decimal(met
         "DocTotalFC": Decimal("0"),
     }
     application = {
-        "DocNum": 905, "InvoiceId": 0, "DocEntry": 123, "InvType": "13",
-        "SumApplied": Decimal("900.125001"), "AppliedFC": Decimal("0"),
+        "DocNum": 905,
+        "InvoiceId": 0,
+        "DocEntry": 123,
+        "InvType": "13",
+        "SumApplied": Decimal("900.125001"),
+        "AppliedFC": Decimal("0"),
     }
     headers = header, {**header, "DocEntry": 906, "DocNum": 2}
     records = assemble_native_documents_v2(
@@ -332,17 +341,23 @@ def test_native_payments_attach_by_payment_entry_and_roundtrip_exact_decimal(met
     )
     with pytest.raises(SapB1Failure):
         assemble_native_documents_v2(
-            "IncomingPayments", headers, ({**application, "DocNum": 1},),
+            "IncomingPayments",
+            headers,
+            ({**application, "DocNum": 1},),
             profile_version=COLLECTIONS_PROFILE_V1,
         )
     page = encode_native_extraction_v2(config, records, "", FINAL_CURSOR, True)
     assert decode_native_extraction_v2(config, page.raw_response).records == records
     for engine, quoted_parent in (("sqlserver", "[DocNum]"), ("hana", '"DocNum"')):
         query, parameters = fixed_query_v2(
-            "IncomingPayments", engine, "FIXTURE", child_keys=(905,),
+            "IncomingPayments",
+            engine,
+            "FIXTURE",
+            child_keys=(905,),
             profile_version=COLLECTIONS_PROFILE_V1,
         )
         assert f"WHERE {quoted_parent} IN (?)" in query and parameters == (905,)
+
 
 def test_workflow_item_stock_uses_binary_parent_keys_and_unique_warehouse_codes():
     config = {"profile_version": WORKFLOWS_PROFILE_V1}
@@ -356,11 +371,20 @@ def test_workflow_item_stock_uses_binary_parent_keys_and_unique_warehouse_codes(
     assert keys == ()
 
     header = {
-        "ItemCode": "L'01", "ItemName": "Cement", "validFor": "Y",
-        "UpdateDate": None, "UpdateTS": None, "AvgPrice": Decimal("10"),
+        "ItemCode": "L'01",
+        "ItemName": "Cement",
+        "validFor": "Y",
+        "UpdateDate": None,
+        "UpdateTS": None,
+        "AvgPrice": Decimal("10"),
     }
-    row = {"ItemCode": "L'01", "WhsCode": "W1", "OnHand": Decimal("5"), "IsCommited": None,
-           "OnOrder": Decimal("0")}
+    row = {
+        "ItemCode": "L'01",
+        "WhsCode": "W1",
+        "OnHand": Decimal("5"),
+        "IsCommited": None,
+        "OnOrder": Decimal("0"),
+    }
     (record,) = assemble_native_documents_v2("Items", (header,), (row,), **config)
     assert record["ItemWarehouseInfoCollection"] == [row]
     with pytest.raises(SapB1Failure):
@@ -377,6 +401,8 @@ def test_workflow_item_stock_uses_binary_parent_keys_and_unique_warehouse_codes(
 )
 def test_service_layer_workflows_use_their_resource_keys(resource, body):
     config = SapB1ConfigV1(
-        resource=resource, service_root="https://sap.example.test/b1s/v2", company_db="FIXTURE_ALPHA"
+        resource=resource,
+        service_root="https://sap.example.test/b1s/v2",
+        company_db="FIXTURE_ALPHA",
     )
     assert len(decode_page(config, body).records) == 1

@@ -63,7 +63,9 @@ export function GoalDraftProvider({
   const [loadTick, setLoadTick] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
   const [assignmentReady, setAssignmentReady] = useState(!persistAssignment);
-  const assignmentThread = useRef<{ id: string; revision: number } | undefined>(undefined);
+  const assignmentThread = useRef<{ id: string; revision: number } | undefined>(
+    undefined,
+  );
   const assignmentPointer = `fyralis:assignment-draft:${owner}`;
   const records = useRef(new Map<string, PrivateGoalWriting>());
   const signatures = useRef(new Map<string, string>());
@@ -139,43 +141,71 @@ export function GoalDraftProvider({
       setAssignmentReady(true);
       return;
     }
-    void api.askDraft(id).then((record) => {
-      if (!valid()) return;
-      if (record.thread_id !== id || typeof record.draft !== "string" ||
-          !Number.isInteger(record.draft_revision) || record.draft_revision < 0)
-        throw new Error("Invalid assignment draft receipt");
-      assignmentThread.current = { id: record.thread_id, revision: record.draft_revision };
-      signatures.current.set(assignmentDraftKey, JSON.stringify(record.draft));
-      const local = current.current.get(assignmentDraftKey);
-      if (local?.value && record.draft && local.value !== record.draft)
-        setSaveStatus(assignmentDraftKey, { state: "conflict" });
-      else setSaveStatus(assignmentDraftKey, { state: "saved" });
-      if (record.draft.trim()) setDrafts((all) => all.has(assignmentDraftKey) ? all : new Map(all).set(assignmentDraftKey, {
-        value: record.draft,
-        recovery: assignmentDraftRecovery(record.draft),
-        unsaved: true,
-        persisted: true,
-      }));
-      setAssignmentReady(true);
-    }).catch((error: unknown) => {
-      if (!valid()) return;
-      if (error instanceof ApiError && error.status === 403 && error.code === "navigation_denied") {
-        // The pointer may have been recorded before the first acknowledged save.
-        // Native ownership and revision checks still determine whether writing can proceed.
-        assignmentThread.current = { id, revision: 0 };
+    void api
+      .askDraft(id)
+      .then((record) => {
+        if (!valid()) return;
+        if (
+          record.thread_id !== id ||
+          typeof record.draft !== "string" ||
+          !Number.isInteger(record.draft_revision) ||
+          record.draft_revision < 0
+        )
+          throw new Error("Invalid assignment draft receipt");
+        assignmentThread.current = {
+          id: record.thread_id,
+          revision: record.draft_revision,
+        };
+        signatures.current.set(
+          assignmentDraftKey,
+          JSON.stringify(record.draft),
+        );
+        const local = current.current.get(assignmentDraftKey);
+        if (local?.value && record.draft && local.value !== record.draft)
+          setSaveStatus(assignmentDraftKey, { state: "conflict" });
+        else setSaveStatus(assignmentDraftKey, { state: "saved" });
+        if (record.draft.trim())
+          setDrafts((all) =>
+            all.has(assignmentDraftKey)
+              ? all
+              : new Map(all).set(assignmentDraftKey, {
+                  value: record.draft,
+                  recovery: assignmentDraftRecovery(record.draft),
+                  unsaved: true,
+                  persisted: true,
+                }),
+          );
         setAssignmentReady(true);
-      } else setSaveStatus(assignmentDraftKey, { state: "failed" });
-    });
+      })
+      .catch((error: unknown) => {
+        if (!valid()) return;
+        if (
+          error instanceof ApiError &&
+          error.status === 403 &&
+          error.code === "navigation_denied"
+        ) {
+          // The pointer may have been recorded before the first acknowledged save.
+          // Native ownership and revision checks still determine whether writing can proceed.
+          assignmentThread.current = { id, revision: 0 };
+          setAssignmentReady(true);
+        } else setSaveStatus(assignmentDraftKey, { state: "failed" });
+      });
   }, [owner, persistAssignment, loadTick]);
   const saveAssignment = async (text: string) => {
-    const id = assignmentThread.current?.id ?? `${assignmentDraftThreadPrefix}${crypto.randomUUID()}`;
+    const id =
+      assignmentThread.current?.id ??
+      `${assignmentDraftThreadPrefix}${crypto.randomUUID()}`;
     const revision = assignmentThread.current?.revision ?? 0;
     localStorage.setItem(assignmentPointer, id);
     assignmentThread.current = { id, revision };
     const receipt = await api.saveAskDraft(id, undefined, text, revision);
-    if (!Number.isInteger(receipt.draft_revision) || receipt.draft_revision <= revision)
+    if (
+      !Number.isInteger(receipt.draft_revision) ||
+      receipt.draft_revision <= revision
+    )
       throw new Error("No assignment draft save receipt");
-    if (valid()) assignmentThread.current = { id, revision: receipt.draft_revision };
+    if (valid())
+      assignmentThread.current = { id, revision: receipt.draft_revision };
   };
   const persist = async (key: string) => {
     const entry = current.current.get(key);
@@ -205,9 +235,13 @@ export function GoalDraftProvider({
           recovery: entry.recovery ?? null,
         };
         const receipt = await api.savePrivateGoalWriting(writing);
-        if (!Number.isInteger(receipt.revision) || receipt.revision <= writing.revision)
+        if (
+          !Number.isInteger(receipt.revision) ||
+          receipt.revision <= writing.revision
+        )
           throw new Error("No private save receipt");
-        if (valid()) records.current.set(key, { ...writing, revision: receipt.revision });
+        if (valid())
+          records.current.set(key, { ...writing, revision: receipt.revision });
       }
       if (!valid()) return;
       signatures.current.set(key, signature);
@@ -256,8 +290,11 @@ export function GoalDraftProvider({
     const timer = window.setTimeout(() => {
       for (const [key, entry] of drafts)
         if (
-          (durableKey(key) || persistAssignment && key === assignmentDraftKey) &&
-          (entry.recovery?.content || records.current.has(key) || key === assignmentDraftKey && assignmentThread.current) &&
+          (durableKey(key) ||
+            (persistAssignment && key === assignmentDraftKey)) &&
+          (entry.recovery?.content ||
+            records.current.has(key) ||
+            (key === assignmentDraftKey && assignmentThread.current)) &&
           status.get(key)?.state !== "conflict" &&
           !(
             status.get(key)?.state === "failed" &&
@@ -280,8 +317,13 @@ export function GoalDraftProvider({
     void persist(key);
   };
   const discard = async (key: string) => {
-    if (key === assignmentDraftKey && persistAssignment && assignmentThread.current) {
-      if (busy.current.has(key)) throw new Error("Wait for this draft to finish saving.");
+    if (
+      key === assignmentDraftKey &&
+      persistAssignment &&
+      assignmentThread.current
+    ) {
+      if (busy.current.has(key))
+        throw new Error("Wait for this draft to finish saving.");
       busy.current.add(key);
       try {
         await saveAssignment("");

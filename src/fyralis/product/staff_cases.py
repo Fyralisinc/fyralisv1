@@ -135,7 +135,12 @@ class StaffPresetActivation:
 
     def preview(self, principal: PrincipalContext, request_id: str, preset: StaffPresetName):
         return _issue_preview(
-            self.cases, self.reviews, principal, "ask:" + request_id, "installed:" + preset, preset,
+            self.cases,
+            self.reviews,
+            principal,
+            "ask:" + request_id,
+            "installed:" + preset,
+            preset,
             lambda: self.planner(principal, preset),
         )
 
@@ -165,8 +170,11 @@ def _workspace_read(workspace, principal, path, scope):
     if len(path) == 2:
         filters = _workspace_query(scope, {"subscription_id", "case_id", "offset"})
         return workspace.detail(
-            principal, kind, subscription_id=filters.get("subscription_id"),
-            case_id=filters.get("case_id"), offset=int(filters.get("offset", "0")),
+            principal,
+            kind,
+            subscription_id=filters.get("subscription_id"),
+            case_id=filters.get("case_id"),
+            offset=int(filters.get("offset", "0")),
         ).model_dump(mode="json")
     if len(path) == 3 and path[2] == "setup":
         return workspace.setup(principal, kind).model_dump(mode="json")
@@ -177,22 +185,31 @@ def _workspace_read(workspace, principal, path, scope):
         if set(filters) != {"subscription_id", "snapshot_id"}:
             raise ValueError("Open the exact workflow subscription and snapshot first.")
         result = workspace.case_evidence(
-            principal, kind, filters["subscription_id"], filters["snapshot_id"],
-            path[3] if case_source else None, path[-1],
+            principal,
+            kind,
+            filters["subscription_id"],
+            filters["snapshot_id"],
+            path[3] if case_source else None,
+            path[-1],
         )
         return result.model_dump(mode="json")
     evidence = len(path) == 9 and path[6:8] == ["understanding", "evidence"]
     record_detail = len(path) == 7 and path[-1] in {"original", "understanding"}
     if (
         (len(path) == 5 or record_detail or evidence)
-        and path[2] == "metrics" and path[4] == "records"
+        and path[2] == "metrics"
+        and path[4] == "records"
     ):
         allowed = {"subscription_id", "snapshot_id"}
         filters = _workspace_query(scope, allowed | ({"offset"} if len(path) == 5 else set()))
         if not allowed <= filters.keys():
             raise ValueError("Open the exact workflow subscription and metric snapshot first.")
         result = workspace.metric(
-            principal, kind, filters["subscription_id"], filters["snapshot_id"], path[3],
+            principal,
+            kind,
+            filters["subscription_id"],
+            filters["snapshot_id"],
+            path[3],
             offset=int(filters.get("offset", "0")),
             record_id=path[5] if len(path) >= 7 else None,
             operation="evidence" if evidence else path[6] if len(path) == 7 else None,
@@ -203,7 +220,15 @@ def _workspace_read(workspace, principal, path, scope):
 
 
 async def staff_case_response(
-    cases, reviews, planner, principal, scope, receive, send, *, workspace=None,
+    cases,
+    reviews,
+    planner,
+    principal,
+    scope,
+    receive,
+    send,
+    *,
+    workspace=None,
 ):
     from fyralis.product.ask import ProductAskHttpApp
 
@@ -213,11 +238,7 @@ async def staff_case_response(
         return
     method = scope["method"]
     path = scope["path"].strip("/").split("/")[2:]
-    workspace_read = (
-        method == "GET"
-        and path[:1] == ["workspace"]
-        and path[1:2] != ["monitor"]
-    )
+    workspace_read = method == "GET" and path[:1] == ["workspace"] and path[1:2] != ["monitor"]
     workspace_setup = method == "GET" and len(path) == 2 and path[0] == "setup"
     if path[:1] in (["workspace"], ["setup"]) and workspace is None:
         await respond(send, 404, {"error": "workspace_unavailable"})
@@ -279,7 +300,10 @@ async def staff_case_response(
             elif path == ["confirm"]:
                 confirmation = ConfirmationRequest.model_validate_json(body)
                 subscription_id, binding = await asyncio.to_thread(
-                    reviews.confirm, principal, confirmation.token, cases,
+                    reviews.confirm,
+                    principal,
+                    confirmation.token,
+                    cases,
                 )
                 result = {
                     "subscription_id": subscription_id,

@@ -218,10 +218,13 @@ def test_restart_delivers_saved_slack_reply_after_final_poll_is_committed(
         # The provider no longer has the reply. Restart has only the settled native page.
         del provider["messages"][event_ts], provider["messages"][future_ts]
         contacts = tuple(provider["calls"])
-        assert sum(
-            method == "GET" and route == "/api/conversations.replies"
-            for method, route, _ in contacts
-        ) == 1
+        assert (
+            sum(
+                method == "GET" and route == "/api/conversations.replies"
+                for method, route, _ in contacts
+            )
+            == 1
+        )
         restored = host((WorkDecision(kind="complete", evidence_commands=(poll.command_id,)),))
         # A message that had not occurred at the original observation stays out of that page.
         clock._instant = future_at

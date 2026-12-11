@@ -34,11 +34,18 @@ export const workflowAnalyticsSummarySchema = z.object({
   timezone: z.literal("Asia/Kathmandu"),
   metrics: z.array(metric),
 });
-export type AnalyticsWorkflowSummary = z.infer<typeof workflowAnalyticsSummarySchema>;
+export type AnalyticsWorkflowSummary = z.infer<
+  typeof workflowAnalyticsSummarySchema
+>;
 
 const recordSchema = z.object({
   id: digest,
-  type: z.enum(["receivable", "allocation", "sales_comparison", "internal_transfer"]),
+  type: z.enum([
+    "receivable",
+    "allocation",
+    "sales_comparison",
+    "internal_transfer",
+  ]),
   label: id,
   amount: number,
   values: z.record(z.string(), z.string()),
@@ -58,10 +65,14 @@ const originalSchema = z.object({
   snapshot_id: digest,
   source_revision: revision,
   sheet: z.string().nullable(),
-  rows: z.array(z.object({
-    number: sourceRow,
-    cells: z.record(z.string(), z.string().nullable()),
-  })).min(1),
+  rows: z
+    .array(
+      z.object({
+        number: sourceRow,
+        cells: z.record(z.string(), z.string().nullable()),
+      }),
+    )
+    .min(1),
 });
 
 interface Selection {
@@ -76,21 +87,39 @@ function recordPath({ kind, metricId }: Selection) {
 }
 
 function sourceQuery({ subscriptionId, snapshotId }: Selection) {
-  return new URLSearchParams({ subscription_id: subscriptionId, snapshot_id: snapshotId });
+  return new URLSearchParams({
+    subscription_id: subscriptionId,
+    snapshot_id: snapshotId,
+  });
 }
 
-export async function readAnalyticsMetric(selection: Selection, from: number, signal: AbortSignal) {
+export async function readAnalyticsMetric(
+  selection: Selection,
+  from: number,
+  signal: AbortSignal,
+) {
   const query = sourceQuery(selection);
   query.set("offset", String(from));
-  const body = await request<unknown>(`${recordPath(selection)}?${query}`, { cache: "no-store", signal });
+  const body = await request<unknown>(`${recordPath(selection)}?${query}`, {
+    cache: "no-store",
+    signal,
+  });
   const page = pageSchema.safeParse(body);
-  if (!page.success || page.data.snapshot_id !== selection.snapshotId || page.data.metric.id !== selection.metricId) {
+  if (
+    !page.success ||
+    page.data.snapshot_id !== selection.snapshotId ||
+    page.data.metric.id !== selection.metricId
+  ) {
     throw new ApiError(502, "invalid_workflow_metric");
   }
   return page.data;
 }
 
-export async function readAnalyticsOriginal(selection: Selection, recordId: string, signal: AbortSignal) {
+export async function readAnalyticsOriginal(
+  selection: Selection,
+  recordId: string,
+  signal: AbortSignal,
+) {
   const body = await request<unknown>(
     `${recordPath(selection)}/${encodeURIComponent(recordId)}/original?${sourceQuery(selection)}`,
     { cache: "no-store", signal },

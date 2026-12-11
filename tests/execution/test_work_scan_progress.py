@@ -29,7 +29,9 @@ def _scan_host(connect, observe):
             return WorkDecision(
                 kind="wait",
                 wait=WorkWait(
-                    key="review", reason="human_decision", question="Approve this report?",
+                    key="review",
+                    reason="human_decision",
+                    question="Approve this report?",
                     expires_at=NOW + timedelta(minutes=30),
                 ),
             )
@@ -41,8 +43,12 @@ def _scan_host(connect, observe):
 
     work.runner.model = SimpleNamespace(next=decide)
     host = SimpleNamespace(
-        connect=connect, work=work, reply_intake=None, deferred_intake=None,
-        goal_completion=None, observe=observe,
+        connect=connect,
+        work=work,
+        reply_intake=None,
+        deferred_intake=None,
+        goal_completion=None,
+        observe=observe,
     )
     worker = CompanyWorkInstallation.worker(host, principal=lambda *_: P)
     return work, worker, adapter, model_calls
@@ -71,8 +77,10 @@ def test_cold_dispatch_rechecks_own_condition_when_condition_page_points_elsewhe
 
     def maintained(work_id):
         mandate = MaintainedCondition(
-            subject_ids=("report",), fresh_for_seconds=300,
-            ends_at=NOW + timedelta(hours=1), max_repairs=2,
+            subject_ids=("report",),
+            fresh_for_seconds=300,
+            ends_at=NOW + timedelta(hours=1),
+            max_repairs=2,
         )
         checks = tuple(
             c.model_copy(update={"depends_on_resource_ids": frozenset({"report"})})

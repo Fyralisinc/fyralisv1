@@ -275,20 +275,27 @@ def test_source_read_correction_discovers_reads_publishes_and_cold_replays(
                         ):
                             await sdk.initialize()
                             focus = handles.display({"object_id": "project"})["object_id"]
-                            source = handles.display(
-                                {"entry_version_id": "entry-0"}
-                            )["entry_version_id"]
+                            source = handles.display({"entry_version_id": "entry-0"})[
+                                "entry_version_id"
+                            ]
                             selection = await sdk.call_tool(
                                 "select_learning_questions",
-                                {"result": {"seeds": [{
-                                    "hypothesis": question.initial.hypothesis,
-                                    "why_useful": question.initial.why_useful,
-                                    "focus_object_ids": [focus],
-                                    "source_entry_version_ids": [source],
-                                }]}},
+                                {
+                                    "result": {
+                                        "seeds": [
+                                            {
+                                                "hypothesis": question.initial.hypothesis,
+                                                "why_useful": question.initial.why_useful,
+                                                "focus_object_ids": [focus],
+                                                "source_entry_version_ids": [source],
+                                            }
+                                        ]
+                                    }
+                                },
                             )
                             assert (
-                                not selection.is_error and "seed_ids" in selection.structured_content
+                                not selection.is_error
+                                and "seed_ids" in selection.structured_content
                             ), selection
                             (issued_seed,) = selection.structured_content["seed_ids"]
                             await exercise(sdk, issued_seed)

@@ -28,6 +28,7 @@ _REASONING_EFFORTS = frozenset({"low", "medium", "high", "xhigh"})
 
 _DIAGNOSTIC_HEARTBEAT_SECONDS = 15
 
+
 class NativeStageTerminal(Event):
     """Completion signal shared with a transport that independently meters its requests."""
 

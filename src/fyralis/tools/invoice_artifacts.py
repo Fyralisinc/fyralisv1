@@ -24,6 +24,8 @@ VERIFY_INVOICE = ToolRef(tool_id="invoice.verify", version=1)
 Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")]
 GraceRule = Literal["all_positive", "at_or_after", "after"]
 RecordType = Literal["invoice", "receipt", "return", "reversal", "receipt_control"]
+
+
 def invoice_digest(value: Any) -> str:
     return hashlib.sha256(canonical_json(value).encode()).hexdigest()
 

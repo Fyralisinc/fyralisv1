@@ -3495,7 +3495,8 @@ class ProductGoalApiHttpApp:
             ),
             policy.principal,
             ProductGatewayApplication(
-                self._ask, workspace_actions=self.workspace_actions,
+                self._ask,
+                workspace_actions=self.workspace_actions,
                 native_http=self._native_dispatch,
             ),
         )

@@ -80,7 +80,9 @@ class SharedAskJourney(InvoiceTextJourney):
         assert answer["work_status"] == "completed"
         assert re.search(r"\b(?:complete|completed|finished)\b", answer["answer"], re.I), answer
         assert re.search(r"\b(?:verified|verification|verifier)\b", answer["answer"], re.I), answer
-        assert not re.search(r"\b(?:not complete|not completed|status unknown)\b", answer["answer"], re.I)
+        assert not re.search(
+            r"\b(?:not complete|not completed|status unknown)\b", answer["answer"], re.I
+        )
         self.checks["work"] = True
 
         goals = self.sessions["operator"].request("GET", "/api/goals")["goals"]

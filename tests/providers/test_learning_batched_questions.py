@@ -26,25 +26,41 @@ def test_metered_pass_prepares_next_question_after_acceptance():
     outcomes, prepared, batches = {}, [], []
     locators = ("https://example.test/browse/A-1", "https://example.test/browse/A-2")
     pages = {
-        locator: SourceReadPage.model_validate_json(json.dumps({
-            **_page(locator, 0), "total_records": 1, "next_offset": None,
-        }))
+        locator: SourceReadPage.model_validate_json(
+            json.dumps(
+                {
+                    **_page(locator, 0),
+                    "total_records": 1,
+                    "next_offset": None,
+                }
+            )
+        )
         for locator in locators
     }
     trajectory = base.initial.trajectories[0]
     entries = tuple(
-        entry.model_copy(update={"source_metadata": (LearningSourceMetadata(
-            evidence_id="source", source_locator=locator,
-        ),)})
+        entry.model_copy(
+            update={
+                "source_metadata": (
+                    LearningSourceMetadata(
+                        evidence_id="source",
+                        source_locator=locator,
+                    ),
+                )
+            }
+        )
         for entry, locator in zip(trajectory.entries, locators, strict=False)
     )
 
     def prepare(seed):
         prepared.append(seed)
-        context = base.initial.model_copy(update={
-            "seed_id": seed, "working_explanation": "A supported source account.",
-            "trajectories": (trajectory.model_copy(update={"entries": entries}),),
-        })
+        context = base.initial.model_copy(
+            update={
+                "seed_id": seed,
+                "working_explanation": "A supported source account.",
+                "trajectories": (trajectory.model_copy(update={"entries": entries}),),
+            }
+        )
 
         def submit(result):
             outcomes[seed] = result
@@ -56,11 +72,15 @@ def test_metered_pass_prepares_next_question_after_acceptance():
             return tuple(pages[locator] for locator in sources)
 
         return replace(
-            base, initial=context, current=lambda: context, submit=submit,
+            base,
+            initial=context,
+            current=lambda: context,
+            submit=submit,
             outcome=lambda: outcomes.get(seed),
             trigger_entry_version_ids=tuple(entry.entry_version_id for entry in entries),
             checkpoint_budget=lambda _: {
-                "status": "budget_paused", "checkpoint": {"reason": "question_yield"},
+                "status": "budget_paused",
+                "checkpoint": {"reason": "question_yield"},
             },
             read_selected_sources=read_selected,
         )
@@ -75,24 +95,37 @@ def test_metered_pass_prepares_next_question_after_acceptance():
 
         async def run():
             async with client(command, environment) as sdk:
-                selection = await sdk.call_tool("select_learning_questions", {"result": {"seeds": []}})
+                selection = await sdk.call_tool(
+                    "select_learning_questions", {"result": {"seeds": []}}
+                )
                 assert not selection.is_error
                 first, second = selection.structured_content["seed_ids"]
                 initial = selection.structured_content["prepared_question"]
                 assert initial["seed_id"] == first
-                assert tuple(page["source_locator"] for page in initial["selected_source_pages"]) == locators
-                response = await sdk.call_tool("submit_learning_result", {
-                    "seed_id": first, "result": {"decision": "no_candidate", "reason": "Settled first."},
-                })
+                assert (
+                    tuple(page["source_locator"] for page in initial["selected_source_pages"])
+                    == locators
+                )
+                response = await sdk.call_tool(
+                    "submit_learning_result",
+                    {
+                        "seed_id": first,
+                        "result": {"decision": "no_candidate", "reason": "Settled first."},
+                    },
+                )
                 assert not response.is_error
                 next_question = response.structured_content["prepared_question"]
                 assert next_question["seed_id"] == second
                 assert tuple(next_question["reused_source_locators"]) == locators
                 assert "selected_source_pages" not in next_question
                 assert not terminal.is_set()
-                response = await sdk.call_tool("submit_learning_result", {
-                    "seed_id": second, "result": {"decision": "no_candidate", "reason": "Settled next."},
-                })
+                response = await sdk.call_tool(
+                    "submit_learning_result",
+                    {
+                        "seed_id": second,
+                        "result": {"decision": "no_candidate", "reason": "Settled next."},
+                    },
+                )
                 assert not response.is_error
                 assert response.structured_content["status"] == "accepted"
                 assert terminal.is_set()
@@ -105,11 +138,17 @@ def test_metered_pass_prepares_next_question_after_acceptance():
     provider.run_learning_pass_with_tools(
         LearningDiscoveryRequest(
             learning_run_id="metered-questions",
-            frontier_entries=(LearningFrontierEntry(
-                learning_sequence=1, entry_id="entry", entry_version_id="entry-0",
-                object_id="project", object_name="Project", dimension="ownership",
-                statement="Ownership remains qualified.",
-            ),),
+            frontier_entries=(
+                LearningFrontierEntry(
+                    learning_sequence=1,
+                    entry_id="entry",
+                    entry_version_id="entry-0",
+                    object_id="project",
+                    object_name="Project",
+                    dimension="ownership",
+                    statement="Ownership remains qualified.",
+                ),
+            ),
         ),
         lambda _: ("first", "second"),
         prepare,
@@ -138,8 +177,10 @@ def test_resumed_learning_groups_material_history_and_original_pages_before_subm
     def read_history(entry_version_id, *, after_sequence):
         assert entry_version_id == entry.entry_version_id and after_sequence == 0
         return {
-            "object_id": str(entry.object_id), "after_sequence": 0,
-            "entry_version_ids": [entry.entry_version_id], "next_after_sequence": None,
+            "object_id": str(entry.object_id),
+            "after_sequence": 0,
+            "entry_version_ids": [entry.entry_version_id],
+            "next_after_sequence": None,
         }
 
     def submit(output):
@@ -148,9 +189,13 @@ def test_resumed_learning_groups_material_history_and_original_pages_before_subm
 
     context = base.initial.model_copy(update={"working_explanation": "A bounded source account."})
     question = replace(
-        base, read_source=read_source, read_history=read_history,
-        initial=context, current=lambda: context,
-        submit=submit, outcome=lambda: result[0] if result else None,
+        base,
+        read_source=read_source,
+        read_history=read_history,
+        initial=context,
+        current=lambda: context,
+        submit=submit,
+        outcome=lambda: result[0] if result else None,
     )
 
     def runner(command, prompt, workspace, timeout, environment, abort):
@@ -162,16 +207,21 @@ def test_resumed_learning_groups_material_history_and_original_pages_before_subm
             async with client(command, environment) as sdk:
                 prepared = await sdk.call_tool("prepare_learning_question", {"seed_id": "Q1"})
                 entry_id = prepared.structured_content["index"][0]["entry_version_id"]
-                batch = await sdk.call_tool("read_learning_evidence", {
-                    "seed_id": "Q1",
-                    "entry_version_ids": [entry_id],
-                    "histories": [{"entry_version_id": entry_id}],
-                    "sources": [{"source_locator": locator, "max_pages": max_pages}],
-                })
+                batch = await sdk.call_tool(
+                    "read_learning_evidence",
+                    {
+                        "seed_id": "Q1",
+                        "entry_version_ids": [entry_id],
+                        "histories": [{"entry_version_id": entry_id}],
+                        "sources": [{"source_locator": locator, "max_pages": max_pages}],
+                    },
+                )
                 assert not batch.is_error, batch
                 pages = batch.structured_content
                 assert [read["kind"] for read in pages["reads"]] == [
-                    "material", "history", *(["source"] * max_pages),
+                    "material",
+                    "history",
+                    *(["source"] * max_pages),
                 ]
                 assert pages["reads"][0]["page"]["entries"][0]["entry_version_id"] == entry_id
                 assert pages["reads"][1]["page"]["continuation"] is None
@@ -179,26 +229,43 @@ def test_resumed_learning_groups_material_history_and_original_pages_before_subm
                 assert offsets == list(range(max_pages))
                 last = pages["reads"][-1]["page"]
                 if max_pages == 2:
-                    rejected = await sdk.call_tool("read_learning_evidence", {
-                        "seed_id": "Q1",
-                        "sources": [{
-                            "source_locator": "https://example.test/browse/wrong",
-                            "continuation": last["continuation"], "max_pages": 1,
-                        }],
-                    })
+                    rejected = await sdk.call_tool(
+                        "read_learning_evidence",
+                        {
+                            "seed_id": "Q1",
+                            "sources": [
+                                {
+                                    "source_locator": "https://example.test/browse/wrong",
+                                    "continuation": last["continuation"],
+                                    "max_pages": 1,
+                                }
+                            ],
+                        },
+                    )
                     assert rejected.structured_content["reads"][0]["page"]["status"] == "rejected"
-                    resumed = await sdk.call_tool("read_learning_evidence", {
-                        "seed_id": "Q1", "sources": [{
-                            "source_locator": locator, "continuation": last["continuation"],
-                            "max_pages": 1,
-                        }],
-                    })
+                    resumed = await sdk.call_tool(
+                        "read_learning_evidence",
+                        {
+                            "seed_id": "Q1",
+                            "sources": [
+                                {
+                                    "source_locator": locator,
+                                    "continuation": last["continuation"],
+                                    "max_pages": 1,
+                                }
+                            ],
+                        },
+                    )
                     last = resumed.structured_content["reads"][0]["page"]
                     assert last["offset"] == 2
                 assert last["continuation"] is None
-                response = await sdk.call_tool("submit_learning_result", {
-                    "seed_id": "Q1", "result": {"decision": "no_candidate", "reason": "Settled."},
-                })
+                response = await sdk.call_tool(
+                    "submit_learning_result",
+                    {
+                        "seed_id": "Q1",
+                        "result": {"decision": "no_candidate", "reason": "Settled."},
+                    },
+                )
                 assert response.structured_content["status"] == "accepted", response
 
         asyncio.run(run())
@@ -209,11 +276,17 @@ def test_resumed_learning_groups_material_history_and_original_pages_before_subm
     provider.run_learning_pass_with_tools(
         LearningDiscoveryRequest(
             learning_run_id="resumed-evidence-batch",
-            frontier_entries=(LearningFrontierEntry(
-                learning_sequence=1, entry_id="entry", entry_version_id="entry-0",
-                object_id="project", object_name="Project", dimension="ownership",
-                statement="Ownership remains qualified.",
-            ),),
+            frontier_entries=(
+                LearningFrontierEntry(
+                    learning_sequence=1,
+                    entry_id="entry",
+                    entry_version_id="entry-0",
+                    object_id="project",
+                    object_name="Project",
+                    dimension="ownership",
+                    statement="Ownership remains qualified.",
+                ),
+            ),
         ),
         lambda _: (_ for _ in ()).throw(AssertionError("Must reuse the selected question")),
         lambda _: question,
@@ -227,15 +300,24 @@ def test_metered_resume_delivers_saved_originals_before_inference_and_batches_lo
     base = _question()
     locator = "https://example.test/browse/A-1"
     pages = tuple(
-        SourceReadPage.model_validate_json(json.dumps({
-            **_page(locator, 0), "offset": offset, "total_records": 3,
-            "next_offset": offset + 1 if offset < 2 else None,
-        }))
+        SourceReadPage.model_validate_json(
+            json.dumps(
+                {
+                    **_page(locator, 0),
+                    "offset": offset,
+                    "total_records": 3,
+                    "next_offset": offset + 1 if offset < 2 else None,
+                }
+            )
+        )
         for offset in range(3)
     )
-    context = base.initial.model_copy(update={
-        "source_read_pages": pages, "working_explanation": "A bounded original-source account.",
-    })
+    context = base.initial.model_copy(
+        update={
+            "source_read_pages": pages,
+            "working_explanation": "A bounded original-source account.",
+        }
+    )
     authorized, offsets, source_offsets, outcomes = [], [], [], []
 
     def lookup(query):
@@ -243,7 +325,8 @@ def test_metered_resume_delivers_saved_originals_before_inference_and_batches_lo
         offsets.append(offset)
         return {
             "items": [{"investigation_id": f"existing-{offset}"}],
-            "total": 2, "next_offset": 1 if offset == 0 else None,
+            "total": 2,
+            "next_offset": 1 if offset == 0 else None,
             "reference_authority": "reuse_only",
         }
 
@@ -257,14 +340,21 @@ def test_metered_resume_delivers_saved_originals_before_inference_and_batches_lo
     def read_source(source_locator, *, offset):
         source_offsets.append(offset)
         return {
-            **_page(source_locator, 0), "offset": offset, "total_records": 3,
+            **_page(source_locator, 0),
+            "offset": offset,
+            "total_records": 3,
             "next_offset": offset + 1 if offset < 2 else None,
         }
 
     question = replace(
-        base, initial=context, current=lambda: context,
-        authorize_context=reauthorize, lookup_investigations=lookup, read_source=read_source,
-        submit=submit, outcome=lambda: outcomes[0] if outcomes else None,
+        base,
+        initial=context,
+        current=lambda: context,
+        authorize_context=reauthorize,
+        lookup_investigations=lookup,
+        read_source=read_source,
+        submit=submit,
+        outcome=lambda: outcomes[0] if outcomes else None,
     )
 
     def runner(command, prompt, workspace, timeout, environment, abort):
@@ -279,35 +369,55 @@ def test_metered_resume_delivers_saved_originals_before_inference_and_batches_lo
         allowed = next(arg for arg in command if ".enabled_tools=" in arg)
         assert "read_learning_evidence" in allowed
         assert all(
-            name not in allowed for name in (
-                "prepare_learning_question", "read_learning_material",
-                "read_learning_history", "read_learning_source",
+            name not in allowed
+            for name in (
+                "prepare_learning_question",
+                "read_learning_material",
+                "read_learning_history",
+                "read_learning_source",
             )
         )
 
         async def run():
             async with client(command, environment) as sdk:
                 assert not offsets
-                opened = await sdk.call_tool("read_learning_evidence", {
-                    "seed_id": "Q1",
-                    "sources": [{"source_locator": "https://example.test/browse/A-2"}],
-                })
+                opened = await sdk.call_tool(
+                    "read_learning_evidence",
+                    {
+                        "seed_id": "Q1",
+                        "sources": [{"source_locator": "https://example.test/browse/A-2"}],
+                    },
+                )
                 assert not opened.is_error, opened
                 assert [r["page"]["offset"] for r in opened.structured_content["reads"]] == [
-                    0, 1, 2,
+                    0,
+                    1,
+                    2,
                 ]
-                candidates = await sdk.call_tool("lookup_investigations", {"query": {
-                    "seed_id": "Q1", "question": "What remains open?", "resolution_need": "A test.",
-                }})
+                candidates = await sdk.call_tool(
+                    "lookup_investigations",
+                    {
+                        "query": {
+                            "seed_id": "Q1",
+                            "question": "What remains open?",
+                            "resolution_need": "A test.",
+                        }
+                    },
+                )
                 assert not candidates.is_error, candidates
                 proof = candidates.structured_content
                 assert [record["investigation_id"] for record in proof["items"]] == [
-                    "existing-0", "existing-1",
+                    "existing-0",
+                    "existing-1",
                 ]
                 assert proof["continuation"] is None
-                response = await sdk.call_tool("submit_learning_result", {
-                    "seed_id": "Q1", "result": {"decision": "no_candidate", "reason": "Settled."},
-                })
+                response = await sdk.call_tool(
+                    "submit_learning_result",
+                    {
+                        "seed_id": "Q1",
+                        "result": {"decision": "no_candidate", "reason": "Settled."},
+                    },
+                )
                 assert response.structured_content["status"] == "accepted", response
 
         asyncio.run(run())
@@ -319,11 +429,17 @@ def test_metered_resume_delivers_saved_originals_before_inference_and_batches_lo
     ).run_learning_pass_with_tools(
         LearningDiscoveryRequest(
             learning_run_id="metered-resume-evidence",
-            frontier_entries=(LearningFrontierEntry(
-                learning_sequence=1, entry_id="entry", entry_version_id="entry-0",
-                object_id="project", object_name="Project", dimension="ownership",
-                statement="Ownership remains qualified.",
-            ),),
+            frontier_entries=(
+                LearningFrontierEntry(
+                    learning_sequence=1,
+                    entry_id="entry",
+                    entry_version_id="entry-0",
+                    object_id="project",
+                    object_name="Project",
+                    dimension="ownership",
+                    statement="Ownership remains qualified.",
+                ),
+            ),
         ),
         lambda _: (_ for _ in ()).throw(AssertionError("Must not rediscover")),
         lambda _: question,

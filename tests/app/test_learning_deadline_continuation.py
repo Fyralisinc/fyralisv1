@@ -161,7 +161,10 @@ def test_changed_profile_cannot_automatically_resume_an_ordinary_checkpoint(buil
 @pytest.mark.parametrize("restart", [False, True])
 @pytest.mark.parametrize("failure", ["IncompleteRead", "TimeoutError"])
 def test_truncated_learning_stream_retries_same_question_with_original_charge(
-    build, tmp_path, restart, failure,
+    build,
+    tmp_path,
+    restart,
+    failure,
 ):
     import json
     from datetime import UTC, datetime, timedelta
@@ -177,32 +180,48 @@ def test_truncated_learning_stream_retries_same_question_with_original_charge(
 
     def contact(question, *, truncated):
         scope = PursuitDispatch(
-            "native-learning", lambda *_: None, lambda *_, **__: None,
+            "native-learning",
+            lambda *_: None,
+            lambda *_, **__: None,
             lambda: SimpleNamespace(deadline=datetime.now(UTC) + timedelta(minutes=10)),
-            False, lambda: None,
+            False,
+            lambda: None,
         )
         stage = directory / "pursuit-http" / ("failed" if truncated else "retry")
         stage.mkdir(parents=True)
         gateway = PursuitGatewayAllowance(
-            scope, model="synthetic", record_response=lambda key, raw: (stage / (key+".body")).write_bytes(raw),
-            host_reserve=calls.reserve_http, host_finish=calls.finish_http,
+            scope,
+            model="synthetic",
+            record_response=lambda key, raw: (stage / (key + ".body")).write_bytes(raw),
+            host_reserve=calls.reserve_http,
+            host_finish=calls.finish_http,
         )
         prompt = "HOST LEARNING INPUT\n" + json.dumps({"question": question})
-        raw = json.dumps({
-            "store": False, "stream": True, "tools": [], "tool_choice": "none",
-            "input": [{"role": "user", "content": prompt}],
-        }).encode()
+        raw = json.dumps(
+            {
+                "store": False,
+                "stream": True,
+                "tools": [],
+                "tool_choice": "none",
+                "input": [{"role": "user", "content": prompt}],
+            }
+        ).encode()
         key = gateway.reserve("ask", True, raw)
         response = {"id": "resp-first", "status": "in_progress"}
         event = "response.created"
         if not truncated:
             event = "response.completed"
-            response = {"id": "resp-retry", "status": "completed",
-                        "usage": {"input_tokens": 3, "output_tokens": 4}}
+            response = {
+                "id": "resp-retry",
+                "status": "completed",
+                "usage": {"input_tokens": 3, "output_tokens": 4},
+            }
         body = ("data: " + json.dumps({"type": event, "response": response}) + "\n\n").encode()
         gateway.finish(key, True, body, 200, failure if truncated else None)
         (stage / "prompt.txt").write_text(prompt)
-        (stage / "transport.json").write_text(json.dumps({"closed": True, "events": gateway.events}))
+        (stage / "transport.json").write_text(
+            json.dumps({"closed": True, "events": gateway.events})
+        )
 
     class TruncatedModel(PassModel):
         def preflight_stage(self, stage):
@@ -250,25 +269,32 @@ def test_truncated_learning_stream_retries_same_question_with_original_charge(
         if restart:
             first = worker.run_once(request.principal, max_passes=1, hold_on_failure=True)
             assert first["status"] == "failed"
-            assert worker.run_once(request.principal, max_passes=1, hold_on_failure=True)["status"] == "failed"
+            assert (
+                worker.run_once(request.principal, max_passes=1, hold_on_failure=True)["status"]
+                == "failed"
+            )
             calls.close()
             calls = AskCalls(directory, calls=2, resume=True)
             calls.configure_pursuits(CodexCliConfig(model="synthetic"), lambda: None)
         result = worker.run_once(
-            request.principal, max_passes=1, hold_on_failure=True,
+            request.principal,
+            max_passes=1,
+            hold_on_failure=True,
             recover_truncated_stream=permit,
         )
         assert result["status"] in {"running", "completed"}
         assert result["job_id"] == worker.requests[0].learning_run_id
-        assert result["seed_outcomes"][0] == original["outcome"] and len(result["seed_outcomes"]) == 2
+        assert (
+            result["seed_outcomes"][0] == original["outcome"] and len(result["seed_outcomes"]) == 2
+        )
         assert result["processed_through_sequence"] > 0 and model.sessions == 2
-        assert (directory/"call-0001-failure.json").read_bytes() == original["receipt"]
+        assert (directory / "call-0001-failure.json").read_bytes() == original["receipt"]
         final = calls.budget.snapshot()
         assert final["physical_calls"] == 2 and final["reported_input_calls"] == 1
         assert final["unknown_input_calls"] == 1 and final["in_flight_calls"] == 0
         assert final["reserved_input_tokens"] == original["usage"]["reserved_input_tokens"]
         with pytest.raises(ConversationAllowanceExceeded):
             calls.stage_preflight("learning-host-settlement")
-        assert loop.run_pass_with_tools(*worker.requests).replayed and model.sessions==2
+        assert loop.run_pass_with_tools(*worker.requests).replayed and model.sessions == 2
     finally:
         calls.close()

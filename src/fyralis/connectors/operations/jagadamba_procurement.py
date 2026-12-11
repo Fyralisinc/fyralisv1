@@ -347,7 +347,9 @@ def _groups(lines: list[_LandedLine]) -> dict[_GroupKey, _Group]:
 
 
 def comparison_period(as_of: datetime) -> date:
-    return (as_of.astimezone(_BUSINESS_ZONE).date().replace(day=1) - timedelta(days=1)).replace(day=1)
+    return (as_of.astimezone(_BUSINESS_ZONE).date().replace(day=1) - timedelta(days=1)).replace(
+        day=1
+    )
 
 
 def price_measurements(rows: list[dict[str, Any]], as_of: datetime) -> tuple[Measurement, ...]:
@@ -361,8 +363,12 @@ def price_measurements(rows: list[dict[str, Any]], as_of: datetime) -> tuple[Mea
         groups = _groups(lines)
         orphan_rows = {row for issue in orphan_charges for row in issue["source_rows"]}
         affected = {
-            (row["plant_id"], _timestamp(row["posted_at"]).astimezone(_BUSINESS_ZONE).strftime("%Y-%m"))
-            for row in visible if row["source_row"] in orphan_rows
+            (
+                row["plant_id"],
+                _timestamp(row["posted_at"]).astimezone(_BUSINESS_ZONE).strftime("%Y-%m"),
+            )
+            for row in visible
+            if row["source_row"] in orphan_rows
         }
         for (plant, material, grade, label, supplier), group in sorted(groups.items()):
             period = date.fromisoformat(label + "-01")
@@ -370,14 +376,24 @@ def price_measurements(rows: list[dict[str, Any]], as_of: datetime) -> tuple[Mea
                 continue
             prior_label = period.replace(year=period.year - 1).strftime("%Y-%m")
             prior = groups.get((plant, material, grade, prior_label, supplier))
-            if prior is None or prior.cost is None or (plant, label) in affected or (plant, prior_label) in affected:
+            if (
+                prior is None
+                or prior.cost is None
+                or (plant, label) in affected
+                or (plant, prior_label) in affected
+            ):
                 continue
-            result.append(Measurement(
-                subject=" / ".join((supplier, plant, material, grade)), period=period,
-                observed=group.cost, baseline=prior.cost,
-                observed_divisor=group.tonnes, baseline_divisor=prior.tonnes,
-                source_rows=tuple(sorted(group.references | prior.references)),
-            ))
+            result.append(
+                Measurement(
+                    subject=" / ".join((supplier, plant, material, grade)),
+                    period=period,
+                    observed=group.cost,
+                    baseline=prior.cost,
+                    observed_divisor=group.tonnes,
+                    baseline_divisor=prior.tonnes,
+                    source_rows=tuple(sorted(group.references | prior.references)),
+                )
+            )
     return tuple(result)
 
 

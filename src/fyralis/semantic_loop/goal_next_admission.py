@@ -96,7 +96,9 @@ def validate_goal_next_execution_choice(
                 "This Question purpose has no offered execution route. Select an offered Action "
                 "or Question purpose, or report no supported Next.",
             )
-        if item.purpose == "factual" and not (item.required_tool_outputs or operations.oneoff_available):
+        if item.purpose == "factual" and not (
+            item.required_tool_outputs or operations.oneoff_available
+        ):
             raise GoalNextAdmissionError(
                 "goal_next_oneoff_unavailable",
                 "Select an exact offered read with its requested output fields and lookup "

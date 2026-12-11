@@ -61,7 +61,9 @@ def _bind_source(source: ProposedSource, tables: Sequence[IssuedTable]) -> Recor
         value=source.value,
         where=where,
         where_numeric=tuple(
-            NumericPredicate(column=item.column, comparison=item.comparison, threshold=item.threshold)
+            NumericPredicate(
+                column=item.column, comparison=item.comparison, threshold=item.threshold
+            )
             for item in source.where_numeric
         ),
         aggregate=source.aggregate,
@@ -76,13 +78,15 @@ def _bind_source(source: ProposedSource, tables: Sequence[IssuedTable]) -> Recor
 
 
 def bind_check(check: ProposedCheck, tables: Sequence[IssuedTable]) -> RecordCheck:
-    return RecordCheck.model_validate({
-        "sources": tuple(_bind_source(source, tables) for source in check.sources),
-        "operation": check.operation,
-        "comparison": check.comparison,
-        "threshold": check.threshold,
-        "products": check.products,
-    })
+    return RecordCheck.model_validate(
+        {
+            "sources": tuple(_bind_source(source, tables) for source in check.sources),
+            "operation": check.operation,
+            "comparison": check.comparison,
+            "threshold": check.threshold,
+            "products": check.products,
+        }
+    )
 
 
 def _tables(ref: ArtifactRef, raw: bytes) -> list[IssuedTable]:

@@ -21,7 +21,9 @@ from tests.support.jagadamba_model import MODEL, REASONING_EFFORT
 from tests.support.jagadamba_photo_rehearsal import _deny_remote, _one_pass, _save, _sha
 
 ROOT = Path(__file__).resolve().parents[2]
-TEST = "tests/product/test_jagadamba_collections.py::test_signed_receivables_promise_to_posted_payment"
+TEST = (
+    "tests/product/test_jagadamba_collections.py::test_signed_receivables_promise_to_posted_payment"
+)
 TIMEOUT = 120
 _POPEN = subprocess.Popen
 
@@ -35,19 +37,31 @@ def scope(executable):
         for path in (ROOT / directory).rglob("*")
         if path.is_file() and path.suffix in {".py", ".sql"}
     }
-    tracked.update(ROOT / name for name in (
-        "pyproject.toml", "uv.lock", "tests/conftest.py",
-        "tests/product/test_jagadamba_collections.py", "tests/product/test_local_preview_session.py",
-        "tests/support/analytics_host.py", "tests/support/packaged_pilot/pilot_host.py",
-        "tests/support/jagadamba_receivables_fixtures.py",
-        "tests/support/jagadamba_collections_rehearsal.py", "tests/support/jagadamba_model.py",
-        "tests/support/jagadamba_photo_rehearsal.py", "scripts/serve_company_preview.py",
-        "scripts/serve_company_work_team.py", "scripts/company_host_config.py",
-    ))
+    tracked.update(
+        ROOT / name
+        for name in (
+            "pyproject.toml",
+            "uv.lock",
+            "tests/conftest.py",
+            "tests/product/test_jagadamba_collections.py",
+            "tests/product/test_local_preview_session.py",
+            "tests/support/analytics_host.py",
+            "tests/support/packaged_pilot/pilot_host.py",
+            "tests/support/jagadamba_receivables_fixtures.py",
+            "tests/support/jagadamba_collections_rehearsal.py",
+            "tests/support/jagadamba_model.py",
+            "tests/support/jagadamba_photo_rehearsal.py",
+            "scripts/serve_company_preview.py",
+            "scripts/serve_company_work_team.py",
+            "scripts/company_host_config.py",
+        )
+    )
     return {
         "root": str(ROOT),
         "test": TEST,
-        "source": {str(path.relative_to(ROOT)): _sha(path.read_bytes()) for path in sorted(tracked)},
+        "source": {
+            str(path.relative_to(ROOT)): _sha(path.read_bytes()) for path in sorted(tracked)
+        },
         "note": NOTE,
         "currency": "NPR",
         "today": "2026-12-01",
@@ -75,7 +89,9 @@ def require_proof(path, executable):
         ):
             raise ValueError("Proof mismatch")
     except (OSError, ValueError, TypeError, KeyError) as error:
-        raise PermissionError("Missing, failed, stale, or foreign collections rehearsal proof.") from error
+        raise PermissionError(
+            "Missing, failed, stale, or foreign collections rehearsal proof."
+        ) from error
     return _sha(raw)
 
 
@@ -105,8 +121,10 @@ class LivePromise:
             raise PermissionError("Only the admitted synthetic update may reach the model.")
         model = CodexWorkflowAuthoringModel(
             CodexCliConfig(
-                executable=str(self.executable), model=MODEL,
-                reasoning_effort=REASONING_EFFORT, timeout_seconds=TIMEOUT,
+                executable=str(self.executable),
+                model=MODEL,
+                reasoning_effort=REASONING_EFFORT,
+                timeout_seconds=TIMEOUT,
             ),
             runner=self.calls.invoke,
         )
@@ -153,22 +171,30 @@ def main():
     passed = result == 0 and _one_pass(junit) and scope(executable) == before
     contacts = 0
     if plugin is None and passed:
-        _save(args.output / "proof.json", {
-            "kind": "jagadamba-collections-provider-free-v1",
-            "physical_model_calls": 0,
-            "junit_sha256": _sha(junit.read_bytes()),
-            "scope": before,
-        })
+        _save(
+            args.output / "proof.json",
+            {
+                "kind": "jagadamba-collections-provider-free-v1",
+                "physical_model_calls": 0,
+                "junit_sha256": _sha(junit.read_bytes()),
+                "scope": before,
+            },
+        )
     if plugin is not None:
         contacts = usage["physical_calls"]
         passed = (
-            passed and contacts == 1 and usage["unknown_input_calls"] == 0
+            passed
+            and contacts == 1
+            and usage["unknown_input_calls"] == 0
             and (args.output / "interpretation.json").is_file()
         )
-    _save(args.output / "result.json", {
-        "status": "passed" if passed else "failed",
-        "physical_model_calls": contacts,
-    })
+    _save(
+        args.output / "result.json",
+        {
+            "status": "passed" if passed else "failed",
+            "physical_model_calls": contacts,
+        },
+    )
     return 0 if passed else 1
 
 

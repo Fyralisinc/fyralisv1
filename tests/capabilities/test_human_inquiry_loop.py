@@ -579,6 +579,7 @@ def test_completed_assimilation_batches_issue_one_addressed_learning_question(
     assert learning.calls == 0
     assert worker.run_once(employee)["status"] == "not_due"
     if already_asked:
+
         def existing_staff_question(viewer, evidence_ids, question):
             assert viewer == origin and source.evidence_id in evidence_ids
             assert question.recipient_object_id == maya.object_id and question.question == QUESTION

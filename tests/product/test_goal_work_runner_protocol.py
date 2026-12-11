@@ -362,11 +362,15 @@ def test_runner_external_report_uses_correlated_native_event_before_goal_reasses
                 actor, invocation, resource_ids=frame.request.resource_ids, result=outgoing
             )
             origin = ReportReading.model_validate_json(outgoing.data_json)
-            if origin.complete and origin.native_id == command_id and any(
-                r.connection_id == host.connection_id
-                and r.resource_id == origin.resource_id
-                and r.role in {"target", "destination"}
-                for r in outgoing.resources
+            if (
+                origin.complete
+                and origin.native_id == command_id
+                and any(
+                    r.connection_id == host.connection_id
+                    and r.resource_id == origin.resource_id
+                    and r.role in {"target", "destination"}
+                    for r in outgoing.resources
+                )
             ):
                 return origin
         except (PermissionError, ValueError, StopIteration):
@@ -415,6 +419,7 @@ def test_runner_external_report_uses_correlated_native_event_before_goal_reasses
         if item.key.startswith("provider-reply:")
         else previous_current(actor, item)
     )
+
     def authorize_expectation(actor, frame, expectation):
         origin = report_origin(actor, frame, expectation.originating_action_id)
         return (
@@ -436,9 +441,12 @@ def test_runner_external_report_uses_correlated_native_event_before_goal_reasses
         if kind != "external_event":
             return case.participant(env)(kind, frame)
         assert resolve_report_wait(p, frame, frame.wait) == frame.wait
-        assert resolve_report_wait(
-            p, frame, frame.wait.model_copy(update={"originating_action_id": "foreign-command"})
-        ) is None
+        assert (
+            resolve_report_wait(
+                p, frame, frame.wait.model_copy(update={"originating_action_id": "foreign-command"})
+            )
+            is None
+        )
         outgoing = next(
             r for r in frame.results if r.command_id == frame.wait.originating_action_id
         )

@@ -31,9 +31,15 @@ def test_monthly_contribution_classifies_exact_margins_and_recovers():
     next_cutoff = datetime.fromisoformat("2027-01-02T12:00:00+05:45")
     new = profitability.measurements(corrected_rows, next_cutoff)
     a_history = tuple(item for item in new if item.subject == messages[0].subject)
-    assert replay_rule(
-        band, a_history, profitability.period(next_cutoff), started=messages[0].period,
-    ) == "recovered"
+    assert (
+        replay_rule(
+            band,
+            a_history,
+            profitability.period(next_cutoff),
+            started=messages[0].period,
+        )
+        == "recovered"
+    )
 
 
 def test_missing_freight_withholds_contribution_and_corrected_controls_recover():
@@ -54,19 +60,39 @@ def test_missing_freight_withholds_contribution_and_corrected_controls_recover()
 
 def test_signed_posted_return_and_order_drilldown_preserve_source_rows():
     raw = sample_rows()[:2]
-    raw.append({
-        **raw[0], "kind": "return", "posting_id": "RETURN-1", "tonnes": "2",
-        "gross_npr": "-800", "discount_npr": "-20", "variable_cost_npr": "-520",
-        "freight_npr": "100", "credit_cost_npr": "0",
-    })
-    raw[1].update({
-        "tonnes": "8", "posting_count": "2", "gross_npr": "3200", "discount_npr": "80",
-        "variable_cost_npr": "2080", "freight_npr": "400", "credit_cost_npr": "200",
-    })
+    raw.append(
+        {
+            **raw[0],
+            "kind": "return",
+            "posting_id": "RETURN-1",
+            "tonnes": "2",
+            "gross_npr": "-800",
+            "discount_npr": "-20",
+            "variable_cost_npr": "-520",
+            "freight_npr": "100",
+            "credit_cost_npr": "0",
+        }
+    )
+    raw[1].update(
+        {
+            "tonnes": "8",
+            "posting_count": "2",
+            "gross_npr": "3200",
+            "discount_npr": "80",
+            "variable_cost_npr": "2080",
+            "freight_npr": "400",
+            "credit_cost_npr": "200",
+        }
+    )
     rows = normalized(raw)
-    result, = profitability.evaluate(rows, CUTOFF, {
-        "view": "orders", "order_id": "ORDER-A-2026-11",
-    })["rows"]
+    (result,) = profitability.evaluate(
+        rows,
+        CUTOFF,
+        {
+            "view": "orders",
+            "order_id": "ORDER-A-2026-11",
+        },
+    )["rows"]
     assert result["net_tonnes"] == "8"
     assert result["contribution_npr"] == "440"
     assert result["contribution_npr_per_tonne"] == "55.00"

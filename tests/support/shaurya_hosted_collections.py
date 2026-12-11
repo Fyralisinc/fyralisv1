@@ -23,12 +23,21 @@ from pydantic import SecretStr
 
 from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app.human_inquiry_qualification import CHECKS, HumanInquiryDispatchGate, source_files
-from fyralis.app.runtime_settings import AssimilationSettings, AutomationSettings, RuntimeSettings, RuntimeSettingsService
+from fyralis.app.runtime_settings import (
+    AssimilationSettings,
+    AutomationSettings,
+    RuntimeSettings,
+    RuntimeSettingsService,
+)
 from fyralis.app.staff_collections_evidence import staff_collection_reference
 from fyralis.execution import AskTurnIntent
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.product.session import ProductOperatorRouter
-from fyralis.semantic_loop import InlineSearchQuestions, LearningDiscoveryOutput, SemanticExecutionConfig
+from fyralis.semantic_loop import (
+    InlineSearchQuestions,
+    LearningDiscoveryOutput,
+    SemanticExecutionConfig,
+)
 from fyralis.semantic_loop.belief_reconciliation import reconciliation_request
 from fyralis.tools import PostgresToolAuthority
 from scripts.company_host_config import CompanyOperator, CompanyOperators
@@ -41,12 +50,34 @@ from tests.conftest import _provider_free_popen
 from tests.support.jagadamba_photo_rehearsal import _deny_remote
 from tests.support.shaurya_ceo_workflow_qualification import send_ask
 from tests.support.shaurya_tamarind_blind_learning import (
-    HELD_OUT_REPORTS, JOURNAL, ControlledAssimilation, configure_roster, publish_original,
+    HELD_OUT_REPORTS,
+    JOURNAL,
+    ControlledAssimilation,
+    configure_roster,
+    publish_original,
 )
 from tests.support.shaurya_tamarind_qualification import (
-    BANK, BANK_SOURCE, CASES, CEO, DEALER, FRIDAY_CUTOFF, IMPORTER,
-    INVOICE, NOTES, NOTES_SOURCE, OPENING_CUTOFF, OUTSIDER, OWNER, PROMISE, SALES,
-    Clock, activate, case_at, mount, publish_finance, upload,
+    BANK,
+    BANK_SOURCE,
+    CASES,
+    CEO,
+    DEALER,
+    FRIDAY_CUTOFF,
+    IMPORTER,
+    INVOICE,
+    NOTES,
+    NOTES_SOURCE,
+    OPENING_CUTOFF,
+    OUTSIDER,
+    OWNER,
+    PROMISE,
+    SALES,
+    Clock,
+    activate,
+    case_at,
+    mount,
+    publish_finance,
+    upload,
 )
 from tests.support.staff_workflow_host import PREVIEW, TENANT
 from tests.support.shaurya_tamarind_learning_live import _source_identity
@@ -64,7 +95,9 @@ ASK = (
 class RehearsalAssimilation(ControlledAssimilation):
     def interpret_ask_turn(self, *, message, context):
         assert message == ASK
-        (record,) = [row for row in context["workspace_records"] if tuple(row["key"]) == (DEALER, INVOICE)]
+        (record,) = [
+            row for row in context["workspace_records"] if tuple(row["key"]) == (DEALER, INVOICE)
+        ]
         balance = next(row["value"] for row in record["cells"] if row["id"] == "overdue_balance")
         assert [row["posting"] for row in record["finance_postings"]] == ["TR-60", "TR-61"]
         return AskTurnIntent(
@@ -78,19 +111,26 @@ class RehearsalAssimilation(ControlledAssimilation):
 class RehearsalIntake(AnswerIntake):
     def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
         if kwargs["repair_feedback"] is None:
-            found = search(InlineSearchQuestions(questions=(
-                "reviewed-tamarind-bank workspace",
-                "Tamarind T-940 Finance receipt latest bank allocations",
-            )))
+            found = search(
+                InlineSearchQuestions(
+                    questions=(
+                        "reviewed-tamarind-bank workspace",
+                        "Tamarind T-940 Finance receipt latest bank allocations",
+                    )
+                )
+            )
             workspace = {
-                item.handle for item in found.search.results.visible_evidence
+                item.handle
+                for item in found.search.results.visible_evidence
                 if item.signal_type in {"workspace.artifact.custody", "workspace.directory.entry"}
             }
             assert workspace, "The reply search must retrieve native workspace evidence"
             packet = reconciliation_request(current(), identity_pending=True)
             assert workspace <= {item.handle for item in packet.evidence}
             assert packet.trigger_evidence_handles
-        return super().propose_atomic_joint_batch(request, sources, search, lookup, current, **kwargs)
+        return super().propose_atomic_joint_batch(
+            request, sources, search, lookup, current, **kwargs
+        )
 
 
 class RehearsalLearning:
@@ -106,10 +146,17 @@ def tls_host(directory, make_app):
     with socket.create_server(("127.0.0.1", 0)) as listener:
         origin = f"https://127.0.0.1:{listener.getsockname()[1]}"
         app = make_app(origin)
-        server = uvicorn.Server(uvicorn.Config(
-            app, ssl_certfile=str(cert), ssl_keyfile=str(key), access_log=False,
-            proxy_headers=False, log_level="warning", lifespan="on",
-        ))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                ssl_certfile=str(cert),
+                ssl_keyfile=str(key),
+                access_log=False,
+                proxy_headers=False,
+                log_level="warning",
+                lifespan="on",
+            )
+        )
         thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]})
         thread.start()
         try:
@@ -128,14 +175,18 @@ def tls_host(directory, make_app):
 
 def https_request(origin, tls):
     client = build_opener(
-        ProxyHandler({}), HTTPSHandler(context=tls), HTTPCookieProcessor(http.cookiejar.CookieJar()),
+        ProxyHandler({}),
+        HTTPSHandler(context=tls),
+        HTTPCookieProcessor(http.cookiejar.CookieJar()),
     )
     headers = {"Origin": origin}
 
     def send(method, path, payload, expected, raw):
         body = json.dumps(payload).encode() if payload is not None else None
         request = Request(
-            origin + path, method=method, data=body,
+            origin + path,
+            method=method,
+            data=body,
             headers={**headers, "Content-Type": "application/json"},
         )
         try:
@@ -160,10 +211,12 @@ async def signed_session(origin, tls, role, secrets_by_role):
     identity, _ = await signed("POST", "/api/session", status=201)
     assert identity["identity"]["principal_id"] == role and identity["release_id"] == RELEASE
     del headers["Authorization"]
-    headers.update({
-        "X-Fyralis-CSRF": identity["csrf_token"],
-        "X-Fyralis-Session-Context": identity["session_context"],
-    })
+    headers.update(
+        {
+            "X-Fyralis-CSRF": identity["csrf_token"],
+            "X-Fyralis-Session-Context": identity["session_context"],
+        }
+    )
     return signed
 
 
@@ -173,12 +226,15 @@ async def wait_until(reader, *, worker, seconds=35):
             result = await reader()
             if result is not None:
                 return result
-            assert worker.last["status"] not in {"failed", "needs_attention", "stopped"}, worker.last
+            assert worker.last["status"] not in {"failed", "needs_attention", "stopped"}, (
+                worker.last
+            )
             await asyncio.sleep(0.25)
 
 
 async def wait_for_source_routes(connect, worker):
     """Let the current simulated day finish before advancing its business clock."""
+
     async def idle():
         with connect() as conn:
             (waiting,) = conn.execute(
@@ -196,6 +252,7 @@ async def wait_for_source_routes(connect, worker):
                 (str(TENANT), ["fyralis:staff-collections-case:v1", str(JOURNAL)]) * 2,
             ).fetchone()
         return True if not waiting else None
+
     await wait_until(idle, worker=worker)
 
 
@@ -208,9 +265,10 @@ def chrome_read(origin, secret, marker=None, pending=False):
             "FYRALIS_COLLECTIONS_CEO_TOKEN": secret.get_secret_value(),
             "FYRALIS_COLLECTIONS_REPLY_MARKER": marker or "",
             "FYRALIS_COLLECTIONS_BALANCE_PENDING": "1" if pending else "",
-
         },
-        capture_output=True, text=True, timeout=65,
+        capture_output=True,
+        text=True,
+        timeout=65,
     )
     if result.returncode:
         raise RuntimeError(result.stderr.strip())
@@ -221,10 +279,16 @@ async def exercise(connect, directory, save, proof):
     clock = Clock()
     clock.set("2026-12-07T17:10:00+05:45")
     runtime_settings = RuntimeSettingsService(
-        directory / "settings.json", TENANT, lambda _: False,
+        directory / "settings.json",
+        TENANT,
+        lambda _: False,
         defaults=RuntimeSettings(
             automation=AutomationSettings(
-                enabled=True, learning_every_batches=1, poll_seconds=1, run_work=False, lifetime_seconds=210,
+                enabled=True,
+                learning_every_batches=1,
+                poll_seconds=1,
+                run_work=False,
+                lifetime_seconds=210,
             ),
             assimilation=AssimilationSettings(batch_size=1),
         ),
@@ -236,8 +300,15 @@ async def exercise(connect, directory, save, proof):
     intake.no_state_change = True
     gate = HumanInquiryDispatchGate(proof, ROOT)
     host = mount(
-        connect, directory / "profile", models, clock, learning, runtime_settings,
-        human_learning=True, human_intake=intake, human_gate=gate,
+        connect,
+        directory / "profile",
+        models,
+        clock,
+        learning,
+        runtime_settings,
+        human_learning=True,
+        human_intake=intake,
+        human_gate=gate,
     )
     configure_roster(host, connect)
     principal = host.principals[OWNER]
@@ -249,13 +320,22 @@ async def exercise(connect, directory, save, proof):
             for role, policy in host.policies.items()
         ),
     )
-    configs = [host.reviewed.config if op.policy.principal == principal else None for op in roster.operators]
+    configs = [
+        host.reviewed.config if op.policy.principal == principal else None
+        for op in roster.operators
+    ]
     readers = workflow_read_owners(roster, configs)
     assert readers == {host.principals[CEO].principal_id: principal.principal_id}
     secrets_by_role = {role: SecretStr(secrets.token_urlsafe(36)) for role in host.policies}
-    config = SemanticExecutionConfig(provider_id="provider-free", model_version="collections-staging")
+    config = SemanticExecutionConfig(
+        provider_id="provider-free", model_version="collections-staging"
+    )
     separate_ceo = compose_company_profile(
-        connect, models, host.policies[CEO], semantic_config=config, goal_gap_config=config,
+        connect,
+        models,
+        host.policies[CEO],
+        semantic_config=config,
+        goal_gap_config=config,
     )
 
     def app_for(origin):
@@ -264,34 +344,51 @@ async def exercise(connect, directory, save, proof):
                 secret,
                 ProductGoalBrowserHttpApp(
                     separate_ceo if role == CEO else host.runtime,
-                    policy=host.policies[role], bearer_secret=secret,
-                    origin=origin, require_session_context=True, release_id=RELEASE,
+                    policy=host.policies[role],
+                    bearer_secret=secret,
+                    origin=origin,
+                    require_session_context=True,
+                    release_id=RELEASE,
                     operation_availability={"ask": role in (OWNER, CEO), "work": role == OWNER},
-                    shaurya_workspace=True, shaurya_morning_brief=role == CEO,
+                    shaurya_workspace=True,
+                    shaurya_morning_brief=role == CEO,
                     staff_questions=host.mailbox if role in host.mailbox.members else None,
                     workflow_read_cases=host.work.staff_cases
-                    if host.principals[role].principal_id in readers else None,
+                    if host.principals[role].principal_id in readers
+                    else None,
                 ),
             )
             for role, secret in secrets_by_role.items()
         )
         return preview_host(
-            ProductOperatorRouter(profiles), ROOT / "plugins/web/client/dist",
-            work_writes=True, human_report_writes=True,
+            ProductOperatorRouter(profiles),
+            ROOT / "plugins/web/client/dist",
+            work_writes=True,
+            human_report_writes=True,
         )
 
     work, automatic = collections_workers(
-        host.work, host.runtime, host.policies[OWNER], runtime_settings.active.settings.automation,
-        admit=gate, record=lambda status: save("worker_status", status), join_timeout=20,
+        host.work,
+        host.runtime,
+        host.policies[OWNER],
+        runtime_settings.active.settings.automation,
+        admit=gate,
+        record=lambda status: save("worker_status", status),
+        join_timeout=20,
     )
+
     # The reviewed synthetic roster and close journal is a separate accepted input.
     def admit_journal(actor, source):
         assert actor == principal and source == JOURNAL
         gate()
 
     journal_worker = FiniteWorkLoop(
-        host.work, principal, seconds=210, join_timeout=20,
-        document_sources=(JOURNAL,), assimilation_admission=admit_journal,
+        host.work,
+        principal,
+        seconds=210,
+        join_timeout=20,
+        document_sources=(JOURNAL,),
+        assimilation_admission=admit_journal,
     )
 
     with tls_host(directory, app_for) as (origin, tls), ExitStack() as workers:
@@ -306,11 +403,24 @@ async def exercise(connect, directory, save, proof):
             for role in (OWNER, CEO, SALES, OUTSIDER, IMPORTER)
         ]
         originals = await publish_finance(host, importer, OPENING_CUTOFF)
-        await upload(host, importer, NOTES_SOURCE, NOTES, [{
-            "account": DEALER, "bill": INVOICE, "currency": "NPR", "staff": SALES,
-            "amount": "1550000", "due_at": FRIDAY_CUTOFF,
-            "reported_at": "2026-12-07T17:05:00+05:45", "text": PROMISE,
-        }])
+        await upload(
+            host,
+            importer,
+            NOTES_SOURCE,
+            NOTES,
+            [
+                {
+                    "account": DEALER,
+                    "bill": INVOICE,
+                    "currency": "NPR",
+                    "staff": SALES,
+                    "amount": "1550000",
+                    "due_at": FRIDAY_CUTOFF,
+                    "reported_at": "2026-12-07T17:05:00+05:45",
+                    "text": PROMISE,
+                }
+            ],
+        )
         publish_original(host, 0)
         subscription = await activate(finance)
 
@@ -320,9 +430,14 @@ async def exercise(connect, directory, save, proof):
 
         first = await wait_until(opened, worker=automatic)
         assert first["value"] == "1550000"
-        await finance("POST", f"{CASES}/{subscription}/{first['case_id']}/promise-review", {
-            "logical_revision": 1, "row_number": 2,
-        })
+        await finance(
+            "POST",
+            f"{CASES}/{subscription}/{first['case_id']}/promise-review",
+            {
+                "logical_revision": 1,
+                "row_number": 2,
+            },
+        )
         save("accepted_opening", {"case": first, "originals": originals})
         await wait_for_source_routes(connect, automatic)
 
@@ -340,11 +455,16 @@ async def exercise(connect, directory, save, proof):
         await sales("GET", question_path, status=(403, 404))
         await outsider("GET", question_path, status=(403, 404))
         source = host.runtime.objects.resolve_source_reference(
-            TENANT, staff_collection_reference(DEALER, INVOICE), principal,
+            TENANT,
+            staff_collection_reference(DEALER, INVOICE),
+            principal,
         )
-        understanding_path = "/api/understanding?" + urlencode({
-            "owner_object_id": company, "subject_object_id": source.object_id,
-        })
+        understanding_path = "/api/understanding?" + urlencode(
+            {
+                "owner_object_id": company,
+                "subject_object_id": source.object_id,
+            }
+        )
         initial, _ = await ceo("GET", understanding_path)
         assert any(q["investigation_id"] == card["investigation_id"] for q in initial["inquiries"])
         assert (await case_at(finance, subscription))["status"] == "unknown"
@@ -356,8 +476,12 @@ async def exercise(connect, directory, save, proof):
             (effect_run,) = connection.execute(
                 "UPDATE semantic_runs.investigations SET working_state=%s,next_needed=%s WHERE tenant_id=%s "
                 "AND investigation_id=%s AND status='open' RETURNING last_effect_run",
-                ("The latest accepted Finance records leave the cutoff unverified.", alternate_wording,
-                 str(TENANT), card["investigation_id"]),
+                (
+                    "The latest accepted Finance records leave the cutoff unverified.",
+                    alternate_wording,
+                    str(TENANT),
+                    card["investigation_id"],
+                ),
             ).fetchone()
         visible, _ = await finance("GET", HUMAN)
         assert [item["question_id"] for item in visible["items"]] == [card["question_id"]]
@@ -368,7 +492,10 @@ async def exercise(connect, directory, save, proof):
         inquiries.requests.retire_unneeded(saved[1], card["investigation_id"], effect_run)
         after_review, _ = await finance("GET", HUMAN)
         assert [item["question_id"] for item in after_review["items"]] == [card["question_id"]]
-        save("question_preserved_after_review", {"question_id": card["question_id"], "next_needed": alternate_wording})
+        save(
+            "question_preserved_after_review",
+            {"question_id": card["question_id"], "next_needed": alternate_wording},
+        )
 
         text, marker = HELD_OUT_REPORTS[OWNER]
         reply_path = question_path + "/replies"
@@ -386,7 +513,9 @@ async def exercise(connect, directory, save, proof):
         await wait_until(processed, worker=automatic, seconds=50)
         fresh_ceo = await signed_session(origin, tls, CEO, secrets_by_role)
         current, _ = await fresh_ceo("GET", understanding_path)
-        (updated,) = [q for q in current["inquiries"] if q["investigation_id"] == card["investigation_id"]]
+        (updated,) = [
+            q for q in current["inquiries"] if q["investigation_id"] == card["investigation_id"]
+        ]
         assert marker in updated["working_state"]
         original_path = f"/api/evidence/{reply['evidence_id']}"
         original, _ = await fresh_ceo("GET", original_path)
@@ -396,16 +525,42 @@ async def exercise(connect, directory, save, proof):
 
         await wait_for_source_routes(connect, automatic)
         clock.set("2026-12-12T08:55:00+05:45")
-        save("brief_before_bank", await asyncio.to_thread(
-            chrome_read, origin, secrets_by_role[CEO], marker, True,
-        ))
-        await upload(host, importer, BANK_SOURCE, BANK, [
-            {"account": DEALER, "bill": INVOICE, "posting": "TR-60", "allocated_rupees": "210000",
-             "currency": "NPR", "reporting_cutoff": FRIDAY_CUTOFF},
-            {"account": DEALER, "bill": INVOICE, "posting": "TR-61", "allocated_rupees": "350000",
-             "currency": "NPR", "reporting_cutoff": FRIDAY_CUTOFF,
-             "posted_at": "2026-12-11T16:40:00+05:45"},
-        ], expected_revision=1)
+        save(
+            "brief_before_bank",
+            await asyncio.to_thread(
+                chrome_read,
+                origin,
+                secrets_by_role[CEO],
+                marker,
+                True,
+            ),
+        )
+        await upload(
+            host,
+            importer,
+            BANK_SOURCE,
+            BANK,
+            [
+                {
+                    "account": DEALER,
+                    "bill": INVOICE,
+                    "posting": "TR-60",
+                    "allocated_rupees": "210000",
+                    "currency": "NPR",
+                    "reporting_cutoff": FRIDAY_CUTOFF,
+                },
+                {
+                    "account": DEALER,
+                    "bill": INVOICE,
+                    "posting": "TR-61",
+                    "allocated_rupees": "350000",
+                    "currency": "NPR",
+                    "reporting_cutoff": FRIDAY_CUTOFF,
+                    "posted_at": "2026-12-11T16:40:00+05:45",
+                },
+            ],
+            expected_revision=1,
+        )
         detail_path = WORKSPACE + "/collections?" + urlencode({"subscription_id": subscription})
 
         async def reconciled():
@@ -423,23 +578,37 @@ async def exercise(connect, directory, save, proof):
         bank = next(ref for ref in record["source_refs"] if ref["artifact_id"] == BANK)
         assert bank["logical_revision"] == 2 and bank["row_numbers"] == [2, 3]
         save("next_brief_inputs", {"record": record, "case": case, "cutoff": FRIDAY_CUTOFF})
+
         async def resolved_same_inquiry():
             latest, _ = await fresh_ceo("GET", understanding_path)
-            return next((row for row in latest["inquiries"] if
-                         row["investigation_id"] == card["investigation_id"] and row["status"] == "resolved"), None)
+            return next(
+                (
+                    row
+                    for row in latest["inquiries"]
+                    if row["investigation_id"] == card["investigation_id"]
+                    and row["status"] == "resolved"
+                ),
+                None,
+            )
 
         save("resolved_same_inquiry", await wait_until(resolved_same_inquiry, worker=automatic))
         assert not (await finance("GET", HUMAN))[0]["items"]
         save("chrome", await asyncio.to_thread(chrome_read, origin, secrets_by_role[CEO], marker))
         answer = await send_ask(fresh_ceo, "staging-collections-provider-free", ASK)
         assert "1,200,000" in answer["answer"]
-        assert {row["artifact_id"] for row in answer["workspace_sources"]} == {"aged-bills.csv", BANK}
+        assert {row["artifact_id"] for row in answer["workspace_sources"]} == {
+            "aged-bills.csv",
+            BANK,
+        }
         save("signed_ask", answer)
 
         # The reader keeps the invoice grant. Taking only the bank grant away must
         # hide a saved report which shares the first question's bank scope.
         control = PostgresToolAuthority(
-            connect, can_manage=lambda actor, tenant: actor == host.principals[IMPORTER] and tenant == TENANT,
+            connect,
+            can_manage=lambda actor, tenant: (
+                actor == host.principals[IMPORTER] and tenant == TENANT
+            ),
             publication_fence=host.work.authority.publication_fence,
         )
         reviewer = host.principals[CEO]
@@ -451,7 +620,9 @@ async def exercise(connect, directory, save, proof):
         )
         await fresh_ceo("GET", detail_path, status=(403, 404))
         await fresh_ceo("GET", original_path, status=(403, 404))
-        control.put_grant(host.principals[IMPORTER], grant, expected=control.grant(reviewer, PREVIEW))
+        control.put_grant(
+            host.principals[IMPORTER], grant, expected=control.grant(reviewer, PREVIEW)
+        )
         assert (await fresh_ceo("GET", original_path))[0] == original
         save("grant_recovery", {"revoked": BANK_SOURCE, "original_restored": reply["evidence_id"]})
 
@@ -474,11 +645,15 @@ def main():
     # This authored receipt is restricted to local scripted adapters. It is never
     # accepted as the installed Human Inquiry or live model qualification.
     fixture = directory / "worker-fixture.json"
-    fixture.write_text(json.dumps({
-        "schema_version": "human-inquiry-native-proof-v1",
-        "checks": dict.fromkeys(CHECKS, True),
-        "source_files": source_files(ROOT),
-    }))
+    fixture.write_text(
+        json.dumps(
+            {
+                "schema_version": "human-inquiry-native-proof-v1",
+                "checks": dict.fromkeys(CHECKS, True),
+                "source_files": source_files(ROOT),
+            }
+        )
+    )
     sys.addaudithook(_deny_remote)
     with (
         patch.object(subprocess, "Popen", _provider_free_popen(subprocess.Popen)),

@@ -27,17 +27,21 @@ _POPEN = subprocess.Popen
 
 
 def binding(source, executable):
-    assets = sorted(path for path in (ROOT / "plugins/web/client/dist").rglob("*") if path.is_file())
+    assets = sorted(
+        path for path in (ROOT / "plugins/web/client/dist").rglob("*") if path.is_file()
+    )
     if not assets:
         raise ValueError("Build the browser assets before rehearsing this handover")
     playwright = Path(os.environ["FYRALIS_PLAYWRIGHT"]).resolve(strict=True)
     return {
         "core": scope(source, executable, input_names=_FIXTURES),
-        "test": _sha((ROOT / _TEST).read_bytes()), "browser_driver": _sha((ROOT / _BROWSER).read_bytes()),
+        "test": _sha((ROOT / _TEST).read_bytes()),
+        "browser_driver": _sha((ROOT / _BROWSER).read_bytes()),
         "assets": {str(path.relative_to(ROOT)): _sha(path.read_bytes()) for path in assets},
         "browser_channel": os.environ.get("FYRALIS_CHROMIUM_CHANNEL"),
         "playwright": _sha((playwright / "package.json").read_bytes()),
-        "contacts": _CONTACTS, "timeout": _TIMEOUT,
+        "contacts": _CONTACTS,
+        "timeout": _TIMEOUT,
     }
 
 
@@ -47,15 +51,23 @@ class Live:
         self.proof_sha = require_proof(proof, binding(source, executable))
         self.admitted_transcript = proof.with_name("voice-transcript.txt").read_text()
         self.calls = AskCalls(output / "model", calls=_CONTACTS, before_contact=self.check)
-        self.model = ProductAskCliProvider(CodexCliConfig(
-            executable=str(executable), model=MODEL, reasoning_effort=REASONING_EFFORT,
-            timeout_seconds=_TIMEOUT,
-        ), runner=self.calls.invoke, tool_runner=self.calls.invoke, stage_preflight=self.calls.stage_preflight)
+        self.model = ProductAskCliProvider(
+            CodexCliConfig(
+                executable=str(executable),
+                model=MODEL,
+                reasoning_effort=REASONING_EFFORT,
+                timeout_seconds=_TIMEOUT,
+            ),
+            runner=self.calls.invoke,
+            tool_runner=self.calls.invoke,
+            stage_preflight=self.calls.stage_preflight,
+        )
 
     def check(self):
-        if (
-            require_proof(self.proof, binding(self.source, self.executable)) != self.proof_sha
-            or json.loads(self.proof.read_bytes()).get("transcript") != _sha(self.admitted_transcript.encode())
+        if require_proof(
+            self.proof, binding(self.source, self.executable)
+        ) != self.proof_sha or json.loads(self.proof.read_bytes()).get("transcript") != _sha(
+            self.admitted_transcript.encode()
         ):
             raise PermissionError("The admitted handover proof or transcript changed")
 
@@ -75,7 +87,9 @@ class Live:
 
         with patch.object(subprocess, "Popen", launch):
             return self.model.draft_meeting_commitments(
-                text=text, local_date=local_date, instructions=instructions,
+                text=text,
+                local_date=local_date,
+                instructions=instructions,
             )
 
 
@@ -107,21 +121,34 @@ def main():
 
     junit = output / "pytest.xml"
     try:
-        code = pytest.main([_TEST, "--tb=short", "-p", "no:cacheprovider", f"--junitxml={junit}"],
-                           plugins=[Registration()])
+        code = pytest.main(
+            [_TEST, "--tb=short", "-p", "no:cacheprovider", f"--junitxml={junit}"],
+            plugins=[Registration()],
+        )
     finally:
         usage = live.calls.budget.snapshot() if live else None
         if live:
             live.calls.close()
     passed = code == 0 and _one_pass(junit) and binding(source, executable) == initial
     if live:
-        passed = (passed and usage["physical_calls"] == _CONTACTS and usage["unknown_input_calls"] == 0
-                  and usage["in_flight_calls"] == 0 and (output / "witness.json").is_file())
+        passed = (
+            passed
+            and usage["physical_calls"] == _CONTACTS
+            and usage["unknown_input_calls"] == 0
+            and usage["in_flight_calls"] == 0
+            and (output / "witness.json").is_file()
+        )
     elif passed:
-        _save(output / "proof.json", {
-            "kind": KIND, "scope": initial, "contacts": 0, "junit": _sha(junit.read_bytes()),
-            "transcript": _sha((output / "voice-transcript.txt").read_bytes()),
-        })
+        _save(
+            output / "proof.json",
+            {
+                "kind": KIND,
+                "scope": initial,
+                "contacts": 0,
+                "junit": _sha(junit.read_bytes()),
+                "transcript": _sha((output / "voice-transcript.txt").read_bytes()),
+            },
+        )
     _save(output / "result.json", {"status": "passed" if passed else "failed", "usage": usage})
     return 0 if passed else 1
 

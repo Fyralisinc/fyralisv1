@@ -157,8 +157,12 @@ def test_shared_assimilation_renews_exact_source_lease_after_provider_wait(poole
 
     def runtime():
         return compose_runtime(
-            connect, ScriptedProvider(()), identity_model=NoModel(), semantic_config=CONFIG,
-            clock=clock, session_locks=locks,
+            connect,
+            ScriptedProvider(()),
+            identity_model=NoModel(),
+            semantic_config=CONFIG,
+            clock=clock,
+            session_locks=locks,
             normal_write_capabilities=frozenset({RunCapability.OBJECT_STATE, RunCapability.GOAL}),
         )
 
@@ -166,9 +170,9 @@ def test_shared_assimilation_renews_exact_source_lease_after_provider_wait(poole
     actor = _principal(tenant)
     app.evidence.register_source(source_descriptor(tenant, "decisions"))
     source = candidate(tenant, "decisions", "milestone", "r1", order=1, content=SOURCE)
-    source = source.model_copy(update={
-        "attributes": (("native_signal_type", "architecture_decisions.adr.decision"),)
-    })
+    source = source.model_copy(
+        update={"attributes": (("native_signal_type", "architecture_decisions.adr.decision"),)}
+    )
     evidence = app.evidence.append_for_identity(source, "one-native-source").evidence
 
     def active_leases():

@@ -72,7 +72,8 @@ def main() -> int:
                 raise ValueError("SAP grounding source changed during qualification")
             if (
                 runtime_facts(options.runtime_evidence) != runtime
-                or hashlib.sha256(options.runtime_evidence.read_bytes()).hexdigest() != runtime_digest
+                or hashlib.sha256(options.runtime_evidence.read_bytes()).hexdigest()
+                != runtime_digest
             ):
                 raise ValueError("SAP grounding runtime evidence changed during qualification")
             preflight()
@@ -80,7 +81,9 @@ def main() -> int:
             command += ["--tb=short", "-x", "--junitxml", str(junit)]
             environment = os.environ.copy()
             environment.update(
-                PYTHONPATH="src:.", FYRALIS_THINK_ENABLED="false", FYRALIS_ROUTE_RELEASE_ENABLED="false"
+                PYTHONPATH="src:.",
+                FYRALIS_THINK_ENABLED="false",
+                FYRALIS_ROUTE_RELEASE_ENABLED="false",
             )
             started = time.monotonic()
             completed = subprocess.run(

@@ -30,9 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TEST = "tests/product/test_taught_followups.py::test_signed_ask_teaches_two_followup_methods"
 _POPEN = subprocess.Popen
 TIMEOUT_SECONDS = 120
-FINANCIAL_TEST = (
-    "tests/product/test_remaining_analytics_workflows.py::test_signed_ask_teaches_remaining_analytics_workflows"
-)
+FINANCIAL_TEST = "tests/product/test_remaining_analytics_workflows.py::test_signed_ask_teaches_remaining_analytics_workflows"
 
 
 @dataclass(frozen=True)
@@ -55,9 +53,13 @@ class Journey:
 
 JOURNEYS = {
     "cash-and-transfer": Journey(
-        TEST, PLUGIN, tuple(Contact(message, domain) for message, domain in MODEL_MESSAGES.items()),
-        ("tests/fixtures/jagadamba_analytics/inventory.csv",
-         "tests/fixtures/jagadamba_analytics/inventory-stale.csv"),
+        TEST,
+        PLUGIN,
+        tuple(Contact(message, domain) for message, domain in MODEL_MESSAGES.items()),
+        (
+            "tests/fixtures/jagadamba_analytics/inventory.csv",
+            "tests/fixtures/jagadamba_analytics/inventory-stale.csv",
+        ),
     ),
     "dealer-sales": Journey(
         "tests/product/test_dealer_sales_teaching.py::test_dealer_sales_teaching_with_and_without_installed_signal",
@@ -71,18 +73,30 @@ JOURNEYS = {
     "sales-rules": Journey(
         "tests/product/test_taught_sales_rules.py::test_signed_ask_teaches_validates_and_runs_sales_rule",
         sales_rules.PLUGIN,
-        tuple(Contact(message, domain, required_preset=sales_rules.PRESET)
-              for message, domain in sales_rules.MODEL_MESSAGES.items()),
+        tuple(
+            Contact(message, domain, required_preset=sales_rules.PRESET)
+            for message, domain in sales_rules.MODEL_MESSAGES.items()
+        ),
     ),
     **{
         domain: Journey(
-            f"{FINANCIAL_TEST}[{domain}]", remaining_workflows.PLUGIN,
-            tuple(Contact(message, domain, required_preset=preset) for message in (
-                remaining_workflows.TEACH[domain],
-                *([remaining_workflows.AMBIGUOUS_EXPENSE_NOTE] if domain == "expense_audit" else []),
-                remaining_workflows.STAFF_NOTES[domain], remaining_workflows.CONTACT_NOTES[domain],
-            )),
-            ("tests/product/expense_audit_fixture.py",), requires_witness=True,
+            f"{FINANCIAL_TEST}[{domain}]",
+            remaining_workflows.PLUGIN,
+            tuple(
+                Contact(message, domain, required_preset=preset)
+                for message in (
+                    remaining_workflows.TEACH[domain],
+                    *(
+                        [remaining_workflows.AMBIGUOUS_EXPENSE_NOTE]
+                        if domain == "expense_audit"
+                        else []
+                    ),
+                    remaining_workflows.STAFF_NOTES[domain],
+                    remaining_workflows.CONTACT_NOTES[domain],
+                )
+            ),
+            ("tests/product/expense_audit_fixture.py",),
+            requires_witness=True,
         )
         for domain, preset in remaining_workflows.PRESETS.items()
     },
@@ -91,20 +105,29 @@ JOURNEYS = {
         management_brief.PLUGIN,
         (
             Contact(management_brief.TEACH, "management", domains=management_brief.DOMAINS),
-            *(Contact(message, "inventory", required_preset="overdue_transfer") for message in (
-                management_brief.TEACH_TRANSFER, management_brief.AMBIGUOUS_TRANSFER_NOTE,
-                management_brief.TRANSFER_NOTE, management_brief.TRANSFER_CONTACT,
-            )),
+            *(
+                Contact(message, "inventory", required_preset="overdue_transfer")
+                for message in (
+                    management_brief.TEACH_TRANSFER,
+                    management_brief.AMBIGUOUS_TRANSFER_NOTE,
+                    management_brief.TRANSFER_NOTE,
+                    management_brief.TRANSFER_CONTACT,
+                )
+            ),
         ),
-        ("tests/fixtures/jagadamba_analytics/inventory.csv",
-         "tests/fixtures/jagadamba_analytics/inventory-stale.csv"),
+        (
+            "tests/fixtures/jagadamba_analytics/inventory.csv",
+            "tests/fixtures/jagadamba_analytics/inventory-stale.csv",
+        ),
         requires_witness=True,
     ),
     "procurement-rules": Journey(
         "tests/product/test_taught_procurement_rules.py::test_signed_ask_teaches_and_runs_procurement_price_variance",
         procurement_rules.PLUGIN,
-        tuple(Contact(message, domain, required_preset=procurement_rules.PRESET)
-              for message, domain in procurement_rules.MODEL_MESSAGES.items()),
+        tuple(
+            Contact(message, domain, required_preset=procurement_rules.PRESET)
+            for message, domain in procurement_rules.MODEL_MESSAGES.items()
+        ),
     ),
 }
 
@@ -115,21 +138,33 @@ def scope(executable, journey):
     files = {
         path
         for directory in ("src/fyralis", "migrations", "tests/support")
-        for path in (ROOT / directory).rglob("*") if path.is_file() and path.suffix in {".py", ".sql"}
+        for path in (ROOT / directory).rglob("*")
+        if path.is_file() and path.suffix in {".py", ".sql"}
     }
-    files.update(ROOT / name for name in (
-        "pyproject.toml", "uv.lock", "migrations/manifest.json",
-        journey.test.split("::", 1)[0], "tests/conftest.py",
-        "tests/product/test_local_preview_session.py", "scripts/serve_company_preview.py",
-        "scripts/jagadamba_release.py",
-        *journey.fixtures,
-    ))
+    files.update(
+        ROOT / name
+        for name in (
+            "pyproject.toml",
+            "uv.lock",
+            "migrations/manifest.json",
+            journey.test.split("::", 1)[0],
+            "tests/conftest.py",
+            "tests/product/test_local_preview_session.py",
+            "scripts/serve_company_preview.py",
+            "scripts/jagadamba_release.py",
+            *journey.fixtures,
+        )
+    )
     return {
-        "root": str(ROOT), "test": journey.test,
+        "root": str(ROOT),
+        "test": journey.test,
         "contacts": [{**asdict(turn), "domains": list(turn.domains)} for turn in journey.contacts],
         "source": {str(path.relative_to(ROOT)): _sha(path.read_bytes()) for path in sorted(files)},
-        "cli": str(executable), "cli_sha256": _sha(executable.read_bytes()),
-        "model": MODEL, "effort": REASONING_EFFORT, "timeout_seconds": TIMEOUT_SECONDS,
+        "cli": str(executable),
+        "cli_sha256": _sha(executable.read_bytes()),
+        "model": MODEL,
+        "effort": REASONING_EFFORT,
+        "timeout_seconds": TIMEOUT_SECONDS,
         "maximum_contacts": len(journey.contacts),
     }
 
@@ -141,8 +176,10 @@ def require_proof(path, executable, journey):
         junit = path.with_name("pytest.xml")
         if (
             proof["kind"] != "native-taught-follow-ups-v1"
-            or type(proof["contacts"]) is not int or proof["contacts"] != 0
-            or proof["scope"] != scope(executable, journey) or proof["junit"] != _sha(junit.read_bytes())
+            or type(proof["contacts"]) is not int
+            or proof["contacts"] != 0
+            or proof["scope"] != scope(executable, journey)
+            or proof["junit"] != _sha(junit.read_bytes())
             or not _one_pass(junit)
         ):
             raise ValueError("Native proof mismatch")
@@ -158,11 +195,18 @@ class LiveAsk:
         self.digest = require_proof(proof, executable, journey)
         self.seen = set()
         self.lock = Lock()
-        self.calls = AskCalls(output / "model", calls=len(journey.contacts), before_contact=self.check)
-        self.model = CodexCliProvider(CodexCliConfig(
-            executable=str(executable), model=MODEL, reasoning_effort=REASONING_EFFORT,
-            timeout_seconds=TIMEOUT_SECONDS,
-        ), runner=self.calls.invoke)
+        self.calls = AskCalls(
+            output / "model", calls=len(journey.contacts), before_contact=self.check
+        )
+        self.model = CodexCliProvider(
+            CodexCliConfig(
+                executable=str(executable),
+                model=MODEL,
+                reasoning_effort=REASONING_EFFORT,
+                timeout_seconds=TIMEOUT_SECONDS,
+            ),
+            runner=self.calls.invoke,
+        )
 
     def check(self):
         if require_proof(self.proof, self.executable, self.journey) != self.digest:
@@ -173,20 +217,27 @@ class LiveAsk:
         scope = context.get("follow_up", {})
         presets = scope.get("presets", {})
         candidates = [
-            item for item in self.journey.contacts
-            if item.message == message and item.domain == scope.get("domain")
+            item
+            for item in self.journey.contacts
+            if item.message == message
+            and item.domain == scope.get("domain")
             and (item.required_preset is None or item.required_preset in presets)
             and item.absent_preset not in presets
         ]
-        return self._contact(candidates, lambda: self.model.interpret_ask_turn(message=message, context=context))
+        return self._contact(
+            candidates, lambda: self.model.interpret_ask_turn(message=message, context=context)
+        )
 
     def draft_management_brief(self, *, message, domains):
         self.check()
         candidates = [
-            item for item in self.journey.contacts
+            item
+            for item in self.journey.contacts
             if item.message == message and item.domain == "management" and item.domains == domains
         ]
-        return self._contact(candidates, lambda: self.model.draft_management_brief(message=message, domains=domains))
+        return self._contact(
+            candidates, lambda: self.model.draft_management_brief(message=message, domains=domains)
+        )
 
     def _contact(self, candidates, invoke):
         with self.lock:
@@ -205,7 +256,9 @@ class LiveAsk:
 
             with patch.object(subprocess, "Popen", launch):
                 result = invoke()
-            _save(self.output / f"decision-{len(self.seen):02d}.json", result.model_dump(mode="json"))
+            _save(
+                self.output / f"decision-{len(self.seen):02d}.json", result.model_dump(mode="json")
+            )
             return result
 
     def save_witness(self, value):
@@ -240,8 +293,10 @@ def main():
 
     junit = args.output.resolve() / "pytest.xml"
     try:
-        result = pytest.main([journey.test, "--tb=short", "-p", "no:cacheprovider", f"--junitxml={junit}"],
-                             plugins=[Registration()])
+        result = pytest.main(
+            [journey.test, "--tb=short", "-p", "no:cacheprovider", f"--junitxml={junit}"],
+            plugins=[Registration()],
+        )
     finally:
         if live is not None:
             usage = live.calls.budget.snapshot()
@@ -249,19 +304,32 @@ def main():
     passed = result == 0 and _one_pass(junit) and scope(executable, journey) == start
     contacts = 0 if live is None else usage["physical_calls"]
     if live is not None:
-        passed = (passed and contacts == len(journey.contacts) and usage["unknown_input_calls"] == 0
-                  and len(list(args.output.glob("decision-*.json"))) == len(journey.contacts)
-                  and (not journey.requires_witness or (args.output / "witness.json").is_file()))
+        passed = (
+            passed
+            and contacts == len(journey.contacts)
+            and usage["unknown_input_calls"] == 0
+            and len(list(args.output.glob("decision-*.json"))) == len(journey.contacts)
+            and (not journey.requires_witness or (args.output / "witness.json").is_file())
+        )
     if live is None and passed:
         proof = args.output / "proof.json"
-        _save(proof, {
-            "kind": "native-taught-follow-ups-v1", "contacts": 0,
-            "scope": start, "junit": _sha(junit.read_bytes()),
-        })
+        _save(
+            proof,
+            {
+                "kind": "native-taught-follow-ups-v1",
+                "contacts": 0,
+                "scope": start,
+                "junit": _sha(junit.read_bytes()),
+            },
+        )
         require_proof(proof, executable, journey)
-    _save(args.output / "result.json", {
-        "status": "passed" if passed else "failed", "physical_model_calls": contacts,
-    })
+    _save(
+        args.output / "result.json",
+        {
+            "status": "passed" if passed else "failed",
+            "physical_model_calls": contacts,
+        },
+    )
     return 0 if passed else 1
 
 

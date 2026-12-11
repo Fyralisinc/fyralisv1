@@ -234,7 +234,8 @@ def native(
                     kind="wait",
                     step_key="deliver",
                     wait=WorkWait(
-                        key="model-wait", reason="human_decision",
+                        key="model-wait",
+                        reason="human_decision",
                         question="May I send the checked report?",
                         expires_at=NOW + timedelta(minutes=20),
                     ),
@@ -245,7 +246,9 @@ def native(
                     kind="invoke",
                     step_key="deliver",
                     invocation=ToolInvocation(
-                        command_id=(command + "-delivery-" if starts_with_unbound_approval else "delivery-")
+                        command_id=(
+                            command + "-delivery-" if starts_with_unbound_approval else "delivery-"
+                        )
                         + str(len(f.results)),
                         corrects_command_id=next(
                             (
@@ -368,10 +371,12 @@ def answer(svc, work, *, command="approve", choice="approve", digest=None, princ
 
 @pytest.mark.parametrize("starts_with_unbound_approval", [False, True])
 def test_guarded_native_delivery_rejects_skip_then_accepts_and_replays_once(
-    work_database, starts_with_unbound_approval,
+    work_database,
+    starts_with_unbound_approval,
 ):
     svc, reopen, waiting, source = native(
-        work_database, f"required-delivery-{int(starts_with_unbound_approval)}",
+        work_database,
+        f"required-delivery-{int(starts_with_unbound_approval)}",
         starts_with_unbound_approval=starts_with_unbound_approval,
     )
     raw = waiting.model_copy(update={"status": "running", "wait": None})

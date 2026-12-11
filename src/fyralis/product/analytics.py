@@ -34,8 +34,12 @@ class _AnalyticsUpload(Contract):
 
 class ProductAnalyticsHttpApp:
     def __init__(
-        self, service, authenticate, access: Mapping[AnalyticsDomain, AnalyticsAccess],
-        preferences=None, case_evidence=None,
+        self,
+        service,
+        authenticate,
+        access: Mapping[AnalyticsDomain, AnalyticsAccess],
+        preferences=None,
+        case_evidence=None,
     ):
         self.service = service
         self.authenticate = authenticate
@@ -75,61 +79,87 @@ class ProductAnalyticsHttpApp:
                 upload = _AnalyticsUpload.model_validate_json(body)
                 content = base64.b64decode(upload.content_base64, validate=True)
                 receipt = await asyncio.to_thread(
-                    self.service.accept, principal, domain, upload.command_id, content,
-                    upload.media_type, upload.expected_rows, upload.as_of,
-                    sheet=upload.sheet, expected_revision=upload.expected_revision,
+                    self.service.accept,
+                    principal,
+                    domain,
+                    upload.command_id,
+                    content,
+                    upload.media_type,
+                    upload.expected_rows,
+                    upload.as_of,
+                    sheet=upload.sheet,
+                    expected_revision=upload.expected_revision,
                     expected_total=upload.expected_total,
                 )
                 if domain == "receivables" and self.case_evidence is not None:
+
                     def publish_accepted():
-                        source = self.service.collection_source(principal, receipt.snapshot.logical_revision)
+                        source = self.service.collection_source(
+                            principal, receipt.snapshot.logical_revision
+                        )
                         if source is not None:
                             self.case_evidence.accepted_export(principal, source)
+
                     await asyncio.to_thread(publish_accepted)
                 await reply(send, 201, receipt.model_dump(mode="json"))
             elif route == "query" and method == "GET":
                 query = self._query(scope, domain)
                 result = await asyncio.to_thread(
-                    self.service.query, principal, domain, as_of=query.as_of,
-                    revision=query.revision, filters=query.filters,
+                    self.service.query,
+                    principal,
+                    domain,
+                    as_of=query.as_of,
+                    revision=query.revision,
+                    filters=query.filters,
                 )
                 await reply(send, 200, result.model_dump(mode="json"))
             elif route == "original" and method == "GET":
                 query = self._query(scope, domain)
                 finding_id = query.filters.get("finding_id")
                 ref, original = await asyncio.to_thread(
-                    self.service.read_original, principal, domain,
-                    revision=query.revision, finding_id=finding_id,
+                    self.service.read_original,
+                    principal,
+                    domain,
+                    revision=query.revision,
+                    finding_id=finding_id,
                 )
                 media_type = ref.media_type
                 extension = "csv" if media_type == "text/csv" else "xlsx"
                 filename = f"{domain}-export-r{query.revision or 'current'}.{extension}"
-                await send({
-                    "type": "http.response.start",
-                    "status": 200,
-                    "headers": [
-                        (b"content-type", media_type.encode("ascii")),
-                        (b"content-disposition", f'attachment; filename="{filename}"'.encode()),
-                        (b"cache-control", b"no-store"),
-                        (b"x-content-type-options", b"nosniff"),
-                    ],
-                })
+                await send(
+                    {
+                        "type": "http.response.start",
+                        "status": 200,
+                        "headers": [
+                            (b"content-type", media_type.encode("ascii")),
+                            (b"content-disposition", f'attachment; filename="{filename}"'.encode()),
+                            (b"cache-control", b"no-store"),
+                            (b"x-content-type-options", b"nosniff"),
+                        ],
+                    }
+                )
                 await send({"type": "http.response.body", "body": original})
             elif (
-                route == "promise-preview" and domain == "receivables"
-                and self.preferences is not None and method == "POST"
+                route == "promise-preview"
+                and domain == "receivables"
+                and self.preferences is not None
+                and method == "POST"
             ):
                 body = await ProductAskHttpApp._body(receive)
                 if body is None:
                     await reply(send, 413, {"error": "request_too_large"})
                     return
                 reading = await asyncio.to_thread(
-                    self.preferences.preview_promise, principal, PromisePreview.model_validate_json(body)
+                    self.preferences.preview_promise,
+                    principal,
+                    PromisePreview.model_validate_json(body),
                 )
                 await reply(send, 200, reading.model_dump(mode="json"))
-            elif route == "preferences" and self.preferences is not None and method in {
-                "GET", "POST"
-            }:
+            elif (
+                route == "preferences"
+                and self.preferences is not None
+                and method in {"GET", "POST"}
+            ):
                 if method == "GET":
                     projection = await asyncio.to_thread(self.preferences.read, principal, domain)
                 else:
@@ -145,10 +175,14 @@ class ProductAnalyticsHttpApp:
             else:
                 await reply(send, 405, {"error": "method_not_allowed"})
         except ModelProviderError:
-            await reply(send, 503, {
-                "error": "promise_preview_unavailable",
-                "detail": "Enter the promised amount and date manually.",
-            })
+            await reply(
+                send,
+                503,
+                {
+                    "error": "promise_preview_unavailable",
+                    "detail": "Enter the promised amount and date manually.",
+                },
+            )
         except PermissionError:
             await reply(send, 403, {"error": "analytics_access_denied"})
         except AnalyticsNotFound:
@@ -157,7 +191,8 @@ class ProductAnalyticsHttpApp:
             await reply(send, 409, {"error": "analytics_preference_changed", "detail": str(error)})
         except ValidationError as error:
             await reply(
-                send, 422,
+                send,
+                422,
                 {"error": "analytics_needs_correction", "detail": error.errors()[0]["msg"]},
             )
         except (ValueError, binascii.Error, ToolRejected) as error:
@@ -173,12 +208,14 @@ class ProductAnalyticsHttpApp:
         values = {key: entries[0] for key, entries in query.items()}
         revision = values.pop("revision", None)
         as_of = values.pop("as_of", None)
-        return AnalyticsAskContext.model_validate_strings({
-            "domain": domain,
-            **({"revision": revision} if revision is not None else {}),
-            **({"as_of": as_of} if as_of is not None else {}),
-            "filters": values,
-        })
+        return AnalyticsAskContext.model_validate_strings(
+            {
+                "domain": domain,
+                **({"revision": revision} if revision is not None else {}),
+                **({"as_of": as_of} if as_of is not None else {}),
+                "filters": values,
+            }
+        )
 
     @staticmethod
     async def _upload_body(receive) -> bytearray | None:

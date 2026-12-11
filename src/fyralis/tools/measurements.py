@@ -13,8 +13,14 @@ Decision = Literal["open", "hold", "recover", "unknown"]
 
 
 def _classify_band(
-    observed: Decimal, baseline: Decimal, opening: int, recovery: int, *,
-    direction: Literal[-1, 1], observed_divisor: Decimal, baseline_divisor: Decimal,
+    observed: Decimal,
+    baseline: Decimal,
+    opening: int,
+    recovery: int,
+    *,
+    direction: Literal[-1, 1],
+    observed_divisor: Decimal,
+    baseline_divisor: Decimal,
 ) -> Decision:
     if baseline <= 0:
         return "unknown"
@@ -38,12 +44,21 @@ class ComparisonRule(Contract):
         return self
 
     def classify(
-        self, observed: Decimal, baseline: Decimal, *,
-        observed_divisor: Decimal = Decimal(1), baseline_divisor: Decimal = Decimal(1),
+        self,
+        observed: Decimal,
+        baseline: Decimal,
+        *,
+        observed_divisor: Decimal = Decimal(1),
+        baseline_divisor: Decimal = Decimal(1),
     ) -> Decision:
         return _classify_band(
-            observed, baseline, self.open_below_pct, self.recover_at_pct, direction=-1,
-            observed_divisor=observed_divisor, baseline_divisor=baseline_divisor,
+            observed,
+            baseline,
+            self.open_below_pct,
+            self.recover_at_pct,
+            direction=-1,
+            observed_divisor=observed_divisor,
+            baseline_divisor=baseline_divisor,
         )
 
     def description(self) -> str:
@@ -61,12 +76,21 @@ class UpperComparisonRule(Contract):
         return self
 
     def classify(
-        self, observed: Decimal, baseline: Decimal, *,
-        observed_divisor: Decimal = Decimal(1), baseline_divisor: Decimal = Decimal(1),
+        self,
+        observed: Decimal,
+        baseline: Decimal,
+        *,
+        observed_divisor: Decimal = Decimal(1),
+        baseline_divisor: Decimal = Decimal(1),
     ) -> Decision:
         return _classify_band(
-            observed, baseline, self.open_above_pct, self.recover_at_pct, direction=1,
-            observed_divisor=observed_divisor, baseline_divisor=baseline_divisor,
+            observed,
+            baseline,
+            self.open_above_pct,
+            self.recover_at_pct,
+            direction=1,
+            observed_divisor=observed_divisor,
+            baseline_divisor=baseline_divisor,
         )
 
     def description(self) -> str:
@@ -87,7 +111,9 @@ class Measurement(Contract):
 
     def classify(self, rule: ComparisonBand) -> Decision:
         return rule.classify(
-            self.observed, self.baseline, observed_divisor=self.observed_divisor,
+            self.observed,
+            self.baseline,
+            observed_divisor=self.observed_divisor,
             baseline_divisor=self.baseline_divisor,
         )
 
@@ -97,6 +123,7 @@ class Measurement(Contract):
             return tuple(
                 f"{amount:f}" if divisor == 1 else f"{amount / divisor:.2f}"
                 for amount, divisor in (
-                    (self.observed, self.observed_divisor), (self.baseline, self.baseline_divisor),
+                    (self.observed, self.observed_divisor),
+                    (self.baseline, self.baseline_divisor),
                 )
             )

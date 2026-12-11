@@ -23,7 +23,10 @@ import {
   recordReference,
 } from "./workflowTasks";
 import type { SourceContext } from "./SourceReading";
-import { RecordFollowUpPanel, WorkflowFollowUpRequests } from "./RecordFollowUpPanel";
+import {
+  RecordFollowUpPanel,
+  WorkflowFollowUpRequests,
+} from "./RecordFollowUpPanel";
 import { StaffCaseReview } from "./StaffCases";
 import {
   WorkflowMonitorActivity,
@@ -53,7 +56,9 @@ export interface WorkflowWorkspaceProps {
   onSelectSubscription?: (id: string) => void;
   onSelectCase: (id: string | null, subscriptionId?: string) => void;
   onOpenAsk?: (scope: WorkspaceAskScope, label: string) => void;
-  onAskTargetChange?: (target: { scope: WorkspaceAskScope; label: string } | null) => void;
+  onAskTargetChange?: (
+    target: { scope: WorkspaceAskScope; label: string } | null,
+  ) => void;
   onOpenWork: (id: string) => void;
   onOpenEvidence: (id: string, context?: SourceContext) => void;
   onOpenSetup?: () => void;
@@ -320,26 +325,51 @@ function CaseInspector({
     subscriptionId && snapshotId && selectionId && !data.stale
       ? { kind: data.kind, subscriptionId, snapshotId, caseId: selectionId }
       : undefined;
-  const caseScope = data.coverage === "current" && !data.read_only ? sourceScope : undefined;
+  const caseScope =
+    data.coverage === "current" && !data.read_only ? sourceScope : undefined;
   const exactRecord = data.selected_record;
   const task = workflowTasks[data.kind];
   const isCollections = data.kind === "collections";
-  const invoiceCaseIds = [selectionId, entry.case_id, exactRecord?.source_record_id, exactRecord?.id];
-  const linkedOrders = isCollections && !data.stale && !refreshing
-    ? dealerOrderJourneys?.filter(({ origin_invoice_record: origin }) =>
-        origin && origin.subscription_id === subscriptionId &&
-        invoiceCaseIds.includes(origin.case_id),
-      ) ?? []
-    : [];
+  const invoiceCaseIds = [
+    selectionId,
+    entry.case_id,
+    exactRecord?.source_record_id,
+    exactRecord?.id,
+  ];
+  const linkedOrders =
+    isCollections && !data.stale && !refreshing
+      ? (dealerOrderJourneys?.filter(
+          ({ origin_invoice_record: origin }) =>
+            origin &&
+            origin.subscription_id === subscriptionId &&
+            invoiceCaseIds.includes(origin.case_id),
+        ) ?? [])
+      : [];
   // Offer to check an invoice or a visible evidence gap while the signed request context loads.
   const showRequestWhileLoading = Boolean(
-    exactRecord?.in_current_cohort && !data.stale && !data.read_only &&
-    data.monitor?.state !== "paused" && data.monitor?.state !== "disabled" &&
-    exactRecord.source_refs.some(ref => ref.evidence_id && ref.row_numbers.length) &&
-    (isCollections || exactRecord.reason || exactRecord.status === "unknown" ||
-      ["partial", "awaiting_clearance", "awaiting_acceptance", "approved_quantity_fulfilled", "missing_receipt"].includes(exactRecord.status) ||
+    exactRecord?.in_current_cohort &&
+    !data.stale &&
+    !data.read_only &&
+    data.monitor?.state !== "paused" &&
+    data.monitor?.state !== "disabled" &&
+    exactRecord.source_refs.some(
+      (ref) => ref.evidence_id && ref.row_numbers.length,
+    ) &&
+    (isCollections ||
+      exactRecord.reason ||
+      exactRecord.status === "unknown" ||
+      [
+        "partial",
+        "awaiting_clearance",
+        "awaiting_acceptance",
+        "approved_quantity_fulfilled",
+        "missing_receipt",
+      ].includes(exactRecord.status) ||
       (data.kind === "dispatch" && exactRecord.status === "mismatch") ||
-      (exactRecord.status === "decline" && exactRecord.cells.some(cell => cell.id === "later_posted" && cell.value === null)))
+      (exactRecord.status === "decline" &&
+        exactRecord.cells.some(
+          (cell) => cell.id === "later_posted" && cell.value === null,
+        ))),
   );
   const paymentCalendar =
     isCollections && caseScope && exactRecord?.in_current_cohort
@@ -453,9 +483,9 @@ function CaseInspector({
       ? null
       : data.kind === "daily" && exactRecord?.record_coverage === "known"
         ? "This cutoff has both checked inputs. Other records in the workflow may be incomplete."
-      : exactCountAvailable
-        ? "Some workflow sources are unavailable. The reported count below is available for this yard."
-        : "Some source records are unavailable. Figures may be incomplete.";
+        : exactCountAvailable
+          ? "Some workflow sources are unavailable. The reported count below is available for this yard."
+          : "Some source records are unavailable. Figures may be incomplete.";
 
   useLayoutEffect(() => {
     heading.current?.focus();
@@ -522,7 +552,11 @@ function CaseInspector({
         <RecordFollowUpPanel
           key={identity + ":" + selectionId}
           identity={identity}
-          record={{ workflow: data.kind, subscription_id: subscriptionId, case_id: selectionId }}
+          record={{
+            workflow: data.kind,
+            subscription_id: subscriptionId,
+            case_id: selectionId,
+          }}
           snapshotId={snapshotId}
           localDate={data.local_date}
           timezone={data.reporting_timezone}
@@ -619,12 +653,18 @@ function CaseInspector({
         <p className="workflow-case-reading__reason">{exactRecord.reason}</p>
       )}
       {linkedOrders.length > 0 && (
-        <section className="linked-dealer-orders" aria-labelledby="workflow-linked-orders">
+        <section
+          className="linked-dealer-orders"
+          aria-labelledby="workflow-linked-orders"
+        >
           <h2 id="workflow-linked-orders">Linked dealer orders</h2>
           <ul>
             {linkedOrders.map((journey) => (
               <li key={dealerOrderKey(journey)}>
-                <LinkedDealerOrder journey={journey} onNavigate={onNavigateLinkedRecord} />
+                <LinkedDealerOrder
+                  journey={journey}
+                  onNavigate={onNavigateLinkedRecord}
+                />
               </li>
             ))}
           </ul>
@@ -1039,13 +1079,17 @@ function DomainOverview({
                 >
                   <thead role="rowgroup">
                     <tr role="row">
-                      <th scope="col" role="columnheader">Record</th>
+                      <th scope="col" role="columnheader">
+                        Record
+                      </th>
                       {columns.map(([id, label]) => (
                         <th scope="col" role="columnheader" key={id}>
                           {label}
                         </th>
                       ))}
-                      <th scope="col" role="columnheader">Status</th>
+                      <th scope="col" role="columnheader">
+                        Status
+                      </th>
                     </tr>
                   </thead>
                   <tbody role="rowgroup">
@@ -1189,7 +1233,12 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
     ? ["management-delegations", assignmentOwner]
     : ["workflow-monitor", identity, selectedSubscriptionId];
   const supportingReads = useIsFetching({ queryKey: supportingQuery });
-  const caseKey = [...prefix, caseSubscriptionId ?? null, "case", caseId ?? null];
+  const caseKey = [
+    ...prefix,
+    caseSubscriptionId ?? null,
+    "case",
+    caseId ?? null,
+  ];
   const selected = useQuery({
     queryKey: caseKey,
     queryFn: ({ signal }) =>
@@ -1237,7 +1286,9 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
   const refreshPage = () => {
     refresh();
     if (tab === "overview" && props.onOpenFollowUp) {
-      void queryClient.invalidateQueries({ queryKey: ["workspace-attention", identity] });
+      void queryClient.invalidateQueries({
+        queryKey: ["workspace-attention", identity],
+      });
     }
     if (viewingAssignments || tab === "activity" || tab === "settings") {
       void queryClient.invalidateQueries({ queryKey: supportingQuery });
@@ -1256,8 +1307,7 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
     }
     onSelectCase(id, selectedSubscriptionId ?? undefined);
   };
-  const closeCase = () =>
-    onSelectCase(null, caseSubscriptionId ?? undefined);
+  const closeCase = () => onSelectCase(null, caseSubscriptionId ?? undefined);
   const selectTab = (next: WorkflowTab) => {
     if (next === tab) return;
     if (props.onSelectTab) props.onSelectTab(next);
@@ -1305,21 +1355,48 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
     caseData?.selected_case ??
     (retainedRecord ? sourceOnlyCase(retainedRecord) : null);
   // The bottom Ask bar uses the same issued snapshot as the page's own Ask action.
-  const dockData = caseId ? caseData : canOpenAsk && !viewingAssignments ? data : undefined;
+  const dockData = caseId
+    ? caseData
+    : canOpenAsk && !viewingAssignments
+      ? data
+      : undefined;
   const dockSelection = caseId ? dockData?.selection_id : undefined;
-  const dockSubscription = onOpenAsk && dockData?.coverage === "current" && !dockData.stale &&
-    (!caseId || (dockSelection && entry)) ? dockData.subscription_id : undefined;
+  const dockSubscription =
+    onOpenAsk &&
+    dockData?.coverage === "current" &&
+    !dockData.stale &&
+    (!caseId || (dockSelection && entry))
+      ? dockData.subscription_id
+      : undefined;
   const dockSnapshot = dockData?.snapshot_id;
-  const dockLabel = caseId ? entry?.key.join(" · ") : kind === "management" ? "Electricity investigation" : title;
+  const dockLabel = caseId
+    ? entry?.key.join(" · ")
+    : kind === "management"
+      ? "Electricity investigation"
+      : title;
   const publishAskTarget = props.onAskTargetChange;
   useLayoutEffect(() => {
     if (!publishAskTarget) return;
-    publishAskTarget(dockSubscription && dockSnapshot && dockLabel ? {
-      scope: { subscription_id: dockSubscription, snapshot_id: dockSnapshot, ...(dockSelection ? { case_id: dockSelection } : {}) },
-      label: dockLabel,
-    } : null);
+    publishAskTarget(
+      dockSubscription && dockSnapshot && dockLabel
+        ? {
+            scope: {
+              subscription_id: dockSubscription,
+              snapshot_id: dockSnapshot,
+              ...(dockSelection ? { case_id: dockSelection } : {}),
+            },
+            label: dockLabel,
+          }
+        : null,
+    );
     return () => publishAskTarget(null);
-  }, [publishAskTarget, dockSubscription, dockSnapshot, dockSelection, dockLabel]);
+  }, [
+    publishAskTarget,
+    dockSubscription,
+    dockSnapshot,
+    dockSelection,
+    dockLabel,
+  ]);
   const queue = (data?.cases ?? []).filter(
     (item) =>
       !(
@@ -1329,12 +1406,15 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
       ),
   );
   const followUps = queue.filter((item) => item.status !== "verified");
-  const financeOrders = kind === "orders" && data && !data.stale && !overview.isFetching
-    ? (props.dealerOrderJourneys ?? []).filter(({ status, order_record: order }) =>
-        order && order.subscription_id === selectedSubscriptionId &&
-        (status === "ready_for_finance" || status === "evidence_requested"),
-      )
-    : [];
+  const financeOrders =
+    kind === "orders" && data && !data.stale && !overview.isFetching
+      ? (props.dealerOrderJourneys ?? []).filter(
+          ({ status, order_record: order }) =>
+            order &&
+            order.subscription_id === selectedSubscriptionId &&
+            (status === "ready_for_finance" || status === "evidence_requested"),
+        )
+      : [];
   const nav = (value: WorkflowTab, label: string) => (
     <a
       key={value}
@@ -1476,7 +1556,9 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
                       </span>
                       {item.due_at && (
                         <small>
-                          {kind === "collections" ? "Staff follow-up due" : "Follow-up due"}{" "}
+                          {kind === "collections"
+                            ? "Staff follow-up due"
+                            : "Follow-up due"}{" "}
                           <time
                             dateTime={item.due_at}
                             title={new Date(item.due_at).toLocaleString(
@@ -1704,12 +1786,24 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
             {tab === "overview" && !hasAssignments && (
               <>
                 {financeOrders.length > 0 && (
-                  <section className="linked-dealer-orders" aria-labelledby="workflow-finance-orders">
-                    <h2 id="workflow-finance-orders">Orders in Finance review</h2>
+                  <section
+                    className="linked-dealer-orders"
+                    aria-labelledby="workflow-finance-orders"
+                  >
+                    <h2 id="workflow-finance-orders">
+                      Orders in Finance review
+                    </h2>
                     <ul>
-                      {(showAllFinanceOrders ? financeOrders : financeOrders.slice(0, 3)).map((journey) => (
+                      {(showAllFinanceOrders
+                        ? financeOrders
+                        : financeOrders.slice(0, 3)
+                      ).map((journey) => (
                         <li key={dealerOrderKey(journey)}>
-                          <LinkedDealerOrder journey={journey} showOriginalInvoice onNavigate={props.onNavigateLinkedRecord} />
+                          <LinkedDealerOrder
+                            journey={journey}
+                            showOriginalInvoice
+                            onNavigate={props.onNavigateLinkedRecord}
+                          />
                         </li>
                       ))}
                     </ul>
@@ -1720,13 +1814,19 @@ export function WorkflowWorkspace(props: WorkflowWorkspaceProps) {
                         aria-expanded={showAllFinanceOrders}
                         onClick={() => setShowAllFinanceOrders((show) => !show)}
                       >
-                        {showAllFinanceOrders ? "Show fewer orders" : "Show all orders in Finance review"}
+                        {showAllFinanceOrders
+                          ? "Show fewer orders"
+                          : "Show all orders in Finance review"}
                       </button>
                     )}
                   </section>
                 )}
                 {props.onOpenFollowUp && !caseId && (
-                  <WorkflowFollowUpRequests identity={identity} workflow={kind} onOpenFollowUp={props.onOpenFollowUp} />
+                  <WorkflowFollowUpRequests
+                    identity={identity}
+                    workflow={kind}
+                    onOpenFollowUp={props.onOpenFollowUp}
+                  />
                 )}
                 {queueList}
               </>

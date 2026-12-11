@@ -183,8 +183,11 @@ def test_question_authorizes_ranked_candidates_until_it_can_fill_the_result(scen
         return original(cursor, tenant, viewer, rows, snapshot)
 
     monkeypatch.setattr(investigations, "_visible_inquiry_rows", record_candidates)
-    kwargs = {"evidence_cutoff_sequence": scene.snapshot.evidence_cutoff_sequence,
-              "max_results": 2, "snapshot": scene.snapshot}
+    kwargs = {
+        "evidence_cutoff_sequence": scene.snapshot.evidence_cutoff_sequence,
+        "max_results": 2,
+        "snapshot": scene.snapshot,
+    }
     result = scene.store.read_for_question(
         scene.tenant, scene.viewer, "Atlas scope approval", (scene.owner.object_id,), **kwargs
     )

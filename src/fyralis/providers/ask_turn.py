@@ -9,7 +9,12 @@ from pydantic import Field, model_validator
 from fyralis.execution import (
     AskTurnIntent as AskTurnIntent,
 )
-from fyralis.execution import FollowUpIntent as FollowUpIntent, LogFollowUp, StartFollowUp, TeachFollowUp
+from fyralis.execution import (
+    FollowUpIntent as FollowUpIntent,
+    LogFollowUp,
+    StartFollowUp,
+    TeachFollowUp,
+)
 from fyralis.foundation import Contract
 
 
@@ -151,9 +156,10 @@ def ask_turn_schema(context: dict) -> dict:
     from fyralis.providers.workflow_authoring import _strict_schema
 
     schema = _strict_schema(AskTurnIntent)
-    if workspace := context.get('selected_workspace'):
+    if workspace := context.get("selected_workspace"):
         schema["properties"]["route"]["enum"] = [
-            route for route in schema["properties"]["route"]["enum"]
+            route
+            for route in schema["properties"]["route"]["enum"]
             if route not in {"answer", "saved_view", "invoice_workflow"}
             and (route != "action" or workspace["work_preparation_available"])
         ]
@@ -175,8 +181,12 @@ def ask_turn_schema(context: dict) -> dict:
         schema["properties"]["route"]["enum"].remove("follow_up")
         schema["properties"]["follow_up"] = {"type": "null"}
         for branch in (
-            "TeachFollowUp", "StartFollowUp", "LogFollowUp", "ReadFollowUps",
-            "ComparisonRule", "UpperComparisonRule",
+            "TeachFollowUp",
+            "StartFollowUp",
+            "LogFollowUp",
+            "ReadFollowUps",
+            "ComparisonRule",
+            "UpperComparisonRule",
         ):
             schema["$defs"].pop(branch)
         return schema
@@ -188,7 +198,9 @@ def ask_turn_schema(context: dict) -> dict:
         if candidates:
             fields = schema["$defs"][branch]["properties"]
             fields["finding_id"]["enum"] = [item["finding_id"] for item in candidates]
-            if branch == "StartFollowUp" and not any(item.get("evidence") == "posted_cash" for item in candidates):
+            if branch == "StartFollowUp" and not any(
+                item.get("evidence") == "posted_cash" for item in candidates
+            ):
                 fields["amount"] = {"type": "null"}
         else:
             branches.remove({"$ref": "#/$defs/" + branch})
@@ -213,7 +225,9 @@ class FollowUpUpdateReading(Contract):
     amount: str | None
     question: Annotated[str, Field(min_length=1, max_length=300)] | None
 
-    def proposal(self, operation: str, candidates: list[dict]) -> StartFollowUp | LogFollowUp | None:
+    def proposal(
+        self, operation: str, candidates: list[dict]
+    ) -> StartFollowUp | LogFollowUp | None:
         if self.question is not None:
             # A model can identify the case while still needing a detail. A question issues no draft.
             return None
@@ -222,8 +236,14 @@ class FollowUpUpdateReading(Contract):
         choice = candidates[self.choice - 1]["finding_id"]
         if operation == "start":
             return StartFollowUp.model_validate_json(
-                json.dumps({"operation": operation, "finding_id": choice,
-                            "due_date": self.date, "amount": self.amount})
+                json.dumps(
+                    {
+                        "operation": operation,
+                        "finding_id": choice,
+                        "due_date": self.date,
+                        "amount": self.amount,
+                    }
+                )
             )
         if self.amount is not None:
             raise ValueError("Only a promise can contain a payment amount")
@@ -235,7 +255,9 @@ class FollowUpUpdateReading(Contract):
 def requested_follow_up_draft(message: str) -> Literal["teach", "start", "log"] | None:
     # Explicit entry instructions select a drafting operation only. They cannot issue a write.
     command = re.sub(r"^\s*please\s+", "", message.strip().lower())
-    if re.match(r"^(teach|create|define|set up|revise)\s+(?:(?:a|the)\s+)?follow[- ]up workflow\b", command):
+    if re.match(
+        r"^(teach|create|define|set up|revise)\s+(?:(?:a|the)\s+)?follow[- ]up workflow\b", command
+    ):
         return "teach"
     if re.match(r"^record\s+(?:a\s+)?follow[- ]up update\b", command):
         return "start"
@@ -260,6 +282,8 @@ def follow_up_draft_schema(operation: str, scope: dict) -> tuple[dict, list[dict
     candidates = [item for item in scope["findings"] if item.get(gate)]
     schema = _strict_schema(FollowUpUpdateReading)
     schema["properties"]["choice"]["anyOf"][0]["enum"] = list(range(1, len(candidates) + 1))
-    if operation != "start" or not any(item.get("evidence") == "posted_cash" for item in candidates):
+    if operation != "start" or not any(
+        item.get("evidence") == "posted_cash" for item in candidates
+    ):
         schema["properties"]["amount"] = {"type": "null"}
     return schema, candidates

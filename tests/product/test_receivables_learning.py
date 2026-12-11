@@ -164,7 +164,9 @@ def test_native_collection_learning(request, tmp_path, pytestconfig):
         if recovering:
             now = datetime.fromisoformat(CUTOFF)
             installation = start_runtime(seed=False)
-            _, policy, runtime = next(item for item in installation.roles if item[0] == "executive-1")
+            _, policy, runtime = next(
+                item for item in installation.roles if item[0] == "executive-1"
+            )
             operator = policy.principal
             tenant = operator.tenant_id
             worker = runtime.learning_worker
@@ -175,7 +177,9 @@ def test_native_collection_learning(request, tmp_path, pytestconfig):
             live.save("observations", witness)
         else:
             installation = start_runtime(seed=True)
-            _, policy, runtime = next(item for item in installation.roles if item[0] == "executive-1")
+            _, policy, runtime = next(
+                item for item in installation.roles if item[0] == "executive-1"
+            )
             operator = policy.principal
             tenant = operator.tenant_id
             owner = runtime.objects.register(
@@ -198,7 +202,9 @@ def test_native_collection_learning(request, tmp_path, pytestconfig):
                 rows = []
                 total = 0
                 for dealer, invoice, balance, _, _, _ in CASES:
-                    outstanding = balance - sum(amount for _, amount, _ in payments.get(invoice, ()))
+                    outstanding = balance - sum(
+                        amount for _, amount, _ in payments.get(invoice, ())
+                    )
                     total += outstanding
                     rows.extend(
                         (
@@ -217,7 +223,13 @@ def test_native_collection_learning(request, tmp_path, pytestconfig):
                     )
                     if revision is None:
                         continue
-                    for date in ("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"):
+                    for date in (
+                        "2026-12-07",
+                        "2026-12-08",
+                        "2026-12-09",
+                        "2026-12-10",
+                        "2026-12-11",
+                    ):
                         postings = [
                             (key, amount, posted)
                             for key, amount, posted in payments.get(invoice, ())
@@ -320,8 +332,12 @@ def test_native_collection_learning(request, tmp_path, pytestconfig):
             prefs, _ = await sales("GET", ROOT + "/preferences")
             witness = []
             for dealer, invoice, _, amount, initial, correction in CASES:
-                key = json.dumps([operator.principal_id, dealer, "NPR", invoice], separators=(",", ":"))
-                current = runtime.evidence.document_manifest(operator.tenant_id, SOURCE, key, operator)
+                key = json.dumps(
+                    [operator.principal_id, dealer, "NPR", invoice], separators=(",", ":")
+                )
+                current = runtime.evidence.document_manifest(
+                    operator.tenant_id, SOURCE, key, operator
+                )
                 original = runtime.evidence.document_manifest(
                     operator.tenant_id,
                     SOURCE,
@@ -378,9 +394,9 @@ def test_native_collection_learning(request, tmp_path, pytestconfig):
                         "WHERE tenant_id=%s AND semantic_route='assimilate' AND evidence_id=ANY(%s)",
                         (str(operator.tenant_id), [str(record.evidence_id) for record in records]),
                     ).fetchall()
-                assert set(pending) == {(str(record.evidence_id), "pending") for record in records}, (
-                    pending
-                )
+                assert set(pending) == {
+                    (str(record.evidence_id), "pending") for record in records
+                }, pending
                 (record,) = records
                 admission = live.observation(record) if live else nullcontext()
                 with admission:
@@ -430,7 +446,6 @@ def test_native_collection_learning(request, tmp_path, pytestconfig):
                     live.save("observations", witness)
                 if len(witness) < len(CASES):
                     assert worker.run_once(operator)["status"] == "not_due"
-
 
         admission = live.learning_pass(witness) if live else nullcontext()
         with admission:
@@ -510,13 +525,16 @@ def test_native_collection_learning(request, tmp_path, pytestconfig):
                 effect = attempt["response_json"] or {}
                 assessment = effect.get("assessment") or {}
                 references = [
-                    citation for case in assessment.get("cases", ())
+                    citation
+                    for case in assessment.get("cases", ())
                     for citation in case["observations"]
                 ]
                 if not references:
                     references = (effect.get("capability_review") or {}).get("observations", ())
                 disposition = dispositions[attempt["semantic_run_id"]]
-                target = rejected if disposition in {"admission_rejected", "rejected"} else citations
+                target = (
+                    rejected if disposition in {"admission_rejected", "rejected"} else citations
+                )
                 for citation in references:
                     identifier = citation["entry_version_id"]
                     if identifier not in observed or not citation.get("quote"):
@@ -579,7 +597,8 @@ def test_native_collection_learning(request, tmp_path, pytestconfig):
                 },
             )
             assert citations.keys() == {case["invoice"] for case in witness}, {
-                "published": sorted(citations), "rejected_drafts": sorted(rejected),
+                "published": sorted(citations),
+                "rejected_drafts": sorted(rejected),
             }
 
     asyncio.run(scenario())

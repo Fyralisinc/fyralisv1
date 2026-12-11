@@ -22,7 +22,6 @@ from fyralis.ingestion import (
     telegram_managed_digest_v2,
     telegram_managed_revision_key_v2,
     telegram_managed_source_item_key_v2,
-
     AccessAssertionV1,
     AuthorityAssertionV1,
     EvidenceSnapshotEnvelopeV1,

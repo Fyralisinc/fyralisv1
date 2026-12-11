@@ -48,35 +48,76 @@ it("preserves Work selection when visiting the Home filter and returning", () =>
 });
 
 it("restores an exact workflow route and cleans its URL when opening native Work", () => {
-  window.history.replaceState({}, "", "/?view=workflow&workflow=collections&case=NPR%2FA-1&source=evidence-a&sourceSubscription=installation-a&sourceSnapshot=revision-a");
+  window.history.replaceState(
+    {},
+    "",
+    "/?view=workflow&workflow=collections&case=NPR%2FA-1&source=evidence-a&sourceSubscription=installation-a&sourceSnapshot=revision-a",
+  );
   window.dispatchEvent(new PopStateEvent("popstate"));
-  expect(useUI.getState()).toMatchObject({ section: "workflow", workflow: "collections", workflowCaseId: "NPR/A-1" });
+  expect(useUI.getState()).toMatchObject({
+    section: "workflow",
+    workflow: "collections",
+    workflowCaseId: "NPR/A-1",
+  });
   useUI.getState().openWork("assignment-original");
   expect(window.location.search).toBe("?view=work&work=assignment-original");
-  window.history.replaceState({}, "", "/?view=workflow&workflow=collections&setup=1");
+  window.history.replaceState(
+    {},
+    "",
+    "/?view=workflow&workflow=collections&setup=1",
+  );
   window.dispatchEvent(new PopStateEvent("popstate"));
-  expect(useUI.getState()).toMatchObject({ section: "workflow", workflow: "collections", workflowSetup: true });
-  useUI.getState().openWorkspace({ section: "workflow", workflow: "collections", subscriptionId: "installation-a", tab: "activity" });
-  expect(window.location.search).toBe("?view=workflow&workflow=collections&subscription=installation-a&tab=activity");
-  expect(useUI.getState()).toMatchObject({ workflowSubscriptionId: "installation-a", workflowTab: "activity", workflowSetup: false });
+  expect(useUI.getState()).toMatchObject({
+    section: "workflow",
+    workflow: "collections",
+    workflowSetup: true,
+  });
+  useUI.getState().openWorkspace({
+    section: "workflow",
+    workflow: "collections",
+    subscriptionId: "installation-a",
+    tab: "activity",
+  });
+  expect(window.location.search).toBe(
+    "?view=workflow&workflow=collections&subscription=installation-a&tab=activity",
+  );
+  expect(useUI.getState()).toMatchObject({
+    workflowSubscriptionId: "installation-a",
+    workflowTab: "activity",
+    workflowSetup: false,
+  });
 });
 
 it("can bookmark a record within the workflow's records view", () => {
   useUI.getState().openWorkspace({
-    section: "workflow", workflow: "collections", subscriptionId: "finance-a", tab: "records", caseId: "invoice-17",
+    section: "workflow",
+    workflow: "collections",
+    subscriptionId: "finance-a",
+    tab: "records",
+    caseId: "invoice-17",
   });
   window.dispatchEvent(new PopStateEvent("popstate"));
-  expect(useUI.getState()).toMatchObject({ workflowTab: "records", workflowCaseId: "invoice-17", workflowSubscriptionId: "finance-a" });
+  expect(useUI.getState()).toMatchObject({
+    workflowTab: "records",
+    workflowCaseId: "invoice-17",
+    workflowSubscriptionId: "finance-a",
+  });
 });
 
 it("opens the addressed follow-up and clears it when the user returns to the inbox", () => {
   window.history.replaceState({}, "", "/?view=alerts&question=old-question");
-  useUI.getState().openWorkspace({ section: "alerts", followUpId: "new-request" });
+  useUI
+    .getState()
+    .openWorkspace({ section: "alerts", followUpId: "new-request" });
   expect(window.location.search).toBe("?view=alerts&followUp=new-request");
   useUI.getState().openWorkspace({ section: "alerts" });
   expect(window.location.search).toBe("?view=alerts");
-  useUI.getState().openWorkspace({ section: "alerts", sharedFollowUpId: "shared-request" });
-  expect(window.location.search).toBe("?view=alerts&sharedFollowUp=shared-request");
+  useUI
+    .getState()
+    .openWorkspace({ section: "alerts", sharedFollowUpId: "shared-request" });
+  expect(window.location.search).toBe(
+    "?view=alerts&sharedFollowUp=shared-request",
+  );
   useUI.getState().setSection("goals");
   expect(window.location.search).toBe("?view=company");
 });

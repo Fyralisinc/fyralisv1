@@ -69,14 +69,16 @@ class AttentionItem(Contract):
     ] = "unresolved"
     unread: bool = True
     follow_up: FollowUpAttention | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
     )
 
 
 class AttentionInbox(Contract):
     items: tuple[AttentionItem, ...]
     dealer_order_journeys: tuple[DealerOrderJourney, ...] = Field(
-        default=(), exclude_if=lambda value: not value,
+        default=(),
+        exclude_if=lambda value: not value,
     )
 
 

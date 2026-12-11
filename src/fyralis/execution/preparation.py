@@ -99,14 +99,23 @@ class NativeSlotResolver:
             if can_read(candidate.reference.access, principal)
             and slot.reference_kind in {candidate.reference.key, candidate.reference.native_kind}
         )
-        if isinstance(value, dict) and set(value) in (
-            {"native_id"}, {"native_id", "connection_id", "reference_kind"},
-        ) and all(isinstance(part, str) for part in value.values()):
+        if (
+            isinstance(value, dict)
+            and set(value)
+            in (
+                {"native_id"},
+                {"native_id", "connection_id", "reference_kind"},
+            )
+            and all(isinstance(part, str) for part in value.values())
+        ):
             selected = tuple(
-                option for option in options
+                option
+                for option in options
                 if option.reference.native_id == value["native_id"]
-                and option.reference.connection_id == value.get("connection_id", option.reference.connection_id)
-                and option.reference.native_kind == value.get("reference_kind", option.reference.native_kind)
+                and option.reference.connection_id
+                == value.get("connection_id", option.reference.connection_id)
+                and option.reference.native_kind
+                == value.get("reference_kind", option.reference.native_kind)
             )
         elif value is None or isinstance(value, str):
             selected = CompanyReferenceResolver._select(
@@ -177,9 +186,13 @@ class ParameterizedWorkPreparer:
         self.resolve_reference = resolve_reference
         self.reference_authorized, self.reference_current = reference_authorized, reference_current
         self.tools = tools
-        self.validate_goal_request: Callable[
-            [PrincipalContext, WorkRequest, dict[ToolRef, ToolDescription]], PreparationFeedback | None
-        ] | None = None
+        self.validate_goal_request: (
+            Callable[
+                [PrincipalContext, WorkRequest, dict[ToolRef, ToolDescription]],
+                PreparationFeedback | None,
+            ]
+            | None
+        ) = None
         self.historical_recipe = historical_recipe or recipe
         self.historical_authority = historical_authority or authority
         self.new_work_limits = new_work_limits
@@ -530,7 +543,9 @@ class ParameterizedWorkPreparer:
                         check.expected.value
                         if isinstance(check.expected, LiteralValue)
                         else self._select(check.expected, values)
-                    ) if check.expected is not None else None,
+                    )
+                    if check.expected is not None
+                    else None,
                     resource_ids=self._resources(check.resources, values),
                     depends_on_resource_ids=self._resources(check.dependencies, values),
                     exact_write=check.exact_write,

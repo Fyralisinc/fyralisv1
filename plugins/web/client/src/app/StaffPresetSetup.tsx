@@ -451,9 +451,12 @@ export function StaffPresetSetup({
               type="button"
               className="preset-setup-primary"
               disabled={busy}
-              onClick={() => confirm.mutate(approved.token, {
-                onSuccess: ({ subscription_id }) => onConfirmed?.(subscription_id),
-              })}
+              onClick={() =>
+                confirm.mutate(approved.token, {
+                  onSuccess: ({ subscription_id }) =>
+                    onConfirmed?.(subscription_id),
+                })
+              }
             >
               {confirm.isPending ? "Activating…" : "Activate follow-up"}
             </button>

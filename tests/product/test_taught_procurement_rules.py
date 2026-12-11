@@ -38,28 +38,55 @@ MODEL_MESSAGES = {TEACH: DOMAIN, NOTE: DOMAIN}
 def landed_month(supplier, period, price, *, freight_basis="4"):
     shipment = f"{supplier}-{period}"
     standard = {
-        "plant_id": "P1", "shipment_id": shipment, "currency": "NPR",
-        "fx_rate_to_npr": "", "posted_at": f"{period}-12T10:00:00+05:45",
+        "plant_id": "P1",
+        "shipment_id": shipment,
+        "currency": "NPR",
+        "fx_rate_to_npr": "",
+        "posted_at": f"{period}-12T10:00:00+05:45",
     }
     purchases = [
         {
-            **standard, "record_type": "purchase", "row_id": shipment + "-" + str(index),
-            "supplier_id": supplier, "material_id": "CEMENT", "grade": "G1",
-            "quantity": quantity, "unit": unit, "amount": str(cost),
-            "recoverable_credit": "", "allocation_tonnes": "",
+            **standard,
+            "record_type": "purchase",
+            "row_id": shipment + "-" + str(index),
+            "supplier_id": supplier,
+            "material_id": "CEMENT",
+            "grade": "G1",
+            "quantity": quantity,
+            "unit": unit,
+            "amount": str(cost),
+            "recoverable_credit": "",
+            "allocation_tonnes": "",
         }
-        for index, (quantity, unit, cost) in enumerate([
-            ("1", "t", price - 130), ("3000", "kg", 3 * (price - 90)),
-        ], start=1)
+        for index, (quantity, unit, cost) in enumerate(
+            [
+                ("1", "t", price - 130),
+                ("3000", "kg", 3 * (price - 90)),
+            ],
+            start=1,
+        )
     ]
-    return [*purchases, {
-        **standard, "record_type": "freight", "row_id": shipment + "-freight", "amount": "400",
-        "allocation_tonnes": freight_basis, "supplier_id": "", "material_id": "", "grade": "",
-        "quantity": "", "unit": "", "recoverable_credit": "",
-    }]
+    return [
+        *purchases,
+        {
+            **standard,
+            "record_type": "freight",
+            "row_id": shipment + "-freight",
+            "amount": "400",
+            "allocation_tonnes": freight_basis,
+            "supplier_id": "",
+            "material_id": "",
+            "grade": "",
+            "quantity": "",
+            "unit": "",
+            "recoverable_credit": "",
+        },
+    ]
 
 
-def test_signed_ask_teaches_and_runs_procurement_price_variance(tmp_path, postgres_database_url, pytestconfig):
+def test_signed_ask_teaches_and_runs_procurement_price_variance(
+    tmp_path, postgres_database_url, pytestconfig
+):
     now = datetime.fromisoformat("2026-12-02T19:00:00+05:45")
     live = pytestconfig.pluginmanager.get_plugin(PLUGIN)
 
@@ -69,8 +96,11 @@ def test_signed_ask_teaches_and_runs_procurement_price_variance(tmp_path, postgr
         if message == TEACH:
             output = {
                 "proposal": {
-                    "operation": "teach", "title": "Review supplier price increases",
-                    "preset": PRESET, "evidence": "finding_resolved", "follow_up_days": 2,
+                    "operation": "teach",
+                    "title": "Review supplier price increases",
+                    "preset": PRESET,
+                    "evidence": "finding_resolved",
+                    "follow_up_days": 2,
                     "comparison_rule": {"open_above_pct": 110, "recover_at_pct": 105},
                 },
                 "question": None,
@@ -86,16 +116,25 @@ def test_signed_ask_teaches_and_runs_procurement_price_variance(tmp_path, postgr
             return CompletedProcess(command, 0, "", "")
 
         return CodexCliProvider(CodexCliConfig(), runner=runner).interpret_ask_turn(
-            message=message, context=context,
+            message=message,
+            context=context,
         )
 
     async def journey():
         nonlocal now
         finance = await signed_analytics_session(
-            installation, tmp_path, "importer", interpret, analytics_service=service,
+            installation,
+            tmp_path,
+            "importer",
+            interpret,
+            analytics_service=service,
         )
         buyer = await signed_analytics_session(
-            installation, tmp_path, "executive-1", interpret, analytics_service=service,
+            installation,
+            tmp_path,
+            "executive-1",
+            interpret,
+            analytics_service=service,
         )
         serial = 0
         root = "/api/analytics/procurement"
@@ -103,11 +142,18 @@ def test_signed_ask_teaches_and_runs_procurement_price_variance(tmp_path, postgr
         async def ask(text, thread, parent=None):
             nonlocal serial
             serial += 1
-            reply, _ = await buyer("POST", "/api/ask", {
-                "thread_id": thread, "request_id": f"taught-prices-{serial}",
-                "question": text, "message_text": text, "analytics_context": {"domain": DOMAIN},
-                **({"parent_request_id": parent["conversation_id"]} if parent else {}),
-            })
+            reply, _ = await buyer(
+                "POST",
+                "/api/ask",
+                {
+                    "thread_id": thread,
+                    "request_id": f"taught-prices-{serial}",
+                    "question": text,
+                    "message_text": text,
+                    "analytics_context": {"domain": DOMAIN},
+                    **({"parent_request_id": parent["conversation_id"]} if parent else {}),
+                },
+            )
             for _ in range(600):
                 if reply["status"] not in {"pending", "running"}:
                     break
@@ -117,33 +163,60 @@ def test_signed_ask_teaches_and_runs_procurement_price_variance(tmp_path, postgr
             return reply
 
         async def upload(rows, prior, total=None, *, tag="", status=201):
-            result, _ = await finance("POST", root + "/import", {
-                "command_id": f"purchase-postings-{prior}-{tag}",
-                "expected_revision": prior, "expected_rows": len(rows),
-                "content_base64": b64encode(write_table(rows, CSV)).decode(),
-                "media_type": CSV, "as_of": now.isoformat(),
-                "expected_total": None if total is None else str(total),
-            }, status=status)
+            result, _ = await finance(
+                "POST",
+                root + "/import",
+                {
+                    "command_id": f"purchase-postings-{prior}-{tag}",
+                    "expected_revision": prior,
+                    "expected_rows": len(rows),
+                    "content_base64": b64encode(write_table(rows, CSV)).decode(),
+                    "media_type": CSV,
+                    "as_of": now.isoformat(),
+                    "expected_total": None if total is None else str(total),
+                },
+                status=status,
+            )
             return result
 
         async def preferences():
             return (await buyer("GET", root + "/preferences"))[0]
 
         async def case():
-            return next(item["follow_up"] for item in (await preferences())["findings"] if item["follow_up"])
+            return next(
+                item["follow_up"] for item in (await preferences())["findings"] if item["follow_up"]
+            )
 
         rows = [
-            entry for supplier, price in (
-                ("SUP-A", 1150), ("SUP-B", 1100), ("SUP-C", 1080), ("SUP-D", 1050),
+            entry
+            for supplier, price in (
+                ("SUP-A", 1150),
+                ("SUP-B", 1100),
+                ("SUP-C", 1080),
+                ("SUP-D", 1050),
             )
-            for entry in (*landed_month(supplier, "2025-11", 1000), *landed_month(supplier, "2026-11", price))
+            for entry in (
+                *landed_month(supplier, "2025-11", 1000),
+                *landed_month(supplier, "2026-11", price),
+            )
         ]
-        assert "control total" in (await upload(rows, None, 30319, tag="wrong-control", status=422))["detail"]
+        assert (
+            "control total"
+            in (await upload(rows, None, 30319, tag="wrong-control", status=422))["detail"]
+        )
         first = await upload(rows, None, 30320)
         report = (await buyer("GET", root))[0]
-        prices = {item["supplier_id"]: item["unit_cost_npr_per_t"]
-                  for item in report["data"]["rows"] if item["month"] == "2026-11"}
-        assert prices == {"SUP-A": "1150.00", "SUP-B": "1100.00", "SUP-C": "1080.00", "SUP-D": "1050.00"}
+        prices = {
+            item["supplier_id"]: item["unit_cost_npr_per_t"]
+            for item in report["data"]["rows"]
+            if item["month"] == "2026-11"
+        }
+        assert prices == {
+            "SUP-A": "1150.00",
+            "SUP-B": "1100.00",
+            "SUP-C": "1080.00",
+            "SUP-D": "1050.00",
+        }
 
         draft = await ask(TEACH, "price-rule")
         assert draft["follow_up"]["phase"] == "draft", draft
@@ -169,11 +242,17 @@ def test_signed_ask_teaches_and_runs_procurement_price_variance(tmp_path, postgr
         assert saved["follow_up"]["phase"] == "saved"
         assert (await case())["record"]["initial_note"] == NOTE
         now = datetime.fromisoformat("2027-01-04T12:00:00+05:45")
-        common = [*rows, *landed_month("SUP-A", "2025-12", 1000),
-                  *landed_month("SUP-B", "2025-12", 1000), *landed_month("SUP-B", "2026-12", 1000)]
+        common = [
+            *rows,
+            *landed_month("SUP-A", "2025-12", 1000),
+            *landed_month("SUP-B", "2025-12", 1000),
+            *landed_month("SUP-B", "2026-12", 1000),
+        ]
 
         # An approved-looking 1000/t price with invalid freight coverage cannot close a case.
-        await upload([*common, *landed_month("SUP-A", "2026-12", 1000, freight_basis="3")], 1, 44720)
+        await upload(
+            [*common, *landed_month("SUP-A", "2026-12", 1000, freight_basis="3")], 1, 44720
+        )
         waiting = await case()
         assert waiting["status"] == "checking_erp" and waiting["due"] and waiting["source"] is None
         await upload([*common, *landed_month("SUP-A", "2026-12", 1080)], 2, 45040)
@@ -190,23 +269,35 @@ def test_signed_ask_teaches_and_runs_procurement_price_variance(tmp_path, postgr
         assert "superseded" in old["detail"]
 
         if live:
-            live.save_witness({
-                "draft": intent, "validated_examples": validated["follow_up"]["preview"]["validation"],
-                "staff_update": NOTE, "follow_up": "2026-12-04", "invalid_freight": waiting,
-                "recovered": closed, "reopened": reopened,
-            })
+            live.save_witness(
+                {
+                    "draft": intent,
+                    "validated_examples": validated["follow_up"]["preview"]["validation"],
+                    "staff_update": NOTE,
+                    "follow_up": "2026-12-04",
+                    "invalid_freight": waiting,
+                    "recovered": closed,
+                    "reopened": reopened,
+                }
+            )
 
     with ConnectionPool(postgres_database_url, min_size=0, max_size=8, open=False) as pool:
         installation = mount(pool.connection, tmp_path, clock=SimpleNamespace(now=lambda: now))
         resource = "erp-procurement"
-        readers = {policy.principal for role, policy, _ in installation.roles
-                   if role in {"importer", "executive-1"}}
+        readers = {
+            policy.principal
+            for role, policy, _ in installation.roles
+            if role in {"importer", "executive-1"}
+        }
         artifacts = WorkArtifactService(
             {resource: (tmp_path / resource, AccessLabel(tenant_id=installation.issuer.tenant_id))},
             authorize=lambda principal, scope: principal in readers and scope == resource,
         )
         service = AnalyticsService(
-            artifacts, can_import=lambda principal, domain: principal == installation.issuer and domain == DOMAIN,
+            artifacts,
+            can_import=lambda principal, domain: (
+                principal == installation.issuer and domain == DOMAIN
+            ),
             clock=lambda: now,
         )
         asyncio.run(journey())

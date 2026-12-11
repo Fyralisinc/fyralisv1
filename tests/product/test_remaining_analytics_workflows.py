@@ -115,7 +115,11 @@ AMBIGUOUS_EXPENSE_NOTE = (
     "Record a follow-up update. Accounts says they sorted the A1 excess payment on the phone. "
     "I haven't seen it in the ledger yet. I'll check when I'm back."
 )
-NEXT_DATES = {"profitability": "2026-12-05", "cash_forecast": "2026-12-04", "expense_audit": "2026-12-05"}
+NEXT_DATES = {
+    "profitability": "2026-12-05",
+    "cash_forecast": "2026-12-04",
+    "expense_audit": "2026-12-05",
+}
 
 _TITLES = {
     "profitability": "Review low contribution margin",
@@ -127,8 +131,11 @@ _TITLES = {
 _LOWER = {"open_below_pct": 90, "recover_at_pct": 100}
 _UPPER = {"open_above_pct": 110, "recover_at_pct": 105}
 _BANDS = {
-    "profitability": _LOWER, "working_capital": _UPPER, "cash_forecast": _LOWER,
-    "freight_audit": _UPPER, "expense_audit": None,
+    "profitability": _LOWER,
+    "working_capital": _UPPER,
+    "cash_forecast": _LOWER,
+    "freight_audit": _UPPER,
+    "expense_audit": None,
 }
 
 
@@ -161,7 +168,9 @@ def _scenarios() -> dict[str, Scenario]:
         return Export(data, expected_total(data), cutoff)
 
     def freight(data, total, cutoff):
-        physical = [{key: value for key, value in row.items() if key != "source_row"} for row in data]
+        physical = [
+            {key: value for key, value in row.items() if key != "source_row"} for row in data
+        ]
         return Export(physical, {"NPR": str(total)}, cutoff)
 
     def expense(stage):
@@ -173,38 +182,71 @@ def _scenarios() -> dict[str, Scenario]:
             "A / CEM / EAST",
             Export(initial_profit, {"NPR": "12000"}, first),
             Export([*initial_profit, *missing_profit], {"NPR": "20000"}, next_month),
-            Export([*initial_profit, *sample_rows(100, month="2026-12")], {"NPR": "24000"}, next_month),
-            Export([*initial_profit, *sample_rows(80, month="2026-12")], {"NPR": "24000"}, next_month),
+            Export(
+                [*initial_profit, *sample_rows(100, month="2026-12")], {"NPR": "24000"}, next_month
+            ),
+            Export(
+                [*initial_profit, *sample_rows(80, month="2026-12")], {"NPR": "24000"}, next_month
+            ),
         ),
         "working_capital": Scenario(
             "P1|A",
             stock(initial_stock, first),
-            stock([*initial_stock, *capital_rows("2026-12-01", a_value="1050", include_a=False)], next_month),
+            stock(
+                [*initial_stock, *capital_rows("2026-12-01", a_value="1050", include_a=False)],
+                next_month,
+            ),
             stock([*initial_stock, *capital_rows("2026-12-01", a_value="1050")], next_month),
             stock([*initial_stock, *capital_rows("2026-12-01", a_value="1250")], next_month),
         ),
         "cash_forecast": Scenario(
             "A/NPR",
             Export(cash_rows("2026-12-02"), {"NPR": "420"}, first),
-            Export(cash_rows("2026-12-04", [("B", 95), ("C", 110)]), {"NPR": "280"}, "2026-12-04T20:00:00+05:45"),
-            Export(cash_rows("2026-12-04", [("A", 100), ("B", 95), ("C", 110)]), {"NPR": "420"}, "2026-12-04T20:00:00+05:45"),
-            Export(cash_rows("2026-12-04", [("A", 80), ("B", 95), ("C", 110)]), {"NPR": "420"}, "2026-12-04T20:00:00+05:45"),
+            Export(
+                cash_rows("2026-12-04", [("B", 95), ("C", 110)]),
+                {"NPR": "280"},
+                "2026-12-04T20:00:00+05:45",
+            ),
+            Export(
+                cash_rows("2026-12-04", [("A", 100), ("B", 95), ("C", 110)]),
+                {"NPR": "420"},
+                "2026-12-04T20:00:00+05:45",
+            ),
+            Export(
+                cash_rows("2026-12-04", [("A", 80), ("B", 95), ("C", 110)]),
+                {"NPR": "420"},
+                "2026-12-04T20:00:00+05:45",
+            ),
         ),
         "freight_audit": Scenario(
             "C-A / PL1-DEPOT [NPR]",
             freight(initial_freight, 3270, first),
-            freight([*initial_freight, *freight_rows("2026-12-01", (103, 108, 104), approved_first=False)], 6420, next_month),
+            freight(
+                [
+                    *initial_freight,
+                    *freight_rows("2026-12-01", (103, 108, 104), approved_first=False),
+                ],
+                6420,
+                next_month,
+            ),
             freight([*initial_freight, *freight_rows("2026-12-01", credit=100)], 6440, next_month),
             freight([*initial_freight, *freight_rows("2026-12-01", credit=0)], 6540, next_month),
         ),
         "expense_audit": Scenario(
-            "A1", expense("open"), expense("omitted"), expense("resolved"), expense("reopened"), True,
+            "A1",
+            expense("open"),
+            expense("omitted"),
+            expense("resolved"),
+            expense("reopened"),
+            True,
         ),
     }
 
 
 @pytest.mark.parametrize("domain", tuple(TEACH))
-def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, postgres_database_url, pytestconfig):
+def test_signed_ask_teaches_remaining_analytics_workflows(
+    domain, tmp_path, postgres_database_url, pytestconfig
+):
     scenario = _scenarios()[domain]
     now = datetime.fromisoformat(scenario.initial.cutoff)
     live = pytestconfig.pluginmanager.get_plugin(PLUGIN)
@@ -218,7 +260,9 @@ def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, post
         if message == TEACH[domain]:
             output = {
                 "proposal": {
-                    "operation": "teach", "title": _TITLES[domain], "preset": PRESETS[domain],
+                    "operation": "teach",
+                    "title": _TITLES[domain],
+                    "preset": PRESETS[domain],
                     "evidence": "finding_resolved",
                     "follow_up_days": 1 if scenario.expense else 2,
                     "comparison_rule": _BANDS[domain],
@@ -228,7 +272,9 @@ def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, post
         elif message == AMBIGUOUS_EXPENSE_NOTE:
             assert domain == "expense_audit"
             output = {
-                "choice": 3, "date": None, "amount": None,
+                "choice": 3,
+                "date": None,
+                "amount": None,
                 "question": "What date will you be back to check the ledger? Please provide it as YYYY-MM-DD.",
             }
         else:
@@ -238,14 +284,17 @@ def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, post
             candidates = [finding for finding in scope["findings"] if finding[gate]]
             wanted = scenario.subject
             indexes = [
-                index for index, finding in enumerate(candidates, start=1)
+                index
+                for index, finding in enumerate(candidates, start=1)
                 if wanted in finding["description"]
                 and (not scenario.expense or finding["category"] == "payment_overrun")
             ]
             assert len(indexes) == 1, candidates
             output = {
-                "choice": indexes[0], "date": "2026-12-04" if starting else NEXT_DATES.get(domain),
-                "amount": None, "question": None,
+                "choice": indexes[0],
+                "date": "2026-12-04" if starting else NEXT_DATES.get(domain),
+                "amount": None,
+                "question": None,
             }
 
         def runner(command, _prompt, _workspace, _timeout):
@@ -258,33 +307,51 @@ def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, post
             return CompletedProcess(command, 0, "", "")
 
         return CodexCliProvider(CodexCliConfig(), runner=runner).interpret_ask_turn(
-            message=message, context=context,
+            message=message,
+            context=context,
         )
 
     async def journey():
         nonlocal now
         finance = await signed_analytics_session(
-            installation, tmp_path, "importer", interpret, analytics_service=service,
+            installation,
+            tmp_path,
+            "importer",
+            interpret,
+            analytics_service=service,
         )
         operator = await signed_analytics_session(
-            installation, tmp_path, "executive-1", interpret, analytics_service=service,
+            installation,
+            tmp_path,
+            "executive-1",
+            interpret,
+            analytics_service=service,
         )
         limited = await signed_analytics_session(
-            installation, tmp_path, "limited", interpret, analytics_service=service,
+            installation,
+            tmp_path,
+            "limited",
+            interpret,
+            analytics_service=service,
         )
         serial = 0
 
         async def ask(text, thread, parent=None):
             nonlocal serial
             serial += 1
-            reply, _ = await operator("POST", "/api/ask", {
-                "thread_id": f"remaining-{domain}-{thread}",
-                "request_id": f"analytics-rehearsal-{serial}",
-                "question": text,
-                "message_text": text,
-                "analytics_context": {"domain": domain},
-                **({"parent_request_id": parent["conversation_id"]} if parent else {}),
-            }, status=(200, 202))
+            reply, _ = await operator(
+                "POST",
+                "/api/ask",
+                {
+                    "thread_id": f"remaining-{domain}-{thread}",
+                    "request_id": f"analytics-rehearsal-{serial}",
+                    "question": text,
+                    "message_text": text,
+                    "analytics_context": {"domain": domain},
+                    **({"parent_request_id": parent["conversation_id"]} if parent else {}),
+                },
+                status=(200, 202),
+            )
             for _ in range(600):
                 if reply["status"] not in {"pending", "running"}:
                     break
@@ -293,17 +360,24 @@ def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, post
             assert reply["status"] == "completed", (domain, text, reply)
             return reply
 
-        async def upload(export, prior, *, actor=finance, status=201, tag="accepted", as_expected=True):
+        async def upload(
+            export, prior, *, actor=finance, status=201, tag="accepted", as_expected=True
+        ):
             tag = f"{domain}-source-{prior}-{tag}"
-            result, _ = await actor("POST", f"/api/analytics/{domain}/import", {
-                "command_id": tag,
-                "expected_revision": prior,
-                "expected_rows": len(export.rows),
-                "content_base64": b64encode(write_table(export.rows, CSV)).decode(),
-                "media_type": CSV,
-                "as_of": export.cutoff,
-                "expected_total": export.totals if as_expected else None,
-            }, status=status)
+            result, _ = await actor(
+                "POST",
+                f"/api/analytics/{domain}/import",
+                {
+                    "command_id": tag,
+                    "expected_revision": prior,
+                    "expected_rows": len(export.rows),
+                    "content_base64": b64encode(write_table(export.rows, CSV)).decode(),
+                    "media_type": CSV,
+                    "as_of": export.cutoff,
+                    "expected_total": export.totals if as_expected else None,
+                },
+                status=status,
+            )
             return result
 
         root = f"/api/analytics/{domain}"
@@ -312,17 +386,24 @@ def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, post
             return (await operator("GET", root + "/preferences"))[0]
 
         async def case():
-            (tracked,) = [item["follow_up"] for item in (await preferences())["findings"] if item["follow_up"]]
+            (tracked,) = [
+                item["follow_up"] for item in (await preferences())["findings"] if item["follow_up"]
+            ]
             return tracked
 
         await operator("GET", root, status=404)
         await limited("GET", root, status=403)
         await upload(scenario.initial, None, actor=operator, tag="denied", status=403)
-        no_control = await upload(scenario.initial, None, status=422, tag="no-control", as_expected=False)
+        no_control = await upload(
+            scenario.initial, None, status=422, tag="no-control", as_expected=False
+        )
         assert "control" in no_control["detail"].lower(), (domain, no_control)
         initial = await upload(scenario.initial, None)
         admitted = (await operator("GET", root))[0]
-        assert admitted["snapshot"] == initial["snapshot"] and admitted["original"] == initial["original"]
+        assert (
+            admitted["snapshot"] == initial["snapshot"]
+            and admitted["original"] == initial["original"]
+        )
         assert not (await preferences())["follow_up_methods"]
 
         draft = await ask(TEACH[domain], "teach")
@@ -350,7 +431,9 @@ def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, post
         clarification = None
         if domain == "expense_audit":
             clarification = await ask(AMBIGUOUS_EXPENSE_NOTE, "staff")
-            assert "follow_up" not in clarification and "?" in clarification["answer"], clarification
+            assert "follow_up" not in clarification and "?" in clarification["answer"], (
+                clarification
+            )
             assert not (await preferences())["findings"]
         note = await ask(staff_note, "staff", clarification)
         assert note["follow_up"]["phase"] == "update_preview", (domain, note)
@@ -369,33 +452,47 @@ def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, post
         record = progress["record"]
         assert progress["status"] == "open" and not progress["due"]
         assert record["last_note"] == contact_note
-        next_due = NEXT_DATES.get(domain) or (now.date() + timedelta(days=intent["follow_up_days"])).isoformat()
+        next_due = (
+            NEXT_DATES.get(domain)
+            or (now.date() + timedelta(days=intent["follow_up_days"])).isoformat()
+        )
         assert record["next_follow_up"] == next_due
 
         now = max(datetime.fromisoformat(scenario.missing.cutoff), now + timedelta(days=3))
         missing = await upload(scenario.missing, 1)
         assert missing["snapshot"]["logical_revision"] == 2
         waiting = await case()
-        assert waiting["status"] == ("open" if scenario.expense else "checking_erp"), (domain, waiting)
+        assert waiting["status"] == ("open" if scenario.expense else "checking_erp"), (
+            domain,
+            waiting,
+        )
         assert waiting["due"] and waiting["source"] is None and not waiting["source_rows"]
         recovery = await upload(scenario.recovery, 2)
         closed = await case()
         assert closed["status"] == "resolved", (domain, closed)
         assert closed["source"] == recovery["original"] and not closed["due"]
-        assert closed["source_rows"] and all(2 <= row <= len(scenario.recovery.rows) + 1
-                                              for row in closed["source_rows"])
+        assert closed["source_rows"] and all(
+            2 <= row <= len(scenario.recovery.rows) + 1 for row in closed["source_rows"]
+        )
         await upload(scenario.correction, 3)
         reopened = await case()
         assert reopened["status"] == "open" and reopened["due"], (domain, reopened)
         assert reopened["record"] == closed["record"]
         if live is not None:
-            live.save_witness({
-                "domain": domain, "draft": intent,
-                "clarification": clarification["answer"] if clarification else None,
-                "staff_preview": note["follow_up"]["preview"], "follow_up_preview": contact["follow_up"]["preview"],
-                "started": started, "logged": progress, "waiting": waiting,
-                "recovered": closed, "reopened": reopened,
-            })
+            live.save_witness(
+                {
+                    "domain": domain,
+                    "draft": intent,
+                    "clarification": clarification["answer"] if clarification else None,
+                    "staff_preview": note["follow_up"]["preview"],
+                    "follow_up_preview": contact["follow_up"]["preview"],
+                    "started": started,
+                    "logged": progress,
+                    "waiting": waiting,
+                    "recovered": closed,
+                    "reopened": reopened,
+                }
+            )
         assert installation.model_calls == 0
 
     with ConnectionPool(postgres_database_url, min_size=0, max_size=8, open=False) as pool:
@@ -403,17 +500,23 @@ def test_signed_ask_teaches_remaining_analytics_workflows(domain, tmp_path, post
         installation.access["importer"][domain] = "import"
         installation.access["executive-1"][domain] = "read"
         readers = {
-            policy.principal for name, policy, _ in installation.roles if name in {"importer", "executive-1"}
+            policy.principal
+            for name, policy, _ in installation.roles
+            if name in {"importer", "executive-1"}
         }
         resource = ANALYTICS_RESOURCES[domain]
         directory = tmp_path / resource
         directory.mkdir(exist_ok=True)
         workspaces = {resource: (directory, AccessLabel(tenant_id=installation.issuer.tenant_id))}
         artifacts = WorkArtifactService(
-            workspaces, authorize=lambda principal, resource: principal in readers and resource in workspaces,
+            workspaces,
+            authorize=lambda principal, resource: principal in readers and resource in workspaces,
         )
         service = AnalyticsService(
-            artifacts, can_import=lambda principal, selected: principal == installation.issuer and selected == domain,
+            artifacts,
+            can_import=lambda principal, selected: (
+                principal == installation.issuer and selected == domain
+            ),
             clock=lambda: now,
         )
         asyncio.run(journey())

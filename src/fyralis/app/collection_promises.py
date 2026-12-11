@@ -18,6 +18,8 @@ from fyralis.tools import ArtifactRef
 
 KATHMANDU = ZoneInfo("Asia/Kathmandu")
 UpdateNote = Annotated[str, Field(min_length=1, max_length=1000, pattern=r"\S")]
+
+
 class CollectionPromise(Contract):
     dealer_id: str
     invoice_id: str
@@ -65,23 +67,34 @@ class CollectionSource:
                 and overdue_invoice_key(row.dealer_id, row.currency, row.invoice_id) == key
             ):
                 account_date = max(
-                    entry.date for entry in self.rows
-                    if entry.kind == "control" and entry.dealer_id == row.dealer_id
+                    entry.date
+                    for entry in self.rows
+                    if entry.kind == "control"
+                    and entry.dealer_id == row.dealer_id
                     and entry.currency == row.currency
                 )
-                return next((
-                    entry for entry in self.rows
-                    if entry.kind == "balance" and entry.dealer_id == row.dealer_id
-                    and entry.currency == row.currency and entry.invoice_id == row.invoice_id
-                    and entry.date == account_date and entry.amount > 0
-                ), None)
+                return next(
+                    (
+                        entry
+                        for entry in self.rows
+                        if entry.kind == "balance"
+                        and entry.dealer_id == row.dealer_id
+                        and entry.currency == row.currency
+                        and entry.invoice_id == row.invoice_id
+                        and entry.date == account_date
+                        and entry.amount > 0
+                    ),
+                    None,
+                )
         return None
 
     def account_payment_rows(self, dealer_id: str, currency: str) -> tuple[ReceivableRow, ...]:
         return tuple(
-            row for row in self.rows
+            row
+            for row in self.rows
             if row.kind in {"allocation", "payment_control"}
-            and row.dealer_id == dealer_id and row.currency == currency
+            and row.dealer_id == dealer_id
+            and row.currency == currency
         )
 
 
@@ -92,7 +105,9 @@ def collection_progress(
     start_day = promise.recorded_at.astimezone(KATHMANDU).date()
     today = now.astimezone(KATHMANDU).date()
     controls = {
-        row.date: row.source_row for row in rows if row.kind == "payment_control" and row.date <= today
+        row.date: row.source_row
+        for row in rows
+        if row.kind == "payment_control" and row.date <= today
     }
     previous = frozenset(promise.prior_allocations)
     support = set()
@@ -102,8 +117,11 @@ def collection_progress(
         verified = Decimal(0)
         for row in rows:
             if (
-                row.kind != "allocation" or row.invoice_id != promise.invoice_id
-                or row.date not in controls or row.allocation_id in previous or not row.amount
+                row.kind != "allocation"
+                or row.invoice_id != promise.invoice_id
+                or row.date not in controls
+                or row.allocation_id in previous
+                or not row.amount
             ):
                 continue
             if row.posted_at is not None:
@@ -127,17 +145,22 @@ def collection_progress(
         covered = sum(start_day <= day <= promise.due_date for day in controls)
         source_day = min(today, ledger.as_of.astimezone(KATHMANDU).date())
         state = (
-            "missed" if not uncertain_day and source_day > promise.due_date and covered == days
+            "missed"
+            if not uncertain_day and source_day > promise.due_date and covered == days
             else "checking_erp"
         )
         if state == "missed":
-            support = {line for day, line in controls.items() if start_day <= day <= promise.due_date}
+            support = {
+                line for day, line in controls.items() if start_day <= day <= promise.due_date
+            }
     amount = format(verified, "f")
     return CollectionProgress(
-        promise=promise, state=state,
+        promise=promise,
+        state=state,
         verified_amount=amount.rstrip("0").rstrip(".") if "." in amount else amount,
         next_follow_up=promise.next_follow_up,
         follow_up_due=state != "paid" and today >= promise.next_follow_up,
-        source=ledger.original, snapshot_revision=ledger.snapshot.logical_revision,
+        source=ledger.original,
+        snapshot_revision=ledger.snapshot.logical_revision,
         source_rows=tuple(sorted(support)),
     )

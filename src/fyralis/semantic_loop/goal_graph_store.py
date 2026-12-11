@@ -62,7 +62,8 @@ class PostgresGoalGraphStore:
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT COALESCE(max(publication_sequence),0) FROM semantic_runs.goal_versions "
-                "WHERE tenant_id=%s", (str(tenant_id),),
+                "WHERE tenant_id=%s",
+                (str(tenant_id),),
             ).fetchone()
         assert row is not None
         publication = row[0]
@@ -73,7 +74,11 @@ class PostgresGoalGraphStore:
             if not missing:
                 return
             visible = self._visible_goals(
-                tenant_id, principal, snapshot, missing, require_all=False,
+                tenant_id,
+                principal,
+                snapshot,
+                missing,
+                require_all=False,
                 publication_sequence=publication,
             )
             heads.update((goal_id, visible.get(goal_id)) for goal_id in missing)
@@ -82,13 +87,15 @@ class PostgresGoalGraphStore:
             frontier = ids
             while frontier:
                 read_heads(frontier)
-                frontier = tuple(dict.fromkeys(
-                    head.superseded_by_goal_id
-                    for goal_id in frontier
-                    if (head := heads[goal_id]) is not None
-                    and head.superseded_by_goal_id is not None
-                    and head.superseded_by_goal_id not in heads
-                ))
+                frontier = tuple(
+                    dict.fromkeys(
+                        head.superseded_by_goal_id
+                        for goal_id in frontier
+                        if (head := heads[goal_id]) is not None
+                        and head.superseded_by_goal_id is not None
+                        and head.superseded_by_goal_id not in heads
+                    )
+                )
             aliases: dict[str, str | None] = {}
             for goal_id in ids:
                 source = goal_id
@@ -102,10 +109,13 @@ class PostgresGoalGraphStore:
             return aliases
 
         read_heads(requested)
-        roots = resolve(tuple(
-            goal_id for goal_id in requested
-            if (head := heads[goal_id]) is not None and (authorize is None or authorize(head))
-        ))
+        roots = resolve(
+            tuple(
+                goal_id
+                for goal_id in requested
+                if (head := heads[goal_id]) is not None and (authorize is None or authorize(head))
+            )
+        )
         empty = {goal_id: GoalGraphSnapshot() for goal_id in roots}
         canonical = sorted({root for root in roots.values() if root is not None})
         if not canonical:
@@ -133,7 +143,9 @@ class PostgresGoalGraphStore:
             families: dict[str, list[str]] = defaultdict(list)
             for row in cursor.fetchall():
                 families[row["root"]].append(row["id"])
-            members = tuple(dict.fromkeys(member for family in families.values() for member in family))
+            members = tuple(
+                dict.fromkeys(member for family in families.values() for member in family)
+            )
             relations = self._relations_for_goals(cursor, tenant_id, members)
             routes = self._routes_for_goals(cursor, tenant_id, members)
         if not relations and not routes:
@@ -155,9 +167,13 @@ class PostgresGoalGraphStore:
             local_relations = {
                 row.relation_id: row for member in visible_members for row in by_relation[member]
             }
-            local_routes = {row.route_id: row for member in visible_members for row in by_route[member]}
+            local_routes = {
+                row.route_id: row for member in visible_members for row in by_route[member]
+            }
             empty[goal_id] = self._project(
-                aliases, tuple(local_relations.values()), tuple(local_routes.values()),
+                aliases,
+                tuple(local_relations.values()),
+                tuple(local_routes.values()),
             )
         return empty
 

@@ -90,9 +90,12 @@ class CompanyWorkPreparation:
         self.goal_completion: GoalWorkService | None = None
         self.workflow_authoring: WorkflowTrialReader | None = None
         self.staff_case_recipe: Callable[..., PreparationRecipe | None] | None = None
-        self.staff_case_authority: Callable[
-            [PrincipalContext, PreparationCommand, PreparationAuthority], PreparationAuthority
-        ] | None = None
+        self.staff_case_authority: (
+            Callable[
+                [PrincipalContext, PreparationCommand, PreparationAuthority], PreparationAuthority
+            ]
+            | None
+        ) = None
         self.origins: dict[
             str, Callable[[PrincipalContext, PreparationCommand], PreparationOrigin]
         ] = {"ask": self._ask_origin}

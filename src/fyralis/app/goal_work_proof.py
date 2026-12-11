@@ -26,7 +26,9 @@ def is_work_verification(original: Evidence) -> bool:
 
 
 def current_assessment_inputs(
-    service: "GoalPursuitCoordinator", p: PrincipalContext, state: GoalPursuit,
+    service: "GoalPursuitCoordinator",
+    p: PrincipalContext,
+    state: GoalPursuit,
     ids: tuple[EvidenceId, ...],
 ) -> tuple[tuple[Evidence, ...], dict[EvidenceId, ToolInvocation]]:
     originals = service.runtime.evidence.get_many(p.tenant_id, tuple(dict.fromkeys(ids)), p)
@@ -35,19 +37,25 @@ def current_assessment_inputs(
         raise PermissionError("Goal assessment original is inaccessible")
     verified = verified_native_results(service, p, state, originals)
     lookups = {
-        identifier: next(invocation for invocation in frame.invocations
-                         if invocation.command_id == result.command_id)
+        identifier: next(
+            invocation
+            for invocation in frame.invocations
+            if invocation.command_id == result.command_id
+        )
         for identifier, (frame, result) in verified.items()
     }
     selected = tuple(
-        by_id[identifier] for identifier in dict.fromkeys(ids)
+        by_id[identifier]
+        for identifier in dict.fromkeys(ids)
         if not is_work_verification(by_id[identifier]) or identifier in lookups
     )
     return selected, lookups
 
 
 def verified_native_results(
-    service: "GoalPursuitCoordinator", p: PrincipalContext, state: GoalPursuit,
+    service: "GoalPursuitCoordinator",
+    p: PrincipalContext,
+    state: GoalPursuit,
     observations: tuple[Evidence, ...],
 ) -> dict[EvidenceId, tuple[WorkFrame, ToolResult]]:
     from fyralis.app.goal_work import observation_source
@@ -56,7 +64,8 @@ def verified_native_results(
     if not candidates:
         return {}
     runs = {
-        run.pursuit_id for run in service.pursuits.read_lineage(p, state.pursuit_id)
+        run.pursuit_id
+        for run in service.pursuits.read_lineage(p, state.pursuit_id)
         if run.admission_number <= state.admission_number
     }
     read_tools = {binding.ref for binding in service.host.bindings if binding.effect == "read"}
@@ -74,32 +83,44 @@ def verified_native_results(
             frame = frames[work_id]
             step = frame.request.goal_step
             if (
-                frame.status != "completed" or step is None
+                frame.status != "completed"
+                or step is None
                 or (step.goal_id, step.goal_version) != (state.goal_id, state.goal_version)
                 or step.pursuit_id not in runs
             ):
                 continue
             result = next(
-                item for item in frame.results
+                item
+                for item in frame.results
                 if item.command_id == candidate.source_item_key
                 and item.command_id in frame.completion_commands
                 and item.command_id not in frame.invalidated_commands
                 and item.status == "completed"
                 and item.tool in read_tools
             )
-            if (
-                payload["result"] == result.model_dump(mode="json")
-                and service.observations_current(p, frame, (original.evidence_id,))
+            if payload["result"] == result.model_dump(mode="json") and service.observations_current(
+                p, frame, (original.evidence_id,)
             ):
                 verified[original.evidence_id] = (frame, result)
-        except (KeyError, TypeError, ValueError, StopIteration, PermissionError, WorkNotFound, ToolRejected):
+        except (
+            KeyError,
+            TypeError,
+            ValueError,
+            StopIteration,
+            PermissionError,
+            WorkNotFound,
+            ToolRejected,
+        ):
             continue
     return verified
 
 
 def work_criterion_witness(
-    service: "GoalPursuitCoordinator", p: PrincipalContext, state: GoalPursuit,
-    criterion: GoalSuccessCriterion, observations: tuple[Evidence, ...],
+    service: "GoalPursuitCoordinator",
+    p: PrincipalContext,
+    state: GoalPursuit,
+    criterion: GoalSuccessCriterion,
+    observations: tuple[Evidence, ...],
     verified: dict[EvidenceId, tuple[WorkFrame, ToolResult]],
 ) -> Evidence | None:
     proof = criterion.work_proof
@@ -115,37 +136,63 @@ def work_criterion_witness(
             continue
         try:
             if criterion.requires_current_state:
-                lookup = next(item for item in frame.invocations if item.command_id == result.command_id)
+                lookup = next(
+                    item for item in frame.invocations if item.command_id == result.command_id
+                )
                 if not service.host.dispatcher.result_is_current(
-                    p, lookup, result, require_source_freshness=True,
+                    p,
+                    lookup,
+                    result,
+                    require_source_freshness=True,
                 ):
                     continue
             if isinstance(proof, GoalWorkReadProof):
                 if criterion.occurred_by is not None and result.observed_at > criterion.occurred_by:
                     continue
-                if (result.tool.tool_id, result.tool.version) != (proof.read_tool_id, proof.read_tool_version):
+                if (result.tool.tool_id, result.tool.version) != (
+                    proof.read_tool_id,
+                    proof.read_tool_version,
+                ):
                     continue
                 data = json.loads(result.data_json or "null")
-                if all(canonical_json(json_pointer(data, path)) == canonical_json(expected)
-                       for path, expected in proof.fields.items()):
+                if all(
+                    canonical_json(json_pointer(data, path)) == canonical_json(expected)
+                    for path, expected in proof.fields.items()
+                ):
                     return original
             elif _matches_approved_effect(service, p, state, criterion, proof, frame, result):
                 return original
-        except (KeyError, IndexError, TypeError, ValueError, StopIteration, PermissionError, WorkNotFound, ToolRejected):
+        except (
+            KeyError,
+            IndexError,
+            TypeError,
+            ValueError,
+            StopIteration,
+            PermissionError,
+            WorkNotFound,
+            ToolRejected,
+        ):
             continue
     return None
 
 
 def _matches_approved_effect(
-    service: "GoalPursuitCoordinator", p: PrincipalContext, state: GoalPursuit,
-    criterion: GoalSuccessCriterion, proof: GoalWorkProof, frame: WorkFrame, result: ToolResult,
+    service: "GoalPursuitCoordinator",
+    p: PrincipalContext,
+    state: GoalPursuit,
+    criterion: GoalSuccessCriterion,
+    proof: GoalWorkProof,
+    frame: WorkFrame,
+    result: ToolResult,
 ) -> bool:
     from fyralis.app.goal_verification_recovery import with_verification_read
 
     comparison = approval_frame = frame
     step = frame.request.goal_step
     assert step is not None
-    run = state if step.pursuit_id == state.pursuit_id else service.pursuits.read(p, step.pursuit_id)
+    run = (
+        state if step.pursuit_id == state.pursuit_id else service.pursuits.read(p, step.pursuit_id)
+    )
     recovery = run.verification
     if recovery is not None and run.work_id == frame.request.command_id:
         # The verification-only successor owns the read. The prior approved Work
@@ -154,36 +201,46 @@ def _matches_approved_effect(
             run.predecessor_id is None
             or frame.invocations != (recovery.invocation,)
             or result.command_id != recovery.invocation.command_id
-            or service.pursuits.receipt(
-                p, run.pursuit_id, result.command_id, "verification_result"
-            ) != result.model_dump(mode="json")
+            or service.pursuits.receipt(p, run.pursuit_id, result.command_id, "verification_result")
+            != result.model_dump(mode="json")
         ):
             return False
         predecessor = service.pursuits.read(p, run.predecessor_id)
         if predecessor.work_id != recovery.work_id:
             return False
         approval_frame = service.host.work.read_saved(p, recovery.work_id)
-        if approval_frame.version != recovery.work_version or approval_frame.request.goal_step != predecessor.step:
+        if (
+            approval_frame.version != recovery.work_version
+            or approval_frame.request.goal_step != predecessor.step
+        ):
             return False
-        comparison = with_verification_read(approval_frame, recovery.invocation, result, recovery.step_key)
+        comparison = with_verification_read(
+            approval_frame, recovery.invocation, result, recovery.step_key
+        )
 
     for check in comparison.request.checks:
         writer = verified_write_for_check(comparison, result, check)
         if (
             writer is None
-            or (writer.tool.tool_id, writer.tool.version) != (proof.write_tool_id, proof.write_tool_version)
+            or (writer.tool.tool_id, writer.tool.version)
+            != (proof.write_tool_id, proof.write_tool_version)
             or (comparison is frame and frame.verified_checks.get(check.key) != result.command_id)
         ):
             continue
         args = json.loads(writer.arguments_json)
         if set(args) != set(proof.arguments) | set(proof.learned_arguments) or any(
-            canonical_json(args[key]) != canonical_json(value) for key, value in proof.arguments.items()
+            canonical_json(args[key]) != canonical_json(value)
+            for key, value in proof.arguments.items()
         ):
             continue
         approval_step = approval_frame.request.goal_step
-        if proof.learned_arguments and (approval_step is None or criterion.key not in approval_step.criterion_keys):
+        if proof.learned_arguments and (
+            approval_step is None or criterion.key not in approval_step.criterion_keys
+        ):
             continue
-        written = next(item for item in approval_frame.results if item.command_id == writer.command_id)
+        written = next(
+            item for item in approval_frame.results if item.command_id == writer.command_id
+        )
         # The committed write result is an upper bound on when the effect occurred.
         # A later independent read proves its identity, without moving that bound.
         if criterion.occurred_by is not None and written.observed_at > criterion.occurred_by:

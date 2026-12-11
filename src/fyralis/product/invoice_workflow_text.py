@@ -628,7 +628,8 @@ def _invoice(
         matches.extend(
             row
             for row in page.invoices
-            if labels & {
+            if labels
+            & {
                 row.invoice_id.casefold(),
                 row.invoice_id.casefold().removeprefix("erp-invoice-"),
             }

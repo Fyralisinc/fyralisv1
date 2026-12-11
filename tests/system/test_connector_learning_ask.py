@@ -38,7 +38,10 @@ def host_connections(postgres_database_url):
 
 
 def test_jira_intake_learns_only_comparable_audits_and_signed_ask_reopens_each_original(
-    host_connections, tenant, instant, tmp_path,
+    host_connections,
+    tenant,
+    instant,
+    tmp_path,
 ):
     connection_factory, session_locks = host_connections
 
@@ -55,31 +58,54 @@ def test_jira_intake_learns_only_comparable_audits_and_signed_ask_reopens_each_o
                 ("jira:issue:20002", "Prior", r"recorded (\d+%) conversion"),
             ):
                 if key not in evidence:
-                    return SemanticTurnResponse(calls=(SearchCall(questions=(
-                        f"Find original {key} comparable pipeline audit",
-                    )),))
+                    return SemanticTurnResponse(
+                        calls=(
+                            SearchCall(
+                                questions=(f"Find original {key} comparable pipeline audit",)
+                            ),
+                        )
+                    )
                 source = evidence[key]
                 rate = re.search(pattern, source.content)
                 assert rate is not None
-                claims.append(AnswerSegment(
-                    text=f"{label} audit: {rate[1]}", factual=True,
-                    citation_handles=(source.handle,),
-                ))
-            return SemanticTurnResponse(calls=(AnswerCall(
-                segments=tuple(claims), coverage_statement="Both comparable audits.",
-                message_interpretation=MessageInterpretation(),
-            ),))
+                claims.append(
+                    AnswerSegment(
+                        text=f"{label} audit: {rate[1]}",
+                        factual=True,
+                        citation_handles=(source.handle,),
+                    )
+                )
+            return SemanticTurnResponse(
+                calls=(
+                    AnswerCall(
+                        segments=tuple(claims),
+                        coverage_statement="Both comparable audits.",
+                        message_interpretation=MessageInterpretation(),
+                    ),
+                )
+            )
 
     clock = FrozenClock(instant)
     principal = operator_principal(tenant)
     runtime = compose_runtime(
-        connection_factory, ReadAuditRates(), clock=clock, session_locks=session_locks,
+        connection_factory,
+        ReadAuditRates(),
+        clock=clock,
+        session_locks=session_locks,
     )
     owner = register_object(
-        runtime.objects, tenant, "Audit team", "company", kind=ObjectKind.ORGANIZATION,
+        runtime.objects,
+        tenant,
+        "Audit team",
+        "company",
+        kind=ObjectKind.ORGANIZATION,
     )
     intake = run_intake_journey(
-        connection_factory, tmp_path / "connector", clock, principal, owner.object_id,
+        connection_factory,
+        tmp_path / "connector",
+        clock,
+        principal,
+        owner.object_id,
         session_locks=session_locks,
     )
 
@@ -87,12 +113,17 @@ def test_jira_intake_learns_only_comparable_audits_and_signed_ask_reopens_each_o
     assert intake.answer["state_entry_version_id"] == intake.learned_entry_version_id
     prior = runtime.evidence.head(tenant, SOURCE, "jira:issue:20002").evidence_id
     assert set(intake.cited_evidence_ids) == {intake.baseline_evidence_id, prior}
-    app, _, headers = browser(runtime, GoalHostPolicy(
-        principal=principal, product_goal_owner_object_ids=frozenset({owner.object_id}),
-    ))
+    app, _, headers = browser(
+        runtime,
+        GoalHostPolicy(
+            principal=principal,
+            product_goal_owner_object_ids=frozenset({owner.object_id}),
+        ),
+    )
     saved = asyncio.run(qualify_audit_comparison(app, headers, intake.baseline_evidence_id, prior))
     expected = [
-        ("Current audit: 18%", (intake.baseline_evidence_id,)), ("Prior audit: 19%", (prior,)),
+        ("Current audit: 18%", (intake.baseline_evidence_id,)),
+        ("Prior audit: 19%", (prior,)),
     ]
     for swapped_field in ("rates", "citations"):
         wrong = deepcopy(saved)
@@ -101,12 +132,14 @@ def test_jira_intake_learns_only_comparable_audits_and_signed_ask_reopens_each_o
             current["text"], previous["text"] = "Current audit: 19%", "Prior audit: 18%"
         else:
             current["citations"], previous["citations"] = (
-                previous["citations"], current["citations"]
+                previous["citations"],
+                current["citations"],
             )
         with pytest.raises(AssertionError):
             check_audit_answer(wrong, expected)
     with connection_factory() as connection:
         assert connection.execute(
             "SELECT (SELECT count(*) FROM tool_execution.work WHERE tenant_id=%s), "
-            "(SELECT count(*) FROM tool_execution.actions WHERE tenant_id=%s)", (tenant, tenant),
+            "(SELECT count(*) FROM tool_execution.actions WHERE tenant_id=%s)",
+            (tenant, tenant),
         ).fetchone() == (0, 0)

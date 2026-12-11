@@ -72,7 +72,8 @@ def _posting_lines(postings: dict[int, DomainFinancePosting], rows: tuple[int, .
     for item in matched[-COLLECTION_POSTING_LIMIT:]:
         date = (
             f"The export records a posting time of {item.posted_at.isoformat()}."
-            if item.posted_at is not None else "The original has no usable posting timestamp."
+            if item.posted_at is not None
+            else "The original has no usable posting timestamp."
         )
         lines.append(
             f"Bank allocation export row {item.source_row} records posting {item.posting} "
@@ -179,7 +180,9 @@ class StaffCollectionsEvidence:
                 cutoff = latest_collections_cutoff(now, spec.collections_cutoff)
                 try:
                     aging_cutoff, bank_cutoff = collections_source_cutoffs(
-                        self.host.artifacts, principal, refs,
+                        self.host.artifacts,
+                        principal,
+                        refs,
                     )
                     cutoff_confirmed = aging_cutoff == bank_cutoff == cutoff
                     if aging_cutoff == cutoff and bank_cutoff < cutoff:
@@ -201,9 +204,13 @@ class StaffCollectionsEvidence:
             )
             postings = (
                 read_finance_postings(
-                    self.host.artifacts, principal, refs[1], spec.settlement.sources[1].value,
+                    self.host.artifacts,
+                    principal,
+                    refs[1],
+                    spec.settlement.sources[1].value,
                 )
-                if cutoff is not None and cutoff_confirmed else {}
+                if cutoff is not None and cutoff_confirmed
+                else {}
             )
             for case in cases:
                 primary = next(
@@ -291,29 +298,39 @@ class StaffCollectionsEvidence:
                 f"{_source_line(saved, (staff_promise.source_row,))}"
             )
             extra_refs = (saved,)
-            if stale_bank_cutoff is not None and cutoff is not None and staff_promise.due_at <= cutoff:
+            if (
+                stale_bank_cutoff is not None
+                and cutoff is not None
+                and staff_promise.due_at <= cutoff
+            ):
                 lines.append(
                     f"Payment promised for {staff_promise.due_at.isoformat()} cannot be verified "
                     "from the available Finance files. The next Collections decision depends on "
                     "whether the allocation was recorded by the required cutoff."
                 )
         if (
-            staff_promise is not None and cutoff is not None and staff_promise.due_at <= cutoff
+            staff_promise is not None
+            and cutoff is not None
+            and staff_promise.due_at <= cutoff
             and (stale_bank_cutoff is not None or cutoff_confirmed)
         ):
             from fyralis.app.workflow_evidence_needs import need_for
 
             target = staff_promise.due_at.isoformat()
             need = need_for(
-                self.host, principal,
+                self.host,
+                principal,
                 key=(subscription_id, case.case_id, "bank-coverage", target),
                 question=f"Has the bank allocation file covering {target} arrived for invoice {invoice} for {dealer}?",
                 resolution=f"Review the accepted bank allocation file that covers the payment deadline for {invoice}.",
                 consequence=f"The due payment promise for {invoice} depends on the missing accepted bank allocation file.",
-                recipient=str(principal.principal_id), resolved=cutoff_confirmed,
+                recipient=str(principal.principal_id),
+                resolved=cutoff_confirmed,
             )
             if cutoff_confirmed:
-                lines.append(f"The accepted bank allocation file covers the payment deadline for {invoice}.")
+                lines.append(
+                    f"The accepted bank allocation file covers the payment deadline for {invoice}."
+                )
             lines.append(need.statement())
             need_attributes = need.attributes(principal)
         progress = case.progress
@@ -403,7 +420,10 @@ class StaffCollectionsEvidence:
                 ("route_ordering_legacy_attribute", _CASE_ATTRIBUTE),
             )
         publish_staff_observation(
-            self.host, self.objects.on_connection(conn), evidence, principal,
+            self.host,
+            self.objects.on_connection(conn),
+            evidence,
+            principal,
             format=_OBSERVATION,
             reference=staff_collection_reference(dealer, invoice),
             series_key=case_key,

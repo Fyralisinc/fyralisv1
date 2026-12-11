@@ -152,7 +152,8 @@ def rehearse(
             "actor_object_id": str(operator.actor_object_id),
             "provider_object_id": str(next(iter(operator.product_goal_owner_object_ids))),
             "workspace_ids": [
-                resource for resource in ("company-files",)
+                resource
+                for resource in ("company-files",)
                 if host._can_read_workspace(principal, resource)
             ],
         }
@@ -432,15 +433,29 @@ def rehearse(
                 capture()
             return reply
 
-        def ask(self, goal=None, *, work_id=None, message=native.ASK,
-                request_id="recover-on-original-work-link", timeout=30):
+        def ask(
+            self,
+            goal=None,
+            *,
+            work_id=None,
+            message=native.ASK,
+            request_id="recover-on-original-work-link",
+            timeout=30,
+        ):
             if work_id is None:
                 return check_answers(*(ask_api(goal) if native_only else ask_ui(goal)))
             client = local["api"][self.role]
-            row = client.request("POST", "/api/ask", {
-                "request_id": request_id, "question": message, "message_text": message,
-                "work_id": work_id,
-            }, status=(200, 202))
+            row = client.request(
+                "POST",
+                "/api/ask",
+                {
+                    "request_id": request_id,
+                    "question": message,
+                    "message_text": message,
+                    "work_id": work_id,
+                },
+                status=(200, 202),
+            )
             deadline = time.monotonic() + timeout
             while row.get("status") in ("pending", "running") and time.monotonic() < deadline:
                 time.sleep(0.1)
@@ -523,13 +538,17 @@ def rehearse(
         assert len(jira_writes) == 1 and inputs.COMMENT in json.dumps(state["comments"])
         if lose_jira_response:
             assert state["drop_next_comment_response"] is False
-            posts = [index for index, call in enumerate(state["calls"])
-                     if call[0] == "POST" and call[1].startswith("/rest/api/3/issue/")
-                     and call[1].endswith("/comment")]
-            post, = posts
+            posts = [
+                index
+                for index, call in enumerate(state["calls"])
+                if call[0] == "POST"
+                and call[1].startswith("/rest/api/3/issue/")
+                and call[1].endswith("/comment")
+            ]
+            (post,) = posts
             assert any(
                 method == "GET" and path.endswith("/properties/fyralis.effect.v1")
-                for method, path, *_ in state["calls"][post + 1:]
+                for method, path, *_ in state["calls"][post + 1 :]
             )
             receipts["lost_jira_response_reconciled"] = True
         proof = json.loads((directory / "native-verification-proof.json").read_bytes())

@@ -119,7 +119,9 @@ def test_failed_publication_screen_preserves_receipt_and_stops_work_groups(tmp_p
     def invoke(command, **kwargs):
         calls.append(command)
         report = next(arg.split("=", 1)[1] for arg in command if arg.startswith("--junitxml="))
-        Path(report).write_text('<testsuite><testcase name="publication"><failure/></testcase></testsuite>')
+        Path(report).write_text(
+            '<testsuite><testcase name="publication"><failure/></testcase></testsuite>'
+        )
         return SimpleNamespace(returncode=1)
 
     monkeypatch.setattr(gate, "source_manifest", lambda: {"src/fyralis/": "frozen"})
@@ -127,7 +129,10 @@ def test_failed_publication_screen_preserves_receipt_and_stops_work_groups(tmp_p
     monkeypatch.setattr(gate.subprocess, "run", invoke)
     output = tmp_path / "native"
     assert gate.run_native(output) is False
-    assert len(calls) == 1 and tuple(calls[0][-len(gate.PUBLICATION_SCREEN):]) == gate.PUBLICATION_SCREEN
+    assert (
+        len(calls) == 1
+        and tuple(calls[0][-len(gate.PUBLICATION_SCREEN) :]) == gate.PUBLICATION_SCREEN
+    )
     receipt = json.loads((output / "native-result.json").read_text())
     assert receipt["passed"] is False
     assert set(receipt["groups"]) == {"publication-screen"}

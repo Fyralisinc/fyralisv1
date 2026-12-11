@@ -294,10 +294,9 @@
 .workflow-queue__columns,
 .workflow-queue__row {
   display: grid;
-  grid-template-columns: minmax(9rem, 1.3fr) minmax(7rem, 0.8fr) minmax(
-      7.5rem,
-      1fr
-    ) 18px;
+  grid-template-columns:
+    minmax(9rem, 1.3fr) minmax(7rem, 0.8fr) minmax(7.5rem, 1fr)
+    18px;
   gap: 16px;
   align-items: center;
   padding-inline: 14px;

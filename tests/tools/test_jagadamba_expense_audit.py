@@ -22,10 +22,15 @@ def test_exact_expense_evidence_opens_holds_resolves_and_reopens_cases():
     opened, rows = project("open")
     findings = {item["category"]: item for item in opened["findings"]}
     assert {key: value["amount"] for key, value in findings.items()} == {
-        "duplicate_invoice": "100", "payment_overrun": "30",
-        "invoice_approval_variance": "20", "unapplied_supplier_credit": "30",
+        "duplicate_invoice": "100",
+        "payment_overrun": "30",
+        "invoice_approval_variance": "20",
+        "unapplied_supplier_credit": "30",
     }
-    assert all(set(item["source_rows"]) <= {row["source_row"] for row in rows} for item in findings.values())
+    assert all(
+        set(item["source_rows"]) <= {row["source_row"] for row in rows}
+        for item in findings.values()
+    )
     omitted, _ = project("omitted")
     assert omitted["findings"] == []
     assert not set(omitted["resolved_finding_rows"]) & {item["key"] for item in findings.values()}
@@ -33,7 +38,9 @@ def test_exact_expense_evidence_opens_holds_resolves_and_reopens_cases():
     assert resolved["findings"] == []
     evidence = {row["source_row"]: row.get("record_id") for row in rows}
     for category, record_id in {
-        "duplicate_invoice": "V1", "payment_overrun": "R1", "invoice_approval_variance": "A3",
+        "duplicate_invoice": "V1",
+        "payment_overrun": "R1",
+        "invoice_approval_variance": "A3",
         "unapplied_supplier_credit": "CA1",
     }.items():
         locators = resolved["resolved_finding_rows"][findings[category]["key"]]
@@ -42,7 +49,9 @@ def test_exact_expense_evidence_opens_holds_resolves_and_reopens_cases():
     reopened = {item["category"]: item for item in corrected["findings"]}
     assert reopened["payment_overrun"]["key"] == findings["payment_overrun"]["key"]
     assert reopened["payment_overrun"]["amount"] == "20"
-    assert reopened["invoice_approval_variance"]["key"] == findings["invoice_approval_variance"]["key"]
+    assert (
+        reopened["invoice_approval_variance"]["key"] == findings["invoice_approval_variance"]["key"]
+    )
 
 
 def test_controls_and_posting_links_cannot_be_reconstructed_from_missing_evidence():

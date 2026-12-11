@@ -238,20 +238,29 @@ def test_current_execution_wire_offers_factual_read_without_a_verifier():
 
     turn = request()
     operations = GoalNextOperations(
-        tools=(GoalNextTool(
-            tool_id="ticket.read", version=1, description="Read a stored ticket.",
-            effect="read", resource_ids=("issue-100",),
-            input_schema={"type": "object", "properties": {"issue": {"type": "string"}}},
-            output_schema={"type": "object", "properties": {"title": {"type": "string"}}},
-        ),),
+        tools=(
+            GoalNextTool(
+                tool_id="ticket.read",
+                version=1,
+                description="Read a stored ticket.",
+                effect="read",
+                resource_ids=("issue-100",),
+                input_schema={"type": "object", "properties": {"issue": {"type": "string"}}},
+                output_schema={"type": "object", "properties": {"title": {"type": "string"}}},
+            ),
+        ),
         resource_ids=("issue-100",),
         oneoff_available=False,
         handoffs=("factual",),
     )
-    turn = turn.model_copy(update={
-        "goal_next_context": turn.goal_next_context.model_copy(update={"operations": operations}),
-        "prompt_version": "pilot:goal-next-v21",
-    })
+    turn = turn.model_copy(
+        update={
+            "goal_next_context": turn.goal_next_context.model_copy(
+                update={"operations": operations}
+            ),
+            "prompt_version": "pilot:goal-next-v21",
+        }
+    )
     schema = _call_schema(turn, SemanticToolName.ANSWER)
     branches = schema["properties"]["goal_next"]["properties"]["recommendation"]["anyOf"]
     (question,) = [branch["properties"] for branch in branches if "properties" in branch]
@@ -629,25 +638,46 @@ def test_full_goal_next_catalog_fits_with_exact_shared_tool_schemas():
 
     definition = {
         "type": "object",
-        "properties": {f"field_{i}": {"type": "string", "title": f"Artifact field {i}"}
-                       for i in range(75)},
+        "properties": {
+            f"field_{i}": {"type": "string", "title": f"Artifact field {i}"} for i in range(75)
+        },
     }
-    input_schema = {"type": "object", "properties": {"item": {"$ref": "#/$defs/Artifact"}},
-                    "$defs": {"Artifact": definition}}
-    output_schema = {"type": "object", "properties": {"result": {"$ref": "#/$defs/Artifact"}},
-                     "$defs": {"Artifact": definition}}
+    input_schema = {
+        "type": "object",
+        "properties": {"item": {"$ref": "#/$defs/Artifact"}},
+        "$defs": {"Artifact": definition},
+    }
+    output_schema = {
+        "type": "object",
+        "properties": {"result": {"$ref": "#/$defs/Artifact"}},
+        "$defs": {"Artifact": definition},
+    }
     tools = tuple(
-        GoalNextTool(tool_id=f"tool.{i}", version=1, description="Inspect an artifact.",
-                     effect="read", input_schema=input_schema, output_schema=output_schema)
+        GoalNextTool(
+            tool_id=f"tool.{i}",
+            version=1,
+            description="Inspect an artifact.",
+            effect="read",
+            input_schema=input_schema,
+            output_schema=output_schema,
+        )
         for i in range(30)
     )
     turn = request()
-    context = turn.goal_next_context.model_copy(update={
-        "operations": GoalNextOperations(tools=tools, resource_ids=(), oneoff_available=False,
-                                        handoffs=()),
-    })
-    old = turn.model_copy(update={"goal_next_context": context, "max_input_characters": 100_000,
-                                  "prompt_version": "pilot:goal-next-v20"})
+    context = turn.goal_next_context.model_copy(
+        update={
+            "operations": GoalNextOperations(
+                tools=tools, resource_ids=(), oneoff_available=False, handoffs=()
+            ),
+        }
+    )
+    old = turn.model_copy(
+        update={
+            "goal_next_context": context,
+            "max_input_characters": 100_000,
+            "prompt_version": "pilot:goal-next-v20",
+        }
+    )
     from fyralis.semantic_loop import SemanticModelPreflightError
 
     provider = ProductAskCliProvider(CodexCliConfig())

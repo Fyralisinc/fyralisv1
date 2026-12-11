@@ -8,9 +8,9 @@ EARLIER_SAVED_CONVERSATION = "\n\nEarlier saved conversation ("
 
 
 def without_conversation_history(question: str) -> str:
-    return question.partition(NATIVE_CONVERSATION_HISTORY)[0].partition(
-        EARLIER_SAVED_CONVERSATION
-    )[0]
+    return question.partition(NATIVE_CONVERSATION_HISTORY)[0].partition(EARLIER_SAVED_CONVERSATION)[
+        0
+    ]
 
 
 def _raw_question(question: str) -> str:
@@ -91,7 +91,6 @@ def source_references(question: str) -> tuple[str, ...]:
         )
     )
     return references if len(references) <= 3 else ()
-
 
 
 def linked_source_question(question: str) -> str | None:

@@ -120,21 +120,25 @@ function ReviewReply({
     installments.every((term) => term.amount.trim() && term.due_at);
   const submit = useMutation({
     mutationFn: async () => {
-      const result = await postStaffCase<{ case: StaffCase }>(path + "/reply-review", {
-        question_id: question.question_id,
-        message_id: reply.message_id,
-        due_at: date ? new Date(date).toISOString() : null,
-        amount: installments.length ? null : amount.trim() || null,
-        reason: reason.trim() || null,
-        ...(edits.length && {
-          installments: edits.map((term) => ({
-            ...term,
-            amount: term.amount.trim(),
-            due_at: new Date(term.due_at).toISOString(),
-          })),
-        }),
-      });
-      if (result.case?.case_id !== caseId) throw new ApiError(502, "invalid_case_review");
+      const result = await postStaffCase<{ case: StaffCase }>(
+        path + "/reply-review",
+        {
+          question_id: question.question_id,
+          message_id: reply.message_id,
+          due_at: date ? new Date(date).toISOString() : null,
+          amount: installments.length ? null : amount.trim() || null,
+          reason: reason.trim() || null,
+          ...(edits.length && {
+            installments: edits.map((term) => ({
+              ...term,
+              amount: term.amount.trim(),
+              due_at: new Date(term.due_at).toISOString(),
+            })),
+          }),
+        },
+      );
+      if (result.case?.case_id !== caseId)
+        throw new ApiError(502, "invalid_case_review");
       return result;
     },
     onSuccess: refresh,
@@ -311,11 +315,13 @@ function CaseDetail({
   const questions = useQuery({
     queryKey: ["staff-case-questions", identity, path],
     queryFn: async ({ signal }) => {
-      const result = await request<{ questions: (Question & { replies: Reply[] })[] }>(
-        path + "/questions",
-        { signal, cache: "no-store" },
-      );
-      if (!Array.isArray(result.questions) || result.questions.some((question) => question.case_id !== entry.case_id)) {
+      const result = await request<{
+        questions: (Question & { replies: Reply[] })[];
+      }>(path + "/questions", { signal, cache: "no-store" });
+      if (
+        !Array.isArray(result.questions) ||
+        result.questions.some((question) => question.case_id !== entry.case_id)
+      ) {
         throw new ApiError(502, "invalid_case_questions");
       }
       return result;
@@ -334,16 +340,17 @@ function CaseDetail({
         </p>
       )}
       {!replyOnly && entry.value !== null && <p>Source value {entry.value}</p>}
-      {!replyOnly && (entry.opening || entry.settlement || entry.sources.length > 0) && (
-        <details>
-          <summary>Source checks</summary>
-          <h4>Opening</h4>
-          <RuleValues value={entry.opening} />
-          <h4>Settlement</h4>
-          <RuleValues value={entry.settlement} />
-          <SourceDownloads sources={entry.sources} />
-        </details>
-      )}
+      {!replyOnly &&
+        (entry.opening || entry.settlement || entry.sources.length > 0) && (
+          <details>
+            <summary>Source checks</summary>
+            <h4>Opening</h4>
+            <RuleValues value={entry.opening} />
+            <h4>Settlement</h4>
+            <RuleValues value={entry.settlement} />
+            <SourceDownloads sources={entry.sources} />
+          </details>
+        )}
       {!replyOnly && Boolean(entry.measurements?.length) && (
         <section aria-label="Case measurements">
           <h4>Case measurements</h4>
@@ -469,7 +476,12 @@ function CaseDetail({
   );
 }
 
-export function StaffCaseReview({ identity, subscriptionId, caseId, onReviewed }: {
+export function StaffCaseReview({
+  identity,
+  subscriptionId,
+  caseId,
+  onReviewed,
+}: {
   identity: string;
   subscriptionId: string;
   caseId: string;
@@ -481,7 +493,10 @@ export function StaffCaseReview({ identity, subscriptionId, caseId, onReviewed }
   const exact = useQuery({
     queryKey: key,
     queryFn: async ({ signal }) => {
-      const result = await request<{ cases: StaffCase[] }>(path, { signal, cache: "no-store" });
+      const result = await request<{ cases: StaffCase[] }>(path, {
+        signal,
+        cache: "no-store",
+      });
       const entry = result.cases?.find((item) => item.case_id === caseId);
       if (!entry) throw new ApiError(404, "case_subscription_unavailable");
       return entry;
@@ -489,13 +504,19 @@ export function StaffCaseReview({ identity, subscriptionId, caseId, onReviewed }
     retry: false,
   });
   if (exact.isPending) return <p role="status">Loading staff replies…</p>;
-  if (exact.isError) return <p role="alert">This case review is unavailable.</p>;
+  if (exact.isError)
+    return <p role="alert">This case review is unavailable.</p>;
   return (
-    <CaseDetail entry={exact.data} path={path + "/" + encodeURIComponent(caseId)} identity={identity}
-      replyOnly refresh={() => {
+    <CaseDetail
+      entry={exact.data}
+      path={path + "/" + encodeURIComponent(caseId)}
+      identity={identity}
+      replyOnly
+      refresh={() => {
         void client.invalidateQueries({ queryKey: key });
         onReviewed();
-      }} />
+      }}
+    />
   );
 }
 

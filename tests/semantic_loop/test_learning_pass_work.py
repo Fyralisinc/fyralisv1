@@ -115,7 +115,11 @@ def test_two_native_passes_revise_prior_knowledge_without_repreparing_completed_
 
 
 def test_recover_saved_v47_question_without_offering_new_capability_publication(
-    connection_factory, instant, evidence_ledger, object_registry, tenant,
+    connection_factory,
+    instant,
+    evidence_ledger,
+    object_registry,
+    tenant,
 ):
     class PhysicalLimitReached(RuntimeError):
         pass
@@ -141,13 +145,20 @@ def test_recover_saved_v47_question_without_offering_new_capability_publication(
     stopped = Interrupted()
     stopped.seed_count = 2
     loop, frontier, request = _runtime(
-        connection_factory, instant, evidence_ledger, object_registry, tenant, stopped,
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        stopped,
         fallback_owner=True,
     )
     with pytest.raises(PhysicalLimitReached):
         loop.run_pass_with_tools(frontier, request)
     checkpoint = loop._checkpoint_native_budget(
-        frontier, stopped.ids, {"tool": "verified_provider_call_limit", "arguments": {}},
+        frontier,
+        stopped.ids,
+        {"tool": "verified_provider_call_limit", "arguments": {}},
     )
     assert checkpoint["checkpoint"]["reason"] == "provider_call_limit"
     paused = loop._finish_native_pass(frontier, request, replayed=True)
@@ -166,7 +177,9 @@ def test_recover_saved_v47_question_without_offering_new_capability_publication(
 
     continued = Resume()
     recovered = restart(loop, continued).run_pass_with_tools(
-        frontier, request, resume_budget_paused=True,
+        frontier,
+        request,
+        resume_budget_paused=True,
     )
     assert recovered.status == "completed"
     assert recovered.outcomes[0] == paused.outcomes[0]
@@ -177,7 +190,12 @@ def test_recover_saved_v47_question_without_offering_new_capability_publication(
 
 @pytest.mark.parametrize("follow_up", [False, True])
 def test_host_settles_saved_standalone_question_and_cold_replays(
-    connection_factory, instant, evidence_ledger, object_registry, tenant, follow_up,
+    connection_factory,
+    instant,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    follow_up,
 ):
     class Interrupted(ScientificModel):
         def run_learning_pass_with_tools(self, request, select, prepare, **kwargs):
@@ -192,7 +210,12 @@ def test_host_settles_saved_standalone_question_and_cold_replays(
     interrupted = Interrupted()
     interrupted.seed_count = 2
     loop, frontier, request = _runtime(
-        connection_factory, instant, evidence_ledger, object_registry, tenant, interrupted,
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        interrupted,
         fallback_owner=True,
     )
     with pytest.raises(RuntimeError, match="pre-reservation refusal"):
@@ -209,7 +232,9 @@ def test_host_settles_saved_standalone_question_and_cold_replays(
         assert "HOST-OWNED LEARNING" in prompt
         assert not any(".enabled_tools=" in item for item in command)
         packet = json.loads(prompt.split("HOST LEARNING INPUT\n", 1)[1])
-        assert packet["owners"] and all(item["object_id"].startswith("O") for item in packet["owners"])
+        assert packet["owners"] and all(
+            item["object_id"].startswith("O") for item in packet["owners"]
+        )
         assert set(item["object_id"] for item in packet["owners"]) <= set(
             packet["capability_provider_object_ids"]
         )
@@ -221,11 +246,17 @@ def test_host_settles_saved_standalone_question_and_cold_replays(
         contacts.append(packet["question"])
         file = Path(command[command.index("--output-last-message") + 1])
         if follow_up and len(contacts) == 1:
-            file.write_text(json.dumps({
-                "action": "evidence",
-                "explanation": "Compare the recorded ownership and its limits.",
-                "payload_json": json.dumps({"questions": ["Who owns the current process?"]}),
-            }))
+            file.write_text(
+                json.dumps(
+                    {
+                        "action": "evidence",
+                        "explanation": "Compare the recorded ownership and its limits.",
+                        "payload_json": json.dumps(
+                            {"questions": ["Who owns the current process?"]}
+                        ),
+                    }
+                )
+            )
             return subprocess.CompletedProcess(command, 0)
         if follow_up:
             assert packet["feedback"]["status"] == "evidence_acquired"
@@ -236,21 +267,31 @@ def test_host_settles_saved_standalone_question_and_cold_replays(
             "capability_review": {
                 "disposition": "not_supported",
                 "reason": "The record does not establish a reusable program.",
-                "observations": [{"entry_version_id": observed["entry_version_id"],
-                                  "quote": observed["statement"]}],
+                "observations": [
+                    {
+                        "entry_version_id": observed["entry_version_id"],
+                        "quote": observed["statement"],
+                    }
+                ],
             },
         }
         Draft202012Validator(packet["result_contract"]).validate(result)
-        file.write_text(json.dumps({
-            "action": "result",
-            "explanation": "The issued observations establish only the stated local facts.",
-            "payload_json": json.dumps(result),
-        }))
+        file.write_text(
+            json.dumps(
+                {
+                    "action": "result",
+                    "explanation": "The issued observations establish only the stated local facts.",
+                    "payload_json": json.dumps(result),
+                }
+            )
+        )
         return subprocess.CompletedProcess(command, 0)
 
     provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner)
     recovered = restart(loop, provider).run_pass_with_tools(
-        frontier, request, resume_budget_paused=True,
+        frontier,
+        request,
+        resume_budget_paused=True,
     )
     assert recovered.status == "completed"
     assert tuple(outcome.seed_id for outcome in recovered.outcomes) == interrupted.ids
@@ -265,7 +306,12 @@ def test_host_settles_saved_standalone_question_and_cold_replays(
     "resumed", [False, True, "deadline", "late_dispatch", "late_at_runner", "cap"]
 )
 def test_host_batches_fresh_and_pending_questions_through_native_completion(
-    connection_factory, instant, evidence_ledger, object_registry, tenant, resumed,
+    connection_factory,
+    instant,
+    evidence_ledger,
+    object_registry,
+    tenant,
+    resumed,
 ):
     stop = resumed if isinstance(resumed, str) else None
     resumed = resumed is True
@@ -299,7 +345,12 @@ def test_host_batches_fresh_and_pending_questions_through_native_completion(
 
     interrupted = Interrupted()
     loop, frontier, request = _runtime(
-        connection_factory, instant, evidence_ledger, object_registry, tenant, interrupted,
+        connection_factory,
+        instant,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        interrupted,
         fallback_owner=True,
     )
     prior = None
@@ -321,9 +372,13 @@ def test_host_batches_fresh_and_pending_questions_through_native_completion(
             assert not resumed and not contacts
             packet = json.loads(prompt.split("HOST LEARNING FRONTIER\n", 1)[1])
             contacts.append("frontier")
-            response = {"selection_json": json.dumps({
-                "seeds": choices(packet["frontier"]["frontier_entries"], 2),
-            })}
+            response = {
+                "selection_json": json.dumps(
+                    {
+                        "seeds": choices(packet["frontier"]["frontier_entries"], 2),
+                    }
+                )
+            }
         else:
             single = "HOST LEARNING INPUT\n" in prompt
             if single:
@@ -345,17 +400,21 @@ def test_host_batches_fresh_and_pending_questions_through_native_completion(
                     "capability_review": {
                         "disposition": "not_supported",
                         "reason": "The record does not establish a reusable program.",
-                        "observations": [{
-                            "entry_version_id": observed["entry_version_id"],
-                            "quote": observed["statement"],
-                        }],
+                        "observations": [
+                            {
+                                "entry_version_id": observed["entry_version_id"],
+                                "quote": observed["statement"],
+                            }
+                        ],
                     },
                 }
-                responses.append({
-                    "seed_id": packet["seed_id"],
-                    "explanation": "The issued observations establish only the stated local facts.",
-                    "result_json": json.dumps(result),
-                })
+                responses.append(
+                    {
+                        "seed_id": packet["seed_id"],
+                        "explanation": "The issued observations establish only the stated local facts.",
+                        "result_json": json.dumps(result),
+                    }
+                )
             if single:
                 response = {
                     "action": "result",
@@ -388,7 +447,9 @@ def test_host_batches_fresh_and_pending_questions_through_native_completion(
     provider = CodexCliProvider(CodexCliConfig(), tool_runner=runner, stage_preflight=preflight)
     with patch("fyralis.providers.codex_cli.monotonic", side_effect=lambda: clock[0]):
         complete = restart(loop, provider).run_pass_with_tools(
-            frontier, request, resume_budget_paused=resumed,
+            frontier,
+            request,
+            resume_budget_paused=resumed,
         )
     if stop:
         assert complete.status == "budget_paused"
@@ -397,7 +458,9 @@ def test_host_batches_fresh_and_pending_questions_through_native_completion(
         saved = complete.outcomes
         pause[0] = False
         complete = restart(loop, provider).run_pass_with_tools(
-            frontier, request, resume_budget_paused=True,
+            frontier,
+            request,
+            resume_budget_paused=True,
         )
         assert complete.outcomes[:1] == saved
     assert complete.status == "completed"

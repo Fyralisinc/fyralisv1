@@ -36,7 +36,11 @@ from fyralis.app.jagadamba_analytics import (
     AnalyticsResult,
     AnalyticsService,
 )
-from fyralis.app.invoice_answer import InvoiceAnswerReader, InvoiceAskContext, asks_for_invoice_breakdown
+from fyralis.app.invoice_answer import (
+    InvoiceAnswerReader,
+    InvoiceAskContext,
+    asks_for_invoice_breakdown,
+)
 from fyralis.app.jagadamba_reconciliation import ReconciliationQuery
 from fyralis.app.compose import (
     RuntimeApplication,
@@ -459,7 +463,12 @@ from fyralis.app.staff_collections_evidence import (
 from fyralis.app.staff_preset_runtime import PresetSource
 from fyralis.app.staff_question_work import SEND as STAFF_QUESTION_SEND
 from fyralis.app.staff_question_work import SentQuestion
-from fyralis.app.staff_questions import ReplyCommand, StaffChannel, StaffQuestion, StaffQuestionClosed
+from fyralis.app.staff_questions import (
+    ReplyCommand,
+    StaffChannel,
+    StaffQuestion,
+    StaffQuestionClosed,
+)
 from fyralis.app.staff_subscription_plans import plan_subscription
 from fyralis.app.staff_workflow_evidence import (
     STAFF_WORKFLOW_RECORD_SOURCE,

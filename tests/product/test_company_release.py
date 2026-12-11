@@ -32,14 +32,22 @@ def test_mixed_release_is_rejected_then_corrected_through_native_wrapper(release
 
     manifest = write_manifest(release_tree, release_id="release-a", source_revision="fixture")
     original = (release_tree / "plugins/web/client/dist/index.html").read_bytes()
-    (release_tree / "plugins/web/client/dist/index.html").write_text("<html>foreign release B</html>")
+    (release_tree / "plugins/web/client/dist/index.html").write_text(
+        "<html>foreign release B</html>"
+    )
     with pytest.raises(ValueError, match="Release file mismatch"):
         preview_host(
-            None, release_tree / "plugins/web/client/dist", release_manifest=manifest, runtime_root=release_tree
+            None,
+            release_tree / "plugins/web/client/dist",
+            release_manifest=manifest,
+            runtime_root=release_tree,
         )
     (release_tree / "plugins/web/client/dist/index.html").write_bytes(original)
     host = preview_host(
-        None, release_tree / "plugins/web/client/dist", release_manifest=manifest, runtime_root=release_tree
+        None,
+        release_tree / "plugins/web/client/dist",
+        release_manifest=manifest,
+        runtime_root=release_tree,
     )
     from tests.product.test_browser_product_e2e import invoke
 
@@ -53,7 +61,9 @@ def test_release_rejects_foreign_build_missing_resource_and_changed_runtime(rele
 
     def verify():
         return verify_release(
-            manifest, static_root=release_tree / "plugins/web/client/dist", runtime_root=release_tree
+            manifest,
+            static_root=release_tree / "plugins/web/client/dist",
+            runtime_root=release_tree,
         )
 
     assert verify().release_id == "release-a"
@@ -65,8 +75,12 @@ def test_release_rejects_foreign_build_missing_resource_and_changed_runtime(rele
             verify()
         p.write_bytes(original)
     with pytest.raises(ValueError, match="runtime root"):
-        verify_release(manifest, static_root=release_tree / "plugins/web/client/dist", runtime_root=Path.cwd())
-    (release_tree / "plugins/web/client/dist/release-id.json").write_text('{"release_id":"release-b"}')
+        verify_release(
+            manifest, static_root=release_tree / "plugins/web/client/dist", runtime_root=Path.cwd()
+        )
+    (release_tree / "plugins/web/client/dist/release-id.json").write_text(
+        '{"release_id":"release-b"}'
+    )
     with pytest.raises(ValueError, match="Frontend release ID"):
         write_manifest(release_tree, release_id="release-a", source_revision="fixture")
 
@@ -99,7 +113,9 @@ def test_installed_work_checks_source_runtime_and_reviews_before_allowance(
     from scripts.serve_company_preview import AskCalls
 
     files = {
-        "plugins/web/client/dist/index.html": gate.config_digest(release_tree / "plugins/web/client/dist/index.html"),
+        "plugins/web/client/dist/index.html": gate.config_digest(
+            release_tree / "plugins/web/client/dist/index.html"
+        ),
         "tests/private_native_witness.py": "a" * 64,
     }
     environment = {"@environment": "c" * 64, "@model_cli": "d" * 64}
@@ -140,7 +156,10 @@ def test_installed_work_checks_source_runtime_and_reviews_before_allowance(
     for update in (
         {"run_id": "other"},
         {"configuration_sha256": frozenset({"f" * 64})},
-        {"source_manifest": proof.source_manifest | {"plugins/web/client/dist/index.html": "0" * 64}},
+        {
+            "source_manifest": proof.source_manifest
+            | {"plugins/web/client/dist/index.html": "0" * 64}
+        },
         {"source_manifest": proof.source_manifest | {"tests/private_native_witness.py": "0" * 64}},
         {"source_manifest": proof.source_manifest | {"@model_cli": "0" * 64}},
         {"checks": proof.checks | {"goal_completion": False}},

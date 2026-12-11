@@ -58,9 +58,12 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
     )
     assert len(model.calls) == count
     equivalent = snap.model_copy(update={"scope_id": RunId("other-caller")})
-    assert store.search(
-        tenant, viewer, equivalent, "handoff bottleneck", seed_object_ids=(person.object_id,)
-    ) == found
+    assert (
+        store.search(
+            tenant, viewer, equivalent, "handoff bottleneck", seed_object_ids=(person.object_id,)
+        )
+        == found
+    )
     assert len(model.calls) == count
     with connection_factory() as connection:
         assert connection.execute(
@@ -106,14 +109,20 @@ def test_state_semantic_discovery_history_reuse_and_no_evidence_embeddings(
             "SELECT count(*) FILTER (WHERE created_at <= now()-interval '30 days'), count(*) "
             "FROM retrieval.state_discovery_results"
         ).fetchone() == (1, 2)
-        assert connection.execute(
-            "UPDATE retrieval.state_discovery_results SET created_at=now()-interval '29 days' "
-            "WHERE created_at <= now()-interval '30 days'"
-        ).rowcount == 1
+        assert (
+            connection.execute(
+                "UPDATE retrieval.state_discovery_results SET created_at=now()-interval '29 days' "
+                "WHERE created_at <= now()-interval '30 days'"
+            ).rowcount
+            == 1
+        )
         assert state_discovery.expire_discovery_results(connection, tenant, limit=1) == 0
-    assert store.search(
-        tenant, viewer, equivalent, "handoff bottleneck", seed_object_ids=(person.object_id,)
-    ) == refreshed
+    assert (
+        store.search(
+            tenant, viewer, equivalent, "handoff bottleneck", seed_object_ids=(person.object_id,)
+        )
+        == refreshed
+    )
     assert len(model.calls) == before_refresh + 1
     seed(
         connection_factory,
@@ -327,13 +336,18 @@ def test_followup_questions_discover_closed_state_sources_and_replay_without_emb
     assert ("who accepted the transfer?",) in embeddings.calls
     count = len(embeddings.calls)
     with connection_factory() as connection:
-        assert connection.execute(
-            "UPDATE retrieval.state_discovery_results SET created_at=now()-interval '31 days'"
-        ).rowcount == 3
+        assert (
+            connection.execute(
+                "UPDATE retrieval.state_discovery_results SET created_at=now()-interval '31 days'"
+            ).rowcount
+            == 3
+        )
         assert state_discovery.expire_discovery_results(connection, tenant, limit=3) == 3
         assert state_discovery.expire_discovery_results(connection, tenant, limit=3) == 0
     reopened = compose_runtime(
-        connection_factory, model, state_embedding_transport=embeddings,
+        connection_factory,
+        model,
+        state_embedding_transport=embeddings,
         clock=FrozenClock(datetime.now(UTC)),
     )
     cold_store = PostgresProductRequests(connection_factory)

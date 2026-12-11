@@ -211,8 +211,14 @@ def test_recovered_question_without_publication_delivers_only_scientific_submiss
 @pytest.mark.parametrize(
     "mode",
     [
-        "single", "batch", "no_recipient", "conditional", "superseded", "repair",
-        "offered_work", "offered_work_reply_budget_exhausted",
+        "single",
+        "batch",
+        "no_recipient",
+        "conditional",
+        "superseded",
+        "repair",
+        "offered_work",
+        "offered_work_reply_budget_exhausted",
     ],
 )
 def test_host_settlement_issues_only_grounded_people_and_their_state(
@@ -318,13 +324,22 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
                                 "evidence_needed": need,
                                 "chosen": "ask",
                                 "options": [
-                                    {"kind": "use_record", "status": "unavailable",
-                                     "reason": "The dashboard does not record the handoff date."},
-                                    {"kind": "assign", "status": "unavailable",
-                                     "reason": "The date is an existing fact about the handoff."},
-                                    {"kind": "ask", "status": "ready",
-                                     "recipient_object_id": person["object_id"],
-                                     "reason": "The dashboard checker can report the date."},
+                                    {
+                                        "kind": "use_record",
+                                        "status": "unavailable",
+                                        "reason": "The dashboard does not record the handoff date.",
+                                    },
+                                    {
+                                        "kind": "assign",
+                                        "status": "unavailable",
+                                        "reason": "The date is an existing fact about the handoff.",
+                                    },
+                                    {
+                                        "kind": "ask",
+                                        "status": "ready",
+                                        "recipient_object_id": person["object_id"],
+                                        "reason": "The dashboard checker can report the date.",
+                                    },
                                 ],
                             },
                             "human_question": {
@@ -375,8 +390,11 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
                                     "evidence_needed": remaining,
                                     "chosen": "wait",
                                     "options": [
-                                        {"kind": "wait", "status": "ready",
-                                         "reason": "Keep the report pending the dated original."},
+                                        {
+                                            "kind": "wait",
+                                            "status": "ready",
+                                            "reason": "Keep the report pending the dated original.",
+                                        },
                                     ],
                                 },
                             }
@@ -436,7 +454,8 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
     def grant(viewer, owner):
         if mode == "offered_work" and viewer == principal(tenant):
             return GoalDeclarationGrant(
-                actor_object_id=approver.object_id, may_assign_field_observation=may_assign,
+                actor_object_id=approver.object_id,
+                may_assign_field_observation=may_assign,
             )
         return GoalDeclarationGrant(actor_object_id=maya.object_id) if viewer == employee else None
 
@@ -517,14 +536,20 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
             root = Path(__file__).resolve().parents[2]
             proof = tmp_path / "authored-provider-free-gate.json"
             # The provider runner above is local. This receipt only exercises worker admission.
-            proof.write_text(json.dumps({
-                "schema_version": "human-inquiry-native-proof-v1",
-                "checks": dict.fromkeys(CHECKS, True),
-                "source_files": source_files(root),
-            }))
+            proof.write_text(
+                json.dumps(
+                    {
+                        "schema_version": "human-inquiry-native-proof-v1",
+                        "checks": dict.fromkeys(CHECKS, True),
+                        "source_files": source_files(root),
+                    }
+                )
+            )
             worker = HumanInquiryWorker(
-                app.human_inquiries, SharedIdentityBatchRunner(app, NoModel(), CONFIG),
-                authorized=True, dispatch_gate=HumanInquiryDispatchGate(proof, root),
+                app.human_inquiries,
+                SharedIdentityBatchRunner(app, NoModel(), CONFIG),
+                authorized=True,
+                dispatch_gate=HumanInquiryDispatchGate(proof, root),
             )
             (result,) = worker.run_once(origin)["items"]
             assert result["evidence_id"] == saved.evidence_id
@@ -549,7 +574,9 @@ def test_host_settlement_issues_only_grounded_people_and_their_state(
             intake.company_name = "Alpha"
             intake.no_state_change = True
             review = app.human_inquiries.process_answer(
-                origin, saved.evidence_id, runner=SharedIdentityBatchRunner(app, intake, CONFIG),
+                origin,
+                saved.evidence_id,
+                runner=SharedIdentityBatchRunner(app, intake, CONFIG),
             )
             assert review.result.status == "completed"
             assert review.investigation_id == question["investigation_id"]

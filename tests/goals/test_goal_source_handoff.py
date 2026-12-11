@@ -237,9 +237,11 @@ def test_native_old_source_reacquires_without_discovery_and_preserves_authority_
                         }
                     ]
                 }
-                packet = await merge(await call(
-                    "submit_goal_reasoning", {"result": authored_answer(answer, view.schema)}
-                ))
+                packet = await merge(
+                    await call(
+                        "submit_goal_reasoning", {"result": authored_answer(answer, view.schema)}
+                    )
+                )
                 assert packet["status"] == "pending" and view.context["goal_next_context"], packet
                 assert old not in {c["handle"] for c in packet["original_sources"]}
                 assert all(

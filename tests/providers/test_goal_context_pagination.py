@@ -331,14 +331,22 @@ def test_page_defers_the_crossing_record_and_keeps_it_whole():
     ]
     packet = {"status": "pending", "record_catalog_delta": {"evidence": {"upsert": rows}}}
     first = context_page(
-        packet, offset=0, scope="s" * 64, view="restore", limit=100_000,
+        packet,
+        offset=0,
+        scope="s" * 64,
+        view="restore",
+        limit=100_000,
         measure=lambda value: len(json.dumps(value)),
     )
     assert first["record_catalog_delta"]["evidence"]["upsert"] == rows[:5]
     assert respects_page_target(first, 100_000)
     second = context_page(
-        packet, offset=first["context_page"]["next_offset"], scope="s" * 64,
-        view="restore", limit=100_000, measure=lambda value: len(json.dumps(value)),
+        packet,
+        offset=first["context_page"]["next_offset"],
+        scope="s" * 64,
+        view="restore",
+        limit=100_000,
+        measure=lambda value: len(json.dumps(value)),
     )
     assert second["record_catalog_delta"]["evidence"]["upsert"] == rows[5:]
     assert second["context_page"]["complete"]
@@ -350,14 +358,22 @@ def test_indivisible_record_has_an_explicit_budget_failure():
 
     packet = {"status": "pending", "original_sources": [{"preview": "x" * 140_000}]}
     first = context_page(
-        packet, offset=0, scope="s" * 64, view="restore", limit=100_000,
+        packet,
+        offset=0,
+        scope="s" * 64,
+        view="restore",
+        limit=100_000,
         measure=lambda value: len(json.dumps(value)),
     )
     assert first["context_page"]["next_offset"] == 1 and respects_page_target(first, 100_000)
     assert "original_sources" not in first
     with pytest.raises(SemanticHostDefect, match="One complete Goal context field/record"):
         context_page(
-            packet, offset=1, scope="s" * 64, view="restore", limit=100_000,
+            packet,
+            offset=1,
+            scope="s" * 64,
+            view="restore",
+            limit=100_000,
             measure=lambda value: len(json.dumps(value)),
         )
 

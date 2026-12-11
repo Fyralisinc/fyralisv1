@@ -15,7 +15,9 @@ export type Reply = { message_id: string; text: string; received_at: string };
 export type StaffQuestionChannel = "simulated_whatsapp" | "web";
 
 function inboxPath(channel: StaffQuestionChannel) {
-  return channel === "web" ? "/work/web-staff-questions" : "/work/staff-questions";
+  return channel === "web"
+    ? "/work/web-staff-questions"
+    : "/work/staff-questions";
 }
 
 export function StaffQuestionThread({
@@ -56,7 +58,9 @@ export function StaffQuestionThread({
       if (error instanceof ApiError && error.code === "staff_question_closed") {
         void thread.refetch();
         void client.invalidateQueries({ queryKey: ["workspace-attention"] });
-        void client.invalidateQueries({ queryKey: ["staff-question-inbox", identity, channel] });
+        void client.invalidateQueries({
+          queryKey: ["staff-question-inbox", identity, channel],
+        });
       }
     },
     retry: false,
@@ -75,11 +79,19 @@ export function StaffQuestionThread({
   const question = thread.data.question;
   const closed =
     question.closed ||
-    (send.error instanceof ApiError && send.error.code === "staff_question_closed");
-  const replyTime = reportingTimezone && new Intl.DateTimeFormat(undefined, {
-    year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
-    timeZone: reportingTimezone, timeZoneName: "short",
-  });
+    (send.error instanceof ApiError &&
+      send.error.code === "staff_question_closed");
+  const replyTime =
+    reportingTimezone &&
+    new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: reportingTimezone,
+      timeZoneName: "short",
+    });
   return (
     <section aria-label="Question and replies">
       <h3>{question.question}</h3>
@@ -91,7 +103,9 @@ export function StaffQuestionThread({
           {question.replies.map((reply) => (
             <li key={reply.message_id}>
               <time dateTime={reply.received_at}>
-                {replyTime ? replyTime.format(new Date(reply.received_at)) : new Date(reply.received_at).toLocaleString()}
+                {replyTime
+                  ? replyTime.format(new Date(reply.received_at))
+                  : new Date(reply.received_at).toLocaleString()}
               </time>
               <p>{reply.text}</p>
             </li>
@@ -196,7 +210,13 @@ export function StaffQuestions({
         </ul>
       )}
       {selected && questions.some((item) => item.question_id === selected) && (
-        <StaffQuestionThread key={selected} identity={identity} id={selected} channel={channel} reportingTimezone={reportingTimezone} />
+        <StaffQuestionThread
+          key={selected}
+          identity={identity}
+          id={selected}
+          channel={channel}
+          reportingTimezone={reportingTimezone}
+        />
       )}
     </section>
   );

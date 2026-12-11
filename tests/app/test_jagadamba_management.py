@@ -22,8 +22,14 @@ TRANSFER = "overdue_transfer|TR-LATE-1|COIL-HR"
 
 def _publish(service, data, as_of, *, expected_revision=None):
     return service.accept(
-        P, "inventory", f"inventory-import-{expected_revision or 0}", data, "text/csv",
-        len(data.splitlines()) - 1, as_of, expected_revision=expected_revision,
+        P,
+        "inventory",
+        f"inventory-import-{expected_revision or 0}",
+        data,
+        "text/csv",
+        len(data.splitlines()) - 1,
+        as_of,
+        expected_revision=expected_revision,
     )
 
 
@@ -35,13 +41,17 @@ def _operations(tmp_path):
     def authorize(principal, resource_id):
         return principal == P and resource_id in {ANALYTICS_RESOURCES[key] for key in permitted}
 
-    artifacts = WorkArtifactService({
-        ANALYTICS_RESOURCES[key]: (tmp_path / key, AccessLabel(tenant_id=P.tenant_id))
-        for key in ("inventory", "procurement")
-    }, authorize=authorize)
+    artifacts = WorkArtifactService(
+        {
+            ANALYTICS_RESOURCES[key]: (tmp_path / key, AccessLabel(tenant_id=P.tenant_id))
+            for key in ("inventory", "procurement")
+        },
+        authorize=authorize,
+    )
     now = [FIRST]
     service = AnalyticsService(
-        artifacts, can_import=lambda principal, key: principal == P and key in permitted,
+        artifacts,
+        can_import=lambda principal, key: principal == P and key in permitted,
         clock=lambda: now[0],
     )
 
@@ -49,27 +59,47 @@ def _operations(tmp_path):
         accepted = service.query(principal, domain)
         visible = {
             entry.finding_id: PreferenceFinding(
-                finding_id=entry.finding_id, category=entry.category, amount=entry.amount,
-                unit=entry.unit, status=entry.status, description=entry.description,
-                snapshot_revision=accepted.snapshot.logical_revision, source=entry.source,
+                finding_id=entry.finding_id,
+                category=entry.category,
+                amount=entry.amount,
+                unit=entry.unit,
+                status=entry.status,
+                description=entry.description,
+                snapshot_revision=accepted.snapshot.logical_revision,
+                source=entry.source,
                 source_rows=entry.source_rows,
             )
             for entry in accepted.findings
         }
         return (
             AnalyticsPreferenceView(
-                domain=domain, revision=1, presets=(), watchlist=(), findings=(),
-                follow_up_methods=(FollowUpDefinition(
-                    title="Track missing receipts", preset="overdue_transfer",
-                    evidence="finding_resolved", follow_up_days=1,
-                ),),
+                domain=domain,
+                revision=1,
+                presets=(),
+                watchlist=(),
+                findings=(),
+                follow_up_methods=(
+                    FollowUpDefinition(
+                        title="Track missing receipts",
+                        preset="overdue_transfer",
+                        evidence="finding_resolved",
+                        follow_up_days=1,
+                    ),
+                ),
             ),
             visible,
         )
 
-    return service, ManagementBriefing(
-        service, lambda principal: permitted if principal == P else (), follow_up_context=follow_up,
-    ), permitted, now
+    return (
+        service,
+        ManagementBriefing(
+            service,
+            lambda principal: permitted if principal == P else (),
+            follow_up_context=follow_up,
+        ),
+        permitted,
+        now,
+    )
 
 
 def test_management_brief_follows_a_real_signed_off_source_through_omission_and_recovery(tmp_path):
@@ -77,32 +107,50 @@ def test_management_brief_follows_a_real_signed_off_source_through_omission_and_
     first = _publish(service, STALE, FIRST)
     original = service.query(P, "inventory").findings
     expected = next(record for record in original if record.key == TRANSFER)
-    invalid = ManagementBriefPolicy(domains=("inventory", "receivables"), max_items=20, priority="severity")
+    invalid = ManagementBriefPolicy(
+        domains=("inventory", "receivables"), max_items=20, priority="severity"
+    )
     with pytest.raises(PermissionError, match="unavailable"):
         management.show(P, invalid)
 
-    approved = ManagementBriefPolicy(domains=("inventory", "procurement"), max_items=20, priority="severity")
+    approved = ManagementBriefPolicy(
+        domains=("inventory", "procurement"), max_items=20, priority="severity"
+    )
     brief = management.show(P, approved)
     assert {source.domain: source.status for source in brief.sources} == {
-        "inventory": "current", "procurement": "missing",
+        "inventory": "current",
+        "procurement": "missing",
     }
     item = next(entry for entry in brief.findings if entry.finding_id == expected.finding_id)
-    handoff = management.investigate(P, approved, "inventory", item.finding_id, item.snapshot_revision)
+    handoff = management.investigate(
+        P, approved, "inventory", item.finding_id, item.snapshot_revision
+    )
     assert (item.source, item.source_rows) == (first.original, (22,))
     assert handoff.source == first.original and handoff.source_rows == (22,)
     assert handoff.action == "start_follow_up"
 
     now[0] = FIRST + timedelta(days=2)
     aged = management.show(P, approved)
-    assert next(entry for entry in aged.findings if entry.finding_id == item.finding_id).state == "stale"
+    assert (
+        next(entry for entry in aged.findings if entry.finding_id == item.finding_id).state
+        == "stale"
+    )
     with pytest.raises(ValueError, match="current"):
         management.investigate(P, approved, "inventory", item.finding_id, item.snapshot_revision)
 
     now[0] = datetime.fromisoformat("2026-12-02T10:45:00Z")
     truncated = b"\n".join(STALE.splitlines()[:-1]) + b"\n"
     second = _publish(service, truncated, now[0], expected_revision=first.snapshot.logical_revision)
-    checking = next(entry for entry in management.show(P, approved).findings if entry.finding_id == item.finding_id)
-    assert (checking.state, checking.source, checking.source_rows) == ("checking", first.original, (22,))
+    checking = next(
+        entry
+        for entry in management.show(P, approved).findings
+        if entry.finding_id == item.finding_id
+    )
+    assert (checking.state, checking.source, checking.source_rows) == (
+        "checking",
+        first.original,
+        (22,),
+    )
     assert not checking.can_follow_up
     with pytest.raises(ValueError, match="revision"):
         management.investigate(P, approved, "inventory", item.finding_id, item.snapshot_revision)
@@ -113,7 +161,9 @@ def test_management_brief_follows_a_real_signed_off_source_through_omission_and_
     assert item.finding_id not in {entry.finding_id for entry in verified.findings}
     assert verified.sources[0].snapshot == third.snapshot
     with pytest.raises(ValueError, match="open"):
-        management.investigate(P, approved, "inventory", item.finding_id, third.snapshot.logical_revision)
+        management.investigate(
+            P, approved, "inventory", item.finding_id, third.snapshot.logical_revision
+        )
 
     permitted.remove("inventory")
     assert management.available_domains(P) == ("procurement",)
@@ -130,7 +180,9 @@ def test_management_policy_uses_explicit_scope_and_bounds(tmp_path):
         ManagementBriefPolicy(domains=(), max_items=2, priority="severity")
     with pytest.raises(ValueError):
         ManagementBriefPolicy(domains=("inventory",), max_items=21, priority="severity")
-    brief = management.show(P, ManagementBriefPolicy(domains=("inventory",), max_items=1, priority="recent"))
+    brief = management.show(
+        P, ManagementBriefPolicy(domains=("inventory",), max_items=1, priority="recent")
+    )
     assert len(brief.findings) == 1
     assert brief.open_count > 1
     assert {entry.domain for entry in brief.sources} == {"inventory"}
@@ -149,21 +201,42 @@ def test_taught_comparisons_keep_source_rows_and_rank_exposure_within_units():
     domain = "procurement"
     resource = ANALYTICS_RESOURCES[domain]
     snapshot = ArtifactRef(
-        resource_id=resource, artifact_id="analytics-procurement", logical_revision=2,
-        sha256="1" * 64, media_type="application/json", byte_count=10,
+        resource_id=resource,
+        artifact_id="analytics-procurement",
+        logical_revision=2,
+        sha256="1" * 64,
+        media_type="application/json",
+        byte_count=10,
     )
     original = ArtifactRef(
-        resource_id=resource, artifact_id="purchase-export", logical_revision=1,
-        sha256="2" * 64, media_type="text/csv", byte_count=10,
+        resource_id=resource,
+        artifact_id="purchase-export",
+        logical_revision=1,
+        sha256="2" * 64,
+        media_type="text/csv",
+        byte_count=10,
     )
     report = AnalyticsResult(
-        domain=domain, snapshot=snapshot, original=original, source_as_of=FIRST, as_of=FIRST,
-        stale=False, sheet=None, data={"coverage": {"status": "partial"}}, findings=(),
+        domain=domain,
+        snapshot=snapshot,
+        original=original,
+        source_as_of=FIRST,
+        as_of=FIRST,
+        stale=False,
+        sheet=None,
+        data={"coverage": {"status": "partial"}},
+        findings=(),
     )
     known = {
         key: PreferenceFinding(
-            finding_id=key, category="landed_price_variance", description=f"Measurement {key}",
-            amount=amount, unit=unit, snapshot_revision=revision, source=original, source_rows=(row,),
+            finding_id=key,
+            category="landed_price_variance",
+            description=f"Measurement {key}",
+            amount=amount,
+            unit=unit,
+            snapshot_revision=revision,
+            source=original,
+            source_rows=(row,),
         )
         for key, amount, unit, revision, row in (
             ("small-val", "45", "NPR", 2, 2),
@@ -173,24 +246,41 @@ def test_taught_comparisons_keep_source_rows_and_rank_exposure_within_units():
         )
     }
     method = FollowUpDefinition(
-        title="Check landed costs", preset="landed_price_variance",
-        evidence="finding_resolved", follow_up_days=2,
+        title="Check landed costs",
+        preset="landed_price_variance",
+        evidence="finding_resolved",
+        follow_up_days=2,
         comparison_rule=UpperComparisonRule(open_above_pct=110, recover_at_pct=105),
     )
     view = AnalyticsPreferenceView(
-        domain=domain, revision=1, presets=(), watchlist=(), follow_up_methods=(method,),
-        findings=(FindingPreference(
-            finding_id="high-val", note=None, snoozed_until=None, remind_at=None, due=False,
-            follow_up=FollowUpProgress(
-                record=FollowUpCase(definition=method, initial_note="Owner investigating",
-                                    next_follow_up=FIRST.date()),
-                status="open", due=False,
+        domain=domain,
+        revision=1,
+        presets=(),
+        watchlist=(),
+        follow_up_methods=(method,),
+        findings=(
+            FindingPreference(
+                finding_id="high-val",
+                note=None,
+                snoozed_until=None,
+                remind_at=None,
+                due=False,
+                follow_up=FollowUpProgress(
+                    record=FollowUpCase(
+                        definition=method,
+                        initial_note="Owner investigating",
+                        next_follow_up=FIRST.date(),
+                    ),
+                    status="open",
+                    due=False,
+                ),
             ),
-        ),),
+        ),
     )
     management = ManagementBriefing(
         SimpleNamespace(query=lambda principal, requested: report),
-        lambda principal: (domain,), follow_up_context=lambda principal, requested: (view, known),
+        lambda principal: (domain,),
+        follow_up_context=lambda principal, requested: (view, known),
     )
     policy = ManagementBriefPolicy(domains=(domain,), max_items=3, priority="exposure")
     brief = management.show(P, policy)

@@ -257,9 +257,11 @@ def require_daily_opening(check: RecordCheck) -> RecordCheck:
     """Apply the opening-balance rule to a previously reviewed Daily ledger selector."""
     ledger, survey = check.sources
     if ledger.group_anchor is None:
-        ledger = ledger.model_copy(update={
-            "group_anchor": RecordGroupAnchor(column="movement", value="opening"),
-        })
+        ledger = ledger.model_copy(
+            update={
+                "group_anchor": RecordGroupAnchor(column="movement", value="opening"),
+            }
+        )
     return check.model_copy(update={"sources": (ledger, survey)})
 
 

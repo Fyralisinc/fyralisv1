@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { ApiError, request } from "./client";
 import { workflowMonitorSchema } from "./workflowMonitor";
-import { caseInquiryReplySchema, caseUnderstandingSchema } from "./workflowUnderstanding";
+import {
+  caseInquiryReplySchema,
+  caseUnderstandingSchema,
+} from "./workflowUnderstanding";
 import { workflowAnalyticsSummarySchema } from "./workflowWorkspaceAnalytics";
 
 export const workflowWorkspaceKind = z.enum([
@@ -65,12 +68,16 @@ const domainRecord = z.object({
   source_record_id: id,
   in_current_cohort: z.boolean(),
   record_coverage: z.enum(["known", "unknown"]).optional(),
-  finance_postings: z.array(z.object({
-    posting: label,
-    amount: z.string(),
-    posted_at: instant.nullable(),
-    source_row: z.number().int().positive(),
-  })).optional(),
+  finance_postings: z
+    .array(
+      z.object({
+        posting: label,
+        amount: z.string(),
+        posted_at: instant.nullable(),
+        source_row: z.number().int().positive(),
+      }),
+    )
+    .optional(),
   key: z.array(label).min(1),
   label,
   status: z.string(),

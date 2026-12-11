@@ -88,8 +88,10 @@ class ProductInvoiceHttpApp:
             return
         path, method = scope["path"], scope["method"]
         try:
-            if method == "POST" and path.startswith("/invoices/invoice-") and path.endswith(
-                "/reconcile"
+            if (
+                method == "POST"
+                and path.startswith("/invoices/invoice-")
+                and path.endswith("/reconcile")
             ):
                 if self.reconciliation is None:
                     raise PermissionError("Reconciliation requires a Finance session")
@@ -111,8 +113,11 @@ class ProductInvoiceHttpApp:
                     return
                 selection = DailyExceptionSelection.model_validate_json(payload)
                 opened = await asyncio.to_thread(
-                    self.daily_receiving.open_exception, principal,
-                    selection.plant, selection.revision, selection.finding_id,
+                    self.daily_receiving.open_exception,
+                    principal,
+                    selection.plant,
+                    selection.revision,
+                    selection.finding_id,
                 )
                 await reply(send, 200, opened.model_dump(mode="json"))
             elif path in {"/invoices/import", "/invoices/daily"} and method == "POST":
@@ -132,8 +137,12 @@ class ProductInvoiceHttpApp:
                 if path == "/invoices/daily":
                     daily = DailyReceivingUpload.model_validate_json(body)
                     ref = await asyncio.to_thread(
-                        self.daily_receiving.publish, principal, daily.plant, daily.as_of,
-                        daily.expected_revision, daily.files(),
+                        self.daily_receiving.publish,
+                        principal,
+                        daily.plant,
+                        daily.as_of,
+                        daily.expected_revision,
+                        daily.files(),
                     )
                     result = ref.model_dump(mode="json")
                 else:

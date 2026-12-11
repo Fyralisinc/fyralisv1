@@ -190,7 +190,9 @@ def test_automatic_search_passages_share_one_fresh_acquisition():
         return {h: available[h] for h in handles if h in available}
 
     navigation = EvidenceNavigation(
-        {"evidence": []}, lambda: {"evidence": records}, read_contents=acquire,
+        {"evidence": []},
+        lambda: {"evidence": records},
+        read_contents=acquire,
     )
     navigation.questions = ("Approval",)
     view = navigation.project({"evidence": {"upsert": records}}, include_passages=True)

@@ -45,13 +45,15 @@ def linked_work_references(question: str) -> tuple[LinkedWorkReference, ...]:
         kind = "issues" if "issue" in match["kind"].casefold() else "pull"
         suffix = f"{kind}/{match['number']}"
         repository = match["repo"]
-        references.append(LinkedWorkReference(
-            key=f"{repository.casefold()}/{suffix}" if repository else suffix,
-            suffix=suffix,
-            source_type="slack" if slack else None,
-            channel=channel[1].casefold() if channel else None,
-            explicit_link=bool(links),
-        ))
+        references.append(
+            LinkedWorkReference(
+                key=f"{repository.casefold()}/{suffix}" if repository else suffix,
+                suffix=suffix,
+                source_type="slack" if slack else None,
+                channel=channel[1].casefold() if channel else None,
+                explicit_link=bool(links),
+            )
+        )
     unique = tuple(dict.fromkeys(references))
     return unique if len(unique) <= 3 else ()
 
@@ -64,8 +66,11 @@ def read_linked_work_originals(
     questions: tuple[str, ...],
 ) -> dict[str, tuple[RunHandle, ...]]:
     """Resolve all linked references in one snapshot-bound, authorized candidate query."""
-    reads = [(question, reference) for question in questions
-             for reference in linked_work_references(question)]
+    reads = [
+        (question, reference)
+        for question in questions
+        for reference in linked_work_references(question)
+    ]
     if not reads:
         return {}
     snapshot = request.snapshot
@@ -117,10 +122,16 @@ def read_linked_work_originals(
         ORDER BY ranked.ordinal, ranked.position
         """,
         (
-            [ref.key for _, ref in reads], [ref.suffix for _, ref in reads],
-            [ref.source_type for _, ref in reads], [ref.channel for _, ref in reads],
-            str(tenant_id), snapshot.evidence_cutoff_sequence, compartments,
-            str(principal.principal_id), compartments, snapshot.document_catalog_version,
+            [ref.key for _, ref in reads],
+            [ref.suffix for _, ref in reads],
+            [ref.source_type for _, ref in reads],
+            [ref.channel for _, ref in reads],
+            str(tenant_id),
+            snapshot.evidence_cutoff_sequence,
+            compartments,
+            str(principal.principal_id),
+            compartments,
+            snapshot.document_catalog_version,
             snapshot.document_entitlement_version,
             min(200, max(20, request.budget.max_results * 4)),
         ),

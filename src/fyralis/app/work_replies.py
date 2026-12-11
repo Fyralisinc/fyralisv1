@@ -480,9 +480,11 @@ class WorkReplyIntake:
                 and previous.command_id not in frame.invalidated_commands
                 and SlackDmThread.model_validate_json(prior_read.arguments_json).model_copy(
                     update={"cursor": None}
-                ) == thread
+                )
+                == thread
                 and any(
-                    resource.connection_id == connection and resource.resource_id == origin.resource_id
+                    resource.connection_id == connection
+                    and resource.resource_id == origin.resource_id
                     for resource in previous.resources
                 )
             ):

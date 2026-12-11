@@ -24,7 +24,9 @@ export function workflowOriginal(
   // before the permitted rows (or the reason no rows were returned).
   const headerEnd = source.content.indexOf("\n\n");
   if (headerEnd < 0) return undefined;
-  const header = /^([^\n]+)\n(Accepted revision [0-9]+)$/.exec(source.content.slice(0, headerEnd));
+  const header = /^([^\n]+)\n(Accepted revision [0-9]+)$/.exec(
+    source.content.slice(0, headerEnd),
+  );
   if (!header) return undefined;
   return {
     artifact: header[1],

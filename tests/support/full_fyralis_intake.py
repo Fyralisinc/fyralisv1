@@ -74,9 +74,15 @@ async def qualify_audit_comparison(app, headers, baseline, prior):
         "report? Give exactly two cited statements in order, 'Current audit: N%' and "
         "'Prior audit: N%'. Each statement must cite its own original."
     )
-    answer = await ask(app, headers, {
-        "request_id": "audit-comparison", "question": question, "message_text": question,
-    })
+    answer = await ask(
+        app,
+        headers,
+        {
+            "request_id": "audit-comparison",
+            "question": question,
+            "message_text": question,
+        },
+    )
     status, saved = await request(app, headers, "/ask/" + answer["conversation_id"])
     assert status == 200 and saved["segments"] == answer["segments"]
     expected = [("Current audit: 18%", (baseline,)), ("Prior audit: 19%", (prior,))]
@@ -257,8 +263,13 @@ class NoAskModel:
 
 
 def run_intake_journey(
-    connect, root, clock, principal, fallback_owner_object_id,
-    *, session_locks,
+    connect,
+    root,
+    clock,
+    principal,
+    fallback_owner_object_id,
+    *,
+    session_locks,
 ):
     updated = clock.now() - timedelta(days=1)
     originals = _capture(
@@ -325,7 +336,8 @@ def run_intake_journey(
     assert completed["status"] == "completed", completed
     assert completed["through_batch_count"] == 5
     receipts = [
-        entry for outcome in completed["seed_outcomes"]
+        entry
+        for outcome in completed["seed_outcomes"]
         if outcome["disposition"] == "learned_belief" and outcome["state_write"]
         for entry in outcome["state_write"]["object_state_receipt"]["updates"]
     ]
@@ -347,7 +359,9 @@ def run_intake_journey(
         tenant, principal, fresh_snapshot, tuple(dict.fromkeys(r["object_id"] for r in receipts))
     ).targets
     candidates = [
-        entry for target in targets if target.current is not None
+        entry
+        for target in targets
+        if target.current is not None
         for entry in target.current.active_entries
         if entry.formation_mode == "synthesized"
         and comparable <= set(entry.basis_evidence_ids) <= all_originals.keys()

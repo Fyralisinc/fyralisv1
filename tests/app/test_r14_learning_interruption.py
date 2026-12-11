@@ -219,24 +219,30 @@ def observed_state(connect):
         ).fetchall()
 
 
-async def verify_signed_readback(connect, clock, locks, principal, owner, entry_id, statement,
-                                 originals, tmp_path):
+async def verify_signed_readback(
+    connect, clock, locks, principal, owner, entry_id, statement, originals, tmp_path
+):
     def signed():
         return BrowserRoutes(
             compose_runtime(connect, NoModel(), clock=clock, session_locks=locks),
             GoalHostPolicy(
-                principal=principal, actor_object_id=owner.object_id,
+                principal=principal,
+                actor_object_id=owner.object_id,
                 product_goal_owner_object_ids=frozenset({owner.object_id}),
             ),
             tmp_path,
         )
 
     browser = await asyncio.to_thread(signed)
-    code, _, response = await browser.send("POST", "/api/ask", {
-        "request_id": "wide-learning-readback",
-        "question": "Read the saved manual release finding.",
-        "state_entry_version_id": entry_id,
-    })
+    code, _, response = await browser.send(
+        "POST",
+        "/api/ask",
+        {
+            "request_id": "wide-learning-readback",
+            "question": "Read the saved manual release finding.",
+            "state_entry_version_id": entry_id,
+        },
+    )
     if code == 202:
         code, _, response = await browser.send(
             "GET", f"/api/ask/{response['conversation_id']}/events"
@@ -244,7 +250,7 @@ async def verify_signed_readback(connect, clock, locks, principal, owner, entry_
     assert code == 200 and response["status"] == "completed", response
     assert response["answer_origin"] == "stored_state"
     assert response["state_entry_version_id"] == entry_id
-    segment, = response["segments"]
+    (segment,) = response["segments"]
     assert segment["text"] == statement
     assert {citation["evidence_id"] for citation in segment["citations"]} == set(originals)
     cold = await asyncio.to_thread(signed)
@@ -270,10 +276,16 @@ def test_learning_drains_wide_frontier_after_interrupted_research(
         state = PostgresObjectLocalStateStore(connect, clock=clock)
         retrieval = PostgresRetrieval(connect, clock=clock)
         loop = PostgresScientificLearningLoop(
-            connect, model, state, PostgresLearningStateWriter(connect, state, clock=clock),
-            PostgresInvestigationStore(connect, clock=clock), clock=clock, retrieval=retrieval,
+            connect,
+            model,
+            state,
+            PostgresLearningStateWriter(connect, state, clock=clock),
+            PostgresInvestigationStore(connect, clock=clock),
+            clock=clock,
+            retrieval=retrieval,
         )
         return BackgroundLearningWorker(connect, loop, retrieval, clock=clock, session_locks=locks)
+
     corpus = records()
     principal, _, _, _ = _seed_connected_observed_states(
         connect,
@@ -403,7 +415,15 @@ def test_learning_drains_wide_frontier_after_interrupted_research(
     original_texts = {basis_ids[project_entry(index)]: corpus[index - 1][0] for index in (1, 2)}
     asyncio.run(
         verify_signed_readback(
-            connect, clock, locks, principal, owner, entry_id, statement, original_texts, tmp_path,
+            connect,
+            clock,
+            locks,
+            principal,
+            owner,
+            entry_id,
+            statement,
+            original_texts,
+            tmp_path,
         )
     )
     witness = {

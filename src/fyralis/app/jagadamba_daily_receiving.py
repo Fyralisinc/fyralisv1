@@ -184,8 +184,13 @@ class DailyReceiving:
             raise ValueError("Refresh the daily brief and choose a current exception")
         report = self._read(principal, batch, plant)
         finding = next(
-            (r for r in report.findings if r.finding_id == finding_id
-             and r.status in {"open", "changed"} and r.invoice_row is not None),
+            (
+                r
+                for r in report.findings
+                if r.finding_id == finding_id
+                and r.status in {"open", "changed"}
+                and r.invoice_row is not None
+            ),
             None,
         )
         if finding is None:
@@ -198,8 +203,11 @@ class DailyReceiving:
             if self.store.manifest(principal, original).sources == (batch,):
                 return DailyInvoiceSelection(
                     invoice=InvoiceChoice(
-                        key=key, invoice_id=finding.invoice_id, supplier_id=finding.supplier_id,
-                        plant_id=plant, revision=head,
+                        key=key,
+                        invoice_id=finding.invoice_id,
+                        supplier_id=finding.supplier_id,
+                        plant_id=plant,
+                        revision=head,
                     ),
                     as_of=report.as_of,
                 )
@@ -210,28 +218,40 @@ class DailyReceiving:
             for source in report.sources:
                 for number, record in read_table_with_rows(self.store.read(principal, source), CSV):
                     if (record["supplier_id"], record["invoice_id"]) != (
-                        finding.supplier_id, finding.invoice_id
+                        finding.supplier_id,
+                        finding.invoice_id,
                     ):
                         continue
                     if record["record_type"] == "invoice":
                         total += invoice_parse_invoice_row(number, record).tonnes
-                    rows.append({
-                        **record, "movement_count": record.get("movement_count", ""),
-                        "export_revision": "daily-" + batch.sha256,
-                    })
+                    rows.append(
+                        {
+                            **record,
+                            "movement_count": record.get("movement_count", ""),
+                            "export_revision": "daily-" + batch.sha256,
+                        }
+                    )
         if self.store.head(principal, ERP_RESOURCE, batch.artifact_id) != batch:
             raise ValueError("Refresh the daily brief and choose a current exception")
         ref = invoice_import_invoice_export(
-            self.store, principal, ERP_RESOURCE,
-            "daily-invoice:" + batch.sha256 + ":" + key, write_table(rows, CSV), CSV, total,
+            self.store,
+            principal,
+            ERP_RESOURCE,
+            "daily-invoice:" + batch.sha256 + ":" + key,
+            write_table(rows, CSV),
+            CSV,
+            total,
             expected_invoice=artifact_id,
             expected_revision=head.logical_revision if head else None,
             original_sources=(batch,),
         )
         return DailyInvoiceSelection(
             invoice=InvoiceChoice(
-                key=key, invoice_id=finding.invoice_id, supplier_id=finding.supplier_id,
-                plant_id=plant, revision=ref,
+                key=key,
+                invoice_id=finding.invoice_id,
+                supplier_id=finding.supplier_id,
+                plant_id=plant,
+                revision=ref,
             ),
             as_of=report.as_of,
         )
@@ -281,9 +301,7 @@ class DailyReceiving:
             source_id = "daily-receiving-source-" + digest
             ref = self.store.head(principal, ERP_RESOURCE, source_id)
             if ref is None:
-                ref = self.store.put(
-                    principal, source_id, ERP_RESOURCE, source_id, content, CSV
-                )
+                ref = self.store.put(principal, source_id, ERP_RESOURCE, source_id, content, CSV)
             if ref.sha256 != digest or ref.media_type != CSV:
                 raise PermissionError("Daily receiving source differs from the submitted export")
             source_refs.append(ref)
@@ -337,9 +355,14 @@ def _findings(
         if line is None and prior:
             # A vanished line carries its last known figures but no current source row.
             findings.append(
-                DailyFinding.model_validate({
-                    **prior.model_dump(), "status": status, "invoice_row": None, "receipt_rows": {},
-                })
+                DailyFinding.model_validate(
+                    {
+                        **prior.model_dump(),
+                        "status": status,
+                        "invoice_row": None,
+                        "receipt_rows": {},
+                    }
+                )
             )
         elif line is not None:
             supplier, invoice_id, line_id = key

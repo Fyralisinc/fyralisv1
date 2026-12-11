@@ -1,4 +1,5 @@
 """Native signed reply intake can open inline Search without changing other workers."""
+
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -36,7 +37,8 @@ def test_signed_reply_worker_selects_native_inline_search(tmp_path):
         supplied,
         authorized=True,
         dispatch_gate=HumanInquiryDispatchGate(
-            tmp_path / "unused-proof.json", Path(__file__).resolve().parents[2],
+            tmp_path / "unused-proof.json",
+            Path(__file__).resolve().parents[2],
         ),
     )
     assert worker.runner.config.prompt_version == INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION

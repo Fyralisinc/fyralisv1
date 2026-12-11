@@ -67,11 +67,14 @@ class ManagementAsk:
         row = cur.execute(
             """SELECT policy,published_revision FROM tool_execution.management_brief_revisions
                WHERE tenant_id=%s AND principal_id=%s AND published_revision IS NOT NULL
-               ORDER BY published_revision DESC LIMIT 1""", self._actor(p),
+               ORDER BY published_revision DESC LIMIT 1""",
+            self._actor(p),
         ).fetchone()
         if row is None:
             return 0, None
-        return row["published_revision"], ManagementBriefPolicy.model_validate_json(json.dumps(row["policy"]))
+        return row["published_revision"], ManagementBriefPolicy.model_validate_json(
+            json.dumps(row["policy"])
+        )
 
     def _domains(self, p: PrincipalContext):
         domains = self.briefing.available_domains(p)
@@ -91,8 +94,10 @@ class ManagementAsk:
         revision, policy = self._policy(p)
         brief = self.briefing.show(p, policy)
         return {
-            "revision": revision, "brief": brief.model_dump(mode="json"),
-            "answer": management_brief_text(brief), "can_teach": self.writable and callable(self.interpret),
+            "revision": revision,
+            "brief": brief.model_dump(mode="json"),
+            "answer": management_brief_text(brief),
+            "can_teach": self.writable and callable(self.interpret),
         }
 
     @staticmethod
@@ -100,7 +105,8 @@ class ManagementAsk:
         return cur.execute(
             """SELECT request_digest,based_on,policy,published_revision
                FROM tool_execution.management_brief_revisions
-               WHERE tenant_id=%s AND principal_id=%s AND review_id=%s""" + (" FOR UPDATE" if lock else ""),
+               WHERE tenant_id=%s AND principal_id=%s AND review_id=%s"""
+            + (" FOR UPDATE" if lock else ""),
             (*actor, review_id),
         ).fetchone()
 
@@ -123,8 +129,10 @@ class ManagementAsk:
                 policy = ManagementBriefPolicy.model_validate_json(json.dumps(row["policy"]))
                 self.briefing.validate_policy(p, policy)
                 return {
-                    "review_id": command.review_id, "policy": policy.model_dump(mode="json"),
-                    "based_on": row["based_on"], "published": row["published_revision"] is not None,
+                    "review_id": command.review_id,
+                    "policy": policy.model_dump(mode="json"),
+                    "based_on": row["based_on"],
+                    "published": row["published_revision"] is not None,
                 }
             policy = self.interpret(message=command.message, domains=domains)
             self.briefing.validate_policy(p, policy)
@@ -133,22 +141,36 @@ class ManagementAsk:
                     """INSERT INTO tool_execution.management_brief_revisions
                        (tenant_id,principal_id,review_id,request_digest,based_on,policy)
                        VALUES (%s,%s,%s,%s,%s,%s)""",
-                    (*actor, command.review_id, request_digest, revision, Jsonb(policy.model_dump(mode="json"))),
+                    (
+                        *actor,
+                        command.review_id,
+                        request_digest,
+                        revision,
+                        Jsonb(policy.model_dump(mode="json")),
+                    ),
                 )
-            return {"review_id": command.review_id, "policy": policy.model_dump(mode="json"),
-                    "based_on": revision, "published": False}
+            return {
+                "review_id": command.review_id,
+                "policy": policy.model_dump(mode="json"),
+                "based_on": revision,
+                "published": False,
+            }
 
     def publish(self, p: PrincipalContext, command: _Publish) -> dict:
         if not self.writable:
             raise PermissionError("Publishing a management briefing is unavailable.")
         actor = self._actor(p)
         with self._db(p) as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
-                        ("management-brief-publish:" + json.dumps(actor),))
+            cur.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                ("management-brief-publish:" + json.dumps(actor),),
+            )
             row = self._read_draft(cur, actor, command.review_id, lock=True)
             if row is None:
                 raise LookupError("Open the authorized Ask draft before confirming.")
-            self.briefing.validate_policy(p, ManagementBriefPolicy.model_validate_json(json.dumps(row["policy"])))
+            self.briefing.validate_policy(
+                p, ManagementBriefPolicy.model_validate_json(json.dumps(row["policy"]))
+            )
             if row["published_revision"] is None:
                 revision, _ = self._current(cur, p)
                 if row["based_on"] != revision:
@@ -173,11 +195,17 @@ class ManagementAsk:
                 elif isinstance(command, _Publish):
                     result = await asyncio.to_thread(self.publish, p, command)
                 else:
+
                     def investigate():
                         _, policy = self._policy(p)
                         return self.briefing.investigate(
-                            p, policy, command.domain, command.finding_id, command.snapshot_revision,
+                            p,
+                            policy,
+                            command.domain,
+                            command.finding_id,
+                            command.snapshot_revision,
                         ).model_dump(mode="json")
+
                     result = await asyncio.to_thread(investigate)
             else:
                 await reply(send, 405, {"error": "method_not_allowed"})
@@ -193,6 +221,10 @@ class ManagementAsk:
         except ValidationError:
             await reply(send, 422, {"error": "invalid_management_brief_request"})
         except ValueError as error:
-            await reply(send, 422, {"error": "management_brief_needs_correction", "detail": str(error)[:500]})
+            await reply(
+                send,
+                422,
+                {"error": "management_brief_needs_correction", "detail": str(error)[:500]},
+            )
         else:
             await reply(send, 200, result)

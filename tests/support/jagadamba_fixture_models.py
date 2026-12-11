@@ -47,7 +47,9 @@ class Ask:
                 "What does this mean for what we should do next?": "Check whether the receiving dock posted the receipt.",
             }
             if "send payment" in message:
-                return AskTurnIntent(route="clarify", reply="Which authorized action should be reviewed?")
+                return AskTurnIntent(
+                    route="clarify", reply="Which authorized action should be reviewed?"
+                )
             assert context["selected_data"]["domain"] == "inventory"
             assert any(
                 row["transfer_id"] == "TR-OVERDUE-1"
@@ -58,7 +60,8 @@ class Ask:
             assert context["work"]["status"] == "completed"
             assert "invoice.verify" in context["work"]["completed_operations"]
             return AskTurnIntent(
-                route="data", reply="This work is complete. The saved report passed verification.",
+                route="data",
+                reply="This work is complete. The saved report passed verification.",
             )
         if "goal" in context:
             return AskTurnIntent(route="saved_view", saved_view="goal")
@@ -66,7 +69,8 @@ class Ask:
             return AskTurnIntent(route="answer", search_question=message)
         if "invoice_workflow" in context:
             decision = self.author.interpret_invoice_conversation(
-                message=message, context=context["invoice_workflow"],
+                message=message,
+                context=context["invoice_workflow"],
             )
             return AskTurnIntent(route="invoice_workflow", invoice_workflow=decision)
         return AskTurnIntent(route="answer", search_question=message)
@@ -108,7 +112,8 @@ class Ask:
         else:
             answer = (
                 "Review the requested invoice work."
-                if message else "ERP stands for enterprise resource planning."
+                if message
+                else "ERP stands for enterprise resource planning."
             )
         return SemanticTurnResponse(
             calls=(
@@ -169,7 +174,8 @@ def _method(rule):
             "description": (
                 "Create a reusable receiving exception workflow that shows only positive gaps "
                 "whose grace deadlines have already passed."
-                if rule == "after" else METHOD_OUTCOME
+                if rule == "after"
+                else METHOD_OUTCOME
             ),
             "outputs": ["A verified local exception report with exact source receipt references."],
         },
@@ -344,9 +350,8 @@ class Author:
                 invoice=None,
                 reply="I read the ERP export for the second invoice. The test is waiting for you.",
             )
-        if (
-            text == "can we check that against the same invoice again?"
-            or any(phrase in text for phrase in ("what should", "what we should", "should we"))
+        if text == "can we check that against the same invoice again?" or any(
+            phrase in text for phrase in ("what should", "what we should", "should we")
         ):
             available = context["available"]
             assert available, context

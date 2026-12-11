@@ -18,16 +18,23 @@ from fyralis.tools import canonical_json
 
 def test_invoice_qualification_binds_the_inspected_invoice_used_by_the_report():
     inspection = SlotArgument(
-        target_step="inspect", target_tool=INSPECT_INVOICE, argument_pointer="/invoice",
+        target_step="inspect",
+        target_tool=INSPECT_INVOICE,
+        argument_pointer="/invoice",
         source=SlotValue(slot="invoice", field="value"),
     )
     output = SlotArgument(
-        target_step="report", target_tool=REPORT_INVOICE, argument_pointer="/output_id",
+        target_step="report",
+        target_tool=REPORT_INVOICE,
+        argument_pointer="/output_id",
         source=SlotValue(slot="output_id", field="value"),
     )
     handoff = ArgumentHandoff(
-        source_step="inspect", target_step="report", source_tool=INSPECT_INVOICE,
-        target_tool=REPORT_INVOICE, output_pointer="/revision/artifact_id",
+        source_step="inspect",
+        target_step="report",
+        source_tool=INSPECT_INVOICE,
+        target_tool=REPORT_INVOICE,
+        output_pointer="/revision/artifact_id",
         argument_pointer="/invoice",
     )
     preparation = SimpleNamespace(slot_arguments=(inspection, output), handoffs=(handoff,))
@@ -35,7 +42,9 @@ def test_invoice_qualification_binds_the_inspected_invoice_used_by_the_report():
     draft = SimpleNamespace(method=SimpleNamespace(steps=(step,)), preparation=preparation)
     frame = SimpleNamespace(draft=draft)
     assert WorkflowAuthoringService._invoice_qualification_binding(frame) == {
-        "invoice_slot": "invoice", "output_slot": "output_id", "resource_id": "invoice-reports",
+        "invoice_slot": "invoice",
+        "output_slot": "output_id",
+        "resource_id": "invoice-reports",
     }
     preparation.handoffs = (handoff.model_copy(update={"output_pointer": "/invoice_id"}),)
     assert "invoice_slot" not in WorkflowAuthoringService._invoice_qualification_binding(frame)
@@ -67,27 +76,37 @@ def test_invoice_comparison_identifies_the_boundary_line_then_accepts_the_correc
 
 
 def test_signed_invoice_trial_binds_private_labels_by_digest():
-    label = WorkflowQualificationLabels.model_validate_json(canonical_json({
-        "kind": "workflow_qualification",
-        "method_digest": "1" * 64,
-        "cases": [{
-            "work_id": "B-corrected-work",
-            "expected_artifacts": [{
-                "resource_id": "invoice-reports",
-                "artifact_id": "B-corrected.json",
-                "format": "json",
-                "expected_json": '["independently entered rows"]',
-            }],
-        }],
-    }))
+    label = WorkflowQualificationLabels.model_validate_json(
+        canonical_json(
+            {
+                "kind": "workflow_qualification",
+                "method_digest": "1" * 64,
+                "cases": [
+                    {
+                        "work_id": "B-corrected-work",
+                        "expected_artifacts": [
+                            {
+                                "resource_id": "invoice-reports",
+                                "artifact_id": "B-corrected.json",
+                                "format": "json",
+                                "expected_json": '["independently entered rows"]',
+                            }
+                        ],
+                    }
+                ],
+            }
+        )
+    )
     reference = WorkflowQualificationSource(
         evidence_id=EvidenceId("B-corrected-signed-approval"), payload_digest="2" * 64
     )
-    content = canonical_json({
-        "kind": "workflow_invoice_qualification_case",
-        "expectation_evidence_id": "B-original-expectation",
-        "qualification_label_digest": intent_digest(label.model_dump(mode="json")),
-    })
+    content = canonical_json(
+        {
+            "kind": "workflow_invoice_qualification_case",
+            "expectation_evidence_id": "B-original-expectation",
+            "qualification_label_digest": intent_digest(label.model_dump(mode="json")),
+        }
+    )
     signed = SimpleNamespace(
         stable_payload_digest=reference.payload_digest,
         evidence_id=reference.evidence_id,
@@ -95,9 +114,12 @@ def test_signed_invoice_trial_binds_private_labels_by_digest():
             content=content, source_instance_id="source", source_item_key="trial"
         ),
     )
-    host = SimpleNamespace(evidence=SimpleNamespace(
-        get=lambda *_: signed, head=lambda *_: signed,
-    ))
+    host = SimpleNamespace(
+        evidence=SimpleNamespace(
+            get=lambda *_: signed,
+            head=lambda *_: signed,
+        )
+    )
     p = PrincipalContext(
         tenant_id=TenantId("tenant"), principal_id=PrincipalId("pilot-owner"), policy_version=1
     )

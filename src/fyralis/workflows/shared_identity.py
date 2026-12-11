@@ -144,7 +144,9 @@ class SharedIdentitySessions:
                 "AND recovery_json #>> '{workspace,digest}' IS NOT DISTINCT FROM %s "
                 "RETURNING batch_id",
                 (
-                    Jsonb(workspace), str(tenant), batch_id,
+                    Jsonb(workspace),
+                    str(tenant),
+                    batch_id,
                     None if expected_revision is None else str(expected_revision),
                     expected_digest,
                 ),

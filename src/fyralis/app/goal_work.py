@@ -729,7 +729,8 @@ class GoalWorkService(GoalPursuitCoordinator):
                                 }
                             )
             checks = tuple(
-                c for c in frame.request.checks
+                c
+                for c in frame.request.checks
                 if c.tool == result.tool and c.equals_json is not None
             )
             verified = result.command_id in frame.completion_commands and (

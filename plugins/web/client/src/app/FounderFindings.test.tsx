@@ -433,9 +433,7 @@ it("keeps search pending until the remote match arrives instead of declaring abs
         );
       })();
   });
-  await user.click(
-    await screen.findByRole("button", { name: "Company" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   await screen.findByRole("button", {
     name: /^Open (?:goal: )?Keep Acme’s renewal on track$/,
   });
@@ -502,9 +500,7 @@ it("opens an independently authorized goal while progress loads, then withdraws 
         });
       })();
   });
-  await user.click(
-    await screen.findByRole("button", { name: "Company" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   const catalog = await screen.findByRole("main", {
     name: "Your company goals",
   });
@@ -602,9 +598,7 @@ it("presents restricted requests as awareness and keeps decision commitments dis
 
 it("lets the founder leave an all-checks-met goal without marking the goal achieved", async () => {
   const { user, fetch, preview } = setup();
-  await user.click(
-    await screen.findByRole("button", { name: "Company" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   await user.click(
     await screen.findByRole("button", {
       name: /^Open (?:goal: )?Build 3× qualified pipeline coverage$/,

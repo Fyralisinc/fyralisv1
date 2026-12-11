@@ -33,7 +33,8 @@ from tests.support.staff_workflow_host import IMPORTER, PREVIEW
 
 
 def test_reviewed_worker_releases_staff_evidence_for_exact_owner(
-    postgres_database_url, tmp_path,
+    postgres_database_url,
+    tmp_path,
 ):
     async def journey(connect):
         requests = []
@@ -46,14 +47,34 @@ def test_reviewed_worker_releases_staff_evidence_for_exact_owner(
         host = mount(connect, tmp_path, RecordingAsk(), Clock())
         app = host.runtime
         owner = host.principals[OWNER]
-        host.source(AGING_SOURCE, AGING, [{
-            "account": DEALER, "bill": INVOICE, "overdue_rupees": "1760000",
-            "days_late": "55", "rep": SALES, "reporting_cutoff": OPENING_CUTOFF,
-        }])
-        host.source(BANK_SOURCE, BANK, [{
-            "account": DEALER, "bill": INVOICE, "posting": "TR-60",
-            "allocated_rupees": "210000", "currency": "NPR", "reporting_cutoff": OPENING_CUTOFF,
-        }])
+        host.source(
+            AGING_SOURCE,
+            AGING,
+            [
+                {
+                    "account": DEALER,
+                    "bill": INVOICE,
+                    "overdue_rupees": "1760000",
+                    "days_late": "55",
+                    "rep": SALES,
+                    "reporting_cutoff": OPENING_CUTOFF,
+                }
+            ],
+        )
+        host.source(
+            BANK_SOURCE,
+            BANK,
+            [
+                {
+                    "account": DEALER,
+                    "bill": INVOICE,
+                    "posting": "TR-60",
+                    "allocated_rupees": "210000",
+                    "currency": "NPR",
+                    "reporting_cutoff": OPENING_CUTOFF,
+                }
+            ],
+        )
         browser = await host.session(OWNER, shaurya_workspace=True)
         preview = (await _start(browser, "collections"))["staff_case_preview"]
         await browser("POST", "/api/work/staff-cases/confirm", {"token": preview["token"]})
@@ -73,7 +94,10 @@ def test_reviewed_worker_releases_staff_evidence_for_exact_owner(
                 ).fetchone()
 
         worker = FiniteWorkLoop(
-            host.work, owner, seconds=20, join_timeout=5,
+            host.work,
+            owner,
+            seconds=20,
+            join_timeout=5,
             document_sources=(STAFF_COLLECTIONS_SOURCE,),
         )
         worker.start()
@@ -81,7 +105,9 @@ def test_reviewed_worker_releases_staff_evidence_for_exact_owner(
             async with asyncio.timeout(15):
                 while True:
                     manifest = host.work.staff_cases.collection_evidence.current(
-                        owner, DEALER, INVOICE,
+                        owner,
+                        DEALER,
+                        INVOICE,
                     )
                     if manifest and statuses(manifest.sections[0].evidence_id):
                         break
@@ -93,12 +119,17 @@ def test_reviewed_worker_releases_staff_evidence_for_exact_owner(
         assert foreign_ids and all(statuses(foreign_id) is None for foreign_id in foreign_ids)
         assert unrelated.route_event_id is not None
         assert app.document_routes.run_once(
-            owner.tenant_id, "other-document-worker", event_ids=(unrelated.route_event_id,),
+            owner.tenant_id,
+            "other-document-worker",
+            event_ids=(unrelated.route_event_id,),
         )
         assert all(statuses(foreign_id) == ("pending", 0) for foreign_id in foreign_ids)
 
         assert not app.assimilation.run_once(
-            owner.tenant_id, host.principals[SALES], "wrong-owner", limit=1,
+            owner.tenant_id,
+            host.principals[SALES],
+            "wrong-owner",
+            limit=1,
             source_instance_id=STAFF_COLLECTIONS_SOURCE,
         )
         assert statuses(evidence_id) == ("pending", 0)
@@ -112,7 +143,10 @@ def test_reviewed_worker_releases_staff_evidence_for_exact_owner(
         revoked = grant.model_copy(update={"revoked": True})
         authority.put_grant(importer, revoked, expected=grant)
         assert not app.assimilation.run_once(
-            owner.tenant_id, owner, "revoked-source", limit=1,
+            owner.tenant_id,
+            owner,
+            "revoked-source",
+            limit=1,
             source_instance_id=STAFF_COLLECTIONS_SOURCE,
         )
         assert statuses(evidence_id) == ("pending", 0)
@@ -128,8 +162,12 @@ def test_reviewed_worker_releases_staff_evidence_for_exact_owner(
                     raise PermissionError("The synthetic stage needs its own proof and allowance")
 
             return FiniteWorkLoop(
-                host.work, owner, seconds=20, join_timeout=5,
-                document_sources=(STAFF_COLLECTIONS_SOURCE,), assimilation_admission=admit,
+                host.work,
+                owner,
+                seconds=20,
+                join_timeout=5,
+                document_sources=(STAFF_COLLECTIONS_SOURCE,),
+                assimilation_admission=admit,
             ), checked
 
         for proof, allowance in ((False, True), (True, False)):
@@ -153,7 +191,9 @@ def test_reviewed_worker_releases_staff_evidence_for_exact_owner(
             approved.close()
         assert checked.is_set() and requests
         invoice = app.objects.resolve_source_reference(
-            owner.tenant_id, staff_collection_reference(DEALER, INVOICE), owner,
+            owner.tenant_id,
+            staff_collection_reference(DEALER, INVOICE),
+            owner,
         )
         assert invoice is not None
         with connect() as connection:
@@ -173,7 +213,10 @@ def test_reviewed_worker_releases_staff_evidence_for_exact_owner(
         assert statuses(evidence_id) == ("published", 1)
         assert all(statuses(foreign_id) == ("pending", 0) for foreign_id in foreign_ids)
         assert not app.assimilation.run_once(
-            owner.tenant_id, owner, "reviewed-owner-replay", limit=1,
+            owner.tenant_id,
+            owner,
+            "reviewed-owner-replay",
+            limit=1,
             source_instance_id=STAFF_COLLECTIONS_SOURCE,
         )
 

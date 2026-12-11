@@ -102,7 +102,8 @@ class RecordSource(Contract):
     )
     expected_rows: Annotated[int, Field(ge=1, le=50_000)] | None = None
     group_anchor: RecordGroupAnchor | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
         description="Require exactly one selected row with this column value in each group.",
     )
     multiply_by: Column | None = Field(
@@ -458,7 +459,8 @@ def evaluate_records(
                     else None,
                     reason=reason,
                     status="unknown" if reason else "met" if passed else "unmet",
-                    anchor_rows=anchor_rows if any(count is not None for count in anchor_rows)
+                    anchor_rows=anchor_rows
+                    if any(count is not None for count in anchor_rows)
                     else (),
                 )
             )

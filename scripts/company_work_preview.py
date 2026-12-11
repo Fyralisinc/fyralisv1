@@ -56,7 +56,10 @@ from fyralis.tools import ToolBinding, ToolContext, ToolRef
 
 if TYPE_CHECKING:
     from fyralis.app.staff_questions import StaffQuestions
-    from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi, WhatsAppTextReportProfile
+    from fyralis.app.whatsapp_intake_review import (
+        WhatsAppIntakeReviewApi,
+        WhatsAppTextReportProfile,
+    )
 
 Key = Annotated[str, Field(min_length=1, max_length=200)]
 
@@ -372,7 +375,9 @@ class ReviewedCompanyWork:
         import_targets: frozenset[tuple[str, str]] | None = None,
     ) -> None:
         if config.workflow_import_only != bool(import_targets):
-            raise ValueError("The import-only profile requires exact roster-approved original files")
+            raise ValueError(
+                "The import-only profile requires exact roster-approved original files"
+            )
         if policy.actor_object_id is None:
             raise ValueError("Company work requires an attributed existing operator")
         self.config, self.policy = config, policy
@@ -411,9 +416,12 @@ class ReviewedCompanyWork:
         if config.workflow_record_sources:
             from fyralis.connectors.operations.workflow_records import workflow_record_bindings
 
-            modules += (partial(
-                workflow_record_bindings, source_resources=frozenset(config.workflow_record_sources)
-            ),)
+            modules += (
+                partial(
+                    workflow_record_bindings,
+                    source_resources=frozenset(config.workflow_record_sources),
+                ),
+            )
         if config.staff_recipients and (
             staff_questions is None
             or staff_questions.tenant != str(policy.principal.tenant_id)
@@ -421,7 +429,9 @@ class ReviewedCompanyWork:
             or not {str(policy.principal.principal_id), *config.staff_recipients}
             <= staff_questions.members
         ):
-            raise ValueError("Staff tools need a sender and recipients enrolled in the reviewed channel")
+            raise ValueError(
+                "Staff tools need a sender and recipients enrolled in the reviewed channel"
+            )
         allowed_bindings = frozenset(
             (b.capability_id, b.capability_version, b.binding_version) for b in config.bindings
         )
@@ -446,7 +456,9 @@ class ReviewedCompanyWork:
                     config.max_tool_calls,
                     config.deadline,
                 )
-                if not saved_reads_only and not config.workflow_import_only and p == policy.principal
+                if not saved_reads_only
+                and not config.workflow_import_only
+                and p == policy.principal
                 else None
             ),
             references=NativeSlotResolver(
@@ -507,7 +519,8 @@ class ReviewedCompanyWork:
                 "provider_object_id": str(policy.capability_provider_object_id)
                 if policy.capability_provider_object_id
                 else None,
-                "workflow_authoring_available": not saved_reads_only and config.workflow_authoring is not None,
+                "workflow_authoring_available": not saved_reads_only
+                and config.workflow_authoring is not None,
                 "workspace_ids": [
                     r for r in workspaces if self.installation._can_read_workspace(p, r)
                 ],
@@ -532,14 +545,17 @@ class ReviewedCompanyWork:
                     return False
 
             review = compose_environment_whatsapp_intake_review_v1(
-                str(policy.principal.tenant_id), can_read_invoice,
+                str(policy.principal.tenant_id),
+                can_read_invoice,
                 text_report_profile=whatsapp_text_report_profile,
                 text_only=not invoice_review,
             )
             self.invoice_review = review
             if invoice_review:
                 self.installation.modules += (
-                    lambda connection_id, store: reviewed_media_bindings(connection_id, store, review),
+                    lambda connection_id, store: reviewed_media_bindings(
+                        connection_id, store, review
+                    ),
                 )
 
     def _integer_module(self, connection_id: str, store: Any) -> tuple[ToolBinding, ...]:
@@ -575,7 +591,10 @@ class ReviewedCompanyWork:
         return path.resolve(strict=True)
 
     def candidates(
-        self, principal: PrincipalContext, *, exact: GroundedReference | None = None,
+        self,
+        principal: PrincipalContext,
+        *,
+        exact: GroundedReference | None = None,
     ) -> tuple[CompanyReferenceCandidate, ...]:
         if principal != self.policy.principal or self.runtime is None:
             return ()
@@ -744,17 +763,23 @@ class FiniteWorkLoop:
 
             def release_documents(source: SourceInstanceId) -> object:
                 return runtime.document_routes.run_once(
-                    principal.tenant_id, "company-preview-work", source_instance_id=source,
+                    principal.tenant_id,
+                    "company-preview-work",
+                    source_instance_id=source,
                 )
 
             self.evidence_polls = tuple(
                 partial(release_documents, source) for source in document_sources
             )
             if assimilation_admission is not None:
+
                 def assimilate_documents(source: SourceInstanceId) -> None:
                     assimilation_admission(principal, source)
                     runtime.assimilation.run_once(
-                        principal.tenant_id, principal, "company-preview-work", limit=1,
+                        principal.tenant_id,
+                        principal,
+                        "company-preview-work",
+                        limit=1,
                         source_instance_id=source,
                     )
 
@@ -771,8 +796,11 @@ class FiniteWorkLoop:
                         process_workflow_evidence_needs(installation, runtime, principal, source)
 
                     self.evidence_polls = (
-                        *(partial(review_evidence_needs, source) for source in document_sources
-                          if source in {STAFF_COLLECTIONS_SOURCE, STAFF_WORKFLOW_RECORD_SOURCE}),
+                        *(
+                            partial(review_evidence_needs, source)
+                            for source in document_sources
+                            if source in {STAFF_COLLECTIONS_SOURCE, STAFF_WORKFLOW_RECORD_SOURCE}
+                        ),
                         *self.evidence_polls,
                     )
         self.seconds, self.join_timeout = seconds, join_timeout

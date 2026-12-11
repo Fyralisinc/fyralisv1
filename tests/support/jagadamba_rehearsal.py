@@ -158,8 +158,10 @@ def rehearse_jagadamba(root, directory, *, source, mode, proof, text_first=False
         provider_context = nullcontext(DeterministicModels())
     else:
         provider_context = open_real_models(
-            proof_path=proof, receipt_dir=directory / "contacts",
-            max_calls=REUSE_MAX_CALLS if mode == "real-reuse" else MAX_CALLS, **scope,
+            proof_path=proof,
+            receipt_dir=directory / "contacts",
+            max_calls=REUSE_MAX_CALLS if mode == "real-reuse" else MAX_CALLS,
+            **scope,
         )
 
     try:

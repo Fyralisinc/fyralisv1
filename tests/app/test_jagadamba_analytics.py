@@ -36,14 +36,20 @@ def test_reconciliation_publication_is_owned_idempotent_and_revisable(tmp_path, 
 
     def evaluate(rows, as_of, filters, *, data_as_of):
         condition = rows[0]["condition"]
-        findings = [{
-            "key": "TRANSFER-T1",
-            "category": "overdue",
-            "severity": "high",
-            "amount": "5",
-            "description": "Five tonnes remain in transit.",
-            "source_rows": [rows[0]["source_row"]],
-        }] if condition == "open" else []
+        findings = (
+            [
+                {
+                    "key": "TRANSFER-T1",
+                    "category": "overdue",
+                    "severity": "high",
+                    "amount": "5",
+                    "description": "Five tonnes remain in transit.",
+                    "source_rows": [rows[0]["source_row"]],
+                }
+            ]
+            if condition == "open"
+            else []
+        )
         return {
             "rows": rows,
             "coverage": {"status": "partial" if condition == "unknown" else "complete"},
@@ -74,24 +80,43 @@ def test_reconciliation_publication_is_owned_idempotent_and_revisable(tmp_path, 
     assert finding.status == "open" and finding.source_rows == (2,)
     assert finding.source == first.original
     assert service.read_original(P, "inventory", first.snapshot.logical_revision) == (
-        first.original, open_transfer,
+        first.original,
+        open_transfer,
     )
 
     with pytest.raises(ValueError, match="older"):
         service.accept(
-            P, "inventory", "out-of-order", closed_transfer, CSV, 1,
-            FIRST - timedelta(days=1), expected_revision=1,
+            P,
+            "inventory",
+            "out-of-order",
+            closed_transfer,
+            CSV,
+            1,
+            FIRST - timedelta(days=1),
+            expected_revision=1,
         )
     assert service.query(P, "inventory").snapshot == first.snapshot
     partial = service.accept(
-        P, "inventory", "partial", b"condition\nunknown\n", CSV, 1,
-        FIRST + timedelta(days=1), expected_revision=1,
+        P,
+        "inventory",
+        "partial",
+        b"condition\nunknown\n",
+        CSV,
+        1,
+        FIRST + timedelta(days=1),
+        expected_revision=1,
     )
     (retained,) = service.query(P, "inventory", revision=partial.snapshot.logical_revision).findings
     assert retained == finding
     truncated = service.accept(
-        P, "inventory", "omitted", b"condition\nomitted\n", CSV, 1,
-        FIRST + timedelta(days=2), expected_revision=2,
+        P,
+        "inventory",
+        "omitted",
+        b"condition\nomitted\n",
+        CSV,
+        1,
+        FIRST + timedelta(days=2),
+        expected_revision=2,
     )
     truncated_query = service.query(P, "inventory", revision=truncated.snapshot.logical_revision)
     assert truncated_query.findings == (finding,)
@@ -103,15 +128,27 @@ def test_reconciliation_publication_is_owned_idempotent_and_revisable(tmp_path, 
         service.query(P, "inventory", revision=truncated.snapshot.logical_revision)
     blocked_sources.clear()
     closed = service.accept(
-        P, "inventory", "resolved", closed_transfer, CSV, 1,
-        FIRST + timedelta(days=3), expected_revision=3,
+        P,
+        "inventory",
+        "resolved",
+        closed_transfer,
+        CSV,
+        1,
+        FIRST + timedelta(days=3),
+        expected_revision=3,
     )
     (closed_finding,) = service.query(P, "inventory", as_of=FIRST + timedelta(days=3)).findings
     assert closed_finding.status == "resolved" and closed_finding.finding_id == finding.finding_id
     assert closed_finding.source == closed.original and closed_finding.source_rows == (2,)
     reopened = service.accept(
-        P, "inventory", "reopen", open_transfer, CSV, 1,
-        FIRST + timedelta(days=4), expected_revision=4,
+        P,
+        "inventory",
+        "reopen",
+        open_transfer,
+        CSV,
+        1,
+        FIRST + timedelta(days=4),
+        expected_revision=4,
     )
     query = service.query(P, "inventory", revision=reopened.snapshot.logical_revision)
     (reopened_finding,) = query.findings
@@ -153,7 +190,9 @@ def test_inventory_receipt_retry_publishes_once_and_reopens_exact_sources(tmp_pa
     overdue = service.query(P, "inventory", as_of=FIRST)
     (open_finding,) = overdue.findings
     assert (open_finding.category, open_finding.amount, open_finding.unit) == (
-        "overdue_transfer", "5", "t",
+        "overdue_transfer",
+        "5",
+        "t",
     )
 
     put = artifacts.put
@@ -179,7 +218,9 @@ def test_inventory_receipt_retry_publishes_once_and_reopens_exact_sources(tmp_pa
     assert record["status"] == "reconciled" and record["gap"] == "0"
     (closed_finding,) = current.findings
     assert (closed_finding.finding_id, closed_finding.status, closed_finding.source_rows) == (
-        open_finding.finding_id, "resolved", (2, 3),
+        open_finding.finding_id,
+        "resolved",
+        (2, 3),
     )
     assert service.read_original(P, "inventory", 2, finding_id=open_finding.finding_id)[1] == (
         received

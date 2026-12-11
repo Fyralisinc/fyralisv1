@@ -41,14 +41,19 @@ class HumanInquiryWorker:
             )
         if dispatch_gate.root.resolve() != Path(__file__).resolve().parents[3]:
             raise PermissionError("Dispatch proof must bind the installed runtime")
-        if runner.atomic_joint and runner.config.protocol_version != INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION:
+        if (
+            runner.atomic_joint
+            and runner.config.protocol_version != INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+        ):
             runner = SharedIdentityBatchRunner(
                 runner.app,
                 runner.model,
-                runner.config.model_copy(update={
-                    "prompt_version": INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
-                    "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
-                }),
+                runner.config.model_copy(
+                    update={
+                        "prompt_version": INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+                        "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+                    }
+                ),
                 execution_mode=runner.execution_mode,
                 fault=runner.fault,
             )
@@ -151,9 +156,7 @@ class HumanInquiryWorker:
                     status = review.result.status
                 elif seed is None:
                     if (
-                        service._evidence.get(
-                            principal.tenant_id, EvidenceId(evidence), principal
-                        )
+                        service._evidence.get(principal.tenant_id, EvidenceId(evidence), principal)
                         is None
                     ):
                         continue
@@ -180,7 +183,11 @@ class HumanInquiryWorker:
                         principal, EvidenceId(evidence), runner=self.runner
                     )
                     result_json = result.model_dump(mode="json")
-                    status = "completed" if isinstance(result, WorkflowAnswerApplied) else result.result.status
+                    status = (
+                        "completed"
+                        if isinstance(result, WorkflowAnswerApplied)
+                        else result.result.status
+                    )
                 if status != "completed":
                     results.append({"evidence_id": evidence, "status": status})
                     break

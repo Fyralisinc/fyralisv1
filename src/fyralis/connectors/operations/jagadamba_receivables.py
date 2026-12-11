@@ -21,7 +21,9 @@ _FILTERS = frozenset({"dealer_id", "currency", "invoice_id", "view"})
 _VIEWS = frozenset({"aging", "exposure", "credit_limits", "collections_trend", "collections_queue"})
 Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")]
 Currency = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
-EntryKind = Literal["balance", "control", "limit", "allocation", "collection_control", "payment_control"]
+EntryKind = Literal[
+    "balance", "control", "limit", "allocation", "collection_control", "payment_control"
+]
 Account = tuple[str, str]
 
 
@@ -250,9 +252,7 @@ def overdue_invoice_key(dealer: str, currency: str, invoice: str) -> str:
     return _finding_key("overdue_receivable", [dealer, currency, invoice])
 
 
-def payment_rows(
-    rows: list[dict[str, Any]], source_as_of: datetime
-) -> tuple[ReceivableRow, ...]:
+def payment_rows(rows: list[dict[str, Any]], source_as_of: datetime) -> tuple[ReceivableRow, ...]:
     """Return only accepted rows effective by the Finance export's cutoff."""
     cutoff = _cutoff(source_as_of)
     return tuple(
@@ -270,11 +270,15 @@ def validate_payment_cutoff(rows: list[dict[str, Any]], source_as_of: datetime) 
     for entries in _grouped(rows).values():
         controlled_days = {row.date for row in entries if row.kind == "payment_control"}
         if any(day > cutoff for day in controlled_days) or any(
-            row.kind == "allocation" and row.date in controlled_days
-            and row.posted_at is not None and row.posted_at > source_as_of
+            row.kind == "allocation"
+            and row.date in controlled_days
+            and row.posted_at is not None
+            and row.posted_at > source_as_of
             for row in entries
         ):
-            raise ValueError("Controlled payment postings must fall within the Finance export cutoff")
+            raise ValueError(
+                "Controlled payment postings must fall within the Finance export cutoff"
+            )
 
 
 def _balances(
@@ -459,22 +463,30 @@ def _collections_queue(
         lines = overdue.get(key)
         if not lines:
             continue
-        queue.append({
-            "dealer_id": key[0],
-            "currency": key[1],
-            "overdue": account["overdue"],
-            "overdue_invoices": len(lines),
-            "oldest_due": min(line["due_date"] for line in lines),
-            "balance_as_of": account["balance_as_of"],
-            "balance_status": (
-                "Current balance" if account["balance_as_of"] == expected else "Older balance"
-            ),
-            "source_rows": sorted({row for line in lines for row in line["source_rows"]}),
-        })
-    return sorted(queue, key=lambda row: (
-        row["currency"], row["balance_status"] == "Older balance",
-        Decimal(row["overdue"]).copy_negate(), row["oldest_due"], row["dealer_id"],
-    ))
+        queue.append(
+            {
+                "dealer_id": key[0],
+                "currency": key[1],
+                "overdue": account["overdue"],
+                "overdue_invoices": len(lines),
+                "oldest_due": min(line["due_date"] for line in lines),
+                "balance_as_of": account["balance_as_of"],
+                "balance_status": (
+                    "Current balance" if account["balance_as_of"] == expected else "Older balance"
+                ),
+                "source_rows": sorted({row for line in lines for row in line["source_rows"]}),
+            }
+        )
+    return sorted(
+        queue,
+        key=lambda row: (
+            row["currency"],
+            row["balance_status"] == "Older balance",
+            Decimal(row["overdue"]).copy_negate(),
+            row["oldest_due"],
+            row["dealer_id"],
+        ),
+    )
 
 
 def evaluate(

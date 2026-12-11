@@ -35,15 +35,23 @@ class RuleValidation(Contract):
 
 
 def validation_examples(source: ComparisonSource) -> tuple[Measurement, ...]:
-    return tuple(sorted(
-        (row for row in source.measurements if row.period == source.period and row.baseline > 0),
-        key=lambda row: row.subject,
-    )[:8])
+    return tuple(
+        sorted(
+            (
+                row
+                for row in source.measurements
+                if row.period == source.period and row.baseline > 0
+            ),
+            key=lambda row: row.subject,
+        )[:8]
+    )
 
 
 def verify_examples(validation: RuleValidation, source: ComparisonSource) -> None:
     if validation.snapshot != source.snapshot:
-        raise ValueError("ERP changed after the rule preview. Teach the rule again on the current export.")
+        raise ValueError(
+            "ERP changed after the rule preview. Teach the rule again on the current export."
+        )
     examples = validation_examples(source)
     actual = tuple(row.classify(validation.rule) for row in examples)
     if validation.expected != actual:
@@ -54,15 +62,22 @@ def verify_examples(validation: RuleValidation, source: ComparisonSource) -> Non
         ]
         raise ValueError(
             "The rule and expected outcomes differ. "
-            + (", ".join(differences) if differences else "Supply one outcome for each displayed example.")
+            + (
+                ", ".join(differences)
+                if differences
+                else "Supply one outcome for each displayed example."
+            )
         )
     if set(actual) != {"open", "hold", "recover"}:
         raise ValueError("Validation needs examples that open, hold, and recover.")
 
 
 def replay_rule(
-    rule: ComparisonBand, history: tuple[Measurement, ...], latest: date,
-    *, started: date | None = None,
+    rule: ComparisonBand,
+    history: tuple[Measurement, ...],
+    latest: date,
+    *,
+    started: date | None = None,
 ) -> Literal["open", "recovered", "unknown", "clear"]:
     """A neutral reading preserves state only across continuous comparable periods."""
     if not history or history[-1].period != latest:

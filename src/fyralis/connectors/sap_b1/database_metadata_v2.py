@@ -168,12 +168,15 @@ class RealDatabaseSessionV2:
     def schema(self) -> tuple[tuple[Any, ...], ...]:
         normalized = []
         max_metadata_rows = (
-            1 + sum(
+            1
+            + sum(
                 len(spec["fields"])
                 for spec in _tables(self.config.resource, self.config.profile_version)
             )
             if self.config.profile_version == WORKFLOWS_PROFILE_V1
-            else 24 if self.config.profile_version == COLLECTIONS_PROFILE_V1 else 20
+            else 24
+            if self.config.profile_version == COLLECTIONS_PROFILE_V1
+            else 20
         )
         for table, name, kind, length, precision, scale, nullable, unique, generated in self._read(
             *metadata_query_v2(self.config), max_metadata_rows
@@ -213,15 +216,12 @@ class RealDatabaseSessionV2:
             raise SapB1Failure("database_query_not_approved") from None
         child_match = False
         try:
-            if (
-                (sql, parameters)
-                == fixed_query_v2(
-                    self.config.resource,
-                    self.config.engine,
-                    self.config.schema_name,
-                    child_keys=keys,
-                    profile_version=self.config.profile_version,
-                )
+            if (sql, parameters) == fixed_query_v2(
+                self.config.resource,
+                self.config.engine,
+                self.config.schema_name,
+                child_keys=keys,
+                profile_version=self.config.profile_version,
             ):
                 child_match = True
         except SapB1Failure:

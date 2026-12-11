@@ -185,12 +185,14 @@ class AuthoredRequestReview:
             observations=(observation,),
         )
         authored = assessment.model_dump(mode="json")
-        effect = {"result": {
-            "decision": "no_candidate",
-            "reason": "No new general capability is asserted.",
-            "capability_review": capability_review(q.current()).model_dump(mode="json"),
-            "request_assessment": authored,
-        }}
+        effect = {
+            "result": {
+                "decision": "no_candidate",
+                "reason": "No new general capability is asserted.",
+                "capability_review": capability_review(q.current()).model_dump(mode="json"),
+                "request_assessment": authored,
+            }
+        }
         output, issues = decode_learning_effect(effect, q.current())
         assert output is None
         assert [issue["code"] for issue in issues] == ["requested_capability_target_is_host_owned"]

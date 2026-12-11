@@ -52,29 +52,51 @@ describe("signed invoice workspace", () => {
   it("opens the invoice and its verified cutoff from a daily exception", async () => {
     const asOf = "2026-11-30T11:12:35Z";
     vi.mocked(request).mockImplementation(async <T,>(url: string) => {
-      if (url.startsWith("/invoices/daily?")) return {
-        status: "awaiting_batch", revision: original,
-        report: {
-          as_of: asOf, invoices: original, movements: original,
-          findings: [{
-            finding_id: "finding-a", invoice_id: "INV-A", supplier_id: "SUP-8",
-            line_id: "L1", status: "open", billed: "17", net_received: "15.5", gap: "1.5",
-          }],
-        },
-      } as T;
-      if (url === "/invoices/daily/exception") return {
-        as_of: asOf, invoice: {
-          key: "invoice-key", invoice_id: "INV-A", supplier_id: "SUP-8",
-          plant_id: "PLANT-1", revision: original,
-        },
-      } as T;
-      if (url.startsWith("/invoices/invoice-a?")) return {
-        invoice_id: "INV-A", as_of: asOf, receipt_covered_through: asOf,
-        source: { original, sheet: null }, lines: [],
-      } as T;
-      if (url.endsWith("/reconcile")) return {
-        work: { request: { command_id: "work:daily" } },
-      } as T;
+      if (url.startsWith("/invoices/daily?"))
+        return {
+          status: "awaiting_batch",
+          revision: original,
+          report: {
+            as_of: asOf,
+            invoices: original,
+            movements: original,
+            findings: [
+              {
+                finding_id: "finding-a",
+                invoice_id: "INV-A",
+                supplier_id: "SUP-8",
+                line_id: "L1",
+                status: "open",
+                billed: "17",
+                net_received: "15.5",
+                gap: "1.5",
+              },
+            ],
+          },
+        } as T;
+      if (url === "/invoices/daily/exception")
+        return {
+          as_of: asOf,
+          invoice: {
+            key: "invoice-key",
+            invoice_id: "INV-A",
+            supplier_id: "SUP-8",
+            plant_id: "PLANT-1",
+            revision: original,
+          },
+        } as T;
+      if (url.startsWith("/invoices/invoice-a?"))
+        return {
+          invoice_id: "INV-A",
+          as_of: asOf,
+          receipt_covered_through: asOf,
+          source: { original, sheet: null },
+          lines: [],
+        } as T;
+      if (url.endsWith("/reconcile"))
+        return {
+          work: { request: { command_id: "work:daily" } },
+        } as T;
       return { invoices: [], next_offset: null } as T;
     });
     const opened = vi.fn();
@@ -82,13 +104,21 @@ describe("signed invoice workspace", () => {
     await user.click(screen.getByText("Daily receiving brief"));
     await user.type(screen.getByLabelText("Plant"), "PLANT-1");
     await user.click(screen.getByRole("button", { name: "Read brief" }));
-    expect(await screen.findByText(/showing the last verified brief/i)).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Open exception for INV-A" }));
-    const prepare = await screen.findByRole("button", { name: "Prepare invoice reconciliation" });
+    expect(
+      await screen.findByText(/showing the last verified brief/i),
+    ).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "Open exception for INV-A" }),
+    );
+    const prepare = await screen.findByRole("button", {
+      name: "Prepare invoice reconciliation",
+    });
     expect(opened).not.toHaveBeenCalled();
     await user.click(prepare);
     await waitFor(() => expect(opened).toHaveBeenCalledWith("work:daily"));
-    const call = vi.mocked(request).mock.calls.find(([url]) => url.endsWith("/reconcile"));
+    const call = vi
+      .mocked(request)
+      .mock.calls.find(([url]) => url.endsWith("/reconcile"));
     expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({ as_of: asOf });
   });
 
@@ -209,68 +239,84 @@ describe("signed invoice workspace", () => {
     expect(screen.queryByLabelText("ERP export")).toBeNull();
   });
 
-  it.each([false, true])("starts Work at its covered cutoff (receiving controls %s)", async (controlled) => {
-    const coveredThrough = "2026-11-30T10:12:00+05:45";
-    vi.mocked(request).mockImplementation(async <T,>(url: string) => {
-      if (url.endsWith("/reconcile")) {
-        return {
-          work: { request: { command_id: "work:reconcile-fixture" } },
-        } as T;
-      }
-      if (url.startsWith("/invoices/invoice-a?")) {
-        return {
-          invoice_id: "INV-A",
-          source: { original, sheet: null },
-          ...(controlled ? { receipt_covered_through: coveredThrough, as_of: coveredThrough } : {}),
-          lines: [],
-        } as T;
-      }
-      return {
-        invoices: [
-          {
-            key: "A",
+  it.each([false, true])(
+    "starts Work at its covered cutoff (receiving controls %s)",
+    async (controlled) => {
+      const coveredThrough = "2026-11-30T10:12:00+05:45";
+      vi.mocked(request).mockImplementation(async <T,>(url: string) => {
+        if (url.endsWith("/reconcile")) {
+          return {
+            work: { request: { command_id: "work:reconcile-fixture" } },
+          } as T;
+        }
+        if (url.startsWith("/invoices/invoice-a?")) {
+          return {
             invoice_id: "INV-A",
-            supplier_id: "SUP-8",
-            plant_id: "PLANT-1",
-            revision: original,
-          },
-        ],
-      } as T;
-    });
-    const opened = vi.fn();
-    const askReceipts = vi.fn();
-    const user = show(false, false, opened, askReceipts);
-    await user.click(await screen.findByRole("button", { name: "INV-A" }));
-    const prepare = await screen.findByRole("button", {
-      name: "Prepare invoice reconciliation",
-    });
-    expect(
-      vi.mocked(request).mock.calls.some(([url]) => url.endsWith("/reconcile")),
-    ).toBe(false);
-    await user.click(screen.getByRole("button", { name: "Ask about receipt totals" }));
-    expect(askReceipts).toHaveBeenCalledWith({
-      invoice: "invoice-a",
-      as_of: expect.stringMatching(/\+05:45$/),
-    });
-    expect(opened).not.toHaveBeenCalled();
-    if (controlled) {
-      expect(screen.getByText(/receiving records cover postings through/i)).toBeVisible();
-    } else {
-      expect(screen.getByText(/no independent receiving cutoff/i)).toBeVisible();
-    }
-    await user.click(prepare);
-    await waitFor(() =>
-      expect(opened).toHaveBeenCalledWith("work:reconcile-fixture"),
-    );
-    const call = vi
-      .mocked(request)
-      .mock.calls.find(([url]) => url === "/invoices/invoice-a/reconcile");
-    expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({
-      invoice: "invoice-a",
-      invoice_revision: 1,
-      as_of: controlled ? coveredThrough : expect.stringMatching(/\+05:45$/),
-    });
-  });
+            source: { original, sheet: null },
+            ...(controlled
+              ? {
+                  receipt_covered_through: coveredThrough,
+                  as_of: coveredThrough,
+                }
+              : {}),
+            lines: [],
+          } as T;
+        }
+        return {
+          invoices: [
+            {
+              key: "A",
+              invoice_id: "INV-A",
+              supplier_id: "SUP-8",
+              plant_id: "PLANT-1",
+              revision: original,
+            },
+          ],
+        } as T;
+      });
+      const opened = vi.fn();
+      const askReceipts = vi.fn();
+      const user = show(false, false, opened, askReceipts);
+      await user.click(await screen.findByRole("button", { name: "INV-A" }));
+      const prepare = await screen.findByRole("button", {
+        name: "Prepare invoice reconciliation",
+      });
+      expect(
+        vi
+          .mocked(request)
+          .mock.calls.some(([url]) => url.endsWith("/reconcile")),
+      ).toBe(false);
+      await user.click(
+        screen.getByRole("button", { name: "Ask about receipt totals" }),
+      );
+      expect(askReceipts).toHaveBeenCalledWith({
+        invoice: "invoice-a",
+        as_of: expect.stringMatching(/\+05:45$/),
+      });
+      expect(opened).not.toHaveBeenCalled();
+      if (controlled) {
+        expect(
+          screen.getByText(/receiving records cover postings through/i),
+        ).toBeVisible();
+      } else {
+        expect(
+          screen.getByText(/no independent receiving cutoff/i),
+        ).toBeVisible();
+      }
+      await user.click(prepare);
+      await waitFor(() =>
+        expect(opened).toHaveBeenCalledWith("work:reconcile-fixture"),
+      );
+      const call = vi
+        .mocked(request)
+        .mock.calls.find(([url]) => url === "/invoices/invoice-a/reconcile");
+      expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({
+        invoice: "invoice-a",
+        invoice_revision: 1,
+        as_of: controlled ? coveredThrough : expect.stringMatching(/\+05:45$/),
+      });
+    },
+  );
 
   it("corrects the captured reading and links its evidence to the selected ERP invoice", async () => {
     const path = "/jagadamba/whatsapp/intake";

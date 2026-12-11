@@ -38,22 +38,43 @@ MODEL_MESSAGES = {TEACH: DOMAIN, NOTE: DOMAIN, CONTACT: DOMAIN}
 def month(dealer, period, net, returned=0):
     posts = []
     if net + returned:
-        posts.append({
-            "kind": "sale", "dealer_id": dealer, "date": f"{period}-12",
-            "tonnes": str(net + returned), "posting_id": f"S-{period}", "posting_count": "",
-        })
+        posts.append(
+            {
+                "kind": "sale",
+                "dealer_id": dealer,
+                "date": f"{period}-12",
+                "tonnes": str(net + returned),
+                "posting_id": f"S-{period}",
+                "posting_count": "",
+            }
+        )
     if returned:
-        posts.append({
-            "kind": "return", "dealer_id": dealer, "date": f"{period}-17",
-            "tonnes": str(returned), "posting_id": f"R-{period}", "posting_count": "",
-        })
-    return [*posts, {
-        "kind": "control", "dealer_id": dealer, "date": f"{period}-01",
-        "tonnes": str(net), "posting_id": "", "posting_count": str(len(posts)),
-    }]
+        posts.append(
+            {
+                "kind": "return",
+                "dealer_id": dealer,
+                "date": f"{period}-17",
+                "tonnes": str(returned),
+                "posting_id": f"R-{period}",
+                "posting_count": "",
+            }
+        )
+    return [
+        *posts,
+        {
+            "kind": "control",
+            "dealer_id": dealer,
+            "date": f"{period}-01",
+            "tonnes": str(net),
+            "posting_id": "",
+            "posting_count": str(len(posts)),
+        },
+    ]
 
 
-def test_signed_ask_teaches_validates_and_runs_sales_rule(tmp_path, postgres_database_url, pytestconfig):
+def test_signed_ask_teaches_validates_and_runs_sales_rule(
+    tmp_path, postgres_database_url, pytestconfig
+):
     now = datetime.fromisoformat("2026-12-02T19:00:00+05:45")
     live = pytestconfig.pluginmanager.get_plugin(PLUGIN)
 
@@ -63,16 +84,23 @@ def test_signed_ask_teaches_validates_and_runs_sales_rule(tmp_path, postgres_dat
         if message == TEACH:
             output = {
                 "proposal": {
-                    "operation": "teach", "title": "Dealer sales recovery",
-                    "preset": PRESET, "evidence": "finding_resolved", "follow_up_days": 2,
+                    "operation": "teach",
+                    "title": "Dealer sales recovery",
+                    "preset": PRESET,
+                    "evidence": "finding_resolved",
+                    "follow_up_days": 2,
                     "comparison_rule": {"open_below_pct": 75, "recover_at_pct": 90},
                 },
                 "question": None,
             }
         else:
             assert message in {NOTE, CONTACT}
-            output = {"choice": 1, "date": "2026-12-04" if message == NOTE else None,
-                      "amount": None, "question": None}
+            output = {
+                "choice": 1,
+                "date": "2026-12-04" if message == NOTE else None,
+                "amount": None,
+                "question": None,
+            }
 
         def runner(command, _prompt, _workspace, _timeout):
             schema = Path(command[command.index("--output-schema") + 1])
@@ -82,16 +110,25 @@ def test_signed_ask_teaches_validates_and_runs_sales_rule(tmp_path, postgres_dat
             return CompletedProcess(command, 0, "", "")
 
         return CodexCliProvider(CodexCliConfig(), runner=runner).interpret_ask_turn(
-            message=message, context=context,
+            message=message,
+            context=context,
         )
 
     async def journey():
         nonlocal now
         finance = await signed_analytics_session(
-            installation, tmp_path, "importer", interpret, analytics_service=service,
+            installation,
+            tmp_path,
+            "importer",
+            interpret,
+            analytics_service=service,
         )
         reader = await signed_analytics_session(
-            installation, tmp_path, "executive-1", interpret, analytics_service=service,
+            installation,
+            tmp_path,
+            "executive-1",
+            interpret,
+            analytics_service=service,
         )
         serial = 0
         root = "/api/analytics/sales"
@@ -99,11 +136,18 @@ def test_signed_ask_teaches_validates_and_runs_sales_rule(tmp_path, postgres_dat
         async def ask(text, thread, parent=None):
             nonlocal serial
             serial += 1
-            reply, _ = await reader("POST", "/api/ask", {
-                "thread_id": thread, "request_id": f"taught-sales-{serial}",
-                "question": text, "message_text": text, "analytics_context": {"domain": DOMAIN},
-                **({"parent_request_id": parent["conversation_id"]} if parent else {}),
-            })
+            reply, _ = await reader(
+                "POST",
+                "/api/ask",
+                {
+                    "thread_id": thread,
+                    "request_id": f"taught-sales-{serial}",
+                    "question": text,
+                    "message_text": text,
+                    "analytics_context": {"domain": DOMAIN},
+                    **({"parent_request_id": parent["conversation_id"]} if parent else {}),
+                },
+            )
             for _ in range(600):
                 if reply["status"] not in {"pending", "running"}:
                     break
@@ -114,12 +158,20 @@ def test_signed_ask_teaches_validates_and_runs_sales_rule(tmp_path, postgres_dat
 
         async def upload(rows, prior, total, *, tag="", status=201, actor=None):
             caller = actor or finance
-            result, _ = await caller("POST", root + "/import", {
-                "command_id": f"posted-sales-{prior}-{tag}",
-                "expected_revision": prior, "expected_rows": len(rows),
-                "content_base64": b64encode(write_table(rows, CSV)).decode(),
-                "media_type": CSV, "as_of": now.isoformat(), "expected_total": {"t": str(total)},
-            }, status=status)
+            result, _ = await caller(
+                "POST",
+                root + "/import",
+                {
+                    "command_id": f"posted-sales-{prior}-{tag}",
+                    "expected_revision": prior,
+                    "expected_rows": len(rows),
+                    "content_base64": b64encode(write_table(rows, CSV)).decode(),
+                    "media_type": CSV,
+                    "as_of": now.isoformat(),
+                    "expected_total": {"t": str(total)},
+                },
+                status=status,
+            )
             return result
 
         async def preferences():
@@ -133,15 +185,26 @@ def test_signed_ask_teaches_validates_and_runs_sales_rule(tmp_path, postgres_dat
         for dealer, tonnage in (("D1", 60), ("D2", 75), ("D3", 89), ("D4", 90)):
             posted.extend(month(dealer, "2025-11", 100))
             posted.extend(month(dealer, "2026-11", tonnage, returned=7 if dealer == "D1" else 0))
-        wrong = [{**entry, "posting_count": "1"}
-                 if entry["kind"] == "control" and entry["dealer_id"] == "D1"
-                 and entry["date"] == "2026-11-01" else entry for entry in posted]
+        wrong = [
+            {**entry, "posting_count": "1"}
+            if entry["kind"] == "control"
+            and entry["dealer_id"] == "D1"
+            and entry["date"] == "2026-11-01"
+            else entry
+            for entry in posted
+        ]
         assert "count" in (await upload(wrong, None, 714, tag="wrong-count", status=422))["detail"]
         await upload(posted, None, 714, tag="read-only", status=403, actor=reader)
         first = await upload(posted, None, 714)
         view = (await reader("GET", root))[0]
-        assert [(item["dealer_id"], item["net_t"], item["prior_year_t"]) for item in view["data"]["rows"]] == [
-            ("D1", "60", "100"), ("D2", "75", "100"), ("D3", "89", "100"), ("D4", "90", "100"),
+        assert [
+            (item["dealer_id"], item["net_t"], item["prior_year_t"])
+            for item in view["data"]["rows"]
+        ] == [
+            ("D1", "60", "100"),
+            ("D2", "75", "100"),
+            ("D3", "89", "100"),
+            ("D4", "90", "100"),
         ]
         assert not (await preferences())["comparison_findings"]
 
@@ -153,9 +216,16 @@ def test_signed_ask_teaches_validates_and_runs_sales_rule(tmp_path, postgres_dat
         early = await ask("Publish follow-up workflow", "teach-sales", draft)
         assert early["follow_up"]["phase"] == "draft" and "Validate" in early["answer"]
         assert not (await preferences())["follow_up_methods"]
-        wrong_examples = await ask("Validate follow-up rule open open hold recover", "teach-sales", early)
-        assert "D2 calculates hold" in wrong_examples["answer"] and not wrong_examples["follow_up"]["preview"]["validation"]
-        good_examples = await ask("Validate follow-up rule open hold hold recover", "teach-sales", wrong_examples)
+        wrong_examples = await ask(
+            "Validate follow-up rule open open hold recover", "teach-sales", early
+        )
+        assert (
+            "D2 calculates hold" in wrong_examples["answer"]
+            and not wrong_examples["follow_up"]["preview"]["validation"]
+        )
+        good_examples = await ask(
+            "Validate follow-up rule open hold hold recover", "teach-sales", wrong_examples
+        )
         assert good_examples["follow_up"]["phase"] == "rule_validated", good_examples
         published = await ask("Publish follow-up workflow", "teach-sales", good_examples)
         assert published["follow_up"]["phase"] == "published"
@@ -179,8 +249,12 @@ def test_signed_ask_teaches_validates_and_runs_sales_rule(tmp_path, postgres_dat
         assert (await case())["record"]["next_follow_up"] == "2026-12-06"
 
         now = datetime.fromisoformat("2027-01-04T12:00:00+05:45")
-        common = [*posted, *month("D1", "2025-12", 100),
-                  *month("D2", "2025-12", 100), *month("D2", "2026-12", 108)]
+        common = [
+            *posted,
+            *month("D1", "2025-12", 100),
+            *month("D2", "2025-12", 100),
+            *month("D2", "2026-12", 108),
+        ]
         await upload(common, 1, 1022)
         waiting = await case()
         assert waiting["status"] == "checking_erp" and waiting["due"] and waiting["source"] is None
@@ -194,28 +268,41 @@ def test_signed_ask_teaches_validates_and_runs_sales_rule(tmp_path, postgres_dat
         reopened = await case()
         assert reopened["status"] == "open" and reopened["due"]
         assert reopened["record"]["definition"]["comparison_rule"] == intent["comparison_rule"]
-        old = await upload([*common, *month("D1", "2026-12", 90)], 5, 1112, tag="obsolete", status=422)
+        old = await upload(
+            [*common, *month("D1", "2026-12", 90)], 5, 1112, tag="obsolete", status=422
+        )
         assert "superseded" in old["detail"]
         assert (await case()) == reopened
 
         if live:
-            live.save_witness({
-                "draft": intent, "validation": good_examples["follow_up"]["preview"]["validation"],
-                "staff_note": NOTE, "next_contact": "2026-12-06",
-                "recovered": closed, "reopened_on_correction": reopened,
-            })
+            live.save_witness(
+                {
+                    "draft": intent,
+                    "validation": good_examples["follow_up"]["preview"]["validation"],
+                    "staff_note": NOTE,
+                    "next_contact": "2026-12-06",
+                    "recovered": closed,
+                    "reopened_on_correction": reopened,
+                }
+            )
 
     with ConnectionPool(postgres_database_url, min_size=0, max_size=8, open=False) as pool:
         installation = mount(pool.connection, tmp_path, clock=SimpleNamespace(now=lambda: now))
         resource = "erp-sales"
-        readers = {policy.principal for role, policy, _ in installation.roles
-                   if role in {"importer", "executive-1"}}
+        readers = {
+            policy.principal
+            for role, policy, _ in installation.roles
+            if role in {"importer", "executive-1"}
+        }
         artifacts = WorkArtifactService(
             {resource: (tmp_path / resource, AccessLabel(tenant_id=installation.issuer.tenant_id))},
             authorize=lambda principal, scope: principal in readers and scope == resource,
         )
         service = AnalyticsService(
-            artifacts, can_import=lambda principal, domain: principal == installation.issuer and domain == DOMAIN,
+            artifacts,
+            can_import=lambda principal, domain: (
+                principal == installation.issuer and domain == DOMAIN
+            ),
             clock=lambda: now,
         )
         asyncio.run(journey())

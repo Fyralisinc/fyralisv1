@@ -47,7 +47,12 @@ class SalesEntry(Contract):
     def blanks(cls, value, info):
         if value == "":
             return None
-        if info.field_name == "posting_count" and isinstance(value, str) and value.isascii() and value.isdigit():
+        if (
+            info.field_name == "posting_count"
+            and isinstance(value, str)
+            and value.isascii()
+            and value.isdigit()
+        ):
             return int(value)
         return value
 
@@ -55,7 +60,9 @@ class SalesEntry(Contract):
     def check_kind(self) -> "SalesEntry":
         if self.kind == "control":
             if self.posting_id or self.posting_count is None or self.date.day != 1:
-                raise ValueError("Use one independently counted control per dealer and calendar month.")
+                raise ValueError(
+                    "Use one independently counted control per dealer and calendar month."
+                )
         elif not self.posting_id or self.posting_count is not None or self.tonnes <= 0:
             raise ValueError("Sales and returns require a posting ID and positive tonnes.")
         return self
@@ -88,8 +95,13 @@ def _periods(rows: list[dict]) -> dict[tuple[str, date], tuple[Decimal, tuple[in
                 Decimal(0),
             )
             if net != control.tonnes or len(rows_for_month) != control.posting_count:
-                raise ValueError(f"Sales posting amount or count differs from ERP control row {control.source_row}.")
-            result[key] = net, tuple(sorted([control.source_row, *(row.source_row for row in rows_for_month)]))
+                raise ValueError(
+                    f"Sales posting amount or count differs from ERP control row {control.source_row}."
+                )
+            result[key] = (
+                net,
+                tuple(sorted([control.source_row, *(row.source_row for row in rows_for_month)])),
+            )
     return result
 
 
@@ -109,7 +121,9 @@ def last_complete_month(as_of: datetime) -> date:
 
 
 def validate_cutoff(rows: list[dict], as_of: datetime) -> None:
-    if any(date.fromisoformat(row["date"]).replace(day=1) > last_complete_month(as_of) for row in rows):
+    if any(
+        date.fromisoformat(row["date"]).replace(day=1) > last_complete_month(as_of) for row in rows
+    ):
         raise ValueError("Sales evidence must cover completed Kathmandu calendar months.")
 
 
@@ -123,23 +137,40 @@ def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
         previous = periods.get((dealer, month.replace(year=month.year - 1)))
         if previous is not None:
             baseline, prior_rows = previous
-            result.append(Measurement(subject=dealer, period=month, observed=observed, baseline=baseline,
-                                      source_rows=tuple(sorted((*locators, *prior_rows)))))
+            result.append(
+                Measurement(
+                    subject=dealer,
+                    period=month,
+                    observed=observed,
+                    baseline=baseline,
+                    source_rows=tuple(sorted((*locators, *prior_rows))),
+                )
+            )
     return tuple(result)
 
 
 def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict:
-    if set(filters) - {"view", "dealer_id"} or filters.get("view", "dealer_sales") != "dealer_sales":
+    if (
+        set(filters) - {"view", "dealer_id"}
+        or filters.get("view", "dealer_sales") != "dealer_sales"
+    ):
         raise ValueError("Choose the dealer sales view or a dealer filter.")
     latest = last_complete_month(as_of)
     comparisons = [
-        {"dealer_id": item.subject, "month": item.period.isoformat(),
-         "net_t": format(item.observed, "f"), "prior_year_t": format(item.baseline, "f"),
-         "source_rows": list(item.source_rows)}
+        {
+            "dealer_id": item.subject,
+            "month": item.period.isoformat(),
+            "net_t": format(item.observed, "f"),
+            "prior_year_t": format(item.baseline, "f"),
+            "source_rows": list(item.source_rows),
+        }
         for item in measurements(rows, as_of)
         if item.period == latest and item.subject == filters.get("dealer_id", item.subject)
     ]
-    return {"rows": comparisons, "coverage": {
-        "status": "complete" if comparisons else "partial",
-        "note": "Compares controlled net sales in the latest complete month with the same month last year.",
-    }}
+    return {
+        "rows": comparisons,
+        "coverage": {
+            "status": "complete" if comparisons else "partial",
+            "note": "Compares controlled net sales in the latest complete month with the same month last year.",
+        },
+    }

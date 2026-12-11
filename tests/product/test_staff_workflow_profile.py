@@ -83,33 +83,52 @@ def test_scoped_record_roster_admission(tmp_path):
     from fyralis.app.staff_preset_runtime import StaffPresetInputs
     from scripts.serve_company_work_team import workflow_importer_setups
 
-    preset = StaffPresetInputs.model_validate_json(json.dumps({
-        "sources": {name: {"resource_id": "source", "artifact_id": name}
-                    for name in ("aged-bills.csv", "bank-allocations.csv")},
-        "staff": {"sales": "sales"},
-    }))
+    preset = StaffPresetInputs.model_validate_json(
+        json.dumps(
+            {
+                "sources": {
+                    name: {"resource_id": "source", "artifact_id": name}
+                    for name in ("aged-bills.csv", "bank-allocations.csv")
+                },
+                "staff": {"sales": "sales"},
+            }
+        )
+    )
     profile = web_config.model_copy(update={"staff_workflow_presets": {"collections": preset}})
     importer = web_roster.operators[1].model_dump(mode="json")
     importer.pop("web_staff_questions")
     importer["workflow_setup_imports"] = ["collections"]
     recipient = CompanyOperator.model_validate_json(json.dumps(importer))
     selected = CompanyOperators(operators=(web_roster.operators[0], recipient))
-    importer_config = config.model_copy(update={
-        "simulated_staff_recipients": (), "workflow_record_sources": (),
-        "workspaces": (config.workspaces[0],),
-        "tools": tuple(ToolRef(tool_id=name, version=1) for name in ("artifact.upload", "artifact.preview")),
-    })
+    importer_config = config.model_copy(
+        update={
+            "simulated_staff_recipients": (),
+            "workflow_record_sources": (),
+            "workspaces": (config.workspaces[0],),
+            "tools": tuple(
+                ToolRef(tool_id=name, version=1) for name in ("artifact.upload", "artifact.preview")
+            ),
+        }
+    )
     import_settings = importer_config.model_dump(mode="json")
     import_settings.update(workflow_import_only=True, bindings=[])
     importer_config = LocalWorkConfig.model_validate_json(json.dumps(import_settings))
     with pytest.raises(ValueError, match="import-only"):
-        LocalWorkConfig.model_validate_json(json.dumps({
-            **import_settings, "tools": [*import_settings["tools"], {"tool_id": "records.report", "version": 1}]
-        }))
+        LocalWorkConfig.model_validate_json(
+            json.dumps(
+                {
+                    **import_settings,
+                    "tools": [
+                        *import_settings["tools"],
+                        {"tool_id": "records.report", "version": 1},
+                    ],
+                }
+            )
+        )
     with pytest.raises(ValueError, match="import-only"):
-        LocalWorkConfig.model_validate_json(json.dumps({
-            **import_settings, "tools": [{"tool_id": "artifact.upload", "version": 1}]
-        }))
+        LocalWorkConfig.model_validate_json(
+            json.dumps({**import_settings, "tools": [{"tool_id": "artifact.upload", "version": 1}]})
+        )
     mapping = workflow_importer_setups(selected, [profile, importer_config])
     assert mapping[recipient.policy.principal.principal_id]["collections"] == preset.sources
     with pytest.raises(ValueError, match="configured workflow"):
@@ -121,9 +140,9 @@ def test_scoped_record_roster_admission(tmp_path):
     with pytest.raises(ValueError, match="recipient"):
         validate_jagadamba_roster(web_roster, [config, None])
     with pytest.raises(ValueError, match="channel"):
-        LocalWorkConfig.model_validate_json(json.dumps(
-            {**settings, "simulated_staff_recipients": ["sales"]}
-        ))
+        LocalWorkConfig.model_validate_json(
+            json.dumps({**settings, "simulated_staff_recipients": ["sales"]})
+        )
     with pytest.raises(ValueError, match="limited"):
         validate_jagadamba_roster(
             roster,
@@ -165,7 +184,10 @@ def test_scoped_record_roster_admission(tmp_path):
 
 
 def test_reviewed_staff_mount_upload_and_session_survive_restart(
-    connection_factory, tmp_path, instant, monkeypatch,
+    connection_factory,
+    tmp_path,
+    instant,
+    monkeypatch,
 ):
     import asyncio
 

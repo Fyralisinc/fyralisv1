@@ -132,7 +132,10 @@ it("carries a linked dealer order from Finance review to the new invoice and rem
     issued_invoice_balance: null,
     currency: "NPR",
     evidence_ids: ["approved-order-register"],
-    origin_invoice_record: { subscription_id: "flow-a", case_id: "invoice-case" },
+    origin_invoice_record: {
+      subscription_id: "flow-a",
+      case_id: "invoice-case",
+    },
     order_record: { subscription_id: "orders-a", case_id: "order-case" },
     issued_invoice_record: null,
   };
@@ -141,23 +144,42 @@ it("carries a linked dealer order from Finance review to the new invoice and rem
     "fetch",
     vi.fn(async (raw: string) => {
       const url = new URL(raw, "http://localhost");
-      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
+      if (url.pathname === sharedFollowUpsPath)
+        return Response.json({ items: [] });
       if (url.pathname === indexPath) {
-        return Response.json({ workflows: [{ ...collection, subscriptions: [projection.subscriptions[0]] }] });
+        return Response.json({
+          workflows: [
+            { ...collection, subscriptions: [projection.subscriptions[0]] },
+          ],
+        });
       }
       if (url.pathname === attentionPath) {
-        return Response.json({ items: [], dealer_order_journeys: stage === "revoked" ? [] : [
-          stage === "review" ? journey : {
-            ...journey,
-            status: stage === "paid" ? "collected" : "invoiced",
-            next_action: stage === "paid" ? "Payment is posted." : "Track payment against the new invoice.",
-            signed_delivery_reference: "POD-53",
-            issued_invoice_number: "INV-67",
-            issued_invoice_amount: "700000",
-            issued_invoice_balance: stage === "paid" ? "0" : null,
-            issued_invoice_record: { subscription_id: "flow-a", case_id: "next-invoice-case" },
-          },
-        ] });
+        return Response.json({
+          items: [],
+          dealer_order_journeys:
+            stage === "revoked"
+              ? []
+              : [
+                  stage === "review"
+                    ? journey
+                    : {
+                        ...journey,
+                        status: stage === "paid" ? "collected" : "invoiced",
+                        next_action:
+                          stage === "paid"
+                            ? "Payment is posted."
+                            : "Track payment against the new invoice.",
+                        signed_delivery_reference: "POD-53",
+                        issued_invoice_number: "INV-67",
+                        issued_invoice_amount: "700000",
+                        issued_invoice_balance: stage === "paid" ? "0" : null,
+                        issued_invoice_record: {
+                          subscription_id: "flow-a",
+                          case_id: "next-invoice-case",
+                        },
+                      },
+                ],
+        });
       }
       expect(url.pathname).toBe(indexPath + "/collections");
       if (url.searchParams.has("case_id")) {
@@ -169,13 +191,15 @@ it("carries a linked dealer order from Finance review to the new invoice and rem
           selection_id: workflowCase.case_id,
           latest_inquiry_reply: {
             investigation_id: "damaged-bag-inquiry",
-            evidence_id: stage === "review" ? "signed-inspection" : "signed-correction",
+            evidence_id:
+              stage === "review" ? "signed-inspection" : "signed-correction",
             question_id: "signed-inspection-request",
             author: "Sita",
             reported_at: day,
-            text: stage === "review"
-              ? "Receiving confirmed three damaged bags."
-              : "Receiving corrected the total to two damaged bags.",
+            text:
+              stage === "review"
+                ? "Receiving confirmed three damaged bags."
+                : "Receiving corrected the total to two damaged bags.",
           },
         });
       }
@@ -184,31 +208,64 @@ it("carries a linked dealer order from Finance review to the new invoice and rem
   );
   const user = userEvent.setup();
   const { onNavigate, onOpenSource } = mount("signed-chief-executive");
-  const section = await screen.findByRole("region", { name: "Collections and dealer orders" });
+  const section = await screen.findByRole("region", {
+    name: "Collections and dealer orders",
+  });
   expect(within(section).getByText("Ready for Finance review")).toBeVisible();
   expect(within(section).getByText("NPR 500,000")).toBeVisible();
   expect(within(section).getByText("NPR 300,000")).toBeVisible();
   expect(within(section).getByText("NPR 200,000")).toBeVisible();
   expect(within(section).getByText(/Finance desk/)).toBeVisible();
-  expect(within(section).getByText("Decide whether to release the order.")).toBeVisible();
-  expect(await within(section).findByText("Receiving confirmed three damaged bags.")).toBeVisible();
-  const originalReply = within(section).getByRole("button", { name: "Open original reply" });
-  expect(originalReply).toHaveAttribute("data-question-id", "signed-inspection-request");
+  expect(
+    within(section).getByText("Decide whether to release the order."),
+  ).toBeVisible();
+  expect(
+    await within(section).findByText("Receiving confirmed three damaged bags."),
+  ).toBeVisible();
+  const originalReply = within(section).getByRole("button", {
+    name: "Open original reply",
+  });
+  expect(originalReply).toHaveAttribute(
+    "data-question-id",
+    "signed-inspection-request",
+  );
   await user.click(originalReply);
-  expect(onOpenSource).toHaveBeenCalledWith("signed-inspection", { title: "Signed staff reply" });
-  await user.click(within(section).getByRole("link", { name: "Open original invoice INV-42" }));
-  expect(onNavigate).toHaveBeenCalledWith({ section: "workflow", workflow: "collections", subscriptionId: "flow-a", caseId: "invoice-case" });
+  expect(onOpenSource).toHaveBeenCalledWith("signed-inspection", {
+    title: "Signed staff reply",
+  });
+  await user.click(
+    within(section).getByRole("link", { name: "Open original invoice INV-42" }),
+  );
+  expect(onNavigate).toHaveBeenCalledWith({
+    section: "workflow",
+    workflow: "collections",
+    subscriptionId: "flow-a",
+    caseId: "invoice-case",
+  });
 
   stage = "invoiced";
   await user.click(screen.getByRole("button", { name: "Refresh brief" }));
   expect(await screen.findByText("POD-53")).toBeVisible();
-  const invoiceLink = screen.getByRole("link", { name: "Open new invoice INV-67" });
+  const invoiceLink = screen.getByRole("link", {
+    name: "Open new invoice INV-67",
+  });
   await user.click(invoiceLink);
-  expect(onNavigate).toHaveBeenCalledWith({ section: "workflow", workflow: "collections", subscriptionId: "flow-a", caseId: "next-invoice-case" });
+  expect(onNavigate).toHaveBeenCalledWith({
+    section: "workflow",
+    workflow: "collections",
+    subscriptionId: "flow-a",
+    caseId: "next-invoice-case",
+  });
   expect(screen.getByText("NPR 700,000")).toBeVisible();
   expect(screen.getByText("Awaiting bank verification")).toBeVisible();
-  expect(await screen.findByText("Receiving corrected the total to two damaged bags.")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Open original reply" })).toHaveAttribute("data-question-id", "signed-inspection-request");
+  expect(
+    await screen.findByText(
+      "Receiving corrected the total to two damaged bags.",
+    ),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Open original reply" }),
+  ).toHaveAttribute("data-question-id", "signed-inspection-request");
 
   stage = "paid";
   await user.click(screen.getByRole("button", { name: "Refresh brief" }));
@@ -217,8 +274,12 @@ it("carries a linked dealer order from Finance review to the new invoice and rem
 
   stage = "revoked";
   await user.click(screen.getByRole("button", { name: "Refresh brief" }));
-  await waitFor(() => expect(screen.getByRole("button", { name: "Refresh brief" })).toBeEnabled());
-  expect(screen.queryByRole("region", { name: "Collections and dealer orders" })).toBeNull();
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Refresh brief" })).toBeEnabled(),
+  );
+  expect(
+    screen.queryByRole("region", { name: "Collections and dealer orders" }),
+  ).toBeNull();
   expect(screen.queryByText("POD-53")).toBeNull();
 });
 
@@ -231,7 +292,8 @@ it("uses exact installations and keeps addressed decisions separate from workflo
     vi.fn(async (raw: string, init: RequestInit) => {
       expect(init.method ?? "GET").toBe("GET");
       const url = new URL(raw, "http://localhost");
-      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
+      if (url.pathname === sharedFollowUpsPath)
+        return Response.json({ items: [] });
       if (url.pathname === indexPath) {
         return Response.json({
           workflows: [
@@ -283,7 +345,12 @@ it("uses exact installations and keeps addressed decisions separate from workflo
             reason: null,
             source_refs: [],
             cells: [
-              { id: "remaining_promise", label: "Unfulfilled reviewed promise", value: "1000000", unit: "NPR" },
+              {
+                id: "remaining_promise",
+                label: "Unfulfilled reviewed promise",
+                value: "1000000",
+                unit: "NPR",
+              },
             ],
           },
           selected_case: {
@@ -334,7 +401,10 @@ it("uses exact installations and keeps addressed decisions separate from workflo
   expect(onOpenDecision).toHaveBeenCalledWith("actual-decision-id");
   const decisions = screen.getByRole("region", { name: "Decisions for you" });
   const agenda = screen.getByRole("region", { name: "Meeting agenda" });
-  expect(decisions.compareDocumentPosition(agenda) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(
+    decisions.compareDocumentPosition(agenda) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
   expect(screen.queryByText("Past decision")).toBeNull();
   expect(screen.queryByText("Workflow follow-up from inbox")).toBeNull();
 
@@ -361,10 +431,16 @@ it("uses exact installations and keeps addressed decisions separate from workflo
     subscriptionId: "flow-a",
     caseId: "invoice-case",
   });
-  expect(await screen.findByText("Finance has logged a ticket for the late file.")).toBeVisible();
-  expect(screen.getByText("NPR 1,000,000 remaining on the reviewed promise")).toBeVisible();
+  expect(
+    await screen.findByText("Finance has logged a ticket for the late file."),
+  ).toBeVisible();
+  expect(
+    screen.getByText("NPR 1,000,000 remaining on the reviewed promise"),
+  ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Open original reply" }));
-  expect(onOpenSource).toHaveBeenCalledWith("original-staff-reply", { title: "Signed staff reply" });
+  expect(onOpenSource).toHaveBeenCalledWith("original-staff-reply", {
+    title: "Signed staff reply",
+  });
   expect(reads).toEqual(["flow-a", "flow-b"]);
 
   denied = false;
@@ -378,7 +454,9 @@ it("uses exact installations and keeps addressed decisions separate from workflo
   await user.click(screen.getByRole("button", { name: "Refresh brief" }));
   expect(await screen.findByText("Access unavailable.")).toBeVisible();
   expect(screen.queryByRole("link", { name: /INV-42/ })).toBeNull();
-  expect(screen.queryByText("Finance has logged a ticket for the late file.")).toBeNull();
+  expect(
+    screen.queryByText("Finance has logged a ticket for the late file."),
+  ).toBeNull();
 });
 
 it("revalidates a newly restored installation before showing its previously cached cases", async () => {
@@ -392,7 +470,8 @@ it("revalidates a newly restored installation before showing its previously cach
     "fetch",
     vi.fn(async (raw: string) => {
       const url = new URL(raw, "http://localhost");
-      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
+      if (url.pathname === sharedFollowUpsPath)
+        return Response.json({ items: [] });
       if (url.pathname === indexPath) {
         const workflows = visible
           ? [{ ...collection, subscriptions: [projection.subscriptions[0]] }]
@@ -401,7 +480,8 @@ it("revalidates a newly restored installation before showing its previously cach
       }
       if (url.pathname === attentionPath) return Response.json({ items: [] });
       expect(url.searchParams.get("subscription_id")).toBe("flow-a");
-      if (url.searchParams.has("case_id")) return Response.json({}, { status: 403 });
+      if (url.searchParams.has("case_id"))
+        return Response.json({}, { status: 403 });
       detailReads += 1;
       if (detailReads === 1) return Response.json(projection);
       expect(visible).toBe(true);
@@ -454,7 +534,8 @@ it("shows a reviewed zero without turning stale figures or a missing decision id
     "fetch",
     vi.fn(async (raw: string) => {
       const url = new URL(raw, "http://localhost");
-      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
+      if (url.pathname === sharedFollowUpsPath)
+        return Response.json({ items: [] });
       if (url.pathname === indexPath) {
         return Response.json({
           workflows: [
@@ -527,7 +608,8 @@ it.each([false, true])(
       "fetch",
       vi.fn(async (raw: string) => {
         const url = new URL(raw, "http://localhost");
-        if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
+        if (url.pathname === sharedFollowUpsPath)
+          return Response.json({ items: [] });
         if (url.pathname === indexPath) {
           return Response.json({
             workflows: [
@@ -604,9 +686,7 @@ it.each([false, true])(
     expect(largestBalance).toHaveTextContent(
       active ? "NPR 75,000" : "NPR 275,000",
     );
-    const note = screen.queryByText(
-      "Outside automatic collections follow-up.",
-    );
+    const note = screen.queryByText("Outside automatic collections follow-up.");
     if (active) expect(note).toBeNull();
     else expect(note).toBeVisible();
     await user.click(largestBalance);
@@ -691,12 +771,16 @@ it("identifies the exact yard and cutoff in the visible evidence gap", async () 
   );
   const user = userEvent.setup();
   const { onNavigate } = mount("signed-executive");
-  expect(await screen.findByRole("link", { name: "Missing evidence" })).toBeVisible();
+  expect(
+    await screen.findByRole("link", { name: "Missing evidence" }),
+  ).toBeVisible();
   const region = screen.getByRole("region", { name: "Visibility limits" });
   expect(
     await within(region).findByText("Rewa · D8 — Stock difference is unknown."),
   ).toBeVisible();
-  expect(within(region).getByText(/The opening balance is missing/)).toBeVisible();
+  expect(
+    within(region).getByText(/The opening balance is missing/),
+  ).toBeVisible();
   await user.click(
     within(region).getByRole("link", { name: "Open Rewa · D8" }),
   );
@@ -714,7 +798,8 @@ it("limits parallel installation reads and aborts them when the brief is left", 
     "fetch",
     vi.fn(async (raw: string, init: RequestInit) => {
       const url = new URL(raw, "http://localhost");
-      if (url.pathname === sharedFollowUpsPath) return Response.json({ items: [] });
+      if (url.pathname === sharedFollowUpsPath)
+        return Response.json({ items: [] });
       if (url.pathname === indexPath) {
         const subscriptions = Array.from({ length: 5 }, (_, index) => ({
           subscription_id: `flow-${index}`,
@@ -747,22 +832,46 @@ it("limits parallel installation reads and aborts them when the brief is left", 
 });
 
 it("lets the CEO reopen an accepted request from the brief", async () => {
-  vi.stubGlobal("fetch", vi.fn(async (raw: string) => {
-    const path = new URL(raw, "http://localhost").pathname;
-    if (path === sharedFollowUpsPath) return Response.json({ items: [] });
-    if (path === indexPath) return Response.json({ workflows: [] });
-    if (path === attentionPath) return Response.json({ items: [{
-      ...pendingDecision, item_id: "accepted-71", title: "Reed · F-71",
-      detail: "Accepted by Sales", state: "follow_up_accepted",
-      target: { kind: "record_follow_up", workflow: "collections", follow_up_id: "request-71", due_date: "2026-12-10", direction: "sent" },
-    }] });
-    return Response.json({}, { status: 404 });
-  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (raw: string) => {
+      const path = new URL(raw, "http://localhost").pathname;
+      if (path === sharedFollowUpsPath) return Response.json({ items: [] });
+      if (path === indexPath) return Response.json({ workflows: [] });
+      if (path === attentionPath)
+        return Response.json({
+          items: [
+            {
+              ...pendingDecision,
+              item_id: "accepted-71",
+              title: "Reed · F-71",
+              detail: "Accepted by Sales",
+              state: "follow_up_accepted",
+              target: {
+                kind: "record_follow_up",
+                workflow: "collections",
+                follow_up_id: "request-71",
+                due_date: "2026-12-10",
+                direction: "sent",
+              },
+            },
+          ],
+        });
+      return Response.json({}, { status: 404 });
+    }),
+  );
   const { onNavigate } = mount("signed-executive");
-  const section = await screen.findByRole("region", { name: "Follow-ups you requested" });
+  const section = await screen.findByRole("region", {
+    name: "Follow-ups you requested",
+  });
   expect(within(section).getByText("Accepted by Sales")).toBeVisible();
-  await userEvent.click(within(section).getByRole("link", { name: "Reed · F-71" }));
-  expect(onNavigate).toHaveBeenCalledWith({ section: "alerts", followUpId: "request-71" });
+  await userEvent.click(
+    within(section).getByRole("link", { name: "Reed · F-71" }),
+  );
+  expect(onNavigate).toHaveBeenCalledWith({
+    section: "alerts",
+    followUpId: "request-71",
+  });
 });
 
 const matchedBank = {
@@ -815,13 +924,16 @@ const reedFollowUp = {
 };
 
 function stubFollowUpAttention(read: () => Response | Promise<Response>) {
-  vi.stubGlobal("fetch", vi.fn(async (raw: string) => {
-    const path = new URL(raw, "http://localhost").pathname;
-    if (path === sharedFollowUpsPath) return Response.json({ items: [] });
-    if (path === indexPath) return Response.json({ workflows: [] });
-    expect(path).toBe(attentionPath);
-    return read();
-  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (raw: string) => {
+      const path = new URL(raw, "http://localhost").pathname;
+      if (path === sharedFollowUpsPath) return Response.json({ items: [] });
+      if (path === indexPath) return Response.json({ workflows: [] });
+      expect(path).toBe(attentionPath);
+      return read();
+    }),
+  );
 }
 
 it("shows requested follow-ups loading at the front door and jumps to them once they arrive", async () => {
@@ -834,20 +946,30 @@ it("shows requested follow-ups loading at the front door and jumps to them once 
 
   const title = screen.getByRole("heading", { name: "Morning brief" });
   const header = within(title.closest("header")!);
-  expect(header.getByRole("status")).toHaveTextContent("Checking follow-ups you requested…");
+  expect(header.getByRole("status")).toHaveTextContent(
+    "Checking follow-ups you requested…",
+  );
   expect(screen.getByText("Checking your decision inbox…")).toBeVisible();
-  expect(header.queryByRole("link", { name: "Follow-ups you requested" })).toBeNull();
+  expect(
+    header.queryByRole("link", { name: "Follow-ups you requested" }),
+  ).toBeNull();
   expect(screen.queryByText("Reed · F-71")).toBeNull();
   expect(screen.queryByText(/still overdue|day overdue/)).toBeNull();
 
   finish(Response.json({ items: [pendingDecision, reedFollowUp] }));
-  const jump = await header.findByRole("link", { name: "Follow-ups you requested" });
+  const jump = await header.findByRole("link", {
+    name: "Follow-ups you requested",
+  });
   expect(header.queryByRole("status")).toBeNull();
-  const heading = screen.getByRole("heading", { name: "Follow-ups you requested" });
+  const heading = screen.getByRole("heading", {
+    name: "Follow-ups you requested",
+  });
   expect(jump).toHaveAttribute("href", `#${heading.id}`);
   await userEvent.click(jump);
   expect(heading).toHaveFocus();
-  expect(screen.getByRole("button", { name: /Approve the revised limit/ })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: /Approve the revised limit/ }),
+  ).toBeVisible();
 });
 
 it("prioritizes missed unaccepted requests before limiting the list and opens the matched bank original beside the staff report", async () => {
@@ -875,44 +997,66 @@ it("prioritizes missed unaccepted requests before limiting the list and opens th
     },
   };
   let lateAcceptance = false;
-  stubFollowUpAttention(() => Response.json({
-    items: [
-      {
-        ...reedFollowUp,
-        item_id: "received",
-        title: "A request made to me",
-        target: { ...reedFollowUp.target, direction: "received" },
-      },
-      reedFollowUp,
-      { ...reedFollowUp, item_id: "second", title: "Second request", follow_up: null },
-      { ...reedFollowUp, item_id: "third", title: "Third request", follow_up: null },
-      lateAcceptance
-        ? {
-            ...awaitingCount,
-            state: "follow_up_accepted",
-            follow_up: {
-              ...awaitingCount.follow_up,
-              accepted_at: "2026-12-08T03:15:00Z",
-              accepted_local_date: "2026-12-08",
-            },
-          }
-        : awaitingCount,
-    ],
-  }));
+  stubFollowUpAttention(() =>
+    Response.json({
+      items: [
+        {
+          ...reedFollowUp,
+          item_id: "received",
+          title: "A request made to me",
+          target: { ...reedFollowUp.target, direction: "received" },
+        },
+        reedFollowUp,
+        {
+          ...reedFollowUp,
+          item_id: "second",
+          title: "Second request",
+          follow_up: null,
+        },
+        {
+          ...reedFollowUp,
+          item_id: "third",
+          title: "Third request",
+          follow_up: null,
+        },
+        lateAcceptance
+          ? {
+              ...awaitingCount,
+              state: "follow_up_accepted",
+              follow_up: {
+                ...awaitingCount.follow_up,
+                accepted_at: "2026-12-08T03:15:00Z",
+                accepted_local_date: "2026-12-08",
+              },
+            }
+          : awaitingCount,
+      ],
+    }),
+  );
   const user = userEvent.setup();
   const { onOpenSource } = mount("signed-executive");
-  const section = await screen.findByRole("region", { name: "Follow-ups you requested" });
+  const section = await screen.findByRole("region", {
+    name: "Follow-ups you requested",
+  });
   const [first, second] = within(section).getAllByRole("listitem");
   expect(first).toHaveTextContent("Rewa D8");
   expect(first).toHaveTextContent("Mina Thapa (Stores)");
-  expect(first).toHaveTextContent(/Due Dec 7, 2026.*1 day overdue.*Awaiting acceptance/);
+  expect(first).toHaveTextContent(
+    /Due Dec 7, 2026.*1 day overdue.*Awaiting acceptance/,
+  );
   expect(within(section).queryByText("A request made to me")).toBeNull();
   expect(within(section).queryByText("Third request")).toBeNull();
   expect(second).toHaveTextContent("NPR 75,000 net posted since the request");
   expect(second).toHaveTextContent("NPR 200,000 still overdue");
-  expect(second).toHaveTextContent(/Staff report.*Rita Shah \(Sales\).*Dec 8, 2026/);
-  expect(second).toHaveTextContent("The clerk promised a callback. No payment date or amount agreed.");
-  const bank = within(second).getByRole("link", { name: "Open matched bank evidence for Reed · F-71" });
+  expect(second).toHaveTextContent(
+    /Staff report.*Rita Shah \(Sales\).*Dec 8, 2026/,
+  );
+  expect(second).toHaveTextContent(
+    "The clerk promised a callback. No payment date or amount agreed.",
+  );
+  const bank = within(second).getByRole("link", {
+    name: "Open matched bank evidence for Reed · F-71",
+  });
   const url = new URL(bank.getAttribute("href")!);
   expect(Object.fromEntries(url.searchParams)).toMatchObject({
     view: "morning-brief",
@@ -934,7 +1078,9 @@ it("prioritizes missed unaccepted requests before limiting the list and opens th
 
   lateAcceptance = true;
   await user.click(screen.getByRole("button", { name: "Refresh brief" }));
-  const refreshed = await screen.findByRole("region", { name: "Follow-ups you requested" });
+  const refreshed = await screen.findByRole("region", {
+    name: "Follow-ups you requested",
+  });
   expect(within(refreshed).queryByText("Rewa D8")).toBeNull();
   expect(within(refreshed).getByText("Third request")).toBeVisible();
 });
@@ -942,25 +1088,32 @@ it("prioritizes missed unaccepted requests before limiting the list and opens th
 it("keeps a late acceptance distinct while refreshing corrected, stale and withdrawn payment evidence", async () => {
   let hasAccess = true;
   const verified = reedFollowUp.follow_up.finance;
-  let finance: (Omit<typeof verified, "net_posted_since_request"> & {
-    net_posted_since_request: string | null;
-  }) | null = verified;
-  stubFollowUpAttention(() => !hasAccess
-    ? Response.json({}, { status: 403 })
-    : Response.json({
-        items: [{
-          ...reedFollowUp,
-          target: { ...reedFollowUp.target, due_date: "2026-12-06" },
-          follow_up: {
-            ...reedFollowUp.follow_up,
-            days_overdue: 2,
-            finance,
-          },
-        }],
-      }));
+  let finance:
+    | (Omit<typeof verified, "net_posted_since_request"> & {
+        net_posted_since_request: string | null;
+      })
+    | null = verified;
+  stubFollowUpAttention(() =>
+    !hasAccess
+      ? Response.json({}, { status: 403 })
+      : Response.json({
+          items: [
+            {
+              ...reedFollowUp,
+              target: { ...reedFollowUp.target, due_date: "2026-12-06" },
+              follow_up: {
+                ...reedFollowUp.follow_up,
+                days_overdue: 2,
+                finance,
+              },
+            },
+          ],
+        }),
+  );
   const user = userEvent.setup();
   mount("signed-executive");
-  const region = () => screen.findByRole("region", { name: "Follow-ups you requested" });
+  const region = () =>
+    screen.findByRole("region", { name: "Follow-ups you requested" });
   expect(await region()).toHaveTextContent("Accepted late");
   expect(await region()).toHaveTextContent("Due Dec 6, 2026");
   expect(await region()).not.toHaveTextContent("Awaiting acceptance");
@@ -973,16 +1126,23 @@ it("keeps a late acceptance distinct while refreshing corrected, stale and withd
   };
   await user.click(screen.getByRole("button", { name: "Refresh brief" }));
   const corrected = await region();
-  expect(corrected).toHaveTextContent("NPR 5,000.25 net reduction in postings since the request");
+  expect(corrected).toHaveTextContent(
+    "NPR 5,000.25 net reduction in postings since the request",
+  );
   expect(corrected).toHaveTextContent("NPR 280,000.25 still overdue");
-  expect(within(corrected).getByRole("link", { name: /bank evidence/ })).toHaveAttribute(
-    "href", expect.stringContaining("source=corrected-bank-evidence"),
+  expect(
+    within(corrected).getByRole("link", { name: /bank evidence/ }),
+  ).toHaveAttribute(
+    "href",
+    expect.stringContaining("source=corrected-bank-evidence"),
   );
 
   finance = { ...verified, net_posted_since_request: null };
   await user.click(screen.getByRole("button", { name: "Refresh brief" }));
   expect(await region()).toHaveTextContent("NPR 200,000 still overdue");
-  expect(await region()).toHaveTextContent("Change since the request unavailable");
+  expect(await region()).toHaveTextContent(
+    "Change since the request unavailable",
+  );
   expect(await region()).toHaveTextContent("The clerk promised a callback.");
   expect(await region()).not.toHaveTextContent(/net (change|posted|reduction)/);
 
@@ -991,17 +1151,31 @@ it("keeps a late acceptance distinct while refreshing corrected, stale and withd
   expect(await region()).not.toHaveTextContent("NPR 75,000");
   expect(await region()).not.toHaveTextContent("NPR 5,000.25");
   expect(await region()).toHaveTextContent("The clerk promised a callback.");
-  expect(within(await region()).queryByRole("link", { name: /bank evidence/ })).toBeNull();
+  expect(
+    within(await region()).queryByRole("link", { name: /bank evidence/ }),
+  ).toBeNull();
 
   hasAccess = false;
   await user.click(screen.getByRole("button", { name: "Refresh brief" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Decision inbox access is unavailable.");
-  expect(screen.queryByRole("region", { name: "Follow-ups you requested" })).toBeNull();
-  await user.click(screen.getByRole("link", { name: "Follow-ups unavailable" }));
-  expect(screen.getByRole("heading", { name: "Decisions for you" })).toHaveFocus();
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Decision inbox access is unavailable.",
+  );
+  expect(
+    screen.queryByRole("region", { name: "Follow-ups you requested" }),
+  ).toBeNull();
+  await user.click(
+    screen.getByRole("link", { name: "Follow-ups unavailable" }),
+  );
+  expect(
+    screen.getByRole("heading", { name: "Decisions for you" }),
+  ).toHaveFocus();
 
   hasAccess = true;
   finance = verified;
-  await user.click(screen.getByRole("button", { name: "Retry decision inbox" }));
-  expect(await region()).toHaveTextContent("NPR 75,000 net posted since the request");
+  await user.click(
+    screen.getByRole("button", { name: "Retry decision inbox" }),
+  );
+  expect(await region()).toHaveTextContent(
+    "NPR 75,000 net posted since the request",
+  );
 });

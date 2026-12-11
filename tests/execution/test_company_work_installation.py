@@ -97,7 +97,9 @@ def test_normal_install_upload_journal_replay_read_authority_and_restart(
     replacement = raw.replace(b"80", b"85")
     next_ref = restarted.upload(
         p,
-        args.model_copy(update={"command_id": "upload-2", "expected_revision": ref.logical_revision}),
+        args.model_copy(
+            update={"command_id": "upload-2", "expected_revision": ref.logical_revision}
+        ),
         replacement,
     )
     next_item = restarted.evidence.get(tenant, EvidenceId(next_ref.evidence_id), viewer)

@@ -359,19 +359,25 @@ export function GoalHome({
 
         <label className="catalog-view">
           <span>View</span>
-          <select aria-label="Filter company goals" value={filter} onChange={(event) => {
-            const value = event.target.value as typeof filter;
-            setFilter(value);
-            rememberBrowse(query, value);
-            setVisibleCount(8);
-            setContinued(false);
-          }}>
+          <select
+            aria-label="Filter company goals"
+            value={filter}
+            onChange={(event) => {
+              const value = event.target.value as typeof filter;
+              setFilter(value);
+              rememberBrowse(query, value);
+              setVisibleCount(8);
+              setContinued(false);
+            }}
+          >
             <option value="all">All goals</option>
             <option value="pinned">Pinned</option>
             <option value="grouped">Grouped</option>
             <option value="decisions">Needs your decision</option>
             <option value="blocked">Blocked ({blockedCount})</option>
-            <option value="verification">Needs verification ({verificationCount})</option>
+            <option value="verification">
+              Needs verification ({verificationCount})
+            </option>
             <option value="assessed">With an assessment</option>
           </select>
         </label>
@@ -469,7 +475,8 @@ export function GoalHome({
                   (item) => item.related_goal_ids[0] === goal.goal_id,
                 );
                 const assessmentPending =
-                  assessmentsLoading || unloadedAssessmentGoalIds?.has(goal.goal_id);
+                  assessmentsLoading ||
+                  unloadedAssessmentGoalIds?.has(goal.goal_id);
                 const summary =
                   (gap?.assessment_id &&
                   gap?.goal_version_id === goal.version_id

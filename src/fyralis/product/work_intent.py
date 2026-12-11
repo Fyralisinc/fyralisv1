@@ -37,21 +37,27 @@ def work_timing_blocker(message: str) -> str | None:
         r"|\b(?:complete|finish|pursue|start|begin) (?:this|the) goal\b"
         r"(?:\s+(?:tomorrow|later|next (?:week|month))\b|"
         r"[^.!?,;\n]*\b(?:if|unless|once|until|after|when)\b)",
-        text, re.I,
+        text,
+        re.I,
     ) or re.match(
         _PREFIX + r"(?:keep|maintain)\b[^.!?,;\n]*"
         r"\b(?:after|when|if|unless|tomorrow|later|next (?:week|month))\b",
-        text.lstrip(), re.I,
+        text.lstrip(),
+        re.I,
     ):
         return "This request has a start condition. Ask again when Work can begin."
     return None
 
 
 def assessment_only(message: str) -> bool:
-    return re.search(
-        r"\b(?:assessment[ -]only|(?:do not|don['’]t) (?:create|start) (?:any )?work|without creating work)\b",
-        _unquoted(message), re.I,
-    ) is not None
+    return (
+        re.search(
+            r"\b(?:assessment[ -]only|(?:do not|don['’]t) (?:create|start) (?:any )?work|without creating work)\b",
+            _unquoted(message),
+            re.I,
+        )
+        is not None
+    )
 
 
 def work_requested(message: str, passage: str, *, maintenance: bool = False) -> bool:
@@ -62,7 +68,8 @@ def work_requested(message: str, passage: str, *, maintenance: bool = False) -> 
             _PREFIX + (rf"(?:{_VERBS}|keep)" if maintenance else _VERBS) + r"\b",
             passage.lstrip(),
             re.I,
-        ) is not None
+        )
+        is not None
     )
 
 

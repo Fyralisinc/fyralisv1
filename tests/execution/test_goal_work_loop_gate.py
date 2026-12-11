@@ -359,7 +359,9 @@ def test_execution_inventory_failure_stops_before_native_shards(tmp_path, monkey
             return SimpleNamespace(returncode=0, stdout="\n".join(selected), stderr="")
         dispatched.extend(node for node in command if node in selected)
         report = next(arg.split("=", 1)[1] for arg in command if arg.startswith("--junitxml="))
-        Path(report).write_text('<testsuite><testcase name="inventory"><failure/></testcase></testsuite>')
+        Path(report).write_text(
+            '<testsuite><testcase name="inventory"><failure/></testcase></testsuite>'
+        )
         return SimpleNamespace(returncode=1)
 
     monkeypatch.setattr(gate, "FAST_NODE_IDS", selected[:2])

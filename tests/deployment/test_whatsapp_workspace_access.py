@@ -11,8 +11,10 @@ from tests.tools.test_dispatch import P
 
 def test_outcome_receipt_is_tenant_scoped_backup_readable_and_not_runtime_writable():
     with _disposable_database() as (database_url, roles, passwords):
+
         def connect():
             return psycopg.connect(database_url)
+
         work, _, _ = service(connect, decisions())
         work.submit(P, frame(command_id="managed-role-outcome").request)
         work.tick(P, "managed-role-outcome")

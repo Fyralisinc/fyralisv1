@@ -1668,7 +1668,7 @@ def test_crash_after_semantic_commit_replays_exact_attempt_without_duplicate_eff
     cold = PostgresReconciliationStore(connection_factory, ledger, memory, registry)
     assert cold.get_scope(tenant, scope.scope_id, principal).targets[0].last_outcome == outcome
     with connection_factory() as connection:
-        reference, = connection.execute(
+        (reference,) = connection.execute(
             "SELECT last_outcome FROM workflow_reconciliation.targets WHERE scope_id=%s",
             (scope.scope_id,),
         ).fetchone()

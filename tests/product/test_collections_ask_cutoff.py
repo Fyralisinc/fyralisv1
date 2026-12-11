@@ -117,18 +117,27 @@ def test_signed_collections_ask_cites_reporting_cutoff_and_reviewed_sales_origin
         gap = native.collection_evidence.current(principal, DEALER, INVOICE)
         assert gap is not None
         original = host.runtime.evidence.get(
-            principal.tenant_id, gap.sections[0].evidence_id, principal,
+            principal.tenant_id,
+            gap.sections[0].evidence_id,
+            principal,
         )
         assert original is not None
-        assert f"Latest accepted bank allocation cutoff: {OPENING_CUTOFF}" in original.candidate.content
-        assert f"Payment promised for {FRIDAY_CUTOFF} cannot be verified" in original.candidate.content
+        assert (
+            f"Latest accepted bank allocation cutoff: {OPENING_CUTOFF}"
+            in original.candidate.content
+        )
+        assert (
+            f"Payment promised for {FRIDAY_CUTOFF} cannot be verified" in original.candidate.content
+        )
         assert (await case_at(owner, subscription))["status"] == "unknown"
 
         await publish_finance(host, importer, FRIDAY_CUTOFF, revision=1, aging=False, paid=True)
         native.poll(principal)
         matched = native.collection_evidence.current(principal, DEALER, INVOICE)
         matching = host.runtime.evidence.get(
-            principal.tenant_id, matched.sections[0].evidence_id, principal,
+            principal.tenant_id,
+            matched.sections[0].evidence_id,
+            principal,
         )
         assert "Latest accepted bank allocation cutoff:" not in matching.candidate.content
         clock.set(_OBSERVED_AT)

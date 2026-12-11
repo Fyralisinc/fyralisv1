@@ -67,22 +67,28 @@ def _withdraw_receiver_file(host, connect, role):
 
 
 def test_signed_puja_reply_updates_the_same_ceo_inquiry_and_tracks_source_revocation(
-    postgres_database_url, tmp_path,
+    postgres_database_url,
+    tmp_path,
 ):
     # The authored receipt is a test fixture for native worker mechanics. The adapters
     # below are in-process fixtures and application startup still verifies exact source.
     root = Path(__file__).resolve().parents[2]
     proof = tmp_path / "provider-free-worker-fixture.json"
-    proof.write_text(json.dumps({
-        "schema_version": "human-inquiry-native-proof-v1",
-        "checks": dict.fromkeys(CHECKS, True),
-        "source_files": source_files(root),
-    }))
+    proof.write_text(
+        json.dumps(
+            {
+                "schema_version": "human-inquiry-native-proof-v1",
+                "checks": dict.fromkeys(CHECKS, True),
+                "source_files": source_files(root),
+            }
+        )
+    )
     gate = HumanInquiryDispatchGate(proof, root)
 
     class NoDiscovery:
         def run_learning_pass_with_tools(self, _request, select, _prepare, **_options):
             from fyralis.semantic_loop import LearningDiscoveryOutput
+
             select(LearningDiscoveryOutput())
 
     async def exercise(connect):
@@ -91,7 +97,13 @@ def test_signed_puja_reply_updates_the_same_ceo_inquiry_and_tracks_source_revoca
         intake = DispatchFixtureAsk()
         directory = tmp_path / "installation"
         host = _mount(
-            connect, directory, clock, intake, NoDiscovery(), intake=intake, gate=gate,
+            connect,
+            directory,
+            clock,
+            intake,
+            NoDiscovery(),
+            intake=intake,
+            gate=gate,
         )
         principal = host.principals[OWNER]
         company = host.policies[OWNER].capability_provider_object_id
@@ -102,13 +114,20 @@ def test_signed_puja_reply_updates_the_same_ceo_inquiry_and_tracks_source_revoca
         importer = await host.session(IMPORTER)
         _grant_originals(host, connect, CEO)
         work = FiniteWorkLoop(
-            host.work, principal, seconds=90, join_timeout=20,
+            host.work,
+            principal,
+            seconds=90,
+            join_timeout=20,
             document_sources=(STAFF_WORKFLOW_RECORD_SOURCE, ROSTER_SOURCE),
             assimilation_admission=lambda _actor, _source: None,
         )
         learning = PilotAutomationLoop(
-            host.runtime, principal, host.runtime.runtime_settings.active.settings.automation,
-            authorized=True, record=lambda _: None, learning_owner_object_id=company,
+            host.runtime,
+            principal,
+            host.runtime.runtime_settings.active.settings.automation,
+            authorized=True,
+            record=lambda _: None,
+            learning_owner_object_id=company,
         )
         executive = DispatchCEO(str(company))
         with ExitStack() as workers:
@@ -125,25 +144,38 @@ def test_signed_puja_reply_updates_the_same_ceo_inquiry_and_tracks_source_revoca
             state = await _state_receipt(host, originals, seconds=30)
             scope = {"subscription_id": subscription}
             workspace, _ = await ceo("GET", WORKSPACE + "?" + urlencode(scope))
-            (record,) = [row for row in workspace["domain"]["records"] if tuple(row["key"]) == CASE_KEY]
+            (record,) = [
+                row for row in workspace["domain"]["records"] if tuple(row["key"]) == CASE_KEY
+            ]
             detail_path = WORKSPACE + "?" + urlencode({**scope, "case_id": record["id"]})
             initial_detail, _ = await ceo("GET", detail_path)
             assert initial_detail.get("latest_inquiry_reply") is None
             inbox, _ = await receiving("GET", HUMAN_INBOX)
             assert not inbox["items"]
-            lock = canonical_json((
-                "workflow-evidence-need", principal.tenant_id, principal.principal_id, STAFF_WORKFLOW_RECORD_SOURCE,
-            ))
+            lock = canonical_json(
+                (
+                    "workflow-evidence-need",
+                    principal.tenant_id,
+                    principal.principal_id,
+                    STAFF_WORKFLOW_RECORD_SOURCE,
+                )
+            )
             with connect() as connection, connection.transaction():
                 connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (lock,))
                 _grant_originals(host, connect, RECEIVING)
                 process_workflow_evidence_needs(
-                    host.work, host.runtime, principal, STAFF_WORKFLOW_RECORD_SOURCE,
+                    host.work,
+                    host.runtime,
+                    principal,
+                    STAFF_WORKFLOW_RECORD_SOURCE,
                 )
                 withheld, _ = await receiving("GET", HUMAN_INBOX)
                 assert not withheld["items"]
             question_id = await _wait_for_issued_question_id(
-                connect, principal, learning, seconds=30,
+                connect,
+                principal,
+                learning,
+                seconds=30,
             )
             card_path = f"{HUMAN_INBOX}/{question_id}"
             card, _ = await receiving("GET", card_path)
@@ -152,7 +184,11 @@ def test_signed_puja_reply_updates_the_same_ceo_inquiry_and_tracks_source_revoca
 
             reply = await sign_receiving_reply(receiving, dispatch, card)
             processing = await _wait_for_reply(
-                receiving, reply["evidence_id"], card["investigation_id"], learning, seconds=30,
+                receiving,
+                reply["evidence_id"],
+                card["investigation_id"],
+                learning,
+                seconds=30,
             )
             update = await executive.reconsidered(ceo, outsider, state, card, reply, processing)
             after = _inquiry(update["understanding"], card)
@@ -166,7 +202,11 @@ def test_signed_puja_reply_updates_the_same_ceo_inquiry_and_tracks_source_revoca
             assert brief_reply["text"] == RECEIVING_REPLY
             await outsider("GET", detail_path, status=403)
             await upload_original(
-                host, importer, RECEIVER, dispatch_exports(signed_receipt=True)[RECEIVER], previous=1,
+                host,
+                importer,
+                RECEIVER,
+                dispatch_exports(signed_receipt=True)[RECEIVER],
+                previous=1,
             )
             async with asyncio.timeout(30):
                 while True:
@@ -183,7 +223,9 @@ def test_signed_puja_reply_updates_the_same_ceo_inquiry_and_tracks_source_revoca
         receiving = await cold.session(RECEIVING, shaurya_workspace=True)
         eid = EvidenceId(reply["evidence_id"])
         ceo_principal = cold.principals[CEO]
-        assert cold.runtime.evidence.visible_ids(ceo_principal.tenant_id, (eid,), ceo_principal) == {eid}
+        assert cold.runtime.evidence.visible_ids(
+            ceo_principal.tenant_id, (eid,), ceo_principal
+        ) == {eid}
 
         _withdraw_receiver_file(cold, connect, RECEIVING)
         await receiving("GET", reply_path, status=(403, 404))
@@ -197,7 +239,10 @@ def test_signed_puja_reply_updates_the_same_ceo_inquiry_and_tracks_source_revoca
         assert card["investigation_id"] not in json.dumps(denied)
         assert RECEIVING_REPLY not in json.dumps(denied)
         assert not cold.runtime.evidence.visible_ids(ceo_principal.tenant_id, (eid,), ceo_principal)
-        assert cold.runtime.evidence.get_for_grounding(ceo_principal.tenant_id, eid, ceo_principal) is None
+        assert (
+            cold.runtime.evidence.get_for_grounding(ceo_principal.tenant_id, eid, ceo_principal)
+            is None
+        )
 
         _grant_originals(cold, connect, CEO)
         original, _ = await ceo("GET", reply_path)
@@ -205,6 +250,9 @@ def test_signed_puja_reply_updates_the_same_ceo_inquiry_and_tracks_source_revoca
         assert _inquiry((await ceo("GET", path))[0], card) == after
 
     with ConnectionPool(
-        postgres_database_url, min_size=2, max_size=8, reset=reset_pool_connection,
+        postgres_database_url,
+        min_size=2,
+        max_size=8,
+        reset=reset_pool_connection,
     ) as pool:
         asyncio.run(exercise(pool.connection))

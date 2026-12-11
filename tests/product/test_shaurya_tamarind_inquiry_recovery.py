@@ -44,17 +44,35 @@ def test_cutoff_inquiry_recovers_committed_admission_without_sending_if_paid(
         principal = host.principals[OWNER]
         cases = host.work.staff_cases
         await publish_finance(host, importer, OPENING_CUTOFF)
-        await upload(host, importer, NOTES_SOURCE, NOTES, [{
-            "account": DEALER, "bill": INVOICE, "currency": "NPR", "staff": SALES,
-            "amount": "1550000", "due_at": FRIDAY_CUTOFF,
-            "reported_at": "2026-12-07T17:05:00+05:45", "text": PROMISE,
-        }])
+        await upload(
+            host,
+            importer,
+            NOTES_SOURCE,
+            NOTES,
+            [
+                {
+                    "account": DEALER,
+                    "bill": INVOICE,
+                    "currency": "NPR",
+                    "staff": SALES,
+                    "amount": "1550000",
+                    "due_at": FRIDAY_CUTOFF,
+                    "reported_at": "2026-12-07T17:05:00+05:45",
+                    "text": PROMISE,
+                }
+            ],
+        )
         sid = await activate(finance)
         cases.poll(principal)
         open_case = await case_at(finance, sid)
-        await finance("POST", f"{CASES}/{sid}/{open_case['case_id']}/promise-review", {
-            "logical_revision": 1, "row_number": 2,
-        })
+        await finance(
+            "POST",
+            f"{CASES}/{sid}/{open_case['case_id']}/promise-review",
+            {
+                "logical_revision": 1,
+                "row_number": 2,
+            },
+        )
         clock.set("2026-12-11T17:10:00+05:45")
         assert (await case_at(finance, sid))["progress"]["status"] == "unknown"
         assert not await inbox(employee)
@@ -71,9 +89,7 @@ def test_cutoff_inquiry_recovers_committed_admission_without_sending_if_paid(
         assert host.work.work.read_saved(principal, command.command_id).status == "queued"
         assert not (await case_at(finance, sid))["work_ids"]
 
-        await publish_finance(
-            host, importer, FRIDAY_CUTOFF, revision=2, paid=True, aging=False
-        )
+        await publish_finance(host, importer, FRIDAY_CUTOFF, revision=2, paid=True, aging=False)
         for _ in range(2):
             cases.poll(principal)
             assert not await inbox(employee)
@@ -84,18 +100,31 @@ def test_cutoff_inquiry_recovers_committed_admission_without_sending_if_paid(
         assert host.work.work.read_saved(principal, command.command_id).status == "cancelled"
 
         # Reopen from the same matched bank posting corrected to a partial payment.
-        await upload(host, importer, BANK_SOURCE, BANK, [
-            {
-                "account": DEALER, "bill": INVOICE, "posting": "TR-60",
-                "allocated_rupees": "210000", "currency": "NPR",
-                "reporting_cutoff": FRIDAY_CUTOFF,
-            },
-            {
-                "account": DEALER, "bill": INVOICE, "posting": "TR-61",
-                "allocated_rupees": "550000", "currency": "NPR",
-                "reporting_cutoff": FRIDAY_CUTOFF,
-            },
-        ], expected_revision=3)
+        await upload(
+            host,
+            importer,
+            BANK_SOURCE,
+            BANK,
+            [
+                {
+                    "account": DEALER,
+                    "bill": INVOICE,
+                    "posting": "TR-60",
+                    "allocated_rupees": "210000",
+                    "currency": "NPR",
+                    "reporting_cutoff": FRIDAY_CUTOFF,
+                },
+                {
+                    "account": DEALER,
+                    "bill": INVOICE,
+                    "posting": "TR-61",
+                    "allocated_rupees": "550000",
+                    "currency": "NPR",
+                    "reporting_cutoff": FRIDAY_CUTOFF,
+                },
+            ],
+            expected_revision=3,
+        )
         cases.poll(principal)
         reopened = await case_at(finance, sid)
         assert reopened["case_id"] == open_case["case_id"] and reopened["value"] == "1000000"
@@ -123,9 +152,7 @@ def test_cutoff_inquiry_recovers_committed_admission_without_sending_if_paid(
             if host.work.work.tick(principal, active).status == "completed":
                 break
         assert host.work.work.read_saved(principal, active).status == "completed"
-        await publish_finance(
-            host, importer, FRIDAY_CUTOFF, revision=4, paid=True, aging=False
-        )
+        await publish_finance(host, importer, FRIDAY_CUTOFF, revision=4, paid=True, aging=False)
         cases.poll(principal)
         closed, _ = await employee("GET", path)
         assert closed["question"]["closed"] and not await inbox(employee)

@@ -22,7 +22,9 @@ from tests.retrieval.conftest import principal, register_object
 from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 
 
-def test_signed_question_follows_document_identity_entitlement(connection_factory, tenant, instant, tmp_path):
+def test_signed_question_follows_document_identity_entitlement(
+    connection_factory, tenant, instant, tmp_path
+):
     origin = principal(tenant)
     employee = origin.model_copy(update={"principal_id": PrincipalId("engineer")})
     colleague = origin.model_copy(update={"principal_id": PrincipalId("reviewer")})
@@ -35,7 +37,9 @@ def test_signed_question_follows_document_identity_entitlement(connection_factor
             NoModel(),
             scientific_learning_model=learning,
             semantic_config=CONFIG,
-            capability_inquiry_authorizer=lambda actor, owner: grants.get((actor.principal_id, owner)),
+            capability_inquiry_authorizer=lambda actor, owner: grants.get(
+                (actor.principal_id, owner)
+            ),
             clock=FrozenClock(instant),
         )
 
@@ -134,7 +138,10 @@ def test_signed_question_follows_document_identity_entitlement(connection_factor
 
     read = session(employee, engineer)
     wrong = session(colleague, reviewer)
-    reply = {"command_id": "release-reply", "response_text": "Maya: A compatibility check was required."}
+    reply = {
+        "command_id": "release-reply",
+        "response_text": "Maya: A compatibility check was required.",
+    }
     assert not read("GET", "/api/human-questions")["items"]
     read("GET", path, expected=403)
     read("POST", path + "/replies", reply, expected=403)
@@ -146,7 +153,9 @@ def test_signed_question_follows_document_identity_entitlement(connection_factor
     assert app.objects.get(tenant, board.object_id, employee) is not None
     allowed = read("GET", path)
     assert (allowed["question_id"], allowed["investigation_id"], allowed["question"]) == (
-        outcome.seed_id, investigation_id, QUESTION
+        outcome.seed_id,
+        investigation_id,
+        QUESTION,
     )
     (inbox_item,) = read("GET", "/api/human-questions")["items"]
     assert inbox_item["question_id"] == outcome.seed_id

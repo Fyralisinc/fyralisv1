@@ -42,26 +42,40 @@ def test_later_work_does_not_drop_an_uncited_native_check():
         ("old-lookup", "first", "execution_record"),
         ("second-check", "second", "native_verification"),
     ):
-        records[key] = SimpleNamespace(candidate=SimpleNamespace(
-            source_instance_id=f"goal-work-results:{work}",
-            author_locator="fyralis:native-work-result:v1",
-            content=json.dumps({
-                "work_id": work, "goal_step": {"assessment_id": "starting-" + work},
-                "record_role": role, "result": {"tool": tool},
-            }),
-        ))
-    empty_citations = SimpleNamespace(released=SimpleNamespace(
-        answer=SimpleNamespace(segments=()),
-    ))
+        records[key] = SimpleNamespace(
+            candidate=SimpleNamespace(
+                source_instance_id=f"goal-work-results:{work}",
+                author_locator="fyralis:native-work-result:v1",
+                content=json.dumps(
+                    {
+                        "work_id": work,
+                        "goal_step": {"assessment_id": "starting-" + work},
+                        "record_role": role,
+                        "result": {"tool": tool},
+                    }
+                ),
+            )
+        )
+    empty_citations = SimpleNamespace(
+        released=SimpleNamespace(
+            answer=SimpleNamespace(segments=()),
+        )
+    )
     service = SimpleNamespace(
         runtime=SimpleNamespace(
             evidence=SimpleNamespace(get=lambda tenant, key, principal: records[key]),
-            goal_gaps=SimpleNamespace(_store=SimpleNamespace(get_assessment=lambda *args: empty_citations)),
+            goal_gaps=SimpleNamespace(
+                _store=SimpleNamespace(get_assessment=lambda *args: empty_citations)
+            ),
         ),
-        host=SimpleNamespace(bindings=(SimpleNamespace(ref=ToolRef.model_validate(tool), effect="read"),)),
+        host=SimpleNamespace(
+            bindings=(SimpleNamespace(ref=ToolRef.model_validate(tool), effect="read"),)
+        ),
     )
     assert GoalPursuitCoordinator._observation_context_ids(
-        service, SimpleNamespace(tenant_id="tenant"), SimpleNamespace(observation_ids=tuple(records)),
+        service,
+        SimpleNamespace(tenant_id="tenant"),
+        SimpleNamespace(observation_ids=tuple(records)),
     ) == ("first-check", "second-check")
 
 
@@ -122,7 +136,12 @@ def restart_for_assessment(host, service, p, old, *, model_limit=3, seconds=720)
 
 
 def completed_approved_intervention(
-    goal_company, tmp_path, *, reuse_plan=False, monkeypatch=None, check_attention=False,
+    goal_company,
+    tmp_path,
+    *,
+    reuse_plan=False,
+    monkeypatch=None,
+    check_attention=False,
 ):
     runtime, host, p, _, _, seed, _ = goal_company
     reviewer = register_object(
@@ -173,23 +192,31 @@ def completed_approved_intervention(
         assert stopped.status == "needs_attention" and stopped.failure.kind == "capacity"
         monkeypatch.setattr(host.work.runner, "reserve_model", original_reserve)
         calls = len(model.requests), len(model.decisions)
-        permit = GoalPursuitRestartAuthorization.model_validate({
-            "authorization_id": "resume-saved-plan",
-            "predecessor_id": stopped.pursuit_id,
-            "goal_id": stopped.goal_id,
-            "goal_version": stopped.goal_version,
-            "principal": p,
-            "allowance": PursuitAllowance(
-                model_limit=10, tool_limit=6, deadline=host.clock.now() + timedelta(minutes=10),
-            ),
-            "reuse_saved_plan": True,
-        })
+        permit = GoalPursuitRestartAuthorization.model_validate(
+            {
+                "authorization_id": "resume-saved-plan",
+                "predecessor_id": stopped.pursuit_id,
+                "goal_id": stopped.goal_id,
+                "goal_version": stopped.goal_version,
+                "principal": p,
+                "allowance": PursuitAllowance(
+                    model_limit=10,
+                    tool_limit=6,
+                    deadline=host.clock.now() + timedelta(minutes=10),
+                ),
+                "reuse_saved_plan": True,
+            }
+        )
         host.pursuit_restart_authorizer = lambda who, previous, key: (
-            permit if (who, previous.pursuit_id, key) == (p, stopped.pursuit_id, permit.authorization_id)
+            permit
+            if (who, previous.pursuit_id, key) == (p, stopped.pursuit_id, permit.authorization_id)
             else None
         )
-        restart = dict(command_id="resume-approved-scope", expected_version=stopped.version,
-                       authorization_id=permit.authorization_id)
+        restart = dict(
+            command_id="resume-approved-scope",
+            expected_version=stopped.version,
+            authorization_id=permit.authorization_id,
+        )
         resumed = service.restart_pursuit(p, stopped.pursuit_id, **restart)
         assert service.restart_pursuit(p, stopped.pursuit_id, **restart) == resumed
         launched = service.advance_pursuit(p, resumed.pursuit_id)
@@ -197,7 +224,10 @@ def completed_approved_intervention(
         assert (len(model.requests), len(model.decisions)) == calls
         assert host.work.read_saved(p, launched.work_id).plan_history == saved.plan_history
         assert service.read_pursuit(p, state.pursuit_id).allowance == stopped.allowance
-        assert read_assignment(service, p, state.pursuit_id).assignment.pursuit_id == resumed.pursuit_id
+        assert (
+            read_assignment(service, p, state.pursuit_id).assignment.pursuit_id
+            == resumed.pursuit_id
+        )
         state = resumed
     awaiting = advance_until(service, p, state.pursuit_id, "observe")
     assert awaiting.status == "waiting", (awaiting.status, awaiting.message)
@@ -213,7 +243,9 @@ def completed_approved_intervention(
 
         def signed(actor):
             return ProductGoalApiHttpApp(
-                runtime, bearer_secret=SecretStr(TOKEN), shaurya_workspace=True,
+                runtime,
+                bearer_secret=SecretStr(TOKEN),
+                shaurya_workspace=True,
                 policy=GoalHostPolicy(principal=p, actor_object_id=actor),
             )
 
@@ -230,9 +262,15 @@ def completed_approved_intervention(
         assert invoke(product, path=receipt_path, method="POST")[0] == 200
         decision_path = f"/decisions/{decision.decision_id}"
         assert invoke(product, path=decision_path)[1]["status"] == "open"
-        assert invoke(
-            product, path=decision_path + "/commit", method="POST", body=command.model_dump(),
-        )[0] == 200
+        assert (
+            invoke(
+                product,
+                path=decision_path + "/commit",
+                method="POST",
+                body=command.model_dump(),
+            )[0]
+            == 200
+        )
         assert host.work.read_saved(p, awaiting.work_id).status == "waiting"
         # A newly composed product reader sees the recorded choice and the same unresolved Work.
         product = signed(reviewer.object_id)
@@ -241,7 +279,10 @@ def completed_approved_intervention(
         assert not pending["unread"] and pending["state"] == "decision_recorded"
     else:
         runtime.decision_service.commit(
-            p, decision.decision_id, command, actor_object_id=reviewer.object_id,
+            p,
+            decision.decision_id,
+            command,
+            actor_object_id=reviewer.object_id,
         )
     for _ in range(3):
         service.maintain_pursuits(lambda *_: p, limit=1)
@@ -258,17 +299,28 @@ def test_attention_keeps_exact_company_decision_until_work_advances(goal_company
 
 
 def test_saved_plan_recovery_keeps_original_assignment_and_obtains_exact_approval(
-    goal_company, tmp_path, monkeypatch,
+    goal_company,
+    tmp_path,
+    monkeypatch,
 ):
     runtime, host, p, goal, service, state, _, effects, _ = completed_approved_intervention(
-        goal_company, tmp_path, reuse_plan=True, monkeypatch=monkeypatch,
+        goal_company,
+        tmp_path,
+        reuse_plan=True,
+        monkeypatch=monkeypatch,
     )
     measurement = commit_evidence(
-        runtime.evidence, p.tenant_id, source="synthetic-crm", item="post-recovery-measurement",
+        runtime.evidence,
+        p.tenant_id,
+        source="synthetic-crm",
+        item="post-recovery-measurement",
         content="Synthetic CRM original: conversion=26%; qualified population=100.",
     )
     service.supply_pursuit_sources(
-        p, state.pursuit_id, command_id="measurement", evidence_ids=(measurement.evidence_id,),
+        p,
+        state.pursuit_id,
+        command_id="measurement",
+        evidence_ids=(measurement.evidence_id,),
     )
     ready = advance_until(service, p, state.pursuit_id, "close")
     assert ready.phase == "close", ready.message

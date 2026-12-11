@@ -159,7 +159,9 @@ def _build(repo: Path, root: Path, build_packages: Path | None, *, seal: bool) -
     modules = source / "plugins/web/client/node_modules"
     modules.symlink_to(repo / "plugins/web/client/node_modules", target_is_directory=True)
     try:
-        declared = json.loads((source / "plugins/web/client/package-lock.json").read_bytes())["packages"]
+        declared = json.loads((source / "plugins/web/client/package-lock.json").read_bytes())[
+            "packages"
+        ]
         installed = json.loads((modules / ".package-lock.json").read_bytes())["packages"]
         if any(
             declared.get(name, {}).get("version") != entry["version"]

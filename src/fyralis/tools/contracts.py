@@ -41,8 +41,10 @@ class WriteConnectionPin(Contract):
     @classmethod
     def from_connection(cls, connection: ToolConnection) -> "WriteConnectionPin":
         return cls(
-            connection_id=connection.connection_id, generation=connection.generation,
-            provider=connection.provider, actor_id=connection.actor_id,
+            connection_id=connection.connection_id,
+            generation=connection.generation,
+            provider=connection.provider,
+            actor_id=connection.actor_id,
         )
 
 

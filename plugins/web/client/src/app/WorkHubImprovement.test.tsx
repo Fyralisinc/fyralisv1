@@ -107,7 +107,9 @@ async function openComparison() {
   });
   if (destination.textContent?.includes("Work resources")) {
     fireEvent.click(destination);
-    fireEvent.click(await screen.findByRole("link", { name: "Compare methods" }));
+    fireEvent.click(
+      await screen.findByRole("link", { name: "Compare methods" }),
+    );
   } else {
     fireEvent.click(destination);
   }
@@ -138,7 +140,9 @@ it("renders the native observed result, metrics and an authorized exact source r
   await screen.findByText(/observed on cases · Native matched measurements/);
   expect(screen.getByRole("table", { name: /Recorded across/ })).toBeVisible();
   fireEvent.click(screen.getByText("Recorded measurements"));
-  expect(screen.getByText(nativeEnvelope.improvement.metrics_json)).toBeVisible();
+  expect(
+    screen.getByText(nativeEnvelope.improvement.metrics_json),
+  ).toBeVisible();
   expect(screen.getByText(nativeEnvelope.improvement.limit)).toBeVisible();
   expect(screen.getByText("5 native source receipts.")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Read source adoption" }));

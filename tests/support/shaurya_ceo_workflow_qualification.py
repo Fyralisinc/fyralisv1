@@ -803,8 +803,16 @@ async def morning_records(ceo, sales, originals, subscriptions):
 
 
 async def run_assimilation(
-    host, connect, ceo, sales, originals, subscriptions, model, admitted=None,
-    *, targets=ASSIMILATION_TARGETS,
+    host,
+    connect,
+    ceo,
+    sales,
+    originals,
+    subscriptions,
+    model,
+    admitted=None,
+    *,
+    targets=ASSIMILATION_TARGETS,
 ):
     from fyralis.app.staff_workflow_evidence import (
         STAFF_WORKFLOW_RECORD_SOURCE,
@@ -1307,10 +1315,19 @@ async def live_meeting(connect, directory, ask_model, admitted):
     assimilation = {}
     for target in ASSIMILATION_TARGETS:
         try:
-            assimilation.update(await run_assimilation(
-                host, connect, ceo, sales, originals, subscriptions, ask_model,
-                admitted=admitted, targets=(target,),
-            ))
+            assimilation.update(
+                await run_assimilation(
+                    host,
+                    connect,
+                    ceo,
+                    sales,
+                    originals,
+                    subscriptions,
+                    ask_model,
+                    admitted=admitted,
+                    targets=(target,),
+                )
+            )
         except AssertionError as error:
             failures[f"assimilation-{target.kind}"] = str(error)
     prior_work, _ = await ceo("GET", "/api/work")

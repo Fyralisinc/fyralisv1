@@ -55,15 +55,18 @@ export function ConversationReceipt({
   const pin = useSetGoalPinned();
   const next = useResolveNext();
   const session = useSession();
-  const canActivateStaffCases = session.isSuccess && session.data.operations?.staff_case_subscriptions === true;
+  const canActivateStaffCases =
+    session.isSuccess &&
+    session.data.operations?.staff_case_subscriptions === true;
   const canPin = useOperation("company_write");
   const canNext = useOperation("next_resolve");
   const ui = useUI();
   const current = recovered ?? answer;
   const pursuit = current.goal_pursuit ?? current.message_receipt?.goal_pursuit;
-  const workflow = !current.invoice_workflow_text || showInvoiceWorkflow
-    ? current.message_receipt?.workflow
-    : undefined;
+  const workflow =
+    !current.invoice_workflow_text || showInvoiceWorkflow
+      ? current.message_receipt?.workflow
+      : undefined;
   const report = current.message_receipt?.report;
   const workProposal = current.message_receipt?.work_proposal;
   const action = showActions ? current.proposed_action : undefined;
@@ -147,7 +150,9 @@ export function ConversationReceipt({
       )}
       {workProposal && (
         <section aria-label="Work could not start">
-          <p><strong>Work could not start</strong></p>
+          <p>
+            <strong>Work could not start</strong>
+          </p>
           <p role="status">{workProposal.message}</p>
         </section>
       )}

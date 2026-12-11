@@ -1439,7 +1439,9 @@ class WorkRunner:
                 )
         return frame.model_copy(update=changes)
 
-    def resume_rejected_destination(self, principal: PrincipalContext, frame: WorkFrame) -> WorkFrame:
+    def resume_rejected_destination(
+        self, principal: PrincipalContext, frame: WorkFrame
+    ) -> WorkFrame:
         """An explicit resume may retry a pre-dispatch denial, retaining its history.
 
         Never invalidate an action that reached the effect owner. The next attempt

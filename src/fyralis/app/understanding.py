@@ -71,7 +71,8 @@ class WorkUnderstanding(Contract):
     next_offset: int | None
     coverage: str
     inquiry_sources: dict[str, tuple[InquiryEmployeeSource, ...]] = Field(
-        default_factory=dict, exclude_if=lambda value: not value,
+        default_factory=dict,
+        exclude_if=lambda value: not value,
     )
 
 
@@ -166,20 +167,32 @@ def read_understanding(
     current = tuple(
         (inquiry, evidence_ids)
         for inquiry, evidence_ids in app.investigations.read_current_with_state_evidence(
-            principal, tuple(row[0] for row in ids),
+            principal,
+            tuple(row[0] for row in ids),
         )
         if inquiry.status != "unavailable"
     )
     action_replies = app.human_inquiries.requests.action_reply_evidence(
-        principal.tenant_id, subject_id, tuple(inquiry.investigation_id for inquiry, _ in current),
+        principal.tenant_id,
+        subject_id,
+        tuple(inquiry.investigation_id for inquiry, _ in current),
     )
     inquiry_sources = {
         inquiry.investigation_id: sources
         for inquiry, evidence_ids in current
-        if (sources := _employee_sources(
-            app, principal, inquiry.investigation_id, subject_id,
-            tuple(dict.fromkeys((*evidence_ids, *action_replies.get(inquiry.investigation_id, ())))),
-        ))
+        if (
+            sources := _employee_sources(
+                app,
+                principal,
+                inquiry.investigation_id,
+                subject_id,
+                tuple(
+                    dict.fromkeys(
+                        (*evidence_ids, *action_replies.get(inquiry.investigation_id, ()))
+                    )
+                ),
+            )
+        )
     }
     practices = tuple(
         OperatingKnowledge(

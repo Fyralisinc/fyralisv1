@@ -326,13 +326,17 @@ def test_goal_work_handoff_and_closure_recover_through_host_pool(
         record_testsuite_property("original", measurement.evidence_id)
         assert connection.execute(
             "SELECT count(*) FROM tool_execution.goal_pursuit_events "
-            "WHERE pursuit_id=%s AND kind='achieved'", (closed.pursuit_id,),
+            "WHERE pursuit_id=%s AND kind='achieved'",
+            (closed.pursuit_id,),
         ).fetchone() == (1,)
-        assert connection.execute(
-            "UPDATE tool_execution.goal_pursuit_events SET payload=%s "
-            "WHERE pursuit_id=%s AND command_id=%s AND kind='achieved'",
-            (Jsonb(legacy), closed.pursuit_id, key),
-        ).rowcount == 1
+        assert (
+            connection.execute(
+                "UPDATE tool_execution.goal_pursuit_events SET payload=%s "
+                "WHERE pursuit_id=%s AND command_id=%s AND kind='achieved'",
+                (Jsonb(legacy), closed.pursuit_id, key),
+            ).rowcount
+            == 1
+        )
     assert cold.receipt(viewer, closed.pursuit_id, key, "achieved") == legacy
     assert cold.read(viewer, closed.pursuit_id) == closed
     with host.connect() as connection:

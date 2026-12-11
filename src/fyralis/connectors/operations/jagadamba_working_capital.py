@@ -56,7 +56,9 @@ class CapitalRow(Contract):
         except InvalidOperation:
             raise ValueError("Use exact finite NPR valuations.") from None
         if (
-            not amount.is_finite() or amount < 0 or amount.adjusted() > 20
+            not amount.is_finite()
+            or amount < 0
+            or amount.adjusted() > 20
             or amount.as_tuple().exponent < -9
         ):
             raise ValueError("Inventory valuation is outside the supported NPR precision.")
@@ -115,9 +117,14 @@ def _by_subject(rows: list[dict]) -> dict[tuple[str, str, date], dict[str, Capit
 
 
 def _matched(
-    stock: CapitalRow | None, control: CapitalRow | None,
+    stock: CapitalRow | None,
+    control: CapitalRow | None,
 ) -> bool:
-    return stock is not None and control is not None and stock.carrying_value_npr == control.carrying_value_npr
+    return (
+        stock is not None
+        and control is not None
+        and stock.carrying_value_npr == control.carrying_value_npr
+    )
 
 
 def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
@@ -129,15 +136,23 @@ def measurements(rows: list[dict], as_of: datetime) -> tuple[Measurement, ...]:
         if month > latest or not _matched(stock, control):
             continue
         assert stock is not None and control is not None and control.holding_limit_npr is not None
-        result.append(Measurement(
-            subject=f"{plant}|{sku}", period=month, observed=stock.carrying_value_npr,
-            baseline=control.holding_limit_npr, source_rows=tuple(sorted((stock.source_row, control.source_row))),
-        ))
+        result.append(
+            Measurement(
+                subject=f"{plant}|{sku}",
+                period=month,
+                observed=stock.carrying_value_npr,
+                baseline=control.holding_limit_npr,
+                source_rows=tuple(sorted((stock.source_row, control.source_row))),
+            )
+        )
     return tuple(result)
 
 
 def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict:
-    if set(filters) - {"view", "plant_id", "sku"} or filters.get("view", "inventory_capital") != "inventory_capital":
+    if (
+        set(filters) - {"view", "plant_id", "sku"}
+        or filters.get("view", "inventory_capital") != "inventory_capital"
+    ):
         raise ValueError("Choose the inventory capital view or filter by plant and SKU.")
     latest = period(as_of)
     close = _month_end(latest)
@@ -147,35 +162,59 @@ def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict
     with localcontext() as arithmetic:
         arithmetic.prec = 48
         for (plant, sku, month), sides in sorted(_by_subject(rows).items()):
-            if month != latest or plant != filters.get("plant_id", plant) or sku != filters.get("sku", sku):
+            if (
+                month != latest
+                or plant != filters.get("plant_id", plant)
+                or sku != filters.get("sku", sku)
+            ):
                 continue
             stock = sides.get("stock")
             control = sides.get("control")
             record = {
-                "plant_id": plant, "sku": sku, "month": month.isoformat(),
+                "plant_id": plant,
+                "sku": sku,
+                "month": month.isoformat(),
                 "source_rows": sorted(row.source_row for row in sides.values()),
             }
             if not _matched(stock, control):
                 record["coverage"] = (
-                    "missing_stock" if stock is None else
-                    "missing_control" if control is None else "valuation_conflict"
+                    "missing_stock"
+                    if stock is None
+                    else "missing_control"
+                    if control is None
+                    else "valuation_conflict"
                 )
                 records.append(record)
                 continue
-            assert stock is not None and control is not None and control.holding_limit_npr is not None
+            assert (
+                stock is not None and control is not None and control.holding_limit_npr is not None
+            )
             value = stock.carrying_value_npr
             total += value
-            age = (close - stock.last_outbound_on).days if stock.last_outbound_on is not None else None
+            age = (
+                (close - stock.last_outbound_on).days
+                if stock.last_outbound_on is not None
+                else None
+            )
             is_dormant = (age >= _DORMANT_DAYS and value > 0) if age is not None else None
             if is_dormant:
                 dormant += value
-            records.append({
-                **record, "coverage": "complete", "carrying_value_npr": format(value, "f"),
-                "holding_limit_npr": format(control.holding_limit_npr, "f"),
-                "excess_at_approved_ceiling_npr": format(max(Decimal(0), value - control.holding_limit_npr), "f"),
-                "days_since_outbound": age, "dormant_stock": is_dormant,
-                "last_outbound_on": stock.last_outbound_on.isoformat() if stock.last_outbound_on else None,
-            })
+            records.append(
+                {
+                    **record,
+                    "coverage": "complete",
+                    "carrying_value_npr": format(value, "f"),
+                    "holding_limit_npr": format(control.holding_limit_npr, "f"),
+                    "excess_at_approved_ceiling_npr": format(
+                        max(Decimal(0), value - control.holding_limit_npr), "f"
+                    ),
+                    "days_since_outbound": age,
+                    "dormant_stock": is_dormant,
+                    "last_outbound_on": stock.last_outbound_on.isoformat()
+                    if stock.last_outbound_on
+                    else None,
+                }
+            )
     return {
         "rows": records,
         "summary": {
@@ -183,12 +222,17 @@ def evaluate(rows: list[dict], as_of: datetime, filters: dict[str, str]) -> dict
             "matched_stock_value_npr": format(total, "f"),
             "stock_value_with_no_outbound_in_90_days_npr": format(dormant, "f"),
             "source_rows": sorted(
-                row for record in records if record["coverage"] == "complete" for row in record["source_rows"]
+                row
+                for record in records
+                if record["coverage"] == "complete"
+                for row in record["source_rows"]
             ),
         },
         "coverage": {
-            "status": "complete" if records and all(row["coverage"] == "complete" for row in records) else "partial",
+            "status": "complete"
+            if records and all(row["coverage"] == "complete" for row in records)
+            else "partial",
             "note": "Stock values need a matching closing balance and Finance control. "
-                    "Dormancy also requires a recorded last outbound date.",
+            "Dormancy also requires a recorded last outbound date.",
         },
     }

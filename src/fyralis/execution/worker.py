@@ -27,7 +27,11 @@ class WorkPoll:
         self.through: datetime | None = None
 
     def page(
-        self, predicate: str, parameters: tuple[Any, ...], limit: int, *,
+        self,
+        predicate: str,
+        parameters: tuple[Any, ...],
+        limit: int,
+        *,
         projection: str | None = None,
         additional: tuple[str, tuple[Any, ...]] | None = None,
     ) -> list[tuple[Any, ...]]:
@@ -39,7 +43,9 @@ class WorkPoll:
             # Like the predicates, this is host-owned SQL.
             columns += f",({projection}) AS needs_condition"
         order = f" ORDER BY {position} LIMIT %s"
-        branches = ((predicate, parameters), additional) if additional else ((predicate, parameters),)
+        branches = (
+            ((predicate, parameters), additional) if additional else ((predicate, parameters),)
+        )
 
         def read_page(conn: Connection[Any]) -> list[tuple[Any, ...]]:
             cursor = f" AND ({position})>(%s,%s,%s,%s)" if self.after else ""
@@ -121,7 +127,8 @@ class WorkWorker:
                     results.append(frame)
             except RETRYABLE_POLL_ERRORS:
                 logging.getLogger(__name__).exception(
-                    "Work poll could not advance this assignment yet: %s", work_id,
+                    "Work poll could not advance this assignment yet: %s",
+                    work_id,
                 )
             except Exception as error:
                 context = f"Work poll for tenant {tenant}, actor {actor}, assignment {work_id}"
@@ -140,7 +147,8 @@ class WorkWorker:
         if principal is None:
             return None
         if (
-            needs_condition and self.check_condition is not None
+            needs_condition
+            and self.check_condition is not None
             and not self.check_condition(principal, position)
         ):
             return None

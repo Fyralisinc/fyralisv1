@@ -8,9 +8,12 @@ from fyralis.tools import ArtifactStore
 
 
 class InvoiceExports:
-    managed_resources = frozenset({
-        jagadamba_invoice.ERP_RESOURCE, jagadamba_invoice.REPORTS_RESOURCE,
-    })
+    managed_resources = frozenset(
+        {
+            jagadamba_invoice.ERP_RESOURCE,
+            jagadamba_invoice.REPORTS_RESOURCE,
+        }
+    )
 
     def __init__(self, artifacts: ArtifactStore):
         self.artifacts = artifacts
@@ -28,9 +31,16 @@ class InvoiceExports:
         expected_invoice: str | None,
     ):
         return jagadamba_invoice.import_invoice_export(
-            self.artifacts, principal, jagadamba_invoice.ERP_RESOURCE,
-            command_id, content, media_type, expected_total,
-            sheet=sheet, expected_revision=expected_revision, expected_invoice=expected_invoice,
+            self.artifacts,
+            principal,
+            jagadamba_invoice.ERP_RESOURCE,
+            command_id,
+            content,
+            media_type,
+            expected_total,
+            sheet=sheet,
+            expected_revision=expected_revision,
+            expected_invoice=expected_invoice,
         )
 
     def page(self, principal: PrincipalContext, offset: int, limit: int):

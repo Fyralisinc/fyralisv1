@@ -46,9 +46,7 @@ class ProposedCheck(Contract):
     products: tuple[
         Annotated[tuple[Annotated[int, Field(ge=0, lt=8)], ...], Field(min_length=1, max_length=2)],
         ...,
-    ] = Field(
-        default=(), max_length=8
-    )
+    ] = Field(default=(), max_length=8)
 
 
 class KeySlot(Contract):

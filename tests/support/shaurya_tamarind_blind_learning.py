@@ -709,9 +709,7 @@ async def journey(
     else:
         (delivery,) = deliveries
         role, question = delivery
-        assert role == learning_model.recipient and INVOICE in question["question"], (
-            delivery
-        )
+        assert role == learning_model.recipient and INVOICE in question["question"], delivery
     qid, inquiry_id = question["question_id"], question["investigation_id"]
     assert qid in seeds, question
     assert question["human_question"]["recipient_object_id"] == host.policies[role].actor_object_id

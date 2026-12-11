@@ -8,7 +8,11 @@ from tests.support.objects_identity_sequences import output
 
 
 def test_intake_binds_identity_support_and_replays_with_one_checkout(
-    postgres_database_url, connection_factory, tenant, instant, record_property,
+    postgres_database_url,
+    connection_factory,
+    tenant,
+    instant,
+    record_property,
 ):
     clock = FrozenClock(instant)
     viewer = principal(tenant)
@@ -25,14 +29,20 @@ def test_intake_binds_identity_support_and_replays_with_one_checkout(
         ledger, tenant, source="notes", item="introduce", content="Cedar launched."
     )
     identified = IdentityService(connection_factory, ledger, registry, Model()).resolve(
-        tenant, viewer, original.evidence_id, "introduce-cedar",
+        tenant,
+        viewer,
+        original.evidence_id,
+        "introduce-cedar",
     )
     trigger = commit_evidence(
         ledger, tenant, source="notes", item="repeat", content="Cedar expanded."
     )
     request = BindEvidenceRequest(
-        tenant_id=tenant, principal=viewer, evidence_id=trigger.evidence_id,
-        mention=Mention(text="Cedar", start=0, end=5), resolver_version="pool-binding-v1",
+        tenant_id=tenant,
+        principal=viewer,
+        evidence_id=trigger.evidence_id,
+        mention=Mention(text="Cedar", start=0, end=5),
+        resolver_version="pool-binding-v1",
     )
     with ConnectionPool(postgres_database_url, min_size=1, max_size=1, timeout=1) as pool:
         pool.wait()

@@ -27,11 +27,14 @@ def test_current_timed_native_read_requires_authority_and_source_revision():
             grants=lambda *_: authority["grant"],
             clock=FrozenClock(NOW),
         )
-        dispatcher.register(replace(
-            binding, invoke=read,
-            output_is_current=lambda _, __, result: result.text == str(source["revision"]),
-            authoritative_output_currentness=authoritative,
-        ))
+        dispatcher.register(
+            replace(
+                binding,
+                invoke=read,
+                output_is_current=lambda _, __, result: result.text == str(source["revision"]),
+                authoritative_output_currentness=authoritative,
+            )
+        )
         return dispatcher
 
     dispatcher = registered(authoritative=True)
@@ -41,8 +44,11 @@ def test_current_timed_native_read_requires_authority_and_source_revision():
         occurred_by=NOW,
         requires_current_state=True,
         work_proof=GoalWorkReadProof(
-            read_tool_id=binding.ref.tool_id, read_tool_version=binding.ref.version,
-            connection_id="jira", resource_id="F-1", fields={"/text": "1"},
+            read_tool_id=binding.ref.tool_id,
+            read_tool_version=binding.ref.version,
+            connection_id="jira",
+            resource_id="F-1",
+            fields={"/text": "1"},
         ),
     )
     original = SimpleNamespace(evidence_id="saved-original")
@@ -78,34 +84,56 @@ def test_timed_approved_effect_uses_confirmed_write_time_when_readback_arrives_l
     label = AccessLabel(tenant_id=P.tenant_id)
     write_tool = ToolRef(tool_id="records.write", version=1)
     read_tool = ToolRef(tool_id="records.read", version=1)
-    writer = ToolInvocation(command_id="write-1", tool=write_tool, arguments_json='{"text":"approved"}')
+    writer = ToolInvocation(
+        command_id="write-1", tool=write_tool, arguments_json='{"text":"approved"}'
+    )
     reader = ToolInvocation(command_id="read-1", tool=read_tool, arguments_json='{"id":"123"}')
-    resource = ToolResource(connection_id="records", resource_id="task-1", role="target", label=label)
+    resource = ToolResource(
+        connection_id="records", resource_id="task-1", role="target", label=label
+    )
     written = ToolResult(
-        command_id=writer.command_id, tool=write_tool, status="completed", observed_at=NOW,
-        data_json='{"id":"123"}', resources=(resource,), access=label,
+        command_id=writer.command_id,
+        tool=write_tool,
+        status="completed",
+        observed_at=NOW,
+        data_json='{"id":"123"}',
+        resources=(resource,),
+        access=label,
     )
     observed = ToolResult(
-        command_id=reader.command_id, tool=read_tool, status="completed",
+        command_id=reader.command_id,
+        tool=read_tool,
+        status="completed",
         observed_at=NOW + timedelta(minutes=10),
         data_json='{"id":"123","text":"approved","verified":true}',
-        resources=(resource.model_copy(update={"role": "input"}),), access=label,
+        resources=(resource.model_copy(update={"role": "input"}),),
+        access=label,
     )
     check = CompletionCheck(
-        key="exact", description="Independently verify the exact approved write.",
-        tool=read_tool, pointer="/verified", equals_json="true",
+        key="exact",
+        description="Independently verify the exact approved write.",
+        tool=read_tool,
+        pointer="/verified",
+        equals_json="true",
         resource_ids=frozenset({"task-1"}),
-        exact_write=ExactWriteReadback(write_tool=write_tool, fields=(
-            ReadbackField(source="result", source_pointer="/id", readback_pointer="/id"),
-            ReadbackField(source="arguments", source_pointer="/text", readback_pointer="/text"),
-        )),
+        exact_write=ExactWriteReadback(
+            write_tool=write_tool,
+            fields=(
+                ReadbackField(source="result", source_pointer="/id", readback_pointer="/id"),
+                ReadbackField(source="arguments", source_pointer="/text", readback_pointer="/text"),
+            ),
+        ),
     )
     criterion = GoalSuccessCriterion(
-        key="notice", statement="Publish the exact notice by 5 p.m.",
+        key="notice",
+        statement="Publish the exact notice by 5 p.m.",
         occurred_by=NOW,
         work_proof=GoalWorkProof(
-            write_tool_id=write_tool.tool_id, write_tool_version=1, connection_id="records",
-            resource_id="task-1", arguments={"text": "approved"},
+            write_tool_id=write_tool.tool_id,
+            write_tool_version=1,
+            connection_id="records",
+            resource_id="task-1",
+            arguments={"text": "approved"},
         ),
     )
     state = SimpleNamespace(pursuit_id="pursuit", verification=None)
@@ -116,14 +144,21 @@ def test_timed_approved_effect_uses_confirmed_write_time_when_readback_arrives_l
     def witness(write_result):
         frame = SimpleNamespace(
             request=SimpleNamespace(goal_step=step, checks=(check,)),
-            results=(write_result, observed), invocations=(writer, reader),
-            invalidated_commands=(), verified_checks={check.key: reader.command_id},
+            results=(write_result, observed),
+            invocations=(writer, reader),
+            invalidated_commands=(),
+            verified_checks={check.key: reader.command_id},
         )
-        service = SimpleNamespace(_approval_receipt=lambda _, __, item: (
-            object() if item.command_id in receipts else None
-        ))
+        service = SimpleNamespace(
+            _approval_receipt=lambda _, __, item: object() if item.command_id in receipts else None
+        )
         return work_criterion_witness(
-            service, P, state, criterion, (original,), {original.evidence_id: (frame, observed)},
+            service,
+            P,
+            state,
+            criterion,
+            (original,),
+            {original.evidence_id: (frame, observed)},
         )
 
     assert witness(written) == original

@@ -325,7 +325,8 @@ print(json.dumps({'type':'turn.completed','usage':{'input_tokens':37,'output_tok
 
 
 def test_qualified_learning_closes_at_native_checkpoint_and_resumes_without_model_ack(
-    tmp_path, monkeypatch,
+    tmp_path,
+    monkeypatch,
 ):
     import asyncio
     import http.client
@@ -336,7 +337,10 @@ def test_qualified_learning_closes_at_native_checkpoint_and_resumes_without_mode
 
     from fyralis.providers import CodexCliProvider
     from fyralis.providers.pursuit_dispatch import PursuitDispatch, pursuit_dispatch
-    from fyralis.semantic_loop.scientific_learning import LearningDiscoveryRequest, LearningFrontierEntry
+    from fyralis.semantic_loop.scientific_learning import (
+        LearningDiscoveryRequest,
+        LearningFrontierEntry,
+    )
     from scripts.serve_company_preview import AskCalls
     from tests.support.native_mcp import client
 
@@ -347,18 +351,27 @@ def test_qualified_learning_closes_at_native_checkpoint_and_resumes_without_mode
 
     def checkpoint(payload):
         checkpoints.append(payload)
-        return {"status": "budget_paused", "checkpoint": {
-            "reason": "time_budget",
-            "paused_seed_ids": ["seed"],
-            "issued_context_digests": {"seed": "same-issued-context"},
-        }}
+        return {
+            "status": "budget_paused",
+            "checkpoint": {
+                "reason": "time_budget",
+                "paused_seed_ids": ["seed"],
+                "issued_context_digests": {"seed": "same-issued-context"},
+            },
+        }
 
     def submit(output):
         outcomes.append(output)
         return {"status": "accepted", "outcome": {"disposition": "no_candidate"}}
 
-    question = replace(base, initial=context, current=lambda: context, submit=submit,
-                       outcome=lambda: outcomes[-1] if outcomes else None, checkpoint_budget=checkpoint)
+    question = replace(
+        base,
+        initial=context,
+        current=lambda: context,
+        submit=submit,
+        outcome=lambda: outcomes[-1] if outcomes else None,
+        checkpoint_budget=checkpoint,
+    )
 
     class Upstream:
         def __init__(self, host, timeout):
@@ -368,8 +381,13 @@ def test_qualified_learning_closes_at_native_checkpoint_and_resumes_without_mode
             upstream.append((method, path))
 
         def getresponse(self):
-            body = iter((b'data: {"type":"response.completed","response":{"id":"r",'
-                         b'"status":"completed","usage":{"input_tokens":3,"output_tokens":1}}}\n\n', b""))
+            body = iter(
+                (
+                    b'data: {"type":"response.completed","response":{"id":"r",'
+                    b'"status":"completed","usage":{"input_tokens":3,"output_tokens":1}}}\n\n',
+                    b"",
+                )
+            )
             return SimpleNamespace(status=200, getheaders=lambda: [], read1=lambda _: next(body))
 
         def close(self):
@@ -385,7 +403,7 @@ def test_qualified_learning_closes_at_native_checkpoint_and_resumes_without_mode
 
     def process(command, prompt, workspace, timeout, *, abort, **kwargs):
         environment = {}
-        for argument in command[command.index("-i") + 1:]:
+        for argument in command[command.index("-i") + 1 :]:
             key, separator, value = argument.partition("=")
             if not separator:
                 break
@@ -405,38 +423,55 @@ def test_qualified_learning_closes_at_native_checkpoint_and_resumes_without_mode
         async def act():
             async with client(command, environment) as sdk:
                 if not checkpoints:
-                    reply = await sdk.call_tool("select_learning_questions", {"result": {"seeds": []}})
+                    reply = await sdk.call_tool(
+                        "select_learning_questions", {"result": {"seeds": []}}
+                    )
                     clock[0] = 118.3
                     expected = "budget_paused"
                 else:
                     reply = await sdk.call_tool("prepare_learning_question", {"seed_id": "seed"})
                     expected = "accepted"
                 assert not reply.is_error, reply
-                reply = await sdk.call_tool("submit_learning_result", {
-                    "seed_id": "seed", "result": {"decision": "no_candidate", "reason": "Bounded."},
-                })
+                reply = await sdk.call_tool(
+                    "submit_learning_result",
+                    {
+                        "seed_id": "seed",
+                        "result": {"decision": "no_candidate", "reason": "Bounded."},
+                    },
+                )
                 assert not reply.is_error and reply.structured_content["status"] == expected, reply
 
         assert request() == 200  # The model call that issued the tool action is settled.
         asyncio.run(act())
-        assert request() == 409, "A known native terminal must not start a paid empty acknowledgment"
+        assert request() == 409, (
+            "A known native terminal must not start a paid empty acknowledgment"
+        )
         abort()
         raise AssertionError("The qualified transport must finish without requiring a model reply")
 
     monkeypatch.setattr("fyralis.providers.codex_transport._run_process", process)
     scope = PursuitDispatch(
-        "learning-test", lambda *args: reservations.append(args),
+        "learning-test",
+        lambda *args: reservations.append(args),
         lambda *args, **kwargs: settlements.append(kwargs),
         lambda: SimpleNamespace(deadline=datetime.now(UTC) + timedelta(minutes=10)),
-        False, lambda: None,
+        False,
+        lambda: None,
     )
-    request = LearningDiscoveryRequest(learning_run_id="same-learning", frontier_entries=(
-        LearningFrontierEntry(
-            learning_sequence=1, entry_id="entry", entry_version_id="entry-0",
-            object_id="project", object_name="Project", dimension="ownership",
-            statement="Ownership remains qualified.",
+    request = LearningDiscoveryRequest(
+        learning_run_id="same-learning",
+        frontier_entries=(
+            LearningFrontierEntry(
+                learning_sequence=1,
+                entry_id="entry",
+                entry_version_id="entry-0",
+                object_id="project",
+                object_name="Project",
+                dimension="ownership",
+                statement="Ownership remains qualified.",
+            ),
         ),
-    ))
+    )
     provider = CodexCliProvider(config, tool_runner=calls.pursuit_transport.runner("ask"))
     try:
         with pursuit_dispatch(scope):
@@ -444,7 +479,10 @@ def test_qualified_learning_closes_at_native_checkpoint_and_resumes_without_mode
             assert len(checkpoints) == 1 and not outcomes
             clock[0] = 200
             provider.run_learning_pass_with_tools(
-                request, lambda _: ("seed",), lambda _: question, resume_seed_ids=("seed",),
+                request,
+                lambda _: ("seed",),
+                lambda _: question,
+                resume_seed_ids=("seed",),
             )
         assert len(checkpoints) == len(outcomes) == 1
         assert len(upstream) == len(reservations) == len(settlements) == 2

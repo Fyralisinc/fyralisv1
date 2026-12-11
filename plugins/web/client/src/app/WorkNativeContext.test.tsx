@@ -120,16 +120,24 @@ it("opens authorized saved Work without a capability provider on a read-only hos
   ).not.toBeInTheDocument();
 });
 
-
 it("reads Work on return without polling its context or history while hidden", async () => {
   vi.useFakeTimers();
   try {
     const fetch = vi.fn(async (input: RequestInfo | URL) => {
       const path = new URL(String(input), "http://localhost").pathname;
-      const data = path === "/api/work/context"
-        ? { actor_object_id: "operator", provider_object_id: null, workspace_ids: [] }
-        : path === "/api/work/tools" ? { tools: [] } : { items: [], next_cursor: null };
-      return new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json" } });
+      const data =
+        path === "/api/work/context"
+          ? {
+              actor_object_id: "operator",
+              provider_object_id: null,
+              workspace_ids: [],
+            }
+          : path === "/api/work/tools"
+            ? { tools: [] }
+            : { items: [], next_cursor: null };
+      return new Response(JSON.stringify(data), {
+        headers: { "Content-Type": "application/json" },
+      });
     });
     vi.stubGlobal("fetch", fetch);
     const client = new QueryClient();
@@ -139,17 +147,24 @@ it("reads Work on return without polling its context or history while hidden", a
       </QueryClientProvider>
     );
     const view = render(work(true));
-    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
     expect(screen.getByText("No saved work yet")).toBeVisible();
-    const contextReads = () => fetch.mock.calls.filter(([url]) => String(url) === "/api/work/context");
+    const contextReads = () =>
+      fetch.mock.calls.filter(([url]) => String(url) === "/api/work/context");
     expect(contextReads()).toHaveLength(1);
 
     view.rerender(work(false));
-    await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15_000);
+    });
     expect(contextReads()).toHaveLength(1);
 
     view.rerender(work(true));
-    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
     expect(contextReads()).toHaveLength(2);
     expect(screen.getByText("No saved work yet")).toBeVisible();
     view.unmount();

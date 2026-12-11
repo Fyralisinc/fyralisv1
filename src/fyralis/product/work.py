@@ -99,9 +99,14 @@ class ProductWorkHttpApp:
                 assert self.management_requests is not None
                 query = parse_qs(bytes(scope.get("query_string", b"")).decode())
                 page = await asyncio.to_thread(
-                    read_management_delegations, principal, self.service, self.management_requests,
-                    workflow=self.management_workflow, decisions=self.management_decisions,
-                    actor=self.management_actor, work_cursor=query.get("work_cursor", [None])[0],
+                    read_management_delegations,
+                    principal,
+                    self.service,
+                    self.management_requests,
+                    workflow=self.management_workflow,
+                    decisions=self.management_decisions,
+                    actor=self.management_actor,
+                    work_cursor=query.get("work_cursor", [None])[0],
                     goal_cursor=query.get("goal_cursor", [None])[0],
                 )
                 await reply(send, 200, page.model_dump(mode="json"))

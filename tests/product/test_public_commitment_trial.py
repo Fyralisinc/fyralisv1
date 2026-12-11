@@ -10,9 +10,16 @@ from types import SimpleNamespace
 import pytest
 from psycopg_pool import ConnectionPool
 
-from fyralis.app.commitment_tracking import CommitmentMember, CommitmentTracking, SuggestedCommitment
+from fyralis.app.commitment_tracking import (
+    CommitmentMember,
+    CommitmentTracking,
+    SuggestedCommitment,
+)
 from fyralis.app.whatsapp_gateway import (
-    WHATSAPP_INBOUND_TOPIC_V1, WhatsAppGatewayCoreV1, WhatsAppGatewayInboundV1, WhatsAppGatewayStoreV1,
+    WHATSAPP_INBOUND_TOPIC_V1,
+    WhatsAppGatewayCoreV1,
+    WhatsAppGatewayInboundV1,
+    WhatsAppGatewayStoreV1,
 )
 from fyralis.app.whatsapp_intake_review import WhatsAppIntakeReviewApi
 from fyralis.app.whatsapp_media_runtime import WhatsAppMediaJobStoreV1
@@ -49,15 +56,28 @@ def check_public_records(source):
     board = page(PDFS[0], 19)
     paper = page(PDFS[1], 93)
     minutes = page(PDFS[2], 11)
-    assert all(term in board for term in ("BoD/07/20/12", "14 December 2020", "Proposed process to be presented"))
-    assert all(term in paper for term in ("Process to Appoint the External Auditor", "14 December 2020"))
-    assert all(term in minutes for term in (
-        "Mr Coulter", "9.1.2", "The process for appointment of the External Auditors was noted.",
-    ))
+    assert all(
+        term in board
+        for term in ("BoD/07/20/12", "14 December 2020", "Proposed process to be presented")
+    )
+    assert all(
+        term in paper for term in ("Process to Appoint the External Auditor", "14 December 2020")
+    )
+    assert all(
+        term in minutes
+        for term in (
+            "Mr Coulter",
+            "9.1.2",
+            "The process for appointment of the External Auditors was noted.",
+        )
+    )
 
 
 def test_public_board_commitment_reaches_verified_work(
-    public_meeting_input, tmp_path, postgres_database_url, pytestconfig,
+    public_meeting_input,
+    tmp_path,
+    postgres_database_url,
+    pytestconfig,
 ):
     check_public_records(public_meeting_input)
     note = (public_meeting_input / "meeting-note.txt").read_text().strip()
@@ -80,42 +100,73 @@ def test_public_board_commitment_reaches_verified_work(
         tenant = installation.issuer.tenant_id
         marker = "public-meeting-replay"
         gateway = WhatsAppGatewayCoreV1(
-            WhatsAppGatewayStoreV1(pool.connection, tenant_id=str(tenant)), NoOutbound(),
-            tenant_id=str(tenant), installation_id=marker, installation_generation=1,
-            clock=lambda: now.value, intake_allowed_senders=frozenset({"15550000000"}),
+            WhatsAppGatewayStoreV1(pool.connection, tenant_id=str(tenant)),
+            NoOutbound(),
+            tenant_id=str(tenant),
+            installation_id=marker,
+            installation_generation=1,
+            clock=lambda: now.value,
+            intake_allowed_senders=frozenset({"15550000000"}),
         )
         forwarded = WhatsAppGatewayInboundV1(
-            tenant_id=str(tenant), installation_id=marker, installation_generation=1, event_id=event_id,
-            provider_message_id="replayed-public-note", chat_jid="15550000000@s.whatsapp.net",
-            sender_jid="15550000000@s.whatsapp.net", admission_mode="bot", from_me=False,
-            paired_account_digest="a" * 64, sender_identity_digest="b" * 64, received_at=RECEIVED,
-            message_kind="text", text=note,
+            tenant_id=str(tenant),
+            installation_id=marker,
+            installation_generation=1,
+            event_id=event_id,
+            provider_message_id="replayed-public-note",
+            chat_jid="15550000000@s.whatsapp.net",
+            sender_jid="15550000000@s.whatsapp.net",
+            admission_mode="bot",
+            from_me=False,
+            paired_account_digest="a" * 64,
+            sender_identity_digest="b" * 64,
+            received_at=RECEIVED,
+            message_kind="text",
+            text=note,
         )
         delivery = RawDeliveryV1(
-            stream_name=WHATSAPP_INBOUND_TOPIC_V1, partition=0, offset=1,
+            stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+            partition=0,
+            offset=1,
             message=forwarded.model_dump_json().encode(),
         )
         assert gateway.process(delivery).outcome == "NO_ROUTE_COMPLETE"
         assert gateway.process(delivery).outcome == "NO_ROUTE_COMPLETE"
         reviewers = frozenset({lead_id})
         jobs = WhatsAppMediaJobStoreV1(
-            pool.connection, tenant_id=str(tenant), installation_id=marker, generation=1,
+            pool.connection,
+            tenant_id=str(tenant),
+            installation_id=marker,
+            generation=1,
             intake_audience=reviewers,
         )
         intake = WhatsAppIntakeReviewApi(
-            jobs, installation.roles[0][2].evidence, None, reviewers, lambda *_: False,
+            jobs,
+            installation.roles[0][2].evidence,
+            None,
+            reviewers,
+            lambda *_: False,
         )
         service = CommitmentTracking(
-            pool.connection, tenant, intake, (
+            pool.connection,
+            tenant,
+            intake,
+            (
                 CommitmentMember(principal_id=lead_id, name="Trial meeting lead", lead=True),
                 CommitmentMember(principal_id=owner_id, name=OWNER),
-            ), plugin.reader if plugin else fixture_reader, clock=lambda: now.value,
+            ),
+            plugin.reader if plugin else fixture_reader,
+            clock=lambda: now.value,
         )
 
         async def run():
             async def session(role):
                 return await signed_analytics_session(
-                    installation, tmp_path, role, None, commitment_tracking=service,
+                    installation,
+                    tmp_path,
+                    role,
+                    None,
+                    commitment_tracking=service,
                 )
 
             lead, owner = await session("importer"), await session("executive-1")
@@ -131,39 +182,54 @@ def test_public_board_commitment_reaches_verified_work(
             assert "finance director" in (item["owner"] or "").casefold(), item
             assert item["due_date"] == DUE.isoformat(), item
             action = item["action"].casefold()
-            assert re.search(r"present|bring|submit|table", action) and "external audit" in action, item
+            assert (
+                re.search(r"present|bring|submit|table", action) and "external audit" in action
+            ), item
             assert "council" in action and "governor" in action, item
-            approval = {"items": [{
-                "principal_id": owner_id, "action": item["action"], "due_date": item["due_date"],
-                "proof": PROOF,
-            }]}
+            approval = {
+                "items": [
+                    {
+                        "principal_id": owner_id,
+                        "action": item["action"],
+                        "due_date": item["due_date"],
+                        "proof": PROOF,
+                    }
+                ]
+            }
             confirm = f"/api/work/commitments/{draft['draft_id']}/confirm"
             batch, _ = await lead("POST", confirm, approval)
             assert (await lead("POST", confirm, approval))[0] == batch
-            task, = batch["tasks"]
+            (task,) = batch["tasks"]
             assert task["reminder"] == "upcoming" and task["status"] == "open"
 
             now.value = datetime(2020, 12, 14, 9, tzinfo=UTC)
             owner = await session("executive-1")
-            due_task, = (await owner("GET", "/api/work/commitments"))[0]["tasks"]
+            (due_task,) = (await owner("GET", "/api/work/commitments"))[0]["tasks"]
             assert due_task["reminder"] == "due"
             task_url = f"/api/work/commitments/{task['task_id']}"
             reported, _ = await owner("POST", task_url + "/report", {})
             assert reported["status"] == "reported" and reported["verified_at"] is None
 
             now.value = datetime(2021, 3, 3, 16, tzinfo=UTC)
-            pending, = (await lead("GET", "/api/work/commitments"))[0]["tasks"]
+            (pending,) = (await lead("GET", "/api/work/commitments"))[0]["tasks"]
             assert pending["status"] == "reported" and pending["reminder"] == "overdue"
             await owner("POST", task_url + "/verify", {"evidence": EVIDENCE}, status=403)
             verified, _ = await lead("POST", task_url + "/verify", {"evidence": EVIDENCE})
             assert verified["status"] == "verified" and verified["reminder"] is None
             assert verified["evidence"] == EVIDENCE and verified["verified_by"] == lead_id
             fresh = await session("executive-1")
-            saved, = (await fresh("GET", "/api/work/commitments"))[0]["tasks"]
+            (saved,) = (await fresh("GET", "/api/work/commitments"))[0]["tasks"]
             assert saved == verified
             if plugin:
-                plugin.witness({
-                    "draft": draft, "confirmed": task, "due": due_task, "reported": reported,
-                    "pending_proof": pending, "verified": saved,
-                })
+                plugin.witness(
+                    {
+                        "draft": draft,
+                        "confirmed": task,
+                        "due": due_task,
+                        "reported": reported,
+                        "pending_proof": pending,
+                        "verified": saved,
+                    }
+                )
+
         asyncio.run(run())

@@ -84,20 +84,27 @@ def input_change_ids(
     matched: list[int] = []
     # The journal is append-only for watch keys. Keep its indexed transaction
     # floor, streaming only keys and hashing the requested inputs once.
-    with connection.cursor(row_factory=tuple_row) as cursor, closing(cursor.stream(
-        """
+    with (
+        connection.cursor(row_factory=tuple_row) as cursor,
+        closing(
+            cursor.stream(
+                """
         SELECT change_id,watch_keys FROM semantic_runs.goal_gap_changes
         WHERE tenant_id=%s
           AND producer_xid >= txid_snapshot_xmin(%s::txid_snapshot)
           AND NOT txid_visible_in_snapshot(producer_xid,%s::txid_snapshot)
         ORDER BY change_id
         """,
-        (tenant, change_snapshot, change_snapshot),
-    )) as recent:
+                (tenant, change_snapshot, change_snapshot),
+            )
+        ) as recent,
+    ):
         for change_id, published in recent:
             if isinstance(published, list) and any(
-                isinstance(key, dict) and isinstance(key.get("kind"), str)
-                and isinstance(key.get("key"), str) and (key["kind"], key["key"]) in watched
+                isinstance(key, dict)
+                and isinstance(key.get("kind"), str)
+                and isinstance(key.get("key"), str)
+                and (key["kind"], key["key"]) in watched
                 for key in published
             ):
                 matched.append(change_id)
@@ -148,7 +155,8 @@ def lock_next_inputs(
 
 
 def lock_input_publishers(
-    connection: Connection[Any], principal: PrincipalContext,
+    connection: Connection[Any],
+    principal: PrincipalContext,
     objects: tuple[ObjectId, ...],
     evidence: tuple[EvidenceId, ...],
 ) -> None:

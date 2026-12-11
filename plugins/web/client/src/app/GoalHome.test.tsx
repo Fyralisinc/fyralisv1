@@ -77,7 +77,8 @@ describe("grouped goals and shared personal progress", () => {
     );
     const user = userEvent.setup();
     await user.selectOptions(
-      screen.getByRole("combobox", { name: "Filter company goals" }), "decisions",
+      screen.getByRole("combobox", { name: "Filter company goals" }),
+      "decisions",
     );
     expect(new URLSearchParams(window.location.search).get("filter")).toBe(
       "decisions",
@@ -119,8 +120,13 @@ describe("grouped goals and shared personal progress", () => {
     );
     const cards = screen.getByRole("region", { name: "Company goal list" });
     expect(within(cards).getAllByRole("article")).toHaveLength(7);
-    expect(screen.getByRole("combobox", { name: "Filter company goals" })).toHaveValue("all");
-    await user.selectOptions(screen.getByRole("combobox", { name: "Filter company goals" }), "grouped");
+    expect(
+      screen.getByRole("combobox", { name: "Filter company goals" }),
+    ).toHaveValue("all");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Filter company goals" }),
+      "grouped",
+    );
     expect(new URLSearchParams(window.location.search).get("filter")).toBe(
       "grouped",
     );
@@ -144,7 +150,10 @@ describe("grouped goals and shared personal progress", () => {
       }),
     ).toBeVisible();
     await user.clear(screen.getByLabelText("Search Goals"));
-    await user.selectOptions(screen.getByRole("combobox", { name: "Filter company goals" }), "all");
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Filter company goals" }),
+      "all",
+    );
     expect(within(cards).getAllByRole("article")).toHaveLength(7);
   });
 

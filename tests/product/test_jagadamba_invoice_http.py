@@ -24,7 +24,9 @@ def test_signed_importer_corrects_control_total_and_reader_opens_native_export(t
         authorize=lambda principal, resource: principal in grants and resource == ERP_RESOURCE,
     )
     content = export(
-        "DEMO-A", "1", [
+        "DEMO-A",
+        "1",
+        [
             ("invoice", "L1", "", "17", "t", "2026-12-02T14:00:00+05:45"),
             ("receipt", "L1", "R1", "15.5", "t", ""),
         ],
@@ -39,7 +41,10 @@ def test_signed_importer_corrects_control_total_and_reader_opens_native_export(t
 
         sessions = ProductBrowserSessionApp(
             ProductInvoiceHttpApp(store, authenticate, access),
-            bearer_secret=secret, origin=origin, secure_cookie=False, require_session_context=True,
+            bearer_secret=secret,
+            origin=origin,
+            secure_cookie=False,
+            require_session_context=True,
         )
         app = preview_host(sessions, tmp_path, invoice_writes=True)
         headers = [(b"origin", origin.encode())]
@@ -53,10 +58,19 @@ def test_signed_importer_corrects_control_total_and_reader_opens_native_export(t
             async def send(event):
                 events.append(event)
 
-            asyncio.run(app({
-                "type": "http", "method": method, "path": path, "headers": headers,
-                "query_string": urlencode(params or {}).encode(),
-            }, receive, send))
+            asyncio.run(
+                app(
+                    {
+                        "type": "http",
+                        "method": method,
+                        "path": path,
+                        "headers": headers,
+                        "query_string": urlencode(params or {}).encode(),
+                    },
+                    receive,
+                    send,
+                )
+            )
             return events[0]["status"], dict(events[0]["headers"]), json.loads(events[1]["body"])
 
         def sign_in():
@@ -64,11 +78,13 @@ def test_signed_importer_corrects_control_total_and_reader_opens_native_export(t
             status, response_headers, session = request("POST", "/api/session")
             assert status == 201
             headers.pop()
-            headers.extend((
-                (b"cookie", response_headers[b"set-cookie"].split(b";", 1)[0]),
-                (b"x-fyralis-csrf", session["csrf_token"].encode()),
-                (b"x-fyralis-session-context", session["session_context"].encode()),
-            ))
+            headers.extend(
+                (
+                    (b"cookie", response_headers[b"set-cookie"].split(b";", 1)[0]),
+                    (b"x-fyralis-csrf", session["csrf_token"].encode()),
+                    (b"x-fyralis-session-context", session["session_context"].encode()),
+                )
+            )
 
         return request, sign_in
 
@@ -91,7 +107,8 @@ def test_signed_importer_corrects_control_total_and_reader_opens_native_export(t
     assert status == 201, ref
     assert reader("GET", "/api/invoices")[2]["invoices"][0]["revision"] == ref
     status, _, detail = reader(
-        "GET", f"/api/invoices/{ref['artifact_id']}",
+        "GET",
+        f"/api/invoices/{ref['artifact_id']}",
         params={"as_of": "2026-12-02T10:00:00Z", "revision": ref["logical_revision"]},
     )
     assert status == 200, detail

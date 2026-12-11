@@ -829,8 +829,12 @@ class PostgresProductRequests:
         return self.read(principal, request_id)
 
     def run(
-        self, service: "QuestionAnsweringService", principal: PrincipalContext, request_id: str,
-        *, lookup_only: bool = False,
+        self,
+        service: "QuestionAnsweringService",
+        principal: PrincipalContext,
+        request_id: str,
+        *,
+        lookup_only: bool = False,
         finalize: Callable[[QuestionRequest, GroundedAnswer], dict[str, Any]] | None = None,
         prepare_goal: Callable[[QuestionRequest], QuestionRequest] | None = None,
     ) -> GroundedAnswer | None:
@@ -863,7 +867,9 @@ class PostgresProductRequests:
             started = time.perf_counter()
             try:
                 from fyralis.answering.stored_answers import (
-                    assignment_acknowledgement, clarify_subject, stored_answer,
+                    assignment_acknowledgement,
+                    clarify_subject,
+                    stored_answer,
                 )
 
                 prepare_ms = synthesis_ms = 0.0
@@ -873,7 +879,8 @@ class PostgresProductRequests:
                         QuestionReleaseReceipt.model_validate_json(
                             json.dumps(row["release_receipt"])
                         )
-                        if row["release_receipt"] is not None else None
+                        if row["release_receipt"] is not None
+                        else None
                     )
                     lookup_ms = 0.0
                 else:
@@ -891,7 +898,8 @@ class PostgresProductRequests:
                                 "SET question_request=%s::jsonb "
                                 "WHERE tenant_id=%s AND request_id=%s AND status='running'",
                                 (
-                                    request.model_dump_json(), str(principal.tenant_id),
+                                    request.model_dump_json(),
+                                    str(principal.tenant_id),
                                     request_id,
                                 ),
                             )
@@ -940,7 +948,8 @@ class PostgresProductRequests:
                         (
                             answer.model_dump_json(),
                             None if receipt is None else receipt.model_dump_json(),
-                            str(principal.tenant_id), request_id,
+                            str(principal.tenant_id),
+                            request_id,
                         ),
                     )
                     if staged.rowcount != 1:
@@ -958,7 +967,8 @@ class PostgresProductRequests:
                         return None
                     message_receipt = (
                         finalize(request, answer)
-                        if finalize is not None and request.user_message else None
+                        if finalize is not None and request.user_message
+                        else None
                     )
                     saved = c.execute(
                         """
@@ -977,7 +987,10 @@ class PostgresProductRequests:
                         logging.getLogger(__name__).info(
                             "ask_timing request=%s lookup_ms=%.3f prepare_ms=%.3f "
                             "synthesis_ms=%.3f persist_ms=%.3f",
-                            request_id, lookup_ms, prepare_ms, synthesis_ms,
+                            request_id,
+                            lookup_ms,
+                            prepare_ms,
+                            synthesis_ms,
                             (time.perf_counter() - persisting) * 1000,
                         )
                         return answer

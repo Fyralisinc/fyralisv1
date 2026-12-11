@@ -106,8 +106,12 @@ def _observation_text(kind: str, record: DomainRecord, name: str) -> list[str]:
 
 
 def _withdraw_uncorrected_daily_observations(
-    evidence: EvidenceLedger, principal: PrincipalContext, now: datetime,
-    document_keys: tuple[str, ...], series_key: str, refs: tuple[ArtifactRef, ...],
+    evidence: EvidenceLedger,
+    principal: PrincipalContext,
+    now: datetime,
+    document_keys: tuple[str, ...],
+    series_key: str,
+    refs: tuple[ArtifactRef, ...],
 ) -> None:
     """Withdraw previously published closing figures for these exact unanchored inputs."""
     source = STAFF_WORKFLOW_RECORD_SOURCE
@@ -129,7 +133,9 @@ def _withdraw_uncorrected_daily_observations(
                 for line in content.splitlines()
             ):
                 evidence.append_document_entitlement(
-                    principal.tenant_id, source, doc_key,
+                    principal.tenant_id,
+                    source,
+                    doc_key,
                     DocumentEntitlement(
                         capability=EntitlementCapability.UNAVAILABLE,
                         observed_at=max(now, item.recorded_at) + timedelta(microseconds=1),
@@ -196,7 +202,10 @@ class StaffWorkflowEvidence:
             actor = str(principal.principal_id)
             scope = canonical_json((actor, subscription_id))
             prior_documents = evidence.current_document_keys_by_attribute(
-                principal.tenant_id, STAFF_WORKFLOW_RECORD_SOURCE, "staff_observation_scope", scope,
+                principal.tenant_id,
+                STAFF_WORKFLOW_RECORD_SOURCE,
+                "staff_observation_scope",
+                scope,
             )
             prior_series = {key.rsplit(":observation:", 1)[0] for key in prior_documents}
             prior_keys = {tuple(json.loads(series)[2]) for series in prior_series}
@@ -211,9 +220,18 @@ class StaffWorkflowEvidence:
             if not all(self.host.artifacts.is_current(principal, ref) for ref in refs):
                 return
             objects = self.objects.on_connection(conn)
-            demand_rows = dict(read_staff_original_rows(
-                self.host.artifacts, principal, refs[0], None,
-            )) if kind == "orders" and "collections" in presets.configs else {}
+            demand_rows = (
+                dict(
+                    read_staff_original_rows(
+                        self.host.artifacts,
+                        principal,
+                        refs[0],
+                        None,
+                    )
+                )
+                if kind == "orders" and "collections" in presets.configs
+                else {}
+            )
             for observation in observations:
                 record = project_workflow_record(kind, observation, scope_id=scope)
                 series = canonical_json((actor, subscription_id, record.key))
@@ -221,7 +239,12 @@ class StaffWorkflowEvidence:
                     anchor_rows = observation.measures[0].row.anchor_rows
                     if anchor_rows and anchor_rows[0] != 1:
                         _withdraw_uncorrected_daily_observations(
-                            evidence, principal, now, prior_documents, series, refs,
+                            evidence,
+                            principal,
+                            now,
+                            prior_documents,
+                            series,
+                            refs,
                         )
                 label = normalize("NFC", " ".join(record.label.split()))
                 name = f"{_RECORD_NAMES[kind]} {label}"
@@ -239,17 +262,27 @@ class StaffWorkflowEvidence:
                     for ref in refs
                 )
                 need_attributes: tuple[tuple[str, str], ...] = ()
-                quantity_observation: tuple[str, list[str], tuple[tuple[str, str], ...]] | None = None
-                if kind == "dispatch" and record.status in {"missing_receipt", "reconciled", "mismatch"}:
+                quantity_observation: tuple[str, list[str], tuple[tuple[str, str], ...]] | None = (
+                    None
+                )
+                if kind == "dispatch" and record.status in {
+                    "missing_receipt",
+                    "reconciled",
+                    "mismatch",
+                }:
                     from fyralis.app.workflow_evidence_needs import need_for
 
                     shipment, line = record.key
                     recipient = presets._inputs(spec.authoring_id).staff.get("receiving")
-                    quantity_series = canonical_json((actor, subscription_id, record.key, "receiving-quantity"))
+                    quantity_series = canonical_json(
+                        (actor, subscription_id, record.key, "receiving-quantity")
+                    )
                     measures = {cell.id: cell for cell in record.cells}
                     pending = measures["awaiting_acceptance"]
                     short = (
-                        record.status == "mismatch" and pending.value is not None and Decimal(pending.value) > 0
+                        record.status == "mismatch"
+                        and pending.value is not None
+                        and Decimal(pending.value) > 0
                     )
                     corrected = record.status == "reconciled" and quantity_series in prior_series
                     if short or corrected:
@@ -261,7 +294,8 @@ class StaffWorkflowEvidence:
                             f"records {signed} {unit} for shipment {shipment}, line {line}."
                         )
                         quantity_need = need_for(
-                            self.host, principal,
+                            self.host,
+                            principal,
                             key=(subscription_id, record.key, "receiving-quantity"),
                             question=(
                                 f"Can Receiving reconcile the difference of {pending.value} {unit} for shipment "
@@ -272,15 +306,21 @@ class StaffWorkflowEvidence:
                                 f"quantities for shipment {shipment}, line {line}."
                             ),
                             consequence=f"{variance} The accepted records leave {pending.value} {unit} to reconcile.",
-                            recipient=recipient, resolved=corrected,
+                            recipient=recipient,
+                            resolved=corrected,
                         )
                         quantity_observation = (
                             quantity_series,
-                            [*lines, "Receiving quantity reconciliation.", quantity_need.statement()],
+                            [
+                                *lines,
+                                "Receiving quantity reconciliation.",
+                                quantity_need.statement(),
+                            ],
                             quantity_need.attributes(principal),
                         )
                     need = need_for(
-                        self.host, principal,
+                        self.host,
+                        principal,
                         key=(subscription_id, record.key, "signed-receiving-note"),
                         question=f"Where is the signed receiving note for shipment {shipment}, line {line}?",
                         resolution=f"Receive a matched signed acceptance record for shipment {shipment}, line {line}.",
@@ -289,7 +329,9 @@ class StaffWorkflowEvidence:
                         resolved=record.status != "missing_receipt",
                     )
                     if need.resolved:
-                        lines.append(f"The accepted receiver register now covers {shipment}, line {line}.")
+                        lines.append(
+                            f"The accepted receiver register now covers {shipment}, line {line}."
+                        )
                     lines.append(need.statement())
                     need_attributes = need.attributes(principal)
                 reported = self._staff_lines(principal, observation.case)
@@ -307,7 +349,12 @@ class StaffWorkflowEvidence:
                     audience["signed_staff"] = (series, [*lines, *reported], frozenset({actor}), ())
                 if quantity_observation is not None:
                     quantity_key, quantity_lines, quantity_attributes = quantity_observation
-                    audience["receiving_quantity"] = (quantity_key, quantity_lines, authority, quantity_attributes)
+                    audience["receiving_quantity"] = (
+                        quantity_key,
+                        quantity_lines,
+                        authority,
+                        quantity_attributes,
+                    )
                 for visibility, (series_key, content, readers, obligation) in audience.items():
                     publish_staff_observation(
                         self.host,
@@ -326,7 +373,8 @@ class StaffWorkflowEvidence:
                         lines=content,
                         audience=readers,
                         attributes=(
-                            *attributes, ("staff_record_audience", visibility),
+                            *attributes,
+                            ("staff_record_audience", visibility),
                             *obligation,
                         ),
                     )
@@ -334,14 +382,30 @@ class StaffWorkflowEvidence:
                     order_rows = positions.get((refs[0].resource_id, refs[0].artifact_id), ())
                     if len(order_rows) == 1 and (demand := demand_rows.get(order_rows[0])):
                         self._publish_linked_order(
-                            principal, objects, evidence, subscription_id, record,
-                            refs[0], order_rows, demand, authority, now,
+                            principal,
+                            objects,
+                            evidence,
+                            subscription_id,
+                            record,
+                            refs[0],
+                            order_rows,
+                            demand,
+                            authority,
+                            now,
                         )
 
     def _publish_linked_order(
-        self, principal: PrincipalContext, objects: ObjectRegistry, evidence: EvidenceLedger,
-        subscription_id: str, record: DomainRecord, demand_source: ArtifactRef,
-        rows: tuple[int, ...], demand: Mapping[str, Any], audience: frozenset[str], now: datetime,
+        self,
+        principal: PrincipalContext,
+        objects: ObjectRegistry,
+        evidence: EvidenceLedger,
+        subscription_id: str,
+        record: DomainRecord,
+        demand_source: ArtifactRef,
+        rows: tuple[int, ...],
+        demand: Mapping[str, Any],
+        audience: frozenset[str],
+        now: datetime,
     ) -> None:
         def cell(field: str) -> str:
             return str(demand.get(field) or "").strip()
@@ -350,10 +414,13 @@ class StaffWorkflowEvidence:
         if (cell("dealer"), cell("request"), cell("line")) != record.key:
             return
         bill, status, reason, owner = map(
-            cell, ("credit_hold_bill", "credit_state", "credit_reason", "credit_owner"),
+            cell,
+            ("credit_hold_bill", "credit_state", "credit_reason", "credit_owner"),
         )
         if (
-            not bill or not reason or not owner
+            not bill
+            or not reason
+            or not owner
             or status not in {"held", "released", "evidence_requested", "cancelled"}
         ):
             return
@@ -366,9 +433,13 @@ class StaffWorkflowEvidence:
                 return
             presets = self.cases.presets
             assert presets is not None
-            invoice_input = presets.configs["collections"].sources[PRESETS["collections"].sources[0]]
+            invoice_input = presets.configs["collections"].sources[
+                PRESETS["collections"].sources[0]
+            ]
             source = self.host.artifacts.head(
-                principal, invoice_input.resource_id, invoice_input.artifact_id,
+                principal,
+                invoice_input.resource_id,
+                invoice_input.artifact_id,
             )
             if source is None:
                 return
@@ -380,11 +451,18 @@ class StaffWorkflowEvidence:
             return
         name = f"Invoice {bill} for {dealer} in NPR"
         publish_staff_observation(
-            self.host, objects, evidence, principal,
-            format=_ORDER_LINK, reference=reference,
+            self.host,
+            objects,
+            evidence,
+            principal,
+            format=_ORDER_LINK,
+            reference=reference,
             series_key=canonical_json([subscription_id, record.key, bill, "order-credit"]),
-            subscription_id=subscription_id, record_id=record.source_record_id,
-            name=name, refs=refs, audience=audience,
+            subscription_id=subscription_id,
+            record_id=record.source_record_id,
+            name=name,
+            refs=refs,
+            audience=audience,
             lines=[
                 f"{name}. Dealer order {order}, line {line}, names this exact invoice "
                 "in its credit decision.",

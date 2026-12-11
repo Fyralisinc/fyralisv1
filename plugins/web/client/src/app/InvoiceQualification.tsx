@@ -136,7 +136,9 @@ export function InvoiceQualificationForm({
         );
         if (offset === 0) {
           setInvoiceKey((selected) =>
-            page.invoices.some((invoice) => invoice.key === selected) ? selected : "",
+            page.invoices.some((invoice) => invoice.key === selected)
+              ? selected
+              : "",
           );
         }
         setNextOffset(page.next_offset);

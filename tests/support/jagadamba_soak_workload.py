@@ -624,7 +624,9 @@ def _exercise(
             latest_invoice=(latest, received),
             replacement_name="replacement-final",
         )
-    verify_release(release_root / "release.json", static_root=release_root / "plugins/web/client/dist")
+    verify_release(
+        release_root / "release.json", static_root=release_root / "plugins/web/client/dist"
+    )
     if workload_inputs(full=not smoke) != inputs:
         raise ValueError("The pinned soak workload changed")
     schedule_complete = result["simulation_complete"] if clock else result["complete"]

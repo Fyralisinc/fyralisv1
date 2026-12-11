@@ -22,8 +22,12 @@ from tests.support.staff_workflow_qualification_journey import records
 def _host(connect, tmp_path, examples, *, clock=None, ask_model=None):
     model = NoModel()
     staff = tuple(sorted({role for example in examples.values() for role in example["staff"]}))
-    labels = {"sales": "Rina Karki · Sales", "finance": "Rina Karki · Finance",
-              "receiving": "Puja Lama", "operator": "Asha Pande · CEO"}
+    labels = {
+        "sales": "Rina Karki · Sales",
+        "finance": "Rina Karki · Finance",
+        "receiving": "Puja Lama",
+        "operator": "Asha Pande · CEO",
+    }
     return mount_staff_workflow_host(
         connect,
         tmp_path,
@@ -336,9 +340,15 @@ def test_record_followup_signed_lifecycle(postgres_database_url, tmp_path):
         assert missing_opening["follow_up"]["id"] == stock_item["id"]
 
         ledger = records(examples["daily"]["fresh"]["yard-movements.csv"])
-        ledger.append({
-            "yard": "Rewa", "cutoff": "D8", "event": "G6", "movement": "opening", "tonnes": "10",
-        })
+        ledger.append(
+            {
+                "yard": "Rewa",
+                "cutoff": "D8",
+                "event": "G6",
+                "movement": "opening",
+                "tonnes": "10",
+            }
+        )
         host.source("company-records", "yard-movements.csv", ledger, expected_revision=1)
         host.work.staff_cases.poll(host.principals[host.owner])
         resolved, _ = await ceo("GET", stock_url)
@@ -480,10 +490,21 @@ async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None, compari
     resource = "company-records"
     lines = ("WT-1207", "WT-1208")
     payloads = {
-        gate: [dict(shipment=line, product_line="3", carrier="Himal Fleet",
-                    shipped="480", unit="bags") for line in lines],
-        notes: [dict(shipment=line, product_line="3", note=f"BRG-{line}",
-                     unloaded="484", accepted="484", unit="bags") for line in lines],
+        gate: [
+            dict(shipment=line, product_line="3", carrier="Himal Fleet", shipped="480", unit="bags")
+            for line in lines
+        ],
+        notes: [
+            dict(
+                shipment=line,
+                product_line="3",
+                note=f"BRG-{line}",
+                unloaded="484",
+                accepted="484",
+                unit="bags",
+            )
+            for line in lines
+        ],
     }
     for file, payload in payloads.items():
         upload = host.source_payload(resource, file, payload)
@@ -503,11 +524,18 @@ async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None, compari
         scope = {"workflow": "dispatch", "subscription_id": sid, "case_id": row["id"]}
         context, _ = await ceo("GET", request_path + "?" + urlencode(scope))
         assert context["eligible"]
-        receipt, _ = await ceo("POST", request_path, {
-            **scope, "snapshot_id": context["snapshot_id"], "owner_id": "receiving",
-            "due_date": "2026-12-09", "command_id": f"review-{line}",
-            "instruction": "Compare the signed receipt against the gate log.",
-        })
+        receipt, _ = await ceo(
+            "POST",
+            request_path,
+            {
+                **scope,
+                "snapshot_id": context["snapshot_id"],
+                "owner_id": "receiving",
+                "due_date": "2026-12-09",
+                "command_id": f"review-{line}",
+                "instruction": "Compare the signed receipt against the gate log.",
+            },
+        )
         followup = f"/api/workspace/follow-ups/{receipt['id']}"
         assert receipt["status"] == "requested"
         await ceo("POST", followup + "/accept", {}, status=403)
@@ -516,16 +544,19 @@ async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None, compari
         note = (
             f"{line}: I checked the physical count and confirmed a duplicated four-bag entry. "
             "I submitted the correction for review."
-            if line == lines[0] else
-            f"{line}: I counted 484 against 480 at the gate. Four extra bags remain unexplained. "
+            if line == lines[0]
+            else f"{line}: I counted 484 against 480 at the gate. Four extra bags remain unexplained. "
             "I will compare the loading sheet and receiving log next."
         )
         await puja("POST", followup + "/updates", {"command_id": f"reply-{line}", "text": note})
         receipts[line] = (receipt["id"], scope, note)
 
     def statuses(response):
-        return {item["target"]["follow_up_id"]: item["follow_up"]
-                for item in response["items"] if item["target"].get("follow_up_id")}
+        return {
+            item["target"]["follow_up_id"]: item["follow_up"]
+            for item in response["items"]
+            if item["target"].get("follow_up_id")
+        }
 
     before = statuses((await ceo("GET", attention_path))[0])
     for followup_id, _, note in receipts.values():
@@ -537,7 +568,9 @@ async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None, compari
         assert detail["selected_record"] is None and detail["domain"] is not None
         reread = statuses((await ceo("GET", attention_path))[0])
         assert reread == before
-        assert comparison_count() == already_compared, "Repeated signed reads rebuilt an unchanged comparison"
+        assert comparison_count() == already_compared, (
+            "Repeated signed reads rebuilt an unchanged comparison"
+        )
     corrected = [
         payloads[notes][0] | {"unloaded": "480", "accepted": "480"},
         payloads[notes][1],
@@ -561,7 +594,9 @@ async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None, compari
 
 
 def test_dispatch_overage_followups_track_signed_reconciliation(
-    postgres_database_url, tmp_path, monkeypatch,
+    postgres_database_url,
+    tmp_path,
+    monkeypatch,
 ):
     comparisons = 0
     index = workflow_records._index
@@ -573,9 +608,16 @@ def test_dispatch_overage_followups_track_signed_reconciliation(
 
     monkeypatch.setattr(workflow_records, "_index", count_index)
     with ConnectionPool(
-        postgres_database_url, min_size=1, max_size=6, reset=reset_pool_connection,
+        postgres_database_url,
+        min_size=1,
+        max_size=6,
+        reset=reset_pool_connection,
     ) as pool:
         pool.wait(timeout=15)
-        asyncio.run(dispatch_overage_journey(
-            pool.connection, tmp_path, comparison_count=lambda: comparisons,
-        ))
+        asyncio.run(
+            dispatch_overage_journey(
+                pool.connection,
+                tmp_path,
+                comparison_count=lambda: comparisons,
+            )
+        )

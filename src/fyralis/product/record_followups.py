@@ -132,7 +132,8 @@ class FollowUpFinance(Contract):
     overdue_balance: DecimalText
     net_posted_since_request: DecimalText | None
     remaining_promise: DecimalText | None = Field(
-        default=None, exclude_if=lambda value: value is None,
+        default=None,
+        exclude_if=lambda value: value is None,
     )
     bank_source: FollowUpEvidence
     balance_source: FollowUpEvidence
@@ -186,12 +187,17 @@ def _eligible(detail: WorkflowWorkspaceDetail, record: DomainRecord) -> bool:
 
 def _dispatch_reconciled(item: RecordFollowUp, record: DomainRecord | None) -> bool:
     if (
-        item.workflow != "dispatch" or item.accepted_at is None or record is None
-        or not record.in_current_cohort or record.status != "reconciled" or record.reason
+        item.workflow != "dispatch"
+        or item.accepted_at is None
+        or record is None
+        or not record.in_current_cohort
+        or record.status != "reconciled"
+        or record.reason
     ):
         return False
     quantities = {
-        cell.id: (cell.value, cell.unit) for cell in record.cells
+        cell.id: (cell.value, cell.unit)
+        for cell in record.cells
         if cell.id in {"shipped", "unloaded", "accepted"} and cell.value and cell.unit
     }
     originals = {
@@ -218,12 +224,14 @@ def _finance_values(
     npr = {cell.id: cell.value for cell in record.cells if cell.unit == "NPR"}
     balance, posted = npr.get("overdue_balance"), npr.get("net_posted")
     if (
-        balance is None or posted is None
+        balance is None
+        or posted is None
         or not (aged.evidence_id and aged.row_numbers and bank.evidence_id and bank.row_numbers)
     ):
         return None
     opening = FollowUpFinanceOpening(
-        currency="NPR", net_posted=posted,
+        currency="NPR",
+        net_posted=posted,
         bank_source=VerifiedFollowUpSource.model_validate(bank.model_dump()),
     )
     return balance, aged, opening
@@ -253,7 +261,9 @@ class WorkspaceFollowUps:
         return detail, record
 
     def _issued_record(
-        self, principal: PrincipalContext, item: RecordFollowUp,
+        self,
+        principal: PrincipalContext,
+        item: RecordFollowUp,
     ) -> tuple[RecordSelection, DomainRecord]:
         basis = self.store.basis(principal, item.follow_up_id)
         selection = RecordSelection(
@@ -267,7 +277,8 @@ class WorkspaceFollowUps:
         return selection, record
 
     def attention(
-        self, principal: PrincipalContext,
+        self,
+        principal: PrincipalContext,
     ) -> tuple[tuple[FollowUpView, FollowUpAttention | None], ...]:
         today = self.store.local_date()
         visible = [
@@ -283,19 +294,27 @@ class WorkspaceFollowUps:
         for (workflow, sid), selectors in scopes.items():
             try:
                 current[workflow, sid] = self.workspace.follow_up_records(
-                    principal, workflow, sid, selectors,
+                    principal,
+                    workflow,
+                    sid,
+                    selectors,
                 )
             except (PermissionError, LookupError, ReviewPending, ToolRejected):
                 continue
-        finance_source_ids = tuple(dict.fromkeys(
-            EvidenceId(ref.evidence_id)
-            for _, basis, _ in issued if basis.workflow == "collections"
-            and basis.case_id in current.get((basis.workflow, basis.subscription_id), {})
-            for ref in basis.source_refs if ref.evidence_id
-        ))
+        finance_source_ids = tuple(
+            dict.fromkeys(
+                EvidenceId(ref.evidence_id)
+                for _, basis, _ in issued
+                if basis.workflow == "collections"
+                and basis.case_id in current.get((basis.workflow, basis.subscription_id), {})
+                for ref in basis.source_refs
+                if ref.evidence_id
+            )
+        )
         authorized = (
             self.workspace.visible_follow_up_sources(principal, finance_source_ids)
-            if finance_source_ids else frozenset()
+            if finance_source_ids
+            else frozenset()
         )
         legacy = {}
         for item, basis, update in issued:
@@ -309,17 +328,22 @@ class WorkspaceFollowUps:
                 continue
             view = self._view(principal, item, local_date=today, record=record)
             finance = self._finance(principal, basis, record, snapshot_id, authorized, legacy)
-            visible.append((view, FollowUpAttention(
-                owner_label=view.owner_label,
-                local_date=today,
-                days_overdue=max(0, (today - item.due_date).days),
-                accepted_at=view.accepted_at,
-                accepted_local_date=view.accepted_local_date,
-                reporting_timezone=self.store.reporting_timezone.key,
-                latest_update=self._update_view(update) if update else None,
-                finance=finance,
-                dispatch_reconciled=view.dispatch_reconciled,
-            )))
+            visible.append(
+                (
+                    view,
+                    FollowUpAttention(
+                        owner_label=view.owner_label,
+                        local_date=today,
+                        days_overdue=max(0, (today - item.due_date).days),
+                        accepted_at=view.accepted_at,
+                        accepted_local_date=view.accepted_local_date,
+                        reporting_timezone=self.store.reporting_timezone.key,
+                        latest_update=self._update_view(update) if update else None,
+                        finance=finance,
+                        dispatch_reconciled=view.dispatch_reconciled,
+                    ),
+                )
+            )
         return tuple(visible)
 
     def _finance(self, principal, basis, record, snapshot_id, authorized, legacy):
@@ -329,10 +353,16 @@ class WorkspaceFollowUps:
         balance, aged, current = values
         bank = current.bank_source
         opening = basis.finance_opening
-        previous_bank = next((
-            ref for ref in basis.source_refs if _bank_scope(ref) == _bank_scope(bank)
-            and ref.evidence_id in authorized and ref.logical_revision <= bank.logical_revision
-        ), None)
+        previous_bank = next(
+            (
+                ref
+                for ref in basis.source_refs
+                if _bank_scope(ref) == _bank_scope(bank)
+                and ref.evidence_id in authorized
+                and ref.logical_revision <= bank.logical_revision
+            ),
+            None,
+        )
         previous_total = None
         if previous_bank is not None:
             if opening is not None and (
@@ -347,7 +377,9 @@ class WorkspaceFollowUps:
                     if scope not in legacy:
                         try:
                             legacy[scope] = self.workspace.historical_collection_postings(
-                                principal, basis.subscription_id, previous_bank,
+                                principal,
+                                basis.subscription_id,
+                                previous_bank,
                             )
                         except (PermissionError, LookupError, ValueError, OSError, ToolRejected):
                             legacy[scope] = {}
@@ -362,12 +394,19 @@ class WorkspaceFollowUps:
                 movement = format(Decimal(current.net_posted) - Decimal(previous_total), "f")
         remaining_promise = None
         if record.reviewed_promise is not None:
-            remaining_promise = next((
-                cell.value for cell in record.cells
-                if cell.id == "remaining_promise" and cell.unit == current.currency
-            ), None)
-        scope = {"subscription_id": basis.subscription_id, "case_id": basis.case_id,
-                 "snapshot_id": snapshot_id}
+            remaining_promise = next(
+                (
+                    cell.value
+                    for cell in record.cells
+                    if cell.id == "remaining_promise" and cell.unit == current.currency
+                ),
+                None,
+            )
+        scope = {
+            "subscription_id": basis.subscription_id,
+            "case_id": basis.case_id,
+            "snapshot_id": snapshot_id,
+        }
         return FollowUpFinance(
             currency=current.currency,
             overdue_balance=balance,
@@ -387,8 +426,15 @@ class WorkspaceFollowUps:
         )
 
     def _view(
-        self, principal, item, selection=None, *, with_updates=False, local_date=None,
-        share_controls=False, record=None,
+        self,
+        principal,
+        item,
+        selection=None,
+        *,
+        with_updates=False,
+        local_date=None,
+        share_controls=False,
+        record=None,
     ) -> FollowUpView:
         updates = (
             self.store.updates(principal, item.follow_up_id)
@@ -398,12 +444,14 @@ class WorkspaceFollowUps:
         reviewer_choices = ()
         shared_with = None
         if (
-            share_controls and item.workflow == "collections"
+            share_controls
+            and item.workflow == "collections"
             and str(principal.principal_id) == item.requested_by == self.store.issuer
         ):
             reviewer_choices = tuple(
                 self._member(actor)
-                for actor in self.store.owners(principal) if actor != item.owner_id
+                for actor in self.store.owners(principal)
+                if actor != item.owner_id
             )
             reviewer = self.store.shared_reviewer(principal, item.follow_up_id)
             shared_with = self._member(reviewer) if reviewer else None
@@ -451,8 +499,15 @@ class WorkspaceFollowUps:
             snapshot_id=detail.snapshot_id,
             owners=tuple(self._member(actor) for actor in owners) if eligible else (),
             follow_up=self._view(
-                principal, item, selection, with_updates=True, share_controls=True, record=record,
-            ) if item else None,
+                principal,
+                item,
+                selection,
+                with_updates=True,
+                share_controls=True,
+                record=record,
+            )
+            if item
+            else None,
         )
 
     def issue(self, principal, request: RequestFollowUp) -> FollowUpView:
@@ -484,8 +539,11 @@ class WorkspaceFollowUps:
             request.model_dump(include=set(IssueFollowUp.model_fields))
         )
         return self._view(
-            principal, self.store.issue(principal, target, command), request,
-            with_updates=True, share_controls=True,
+            principal,
+            self.store.issue(principal, target, command),
+            request,
+            with_updates=True,
+            share_controls=True,
         )
 
     def read(self, principal, follow_up_id: str) -> FollowUpView:
@@ -496,7 +554,12 @@ class WorkspaceFollowUps:
             else (None, None)
         )
         return self._view(
-            principal, item, selection, with_updates=True, share_controls=True, record=record,
+            principal,
+            item,
+            selection,
+            with_updates=True,
+            share_controls=True,
+            record=record,
         )
 
     def share(self, principal, follow_up_id: str, command: ShareFollowUp) -> FollowUpView:
@@ -505,13 +568,16 @@ class WorkspaceFollowUps:
             raise PermissionError("Only a Collections follow-up can be shared for review.")
         selection, record = self._issued_record(principal, item)
         spec, *_ = self.workspace._selected(
-            principal, selection.workflow, selection.subscription_id,
+            principal,
+            selection.workflow,
+            selection.subscription_id,
         )
         sources = {
             (ref.resource_id, ref.artifact_id): VerifiedFollowUpSource.model_validate(
                 ref.model_dump()
             )
-            for ref in record.source_refs if ref.evidence_id and ref.row_numbers
+            for ref in record.source_refs
+            if ref.evidence_id and ref.row_numbers
         }
         aged = bank = None
         if len(spec.settlement.sources) == 2:
@@ -531,20 +597,30 @@ class WorkspaceFollowUps:
         return self._view(principal, item, selection, with_updates=True, share_controls=True)
 
     def _authorized_original(
-        self, principal: PrincipalContext, source: VerifiedFollowUpSource | None,
+        self,
+        principal: PrincipalContext,
+        source: VerifiedFollowUpSource | None,
     ) -> ArtifactRef | None:
         host = self.workspace.installation
-        if source is None or host is None or not host.authorize_artifact_read(
-            principal, source.resource_id, "preview",
+        if (
+            source is None
+            or host is None
+            or not host.authorize_artifact_read(
+                principal,
+                source.resource_id,
+                "preview",
+            )
         ):
             return None
         try:
             original = host.artifacts.reference(
-                principal, source.resource_id, source.artifact_id, source.logical_revision,
+                principal,
+                source.resource_id,
+                source.artifact_id,
+                source.logical_revision,
             )
-            if (
-                original.media_type != STAFF_EXPORT_MEDIA_TYPE
-                or not host.artifacts.is_current(principal, original)
+            if original.media_type != STAFF_EXPORT_MEDIA_TYPE or not host.artifacts.is_current(
+                principal, original
             ):
                 return None
             accepted = accepted_staff_case_source(host, principal, original)
@@ -556,13 +632,17 @@ class WorkspaceFollowUps:
         if source is None:
             return None
         return SharedSourceView(
-            artifact_id=source.artifact_id, logical_revision=source.logical_revision,
+            artifact_id=source.artifact_id,
+            logical_revision=source.logical_revision,
             row_numbers=source.row_numbers,
         )
 
     def _shared_view(
-        self, item: SharedFollowUpStatus, *,
-        source: SharedSourceView | None = None, bank_source: SharedSourceView | None = None,
+        self,
+        item: SharedFollowUpStatus,
+        *,
+        source: SharedSourceView | None = None,
+        bank_source: SharedSourceView | None = None,
         finance: SharedFinanceView | None = None,
     ) -> SharedFollowUpView:
         return SharedFollowUpView(
@@ -579,9 +659,9 @@ class WorkspaceFollowUps:
         )
 
     def shared(self, principal: PrincipalContext) -> SharedFollowUpsView:
-        return SharedFollowUpsView(items=tuple(
-            self._shared_view(item) for item in self.store.shared(principal)
-        ))
+        return SharedFollowUpsView(
+            items=tuple(self._shared_view(item) for item in self.store.shared(principal))
+        )
 
     def _shared_record(self, principal, follow_up_id) -> SharedFollowUpStatus:
         items = self.store.shared(principal, follow_up_id)
@@ -611,18 +691,26 @@ class WorkspaceFollowUps:
         )
 
     def _shared_finance(
-        self, principal: PrincipalContext, item: SharedFollowUpStatus,
-        aged: ArtifactRef | None, bank: ArtifactRef | None,
+        self,
+        principal: PrincipalContext,
+        item: SharedFollowUpStatus,
+        aged: ArtifactRef | None,
+        bank: ArtifactRef | None,
     ) -> SharedFinanceView | None:
         host = self.workspace.installation
         if (
-            host is None or aged is None or bank is None
-            or item.source is None or item.bank_source is None
+            host is None
+            or aged is None
+            or bank is None
+            or item.source is None
+            or item.bank_source is None
         ):
             return None
         try:
             amounts = measure_reviewed_collections_amounts(
-                host.artifacts, principal, (aged, bank),
+                host.artifacts,
+                principal,
+                (aged, bank),
                 (item.source.row_numbers, item.bank_source.row_numbers),
             )
         except (LookupError, ToolRejected, OSError, ValueError):
@@ -631,7 +719,9 @@ class WorkspaceFollowUps:
             return None
         overdue_balance, net_posted = amounts
         return SharedFinanceView(
-            currency="NPR", overdue_balance=overdue_balance, net_posted=net_posted,
+            currency="NPR",
+            overdue_balance=overdue_balance,
+            net_posted=net_posted,
         )
 
     def shared_original(self, principal, follow_up_id: str, source_kind: str):
@@ -641,13 +731,21 @@ class WorkspaceFollowUps:
         if source is None or original is None:
             raise LookupError("This shared original is unavailable.")
         result = self.workspace._accepted_original(
-            principal, original, frozenset(source.row_numbers),
+            principal,
+            original,
+            frozenset(source.row_numbers),
         )
         current = self._shared_record(principal, follow_up_id)
         pinned = current.bank_source if source_kind == "bank-source" else current.source
         host = self.workspace.installation
-        if source != pinned or host is None or not host.authorize_artifact_read(
-            principal, source.resource_id, "preview",
+        if (
+            source != pinned
+            or host is None
+            or not host.authorize_artifact_read(
+                principal,
+                source.resource_id,
+                "preview",
+            )
         ):
             raise LookupError("This shared original changed. Open the current follow-up.")
         return result

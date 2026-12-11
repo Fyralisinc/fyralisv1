@@ -1,6 +1,13 @@
 import { findAskSurface } from "../test/askSurface";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
@@ -127,14 +134,38 @@ it("reopens each citation from a company Ask in the case that issued its origina
   const preview = createPreviewApi();
   preview.delay(0);
   const citations = [
-    { kind: "collections", artifact_id: "bank-allocations.csv", revision: 2, rows: [7],
-      evidence_id: "bank-t940", scope: { case_id: "t940", subscription_id: "finance", snapshot_id: "dec7" } },
-    { kind: "dispatch", artifact_id: "receiver-notes.csv", revision: 4, rows: [11],
-      evidence_id: "note-w90", scope: { case_id: "w90", subscription_id: "dispatch", snapshot_id: "shift4" } },
+    {
+      kind: "collections",
+      artifact_id: "bank-allocations.csv",
+      revision: 2,
+      rows: [7],
+      evidence_id: "bank-t940",
+      scope: {
+        case_id: "t940",
+        subscription_id: "finance",
+        snapshot_id: "dec7",
+      },
+    },
+    {
+      kind: "dispatch",
+      artifact_id: "receiver-notes.csv",
+      revision: 4,
+      rows: [11],
+      evidence_id: "note-w90",
+      scope: {
+        case_id: "w90",
+        subscription_id: "dispatch",
+        snapshot_id: "shift4",
+      },
+    },
   ];
   const answer = {
-    conversation_id: "morning-answer", query: "What needs our attention?", mode: "quick_answer",
-    status: "completed", goal_id: null, answer: "Cash and unsigned deliveries need attention.",
+    conversation_id: "morning-answer",
+    query: "What needs our attention?",
+    mode: "quick_answer",
+    status: "completed",
+    goal_id: null,
+    answer: "Cash and unsigned deliveries need attention.",
     workspace_sources: citations,
   };
   const requests: string[] = [];
@@ -142,34 +173,72 @@ it("reopens each citation from a company Ask in the case that issued its origina
     const path = String(url);
     if (path === "/api/session") {
       const session = await (await preview.fetch(url, init)).json();
-      return Response.json({ ...session, operations: { ...session.operations, shaurya_workspace: true } });
+      return Response.json({
+        ...session,
+        operations: { ...session.operations, shaurya_workspace: true },
+      });
     }
     if (path.split("?")[0] === "/api/ask/threads/" + threadId)
-      return Response.json({ thread_id: threadId, goal_id: null, title: answer.query, draft: "",
-        draft_revision: 0, updated_at: "2026-12-07T12:00:00Z", messages: [answer] });
+      return Response.json({
+        thread_id: threadId,
+        goal_id: null,
+        title: answer.query,
+        draft: "",
+        draft_revision: 0,
+        updated_at: "2026-12-07T12:00:00Z",
+        messages: [answer],
+      });
     if (path.endsWith("/work/staff-cases/workspace"))
       return Response.json({ workflows: [] });
     if (path.includes("/evidence/")) {
       requests.push(path);
-      if (path.includes("/dispatch/cases/")) return Response.json({}, { status: 403 });
-      return Response.json({ ...fixtureEvidence["atlas-legal-review"], evidence_id: "bank-t940",
+      if (path.includes("/dispatch/cases/"))
+        return Response.json({}, { status: 403 });
+      return Response.json({
+        ...fixtureEvidence["atlas-legal-review"],
+        evidence_id: "bank-t940",
         source_locator: "workspace-artifact:bank:bank-allocations.csv:2",
-        content: "bank-allocations.csv\nAccepted revision 2\n\nRow 7\nTamarind,T-940,TR-60,210000,NPR" });
+        content:
+          "bank-allocations.csv\nAccepted revision 2\n\nRow 7\nTamarind,T-940,TR-60,210000,NPR",
+      });
     }
     return preview.fetch(url, init);
   });
-  vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={client}><App /></QueryClientProvider>);
+  vi.stubGlobal(
+    "EventSource",
+    class extends EventTarget {
+      close() {}
+    },
+  );
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <App />
+    </QueryClientProvider>,
+  );
   const user = userEvent.setup();
-  const openBank = await screen.findByRole("button", { name: "Open bank-allocations.csv · Revision 2 · Rows 7" });
+  const openBank = await screen.findByRole("button", {
+    name: "Open bank-allocations.csv · Revision 2 · Rows 7",
+  });
   await user.click(openBank);
   const bank = await screen.findByRole("dialog", { name: "Original source" });
-  expect(await within(bank).findByText(/Tamarind,T-940,TR-60/, { selector: "p" })).toBeVisible();
+  expect(
+    await within(bank).findByText(/Tamarind,T-940,TR-60/, { selector: "p" }),
+  ).toBeVisible();
   await user.click(within(bank).getByRole("button", { name: "Close source" }));
-  await user.click(await screen.findByRole("button", { name: "Open receiver-notes.csv · Revision 4 · Rows 11" }));
-  const dispatch = await screen.findByRole("dialog", { name: "Original source" });
-  expect(await within(dispatch).findByRole("alert")).toHaveTextContent("not available with your current access");
+  await user.click(
+    await screen.findByRole("button", {
+      name: "Open receiver-notes.csv · Revision 4 · Rows 11",
+    }),
+  );
+  const dispatch = await screen.findByRole("dialog", {
+    name: "Original source",
+  });
+  expect(await within(dispatch).findByRole("alert")).toHaveTextContent(
+    "not available with your current access",
+  );
   expect(requests).toEqual([
     "/api/work/staff-cases/workspace/collections/cases/t940/evidence/bank-t940?subscription_id=finance&snapshot_id=dec7",
     "/api/work/staff-cases/workspace/dispatch/cases/w90/evidence/note-w90?subscription_id=dispatch&snapshot_id=shift4",
@@ -184,7 +253,10 @@ it("returns from the brief's Ask source to the same answer across Close, Back an
   const question = "What should we discuss at this morning's meeting?";
   const responseText = "Tamarind has NPR 1,550,000 remaining overdue.";
   const source = {
-    kind: "collections", artifact_id: "bank-allocations.csv", revision: 2, rows: [7],
+    kind: "collections",
+    artifact_id: "bank-allocations.csv",
+    revision: 2,
+    rows: [7],
     evidence_id: "bank-t940",
     scope: { case_id: "t940", subscription_id: "finance", snapshot_id: "dec7" },
   };
@@ -194,56 +266,98 @@ it("returns from the brief's Ask source to the same answer across Close, Back an
     const path = String(url);
     if (path === "/api/session") {
       const session = await (await preview.fetch(url, init)).json();
-      return Response.json({ ...session, operations: { ...session.operations,
-        shaurya_workspace: true, shaurya_morning_brief: true,
-      } });
+      return Response.json({
+        ...session,
+        operations: {
+          ...session.operations,
+          shaurya_workspace: true,
+          shaurya_morning_brief: true,
+        },
+      });
     }
     if (path === "/api/ask" && init?.method === "POST") {
       const body = JSON.parse(String(init.body));
       threadId = body.thread_id;
       savedAnswer = {
-        conversation_id: "morning-answer", thread_id: threadId, query: body.message_text,
-        mode: "quick_answer", status: "completed", goal_id: null, answer: responseText,
+        conversation_id: "morning-answer",
+        thread_id: threadId,
+        query: body.message_text,
+        mode: "quick_answer",
+        status: "completed",
+        goal_id: null,
+        answer: responseText,
         workspace_sources: [source],
       };
       return Response.json(savedAnswer);
     }
     if (savedAnswer && path.split("?")[0] === "/api/ask/threads/" + threadId)
       return Response.json({
-        thread_id: threadId, goal_id: null, title: question, draft: "", draft_revision: 0,
-        updated_at: "2026-12-07T12:00:00Z", messages: [savedAnswer],
+        thread_id: threadId,
+        goal_id: null,
+        title: question,
+        draft: "",
+        draft_revision: 0,
+        updated_at: "2026-12-07T12:00:00Z",
+        messages: [savedAnswer],
       });
-    if (path.endsWith("/work/staff-cases/workspace")) return Response.json({ workflows: [] });
-    if (path.startsWith("/api/work/staff-cases/workspace/collections/cases/t940/evidence/bank-t940?"))
+    if (path.endsWith("/work/staff-cases/workspace"))
+      return Response.json({ workflows: [] });
+    if (
+      path.startsWith(
+        "/api/work/staff-cases/workspace/collections/cases/t940/evidence/bank-t940?",
+      )
+    )
       return Response.json({
-        ...fixtureEvidence["atlas-legal-review"], evidence_id: source.evidence_id,
+        ...fixtureEvidence["atlas-legal-review"],
+        evidence_id: source.evidence_id,
         source_locator: "workspace-artifact:bank:bank-allocations.csv:2",
-        content: "bank-allocations.csv\nAccepted revision 2\n\nRow 7\nTamarind,T-940,TR-60,210000,NPR",
+        content:
+          "bank-allocations.csv\nAccepted revision 2\n\nRow 7\nTamarind,T-940,TR-60,210000,NPR",
       });
     return preview.fetch(url, init);
   });
   vi.stubGlobal("fetch", fetched);
-  vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
-  const mount = () => render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <App />
-    </QueryClientProvider>,
+  vi.stubGlobal(
+    "EventSource",
+    class extends EventTarget {
+      close() {}
+    },
   );
+  const mount = () =>
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <App />
+      </QueryClientProvider>,
+    );
   const first = mount();
   const user = userEvent.setup();
   await screen.findByRole("main", { name: "Morning brief" });
   await user.click(screen.getByRole("button", { name: /^Ask Fyralis/ }));
   const composer = await findAskSurface();
-  fireEvent.change(within(composer).getByRole("textbox", { name: "Ask Fyralis" }),
-    { target: { value: question } });
-  await user.click(within(composer).getByRole("button", { name: "Send to Fyralis" }));
+  fireEvent.change(
+    within(composer).getByRole("textbox", { name: "Ask Fyralis" }),
+    { target: { value: question } },
+  );
+  await user.click(
+    within(composer).getByRole("button", { name: "Send to Fyralis" }),
+  );
 
   const openSource = async () => {
-    await user.click(await screen.findByRole("button", {
-      name: "Open bank-allocations.csv · Revision 2 · Rows 7",
-    }));
-    const dialog = await screen.findByRole("dialog", { name: "Original source" });
-    expect(await within(dialog).findByText(/TR-60/, { selector: "p" })).toBeVisible();
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Open bank-allocations.csv · Revision 2 · Rows 7",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Original source",
+    });
+    expect(
+      await within(dialog).findByText(/TR-60/, { selector: "p" }),
+    ).toBeVisible();
     return dialog;
   };
   await screen.findByText(responseText);
@@ -251,7 +365,9 @@ it("returns from the brief's Ask source to the same answer across Close, Back an
   const bookmarked = window.location.search;
   expect(bookmarked).toBe("?view=morning-brief&thread=" + threadId);
   const dialog = await openSource();
-  await user.click(within(dialog).getByRole("button", { name: "Close source" }));
+  await user.click(
+    within(dialog).getByRole("button", { name: "Close source" }),
+  );
   await waitFor(() => expect(window.location.search).toBe(bookmarked));
   expect(screen.getByText(responseText)).toBeVisible();
   expect(screen.queryByRole("dialog", { name: "Original source" })).toBeNull();
@@ -269,10 +385,15 @@ it("returns from the brief's Ask source to the same answer across Close, Back an
   expect(await screen.findByText(responseText)).toBeVisible();
   await user.click(screen.getByRole("link", { name: "Fyralis home" }));
   expect(window.location.search).toBe("?view=morning-brief");
-  expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
+  expect(
+    await screen.findByRole("main", { name: "Morning brief" }),
+  ).toBeVisible();
   expect(screen.queryByText(responseText)).toBeNull();
-  expect(fetched.mock.calls.filter(([url, init]) =>
-    String(url) === "/api/ask" && init?.method === "POST")).toHaveLength(1);
+  expect(
+    fetched.mock.calls.filter(
+      ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
+    ),
+  ).toHaveLength(1);
 });
 
 it("opens a saved native citation and offers the exact accepted revision download", async () => {
@@ -292,59 +413,116 @@ it("opens a saved native citation and offers the exact accepted revision downloa
     evidence_id: evidence,
   };
   const sourcePath = `/api/ask/${encodeURIComponent(request)}/evidence/${evidence}`;
-  const downloadPath = "/api/artifacts/aging/aged-bills.csv?revision=3&download=1";
+  const downloadPath =
+    "/api/artifacts/aging/aged-bills.csv?revision=3&download=1";
   const requests: string[] = [];
   vi.stubGlobal("fetch", async (url: RequestInfo | URL, init?: RequestInit) => {
     const path = String(url);
     if (path === "/api/session") {
       const session = await (await preview.fetch(url, init)).json();
-      return Response.json({ ...session, operations: { ...session.operations, shaurya_workspace: true } });
+      return Response.json({
+        ...session,
+        operations: { ...session.operations, shaurya_workspace: true },
+      });
     }
     if (path.split("?")[0] === "/api/ask/threads/" + thread) {
       return Response.json({
-        thread_id: thread, goal_id: null, title: "Original aging export", draft: "",
-        draft_revision: 0, updated_at: "2026-12-12T12:00:00Z", messages: [{
-          conversation_id: request, query: "Show the source for the aging export.",
-          mode: "quick_answer", status: "completed", goal_id: null, answer: "Finance's accepted aging export.",
-          segments: [{ text: "Finance's accepted aging export.", factual: true, citations: [{
-            evidence_id: evidence, document_title: "Aging export",
-            source_locator: "workspace-artifact:aging:aged-bills.csv:3",
-          }] }],
-        }],
+        thread_id: thread,
+        goal_id: null,
+        title: "Original aging export",
+        draft: "",
+        draft_revision: 0,
+        updated_at: "2026-12-12T12:00:00Z",
+        messages: [
+          {
+            conversation_id: request,
+            query: "Show the source for the aging export.",
+            mode: "quick_answer",
+            status: "completed",
+            goal_id: null,
+            answer: "Finance's accepted aging export.",
+            segments: [
+              {
+                text: "Finance's accepted aging export.",
+                factual: true,
+                citations: [
+                  {
+                    evidence_id: evidence,
+                    document_title: "Aging export",
+                    source_locator: "workspace-artifact:aging:aged-bills.csv:3",
+                  },
+                ],
+              },
+            ],
+          },
+        ],
       });
     }
-    if (path.endsWith("/work/staff-cases/workspace")) return Response.json({ workflows: [] });
+    if (path.endsWith("/work/staff-cases/workspace"))
+      return Response.json({ workflows: [] });
     if (path === sourcePath) {
       requests.push(path);
       return Response.json({
-        ...fixtureEvidence["atlas-legal-review"], evidence_id: evidence, artifact,
+        ...fixtureEvidence["atlas-legal-review"],
+        evidence_id: evidence,
+        artifact,
         source_locator: "workspace-artifact:aging:aged-bills.csv:3",
         content: "Accepted original · Revision 3",
       });
     }
     if (path === downloadPath) {
       requests.push(path);
-      return new Response("account,bill\nTamarind,T-940\n", { headers: { "Content-Type": "text/csv" } });
+      return new Response("account,bill\nTamarind,T-940\n", {
+        headers: { "Content-Type": "text/csv" },
+      });
     }
     return preview.fetch(url, init);
   });
-  vi.stubGlobal("EventSource", class extends EventTarget { close() {} });
-  vi.stubGlobal("URL", class extends URL {
-    static createObjectURL = vi.fn(() => "blob:accepted-aging");
-    static revokeObjectURL = vi.fn();
-  });
-  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  vi.stubGlobal(
+    "EventSource",
+    class extends EventTarget {
+      close() {}
+    },
+  );
+  vi.stubGlobal(
+    "URL",
+    class extends URL {
+      static createObjectURL = vi.fn(() => "blob:accepted-aging");
+      static revokeObjectURL = vi.fn();
+    },
+  );
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => {});
   try {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(<QueryClientProvider client={client}><App /></QueryClientProvider>);
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <App />
+      </QueryClientProvider>,
+    );
     const user = userEvent.setup();
     await user.click(await screen.findByText("How we know · 1 source"));
-    await user.click(await screen.findByRole("button", { name: "Read original source ↗" }));
-    const dialog = await screen.findByRole("dialog", { name: "Original source" });
-    expect(await within(dialog).findByRole("heading", { name: artifact.artifact_id })).toBeVisible();
+    await user.click(
+      await screen.findByRole("button", { name: "Read original source ↗" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Original source",
+    });
+    expect(
+      await within(dialog).findByRole("heading", {
+        name: artifact.artifact_id,
+      }),
+    ).toBeVisible();
     expect(within(dialog).queryByText("Exact original text")).toBeNull();
-    expect(new URLSearchParams(window.location.search).get("sourceAskRequest")).toBe(request);
-    const download = within(dialog).getByRole("button", { name: "Download original · Revision 3" });
+    expect(
+      new URLSearchParams(window.location.search).get("sourceAskRequest"),
+    ).toBe(request);
+    const download = within(dialog).getByRole("button", {
+      name: "Download original · Revision 3",
+    });
     await user.click(download);
     expect(requests).toEqual([sourcePath, downloadPath]);
     expect(click).toHaveBeenCalledOnce();

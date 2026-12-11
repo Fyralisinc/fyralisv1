@@ -128,7 +128,11 @@ def _mapped_columns(preset, sources: Mapping[str, PresetSource]) -> dict[str, tu
     # These placeholders are used only to read those declarations.
     refs = {
         key: ArtifactRef(
-            **source.model_dump(), logical_revision=1, sha256="0" * 64, media_type=STAFF_EXPORT_MEDIA_TYPE, byte_count=0
+            **source.model_dump(),
+            logical_revision=1,
+            sha256="0" * 64,
+            media_type=STAFF_EXPORT_MEDIA_TYPE,
+            byte_count=0,
         )
         for key, source in sources.items()
     }
