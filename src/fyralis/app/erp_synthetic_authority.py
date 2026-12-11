@@ -15,27 +15,25 @@ from fyralis.app.authorization import (
     PrimaryLifecycleAuthorizationV1,
     ScopeAuthorizationV1,
 )
-from fyralis.connectors.erp_synthetic.normalization import (
+from fyralis.connectors import (
+    AcquisitionInstallationV1,
+    ResourceKind,
     synthetic_compartments,
     transition_command_id,
 )
-from fyralis.connectors.erp_synthetic.types import ResourceKind
-from fyralis.connectors.runtime.acquisition import AcquisitionInstallationV1
-from fyralis.ingestion.erp_synthetic import (
+from fyralis.ingestion import (
     ERP_NORMALIZER_VERSION,
     ERP_REFERENCE_NAMESPACE,
     ERP_RESOURCES,
-    TrustedErpSyntheticAuthorityV1,
-    erp_access_digest,
-)
-from fyralis.ingestion.types import (
     AccessScopeKindV1,
     AccessStateV1,
     AccessTransitionEnvelopeV1,
     EvidenceSnapshotEnvelopeV1,
     ItemLifecycleTransitionEnvelopeV1,
     NormalizedEnvelopeV1,
+    TrustedErpSyntheticAuthorityV1,
     TrustedSourceAuthorityV1,
+    erp_access_digest,
 )
 
 ConnectionFactory = Callable[[], Connection[Any]]

@@ -45,8 +45,8 @@ from fyralis.execution import (
 from fyralis.execution.preparation_contracts import BoundStep, ExactWriteReadback, ReadbackField
 from fyralis.foundation import AccessLabel, PrincipalContext, PrincipalId, SystemClock, TenantId
 from fyralis.gateway.contracts.shared import InstallationIdentity
+from fyralis.ingestion import sap_compartments
 from fyralis.ingestion.gateway_application import bind_sap_b1_source_executors
-from fyralis.ingestion.sap_b1 import sap_compartments
 from fyralis.product.ask import ProductAskApplication, ProductAskRequest
 from fyralis.semantic_loop import AnswerCall, AnswerSegment, SearchCall, SemanticTurnResponse
 from fyralis.semantic_loop.types import MessageInterpretation

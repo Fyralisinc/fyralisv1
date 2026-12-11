@@ -603,6 +603,12 @@ def test_synthetic_guard_forward_migration_preserves_old_body_and_invoker(
                 migrations=(
                     c.migrations[: c.migrations.index(relative) + 1]
                     if relative in c.migrations
+                    else c.migrations[
+                        : c.migrations.index(
+                            "security/032_consolidated_tenant_policy_convergence.sql"
+                        )
+                    ]
+                    if c.name == "security"
                     else c.migrations
                 ),
             )
@@ -640,3 +646,14 @@ def test_synthetic_guard_forward_migration_preserves_old_body_and_invoker(
             ).fetchone()
             == after
         )
+        # Later security convergence requires later connector tables. Apply it only
+        # after the historical prefix/body witness, with the complete current artifact.
+        apply_migrations(connection, full_bundle)
+        assert connection.execute(
+            "SELECT count(*) FROM fyralis_migrations.applied_migrations"
+        ).fetchone() == (sum(len(c.migrations) for c in full_bundle.components),)
+        current = connection.execute(
+            "SELECT oid,prosecdef,prosrc FROM pg_proc WHERE oid='evidence.current_native_source_authority_valid(text,text)'::regprocedure"
+        ).fetchone()
+        assert current[:2] == before[:2]
+        assert after[2][start:end] in current[2]

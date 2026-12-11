@@ -1,0 +1,7 @@
+{
+  "base": "c9131f39",
+  "models": 4,
+  "validation_and_serialization_schemas": "identical",
+  "old_sha256": "71addd6ce0cdffb30bc9d7e2f2c338564a965545bb617d106243ec59dab3c878",
+  "new_sha256": "71addd6ce0cdffb30bc9d7e2f2c338564a965545bb617d106243ec59dab3c878"
+}

@@ -1,5 +1,18 @@
 # Engineering learnings
 
+## LRN-20261211-IMPORT-OWNERS — Public exports must preserve dependency direction
+
+Exporting provider helpers does not remove a reverse dependency. Keep provider decoding above
+normalized contracts and inject it at the actual app composition. Test independent cold imports:
+the prior SAP cycle fails when ingestion loads first, and eager export of an app bridge can
+reintroduce the cycle even after source imports look legal. The new boundary test checks three
+fresh-process orders and actual adapter/type identities. Transport-factory fixtures must patch
+the actual public consumer boundary after a facade move; preserve their original inputs and
+callback/cleanup assertions rather than reverting production code to private imports. A migration-specific upgrade witness
+must pin its named historical boundary, not assume it remains the global last migration; retain
+its original assertions and also apply the complete current artifact afterward.
+[Repair and executable proofs](../reports/ingestion-architecture-boundaries-20261211.md).
+
 ## LRN-20261211-GUARD-CONVERGENCE — Native patches can conflict after clean Git merges
 
 Textual function patches that count a formerly unique lookup can reject an independently added

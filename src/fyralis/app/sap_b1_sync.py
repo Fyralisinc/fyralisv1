@@ -16,6 +16,7 @@ from fyralis.app.sap_b1_collections import (
     project_sap_b1_collections,
 )
 from fyralis.connectors import (
+    RESOURCE_CATALOG,
     AcquisitionLaneV1,
     AcquisitionStateConflict,
     SapB1CloudExecutorV1,
@@ -23,7 +24,6 @@ from fyralis.connectors import (
     SapB1CoverageReportV1,
     SapB1CoverageVerifierV1,
 )
-from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
 
 
 @dataclass(frozen=True)
@@ -84,7 +84,9 @@ class SapB1SyncRunnerV1:
                 control.resource.lane is not AcquisitionLaneV1.LIVE
                 or control.cutoff != finance.cutoff
             ):
-                raise ValueError("Collections needs current live cycle controls at the Finance cutoff")
+                raise ValueError(
+                    "Collections needs current live cycle controls at the Finance cutoff"
+                )
             matches = [
                 name
                 for name, executor in selected.items()

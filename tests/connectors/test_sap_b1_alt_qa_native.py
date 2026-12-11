@@ -24,10 +24,13 @@ from fyralis.connectors.sap_b1.extraction import encode_extraction
 from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1
 from fyralis.connectors.sap_b1.types import FINAL_CURSOR
 from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
-from fyralis.ingestion import deserialize_normalized_envelope, serialize_normalized_envelope_v1
+from fyralis.ingestion import (
+    deserialize_normalized_envelope,
+    sap_source_prefix,
+    serialize_normalized_envelope_v1,
+)
 from fyralis.ingestion.commands import derive_evidence_append_command_assertion_v1
 from fyralis.ingestion.outcomes import NormalizedDeliveryV1
-from fyralis.ingestion.sap_b1 import sap_source_prefix
 from fyralis.ingestion.types import TrustedSourceAuthorityV1
 from tests.connectors.test_sap_b1_acquisition_postgres import NOW, Native
 
@@ -514,7 +517,7 @@ def test_native_grounding_app_withdrawal_claim_ack_restore_and_canonical_replay(
     from fyralis.app.sap_b1_authority import set_sap_b1_collection_access_v1
     from fyralis.evidence import OutboxClaimConflict
     from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
-    from fyralis.ingestion.sap_b1 import sap_compartments
+    from fyralis.ingestion import sap_compartments
     from tests.deployment.test_sap_b1_demo import demo
 
     executor, page = qa_executor(native, method)
@@ -628,7 +631,7 @@ def test_equal_key_companies_and_successor_keep_history_but_fence_old_raw_canoni
     native: Native, method
 ):
     from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId, SourceInstanceId
-    from fyralis.ingestion.sap_b1 import sap_compartments
+    from fyralis.ingestion import sap_compartments
     from tests.deployment.test_sap_b1_demo import demo
 
     second_installation = native.installation.model_copy(

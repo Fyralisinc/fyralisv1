@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from fyralis.connectors import adapt_sap_b1_snapshot_v1
 from fyralis.connectors.runtime import (
     InMemoryNormalizationBroker,
     InMemoryRawBroker,
@@ -25,14 +26,13 @@ from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1
 from fyralis.connectors.sap_b1.types import SapB1ConfigV1
 from fyralis.evidence import RevisionCapability, SourceDescriptor
 from fyralis.foundation import SourceInstanceId, TenantId
-from fyralis.ingestion import deserialize_normalized_envelope
-from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
-from fyralis.ingestion.sap_b1 import (
+from fyralis.ingestion import (
     TrustedSapB1AuthorityV1,
-    adapt_sap_b1_snapshot_v1,
+    deserialize_normalized_envelope,
     sap_compartments,
     sap_source_prefix,
 )
+from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
     EvidenceSnapshotEnvelopeV1,
@@ -396,10 +396,10 @@ def test_alt03_registered_exact_format_cold_replay_and_strict_adapter(method, tm
     import subprocess
     import sys
 
+    from fyralis.connectors import TrustedSapB1AlternateAuthorityV1, sap_b1_registered_format
     from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER, alternate_ingress
     from fyralis.connectors.sap_b1.extraction import encode_extraction
     from fyralis.connectors.sap_b1.types import FINAL_CURSOR
-    from fyralis.ingestion.sap_b1 import TrustedSapB1AlternateAuthorityV1, sap_b1_registered_format
     from tests.connectors.test_sap_b1_alternate_contracts import profile, record
 
     config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))
@@ -534,12 +534,12 @@ def test_native_trace_default_scope_refuses_alternate_then_explicit_scope_accept
 @pytest.mark.parametrize("method", ["database", "di_api"])
 def test_alternate_exact_resource_refuses_broader_grant_before_observation(method):
     from fyralis.app.sap_b1_authority import observe_sap_b1_authority_v1
-    from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
-    from fyralis.ingestion.sap_b1 import (
+    from fyralis.connectors import (
         TrustedSapB1AlternateAuthorityV1,
         sap_b1_envelope_format_matches,
         sap_b1_registered_format,
     )
+    from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
     from tests.connectors.test_sap_b1_alternate_contracts import profile
 
     _, delivery, raw, _, normalizer = setup("Orders")
@@ -646,10 +646,10 @@ def test_alternate_canonical_projection_refuses_before_observer_then_corrected_i
     from decimal import Decimal
 
     from fyralis.app.sap_b1_authority import observe_sap_b1_authority_v1
+    from fyralis.connectors import TrustedSapB1AlternateAuthorityV1, sap_b1_registered_format
     from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
     from fyralis.connectors.sap_b1.extraction import encode_extraction
     from fyralis.connectors.sap_b1.types import FINAL_CURSOR, sap_b1_canonical_json
-    from fyralis.ingestion.sap_b1 import TrustedSapB1AlternateAuthorityV1, sap_b1_registered_format
     from tests.connectors.test_sap_b1_alternate_contracts import profile, record
 
     config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))
@@ -721,14 +721,14 @@ def test_alternate_canonical_projection_refuses_before_observer_then_corrected_i
 @pytest.mark.parametrize("method", ["database", "di_api"])
 def test_alternate_observer_identity_matches_decoded_key_before_metadata(method):
     from fyralis.app.sap_b1_authority import observe_sap_b1_authority_v1
-    from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
-    from fyralis.connectors.sap_b1.extraction import encode_extraction
-    from fyralis.connectors.sap_b1.types import FINAL_CURSOR
-    from fyralis.ingestion.sap_b1 import (
+    from fyralis.connectors import (
         TrustedSapB1AlternateAuthorityV1,
         sap_b1_envelope_format_matches,
         sap_b1_registered_format,
     )
+    from fyralis.connectors.sap_b1.alternate_types import METHOD_CONFIG_ADAPTER
+    from fyralis.connectors.sap_b1.extraction import encode_extraction
+    from fyralis.connectors.sap_b1.types import FINAL_CURSOR
     from tests.connectors.test_sap_b1_alternate_contracts import profile, record
 
     config = METHOD_CONFIG_ADAPTER.validate_python(profile(method))

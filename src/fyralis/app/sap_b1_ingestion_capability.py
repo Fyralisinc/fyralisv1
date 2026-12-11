@@ -18,36 +18,39 @@ from fyralis.app.sap_b1_authority import (
     observe_sap_b1_authority_v1,
 )
 from fyralis.connectors import (
+    AcquisitionInstallationV1,
+    KafkaConfirmedPublisher,
+    KafkaNormalizationBroker,
+    RawDeliveryV1,
     SapB1AlternateConfig,
+    SapB1ConfigV1,
     SapB1DatabaseConfigV2,
-    SapB1DiApiConfigV2,
-    SapB1RealConfigV2,
-    alternate_ingress,
-    guard_acquisition_effects_v1,
-)
-from fyralis.connectors.runtime import AcquisitionInstallationV1, RawDeliveryV1
-from fyralis.connectors.runtime.kafka import KafkaConfirmedPublisher, KafkaNormalizationBroker
-from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1
-from fyralis.connectors.sap_b1.real_types_v3 import (
     SapB1DatabaseConfigV3,
+    SapB1DiApiConfigV2,
     SapB1DiApiConfigV3,
     SapB1ExpandedConfigV3,
-)
-from fyralis.connectors.sap_b1.types import SapB1ConfigV1
-from fyralis.evidence import EvidenceLedger, SourceDescriptor
-from fyralis.ingestion.coordinator import IngestionCoordinator
-from fyralis.ingestion.outcomes import IngestionDeliveryOutcomeV1, NormalizedDeliveryV1
-from fyralis.ingestion.sap_b1 import (
-    SAP_GROUNDING_POLICY,
-    SAP_NORMALIZER_VERSION,
-    TrustedSapB1AuthorityV1,
+    SapB1RawNormalizerV1,
+    SapB1RealConfigV2,
+    adapt_sap_b1_snapshot_v1,
+    alternate_ingress,
+    guard_acquisition_effects_v1,
     sap_b1_expanded_binding_configs_v3,
     sap_b1_real_binding_configs_v2,
     sap_b1_registered_format,
     sap_b1_registered_format_v2,
     sap_b1_registered_format_v3,
 )
-from fyralis.ingestion.types import AuthorityAssertionV1, NormalizedEnvelopeV1
+from fyralis.evidence import EvidenceLedger, SourceDescriptor
+from fyralis.ingestion import (
+    SAP_GROUNDING_POLICY,
+    SAP_NORMALIZER_VERSION,
+    AuthorityAssertionV1,
+    IngestionCoordinator,
+    IngestionDeliveryOutcomeV1,
+    NormalizedDeliveryV1,
+    NormalizedEnvelopeV1,
+    TrustedSapB1AuthorityV1,
+)
 
 
 def sap_b1_raw_registration_v1(
@@ -211,6 +214,7 @@ def sap_b1_evidence_registration_v1(
         accepted_normalizer_version=SAP_NORMALIZER_VERSION,
         accepted_normalizer_versions=accepted_versions,
         source_grounding_policy_version=SAP_GROUNDING_POLICY,
+        sap_b1_adapter=adapt_sap_b1_snapshot_v1,
     )
     descriptors = EvidenceLedger(authority_connect)
 

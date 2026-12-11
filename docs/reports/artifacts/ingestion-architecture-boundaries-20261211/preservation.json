@@ -1,0 +1,932 @@
+{
+  "base": "c9131f39ea24d26f62864558d88fc3e4210a4c1d",
+  "guarantees": 111,
+  "review": [
+    {
+      "path": "src/fyralis/app/erp_synthetic_authority.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/evidence_coordinator.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_attachments.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_authority.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_cutover.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_grounding.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_partner_onboarding.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_projection_upgrade.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_runtime.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_source_composition.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/sap_b1_sync.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_media_runtime.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_questions.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_staff_messages.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/app/whatsapp_workspace_outcomes.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/connectors/erp_synthetic/normalization.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "path": "src/fyralis/connectors/sap_b1/normalization.py",
+      "review": "Complete runtime AST retained except public import ownership and the explicitly reviewed adapter argument at the SAP composition root."
+    },
+    {
+      "target": "tests/app/test_erp_synthetic_authority_postgres.py::test_synthetic_guard_forward_migration_preserves_old_body_and_invoker",
+      "review": "Every original assertion, OID/INVOKER/body/prefix/reapply check retained. Follow the earlier SAP guard witness by excluding security032 until later connector tables exist; then apply the complete current artifact and verify ledger, OID/INVOKER and exact retained ERP block."
+    },
+    {
+      "path": "tests/app/test_erp_synthetic_authority_postgres.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/app/test_sap_b1_attachments.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/app/test_sap_b1_attachments_postgres.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/app/test_sap_b1_authority_postgres.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/app/test_sap_b1_grounding.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/app/test_sap_b1_grounding_postgres.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "target": "tests/app/test_sap_b1_resource_access_postgres.py::test_resource_audit_forward_upgrade_and_reapply_preserves_old_events",
+      "review": "All original assertions and SQL/event/constraint checks retained. Pin the historical target bundle to named064, then explicitly apply the full current bundle and compare complete ledger count. No global-last assumption or deleted proof."
+    },
+    {
+      "path": "tests/app/test_sap_b1_resource_access_postgres.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/connectors/test_sap_b1_acquisition_postgres.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/connectors/test_sap_b1_alt_qa_native.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/connectors/test_sap_b1_expanded_page_bounds.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/connectors/test_sap_b1_expanded_replay.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/connectors/test_sap_b1_expanded_service_layer.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/connectors/test_sap_b1_normalization.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/connectors/test_sap_b1_real_normalization.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/deployment/test_sap_b1_runtime.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/e2e/test_gateway_core_journey.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/e2e/test_sap_b1_extension_qa_native.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/e2e/test_sap_b1_source_isolation.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "path": "tests/gateway/test_source_sap.py",
+      "review": "Original test/fixture/helper bodies, decorators, parameters and inputs retained with import-owner changes; the named064 upgrade has the separately reviewed fixture correction retaining every original assertion. New adapter correction/replay test is additive."
+    },
+    {
+      "symbol": "sap_source_prefix",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "sap_compartments",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "TrustedSapB1AuthorityV1",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "SapB1RegisteredFormatV1",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "sap_b1_registered_format",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "SapB1RegisteredFormatV2",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "sap_b1_registered_format_v2",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "sap_b1_real_binding_configs_v2",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "TrustedSapB1RealAuthorityV2",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "SapB1RegisteredFormatV3",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "sap_b1_registered_format_v3",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "sap_b1_expanded_binding_configs_v3",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "TrustedSapB1ExpandedAuthorityV3",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "TrustedSapB1AlternateAuthorityV1",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "sap_b1_envelope_format_matches",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "symbol": "adapt_sap_b1_snapshot_v1",
+      "review": "Exact complete original SAP implementation AST retained; only owner changed where provider-specific."
+    },
+    {
+      "path": "src/fyralis/ingestion/coordinator.py",
+      "review": "Only __init__ receives/stores SAP adapter and SAP dispatch calls composed adapter or refuses uncomposed use. All other methods including command/durable custody/recovery unchanged."
+    }
+  ],
+  "pin_updates": [
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/system/test_company_learning_conformance.py::test_cement_company_learning_preserves_gaps_history_and_execution_fences",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_late_processing_warning_marks_history_stale_and_can_be_reassessed",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_reassessment_retains_authorized_prior_originals_after_new_intake",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_new_intake_retains_old_next_but_blocks_acceptance_and_allows_reassessment",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_coverage_product_gap.py::test_new_intake_retains_authorized_assessment_as_historical",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_native_terminal_bytes_are_checked_after_acknowledgement",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_standalone_targeted_mistake_receives_actionable_correction_then_accepts",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_inquiry_lookup_model_mistake_can_correct_in_same_native_contact",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_staged_wire_fixture_omits_absent_optional_coverage_but_keeps_required_nulls",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_capability_material_handoff.py::test_native_capability_reference_hydrates_once_then_binds_only_delivered_tail",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_capability_material_handoff.py::test_native_legal_wide_capability_reads_omitted_support_then_assesses_and_cold_replays",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_targeted_decline_is_issued_as_correctable_disposition_not_acknowledged",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_untargeted_decline_remains_valid_and_batch_cannot_acknowledge_targeted_decline",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_native_schema_offers_settlement_only_for_issued_open_untargeted_inquiry",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_pilot_still_stops_at_real_failure_or_budget_pause",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_durable_budget_control_is_distinct_from_a_physical_failure_after_checkpoint",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_frontier_selects_relevant_state_and_keeps_exact_answer",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_answer_state_is_priority_selected_without_requiring_every_body",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_later_named_answer_learns_after_inquiry_resolution_without_reopening",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_capability_disclosure_checks_earlier_uncited_original_for_recipient",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_gap_work_stops_after_independent_answer_updates_capability_then_reassesses",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_work_answer_retries_saved_review_after_resolving_inquiry_and_access_restore",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_conformance.py::test_latest_issued_retirement_cannot_fall_back_to_an_older_active_version",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_conformance.py::test_native_host_binding_corrects_to_latest_retired_target_without_changing_saved_context",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_native.py::test_native_retired_need_corrects_without_reopening_execution_then_cold_replays",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_design_program_conformance.py::test_saved_program_keeps_design_submission_distinct_from_acceptance_or_operation",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_design_program_conformance.py::test_well_formed_unsupported_upgrades_fail_the_case_specific_semantic_witness",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/execution/test_retired_capability_work_history.py::test_completed_work_stays_readable_after_operational_retirement",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_historical_sources.py::test_completed_source_receipt_keeps_history_but_rechecks_actual_document_access",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_v2_active_revision_retains_stable_page_identity_and_complete_raw_lineage",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_archived_metadata_is_captured_without_body_fetch_and_v2_stages_tombstone",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_legacy_v1_normalizer_wire_is_exact_after_lifecycle_addition",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_current_command_creates_v2_then_preserves_sealed_spool_without_recapture",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_payload_version_cannot_be_relabelled_as_another_normalizer",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_captured_legacy_upgrade_edit_archive_is_atomic_selective_and_cold_replayable",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_first_capture_archive_has_honest_zero_body_receipt_and_no_invented_identity",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_v2_revisions_reuse_sections_and_restore_without_retiring_unrelated_native_page",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_incomplete_current_capture_cannot_replace_a_complete_native_head",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_captured_archive_upgrades_legacy_identity_without_any_new_body",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_company_snapshot_accepts_explicit_metadata_only_import_without_model_plan",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_hydration_scope.py::test_known_uncached_other_question_reference_does_not_hydrate_current_capability",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "src/fyralis/ingestion/__init__.py",
+          "before": "90abba859faf5f02889905ef926b98f2664772bacb7449911f8a9cee296c96dc",
+          "after": "c894d94a1820a5eada640a2cacef1a354a78e402a0e7b61b1a8b9e93801e840b"
+        }
+      ]
+    },
+    {
+      "guarantee": "gateway-core-native-channel-source-parity",
+      "target": "tests/e2e/test_gateway_core_journey.py::test_sap_changed_literal_both_channels_reviewed_native_work_and_cold_recovery",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/e2e/test_gateway_core_journey.py",
+          "before": "d25956834772b0ef607028e87213a94d2b6337bf8143aa7095c8b9df3897cc88",
+          "after": "65e5ccfbf929a4ab2a9860d2fb02e8197ad6d99fc6b2c133f7aac2fc20453ad6"
+        }
+      ]
+    },
+    {
+      "guarantee": "gateway-core-native-channel-source-parity",
+      "target": "tests/gateway/test_source_sap.py::test_source_plugin_four_resources_native_recovery_canonical_grounding_app",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/gateway/test_source_sap.py",
+          "before": "adac1ba70a3af1cdaf9a44606b4f037168c4ff2a2157b7cddc06cb4036ba8a2a",
+          "after": "928d80bec06b668a690e6983b5e4622b57a28b8fecc17f5331d80bbaa7e94cb2"
+        }
+      ]
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "target": "tests/app/test_sap_b1_reconciliation_scope.py::test_leased_history_is_private_and_revocation_is_fresh",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/app/test_sap_b1_authority_postgres.py",
+          "before": "08b840f522eba9c55f34bd000e59fe9eaeebddb0e7b3a7ee0c2d03c22e43600e",
+          "after": "f1b409fc77d84855d065be7c4535588721b57f693cd6b9769ea2bdad0d861d49"
+        }
+      ]
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "target": "tests/app/test_sap_b1_reconciliation_scope.py::test_history_requires_live_lease_accepted_custody_and_isolated_context",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/app/test_sap_b1_authority_postgres.py",
+          "before": "08b840f522eba9c55f34bd000e59fe9eaeebddb0e7b3a7ee0c2d03c22e43600e",
+          "after": "f1b409fc77d84855d065be7c4535588721b57f693cd6b9769ea2bdad0d861d49"
+        }
+      ]
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "target": "tests/app/test_sap_b1_reconciliation_scope.py::test_cold_recovery_after_committed_state_refresh_has_one_effect",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/app/test_sap_b1_authority_postgres.py",
+          "before": "08b840f522eba9c55f34bd000e59fe9eaeebddb0e7b3a7ee0c2d03c22e43600e",
+          "after": "f1b409fc77d84855d065be7c4535588721b57f693cd6b9769ea2bdad0d861d49"
+        }
+      ]
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "target": "tests/app/test_sap_b1_reconciliation_scope.py::test_rejected_no_op_is_corrected_by_later_source_revision",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/app/test_sap_b1_authority_postgres.py",
+          "before": "08b840f522eba9c55f34bd000e59fe9eaeebddb0e7b3a7ee0c2d03c22e43600e",
+          "after": "f1b409fc77d84855d065be7c4535588721b57f693cd6b9769ea2bdad0d861d49"
+        }
+      ]
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "target": "tests/app/test_sap_b1_reconciliation_scope.py::test_history_migration_preserves_policy_oids_and_reapplies",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/app/test_sap_b1_authority_postgres.py",
+          "before": "08b840f522eba9c55f34bd000e59fe9eaeebddb0e7b3a7ee0c2d03c22e43600e",
+          "after": "f1b409fc77d84855d065be7c4535588721b57f693cd6b9769ea2bdad0d861d49"
+        }
+      ]
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "target": "tests/e2e/test_sap_b1_ceo_company.py::test_company_ingestion_answers_and_reviewed_execution",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/app/test_sap_b1_authority_postgres.py",
+          "before": "08b840f522eba9c55f34bd000e59fe9eaeebddb0e7b3a7ee0c2d03c22e43600e",
+          "after": "f1b409fc77d84855d065be7c4535588721b57f693cd6b9769ea2bdad0d861d49"
+        }
+      ]
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "target": "tests/workflows/test_recovered_processing_coverage.py::test_native_shared_runner_completes_explicit_recovery_and_idle_replay",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/app/test_sap_b1_authority_postgres.py",
+          "before": "08b840f522eba9c55f34bd000e59fe9eaeebddb0e7b3a7ee0c2d03c22e43600e",
+          "after": "f1b409fc77d84855d065be7c4535588721b57f693cd6b9769ea2bdad0d861d49"
+        }
+      ]
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "target": "tests/app/test_sap_b1_authority_postgres.py::test_sap_guard_forward_migration_preserves_old_body_and_invoker",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/app/test_sap_b1_authority_postgres.py",
+          "before": "08b840f522eba9c55f34bd000e59fe9eaeebddb0e7b3a7ee0c2d03c22e43600e",
+          "after": "f1b409fc77d84855d065be7c4535588721b57f693cd6b9769ea2bdad0d861d49"
+        }
+      ]
+    },
+    {
+      "guarantee": "sap-b1-leased-state-refresh",
+      "target": "tests/app/test_sap_b1_reconciliation_scope.py::test_authority_change_after_proposal_denies_stale_publication_and_recovers",
+      "body_changed": false,
+      "fixture_inputs": [
+        {
+          "path": "tests/app/test_sap_b1_authority_postgres.py",
+          "before": "08b840f522eba9c55f34bd000e59fe9eaeebddb0e7b3a7ee0c2d03c22e43600e",
+          "after": "f1b409fc77d84855d065be7c4535588721b57f693cd6b9769ea2bdad0d861d49"
+        }
+      ]
+    }
+  ],
+  "unchanged": "Every original assertion, target, incoming revision and fixture identity; dependency rules/baseline; migration and runtime configuration bytes.",
+  "prior_guarantees_and_assertions": "All111 retained exactly, including every assertion of the two corrected historical migration witnesses.",
+  "new_native_gate": "make test-gateway-source-sap collects the explicit SAP adapter correction/replay witness and both historical migration witnesses; original source test targets remain intact.",
+  "affected_paths": [
+    "architecture/public_api_snapshot.json",
+    "deploy/local/erp-core/sap_b1_demo.py",
+    "docs/learnings/current.md",
+    "docs/learnings/decisions.md",
+    "docs/learnings/journey.md",
+    "docs/learnings/learnings.md",
+    "docs/learnings/todo.md",
+    "docs/plans/gateway-core-v1-20261207.md",
+    "docs/plans/sap-b1-database-di-api-ingestion-20261206.md",
+    "docs/plans/sap-b1-partner-hosted-ingestion-20261205.md",
+    "scripts/consolidation_guarantees.json",
+    "src/fyralis/app/erp_synthetic_authority.py",
+    "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+    "src/fyralis/app/evidence_coordinator.py",
+    "src/fyralis/app/sap_b1_attachments.py",
+    "src/fyralis/app/sap_b1_authority.py",
+    "src/fyralis/app/sap_b1_cutover.py",
+    "src/fyralis/app/sap_b1_grounding.py",
+    "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "src/fyralis/app/sap_b1_partner_onboarding.py",
+    "src/fyralis/app/sap_b1_projection_upgrade.py",
+    "src/fyralis/app/sap_b1_runtime.py",
+    "src/fyralis/app/sap_b1_source_composition.py",
+    "src/fyralis/app/sap_b1_sync.py",
+    "src/fyralis/app/whatsapp_media_runtime.py",
+    "src/fyralis/app/whatsapp_questions.py",
+    "src/fyralis/app/whatsapp_staff_messages.py",
+    "src/fyralis/app/whatsapp_workspace_outcomes.py",
+    "src/fyralis/connectors/__init__.py",
+    "src/fyralis/connectors/erp_synthetic/normalization.py",
+    "src/fyralis/connectors/sap_b1/normalization.py",
+    "src/fyralis/connectors/sap_b1/types.py",
+    "src/fyralis/ingestion/__init__.py",
+    "src/fyralis/ingestion/coordinator.py",
+    "src/fyralis/ingestion/sap_b1.py",
+    "src/fyralis/product/__init__.py",
+    "tests/app/test_erp_synthetic_authority_postgres.py",
+    "tests/app/test_sap_b1_attachments.py",
+    "tests/app/test_sap_b1_attachments_postgres.py",
+    "tests/app/test_sap_b1_authority_postgres.py",
+    "tests/app/test_sap_b1_grounding.py",
+    "tests/app/test_sap_b1_grounding_postgres.py",
+    "tests/app/test_sap_b1_resource_access_postgres.py",
+    "tests/connectors/test_sap_b1_acquisition_postgres.py",
+    "tests/connectors/test_sap_b1_alt_qa_native.py",
+    "tests/connectors/test_sap_b1_expanded_page_bounds.py",
+    "tests/connectors/test_sap_b1_expanded_replay.py",
+    "tests/connectors/test_sap_b1_expanded_service_layer.py",
+    "tests/connectors/test_sap_b1_normalization.py",
+    "tests/connectors/test_sap_b1_real_normalization.py",
+    "tests/deployment/test_sap_b1_runtime.py",
+    "tests/e2e/test_gateway_core_journey.py",
+    "tests/e2e/test_sap_b1_extension_qa_native.py",
+    "tests/e2e/test_sap_b1_source_isolation.py",
+    "tests/gateway/test_source_sap.py"
+  ]
+}

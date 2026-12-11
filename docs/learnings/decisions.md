@@ -1,5 +1,17 @@
 # Decision record
 
+## 2026-12-11 — Inject SAP decoding from its connector owner
+
+Keep normalized SAP authority/identity contracts in ingestion and move config-bound authority,
+registered formats and decoding/semantic validation into the SAP connector. App composition
+supplies the exact existing adapter through a typed SAP port; the shared coordinator retains
+command verification, canonical handoff and recovery. No implicit decoder fallback, new general
+registry, compatibility shim or architecture exception. Preserve all existing wire schemas and
+original assertions. Expose only actual consumed contracts; keep approved app bridges out of the
+lower facade. A named historical migration upgrade uses its exact prefix and then continues to
+the full artifact, preserving its original audit-event assertions after later migrations exist.
+[Ownership, preservation review and proof](../reports/ingestion-architecture-boundaries-20261211.md).
+
 ## 2026-12-11 — Converge independent AWS and SAP guards without rewriting SQL history
 
 Keep canonical as the PR base and preserve both independent implementations. Append a reviewed

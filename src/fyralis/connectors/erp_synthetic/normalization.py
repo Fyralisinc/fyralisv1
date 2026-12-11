@@ -19,13 +19,10 @@ from fyralis.connectors.runtime.types import (
 )
 from fyralis.evidence import EvidenceKind, RevisionCapability
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
-from fyralis.ingestion.commands import derive_evidence_append_command_assertion_v1
-from fyralis.ingestion.erp_synthetic import (
+from fyralis.ingestion import (
     ERP_NORMALIZER_VERSION,
     ERP_REFERENCE_NAMESPACE,
     ERP_RELATIONSHIP,
-)
-from fyralis.ingestion.types import (
     AccessAssertionV1,
     AccessScopeKindV1,
     AccessStateV1,
@@ -43,8 +40,9 @@ from fyralis.ingestion.types import (
     RawLineageV1,
     SourceGroundedPrimaryObjectClaimV1,
     TrustedSourceAuthorityV1,
+    derive_evidence_append_command_assertion_v1,
+    serialize_normalized_envelope_v1,
 )
-from fyralis.ingestion.wire import serialize_normalized_envelope_v1
 
 from .types import CompanyId, ErpBoundsV1, ErpProviderFailure, ResourceKind, decode_page
 

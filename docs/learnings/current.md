@@ -1,5 +1,15 @@
 # Current implementation context
 
+## 2026-12-11 — Repair SAP and ingestion component boundaries
+
+PR 30's 78 unbaselined architecture findings are removed without changing dependency rules or debt
+allowances. SAP decoding/config-bound validation now belongs to the connector and is supplied by
+app composition to the existing canonical coordinator. Existing public/wire schemas, source
+behavior, historical SQL and 111 obligations are preserved. Native correction/recovery proof and
+explicit verification gaps (33 current-gate checks, 198 native targets and exact owned-test cleanup)
+are in the [repair report](../reports/ingestion-architecture-boundaries-20261211.md).
+Think/route release stay disabled, worker 2 CPU/2 GiB, production readiness and pilot pauses held.
+
 ## 2026-12-11 — Ingestion foundation integration into canonical SAP
 
 The owner names `codex/fyralisv1-consolidated` as canonical and requests a PR carrying the older

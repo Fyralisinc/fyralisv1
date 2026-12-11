@@ -4,8 +4,10 @@
 
 COMPLETED local preservation/conflict resolution and scoped native correction for foundation plus
 current canonical SAP/gateway/workflow/UI work; owner requests a PR, not direct canonical merge.
-The original readiness campaign remains held. Known canonical architecture debt (78 unchanged
-violations) remains outside this integration; no baseline expansion. New source grants, pilot/
+The original readiness campaign remains held. The owner subsequently authorizes the 78-finding
+architecture repair, including SAP dependency direction; that bounded follow-up resolves those
+findings without baseline expansion. Seven older baselined findings remain unchanged.
+[Architecture follow-up](../reports/ingestion-architecture-boundaries-20261211.md). New source grants, pilot/
 indexing continuation, deployment, paid models and production certification remain unauthorized.
 [Dispositions, executed proof and limits](../reports/foundation-consolidation-20261211.md).
 

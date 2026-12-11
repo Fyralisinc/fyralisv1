@@ -322,7 +322,7 @@ def demo_bindings(root: Path):
 
 def demo_principal(installation):
     from fyralis.foundation import PrincipalContext, PrincipalId
-    from fyralis.ingestion.sap_b1 import sap_compartments
+    from fyralis.ingestion import sap_compartments
 
     return PrincipalContext(
         tenant_id=installation.tenant_id,

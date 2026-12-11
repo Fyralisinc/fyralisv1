@@ -1,6 +1,20 @@
 # Implementation journey
 
-## Current position — 2026-12-11 — Foundation/canonical SAP integration for PR
+## Current position — 2026-12-11 — SAP dependency and public API repair for PR 30
+
+Remove the 78 unbaselined architecture findings from the integrated foundation/canonical candidate.
+Keep normalized contracts below connector decoding; inject the existing SAP adapter at app
+composition and preserve the shared coordinator's canonical verification/custody/recovery.
+Retain all 111 guarantees, all original assertions, wire schemas and SQL. Correct the historical
+SAP audit and ERP guard upgrade fixtures to their named boundaries and continue to the full
+current artifact.
+The current SAP source gate passes 33 checks; 198 current native targets are accounted for and
+the exact database/role catalog is restored. Seven older baselined architecture findings remain
+unchanged. No source/runtime promotion;
+Think/route release disabled, worker 2 CPU/2 GiB and all existing data/receipts preserved.
+[Requirements, exact lifecycle, executed proof and remaining limits](../reports/ingestion-architecture-boundaries-20261211.md).
+
+## 2026-12-11 — Foundation/canonical SAP integration for PR
 
 Integrate foundation cda4a0db with canonical1ce464ad in an isolated worktree. Preserve current
 SAP/ERP/gateway/workflow/UI code, both independent source guard branches, all historical SQL and
@@ -8,6 +22,7 @@ SAP/ERP/gateway/workflow/UI code, both independent source guard branches, all hi
 add a forward-only convergence and a native failure/correction/idempotence witness. No live
 source/worker change or readiness resumption. Detailed dispositions and validation are in the
 [foundation integration report](../reports/foundation-consolidation-20261211.md).
+
 
 ## 2026-12-11 — Collect local Fyralis work on the requested destination
 
@@ -41645,3 +41660,15 @@ outstanding qualification limits. Documentation only; no runtime/provider/model 
 The user requests a PR to the canonical consolidated branch. Preserve the original worktree and
 both histories, reconcile conflicts by behavior, and retain failure/correction evidence for the
 native authority migration interaction. See the integration report for executed checks and limits.
+
+
+## 2026-12-11 — Remove SAP reverse dependencies without changing canonical ownership
+
+The owner resumes this bounded architecture repair for PR 30. Move SAP config/decoder semantics to
+its connector, retain normalized authority in ingestion and supply the adapter from the actual
+app registration. Public imports replace private coupling across SAP, synthetic ERP and WhatsApp.
+Independent cold imports, original-body/schema comparison and native correction/recovery checks
+bind the change. Keep historical failed proofs and the production-readiness pause. The native
+upgrade test exposes a global-last-migration assumption; preserve its original assertions against
+the exact named historical bundle, then apply the complete current artifact. Full dispositions,
+executed results and exclusions are recorded in the [repair report](../reports/ingestion-architecture-boundaries-20261211.md).

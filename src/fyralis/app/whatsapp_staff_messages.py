@@ -288,7 +288,7 @@ def render_staff_message(payload: dict[str, Any]) -> str | None:
         return None
     try:
         if isinstance(preview, dict):
-            from fyralis.product.staff_cases import StaffCasePreview
+            from fyralis.product import StaffCasePreview
 
             review = StaffCasePreview.model_validate_json(json.dumps(preview))
             plan = review.plan

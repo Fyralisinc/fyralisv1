@@ -60,7 +60,7 @@ from fyralis.ingestion import MediaInterpretation, MediaOccurrence
 
 if TYPE_CHECKING:
     from fyralis.product import ProductQuestionCoordinator
-from fyralis.providers.codex_transport import CodexCliProviderError
+from fyralis.providers import CodexCliProviderError
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
 WhatsAppMediaControlReplyV1 = WhatsAppGatewayMediaReplyV1 | WhatsAppGatewayReplyV1
@@ -462,10 +462,15 @@ class WhatsAppMediaJobStoreV1:
                 "AND installation_id=%s AND installation_generation=%s AND event_id=%s",
                 (self.tenant_id, self.installation_id, self.generation, message.event_id),
             ).fetchone()
-        if row is None or WhatsAppGatewayInboundV1.model_validate_json(json.dumps(row[3])) != message:
+        if (
+            row is None
+            or WhatsAppGatewayInboundV1.model_validate_json(json.dumps(row[3])) != message
+        ):
             raise PermissionError("Shared media ingress differs from native custody")
         return RawDeliveryV1(
-            stream_name=row[0], partition=row[1], offset=row[2],
+            stream_name=row[0],
+            partition=row[1],
+            offset=row[2],
             message=message.model_dump_json().encode(),
         )
 
@@ -535,7 +540,8 @@ class WhatsAppMediaWorkerV1:
         intake_audience: frozenset[str] | None = None,
     ) -> None:
         if question_bridge is not None and (
-            intake_audience is not None or question_bridge.principal != principal
+            intake_audience is not None
+            or question_bridge.principal != principal
             or question_bridge.application is None
         ):
             raise ValueError("Shared media requires the same configured conversation authority")
@@ -751,9 +757,13 @@ class WhatsAppMediaWorkerV1:
                     failure_category="media_unreadable",
                 )
                 return
-            if self.intake_audience is None and message.voice_note and (
-                message.admission_mode == "bot"
-                or (message.admission_mode == "self-chat" and self.questions is not None)
+            if (
+                self.intake_audience is None
+                and message.voice_note
+                and (
+                    message.admission_mode == "bot"
+                    or (message.admission_mode == "self-chat" and self.questions is not None)
+                )
             ):
                 # A spoken request is not supporting company evidence for its own answer.
                 question = "\n".join(
@@ -794,7 +804,9 @@ class WhatsAppMediaWorkerV1:
                 ).hexdigest()
                 if self.question_bridge is None:
                     request = self.questions.request(
-                        self.principal, request_id=request_id, question=question,
+                        self.principal,
+                        request_id=request_id,
+                        question=question,
                     )
                     self.questions.submit(request, body_digest=body_digest)
                 self.store.advance(
@@ -912,7 +924,9 @@ class WhatsAppMediaWorkerV1:
                     )
                     if self.question_bridge is None:
                         request = self.questions.request(
-                            self.principal, request_id=request_id, question=question,
+                            self.principal,
+                            request_id=request_id,
+                            question=question,
                             context_evidence_ids=ids,
                         )
                         self.questions.submit(request, body_digest=body_digest)
@@ -949,7 +963,9 @@ class WhatsAppMediaWorkerV1:
                 # Original transcript/caption is already durable. A cold retry
                 # reaches the same common admission and exact native request ID.
                 self.question_bridge.accept_media(
-                    message, self.store.shared_delivery(message), row["question"],
+                    message,
+                    self.store.shared_delivery(message),
+                    row["question"],
                     evidence_ids=ids,
                 )
                 if not self.store.settle_shared_reply(message.event_id, self.owner):

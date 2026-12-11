@@ -8,13 +8,13 @@ from fyralis.app.authorization import AuthorizationCoordinator
 from fyralis.app.sap_b1_authority import current_sap_b1_authority_v1
 from fyralis.evidence import EvidenceLedger, OutboxClaimConflict
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
-from fyralis.ingestion.sap_b1 import sap_compartments
+from fyralis.ingestion import sap_compartments
 from tests.support.sap_b1_native import NOW, canonical_fixture, register
 
 
 def completed_grounding_fixture(connect, outcome, *, current=None):
     """Seed completed primary resolution to isolate release; no production grounding claim."""
-    from fyralis.ingestion.sap_b1 import SAP_REFERENCE_NAMESPACE, SAP_RELATIONSHIP
+    from fyralis.ingestion import SAP_REFERENCE_NAMESPACE, SAP_RELATIONSHIP
     from fyralis.objects import (
         ObjectKind,
         ObjectRegistry,

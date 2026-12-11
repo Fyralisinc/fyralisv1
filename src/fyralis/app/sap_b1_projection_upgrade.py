@@ -2,12 +2,14 @@
 
 from typing import Any
 
-from fyralis.connectors.sap_b1.mapping import resource_manifest_v2, validate_native_record_v2
-from fyralis.connectors.sap_b1.mapping_v3 import (
+from fyralis.connectors import (
+    SapB1Failure,
     native_record_key_v3,
+    resource_manifest_v2,
+    sap_b1_canonical_json,
+    validate_native_record_v2,
     validate_native_record_v3,
 )
-from fyralis.connectors.sap_b1.types import SapB1Failure, sap_b1_canonical_json
 
 
 def require_v2_to_v3_projection_upgrade(

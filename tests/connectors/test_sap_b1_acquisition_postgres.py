@@ -866,12 +866,12 @@ def test_alt03_native_registration_rejects_unknown_then_exact_bytes_reach_canoni
     native: Native, method: str
 ):
     from fyralis.app.sap_b1_ingestion_capability import sap_b1_evidence_registration_v1
+    from fyralis.connectors import TrustedSapB1AlternateAuthorityV1
     from fyralis.connectors.runtime import RawDeliveryV1, deserialize_raw_capture_message
     from fyralis.connectors.sap_b1.normalization import SapB1RawNormalizerV1
     from fyralis.evidence import EvidenceLedger
     from fyralis.ingestion import deserialize_normalized_envelope, serialize_normalized_envelope_v1
     from fyralis.ingestion.outcomes import NormalizedDeliveryV1
-    from fyralis.ingestion.sap_b1 import TrustedSapB1AlternateAuthorityV1
     from tests.connectors.test_sap_b1_normalization import authority_and_descriptor
 
     executor, page = alternate_executor(native, method)

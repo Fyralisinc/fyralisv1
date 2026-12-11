@@ -2521,3 +2521,110 @@ __all__ += [
     "evaluate_records",
     "parse_record_decimal",
 ]
+
+# Deliberate contracts used by the current source and channel composition.
+from fyralis.connectors.erp_synthetic.normalization import (  # noqa: E402
+    ErpNormalizationControlV1,
+    normalize_erp_synthetic_raw_page_v1,
+    synthetic_compartments,
+    transition_command_id,
+)
+from fyralis.connectors.erp_synthetic.types import ResourceKind  # noqa: E402
+from fyralis.connectors.operations.workflow_records import (  # noqa: E402
+    RecordProof,
+    RecordVerification,
+)
+from fyralis.connectors.sap_b1.attachments import (  # noqa: E402
+    SapB1AttachmentContent,
+    attachment_content_url,
+    read_attachment_content,
+)
+from fyralis.connectors.sap_b1.database_v3 import read_database_page_v3  # noqa: E402
+from fyralis.connectors.sap_b1.di_api_v3 import (  # noqa: E402
+    DiApiHelperCommandV3,
+    read_di_api_page_v3,
+    verify_local_helper_artifacts_v3,
+)
+from fyralis.connectors.sap_b1.evidence import (  # noqa: E402
+    TrustedSapB1AlternateAuthorityV1,
+    TrustedSapB1ExpandedAuthorityV3,
+    TrustedSapB1RealAuthorityV2,
+    adapt_sap_b1_snapshot_v1,
+    sap_b1_envelope_format_matches,
+    sap_b1_expanded_binding_configs_v3,
+    sap_b1_real_binding_configs_v2,
+    sap_b1_registered_format,
+    sap_b1_registered_format_v2,
+    sap_b1_registered_format_v3,
+)
+from fyralis.connectors.sap_b1.extraction_v3 import decode_projected_record_v3  # noqa: E402
+from fyralis.connectors.sap_b1.mapping import (  # noqa: E402
+    REAL_PROFILE_V2,
+    WORKFLOWS_PROFILE_V1,
+    resource_manifest_v2,
+    validate_native_record_v2,
+)
+from fyralis.connectors.sap_b1.mapping_v3 import (  # noqa: E402
+    native_record_key_v3,
+    require_projection_compatibility_v3,
+    validate_native_record_v3,
+)
+from fyralis.connectors.sap_b1.real_types_v3 import (  # noqa: E402
+    EXPANDED_CONFIG_ADAPTER,
+    SapB1DatabaseConfigV3,
+    SapB1DiApiConfigV3,
+    SapB1ExpandedConfigV3,
+    sap_b1_expanded_authority_digest,
+)
+from fyralis.connectors.sap_b1.resource_catalog import (  # noqa: E402
+    RESOURCE_CATALOG,
+    resource_record_key,
+)
+from fyralis.connectors.sap_b1.types import SapB1BoundsV1  # noqa: E402
+
+__all__ += [
+    "EXPANDED_CONFIG_ADAPTER",
+    "REAL_PROFILE_V2",
+    "RESOURCE_CATALOG",
+    "WORKFLOWS_PROFILE_V1",
+    "DiApiHelperCommandV3",
+    "ErpNormalizationControlV1",
+    "RecordProof",
+    "RecordVerification",
+    "ResourceKind",
+    "SapB1AttachmentContent",
+    "SapB1BoundsV1",
+    "SapB1DatabaseConfigV3",
+    "SapB1DiApiConfigV3",
+    "SapB1ExpandedConfigV3",
+    "TrustedSapB1AlternateAuthorityV1",
+    "TrustedSapB1ExpandedAuthorityV3",
+    "TrustedSapB1RealAuthorityV2",
+    "adapt_sap_b1_snapshot_v1",
+    "attachment_content_url",
+    "decode_projected_record_v3",
+    "native_record_key_v3",
+    "normalize_erp_synthetic_raw_page_v1",
+    "read_attachment_content",
+    "read_database_page_v3",
+    "read_di_api_page_v3",
+    "require_projection_compatibility_v3",
+    "resource_manifest_v2",
+    "resource_record_key",
+    "sap_b1_envelope_format_matches",
+    "sap_b1_expanded_authority_digest",
+    "sap_b1_expanded_binding_configs_v3",
+    "sap_b1_real_binding_configs_v2",
+    "sap_b1_registered_format",
+    "sap_b1_registered_format_v2",
+    "sap_b1_registered_format_v3",
+    "synthetic_compartments",
+    "transition_command_id",
+    "validate_native_record_v2",
+    "validate_native_record_v3",
+    "verify_local_helper_artifacts_v3",
+]
+
+from fyralis.connectors.sap_b1.evidence import SAP_RESOURCES  # noqa: E402
+
+__all__ += ["SAP_RESOURCES"]

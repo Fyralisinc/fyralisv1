@@ -7,8 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import Field, ValidationError, field_validator, model_validator
 
-from fyralis.connectors import SapB1ConfigV1
-from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
+from fyralis.connectors import RESOURCE_CATALOG, SapB1ConfigV1
 from fyralis.foundation import Contract
 
 Ref = Annotated[

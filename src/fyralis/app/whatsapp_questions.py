@@ -34,8 +34,7 @@ from fyralis.connectors import (
 from fyralis.foundation import PrincipalContext
 
 if TYPE_CHECKING:
-    from fyralis.product import ProductQuestionCoordinator
-    from fyralis.product.ask import ProductAskApplication
+    from fyralis.product import ProductAskApplication, ProductQuestionCoordinator
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
 USAGE_REPLY = "Send one self-contained company question."
@@ -525,10 +524,14 @@ class WhatsAppQuestionStoreV1:
             ).fetchone()
             from fyralis.gateway.channels.delivery import observed_before
 
-            observed_publication = bool(previous and previous[1] == "reply_published") and observed_before(
+            observed_publication = bool(
+                previous and previous[1] == "reply_published"
+            ) and observed_before(
                 published_at=previous[2] if previous else None,
                 cutoff=cutoff,
-                verify_native_receipt=lambda: self.confirmed_delivery_before(connection, previous[3], cutoff),
+                verify_native_receipt=lambda: self.confirmed_delivery_before(
+                    connection, previous[3], cutoff
+                ),
             )
             context["parent_request_id"] = (
                 previous[0].get("conversation_id") if previous and observed_publication else None
@@ -1044,7 +1047,7 @@ class WhatsAppQuestionWorkerV1:
         self._run_workspace_native(row)
 
     def _run_workspace_native(self, row: dict[str, Any]) -> None:
-        from fyralis.product.ask import ProductAskRequest
+        from fyralis.product import ProductAskRequest
 
         message = self._message(row)
         _authorize_workspace_sender(message, self.trusted_sender_identity_digest)
@@ -1246,7 +1249,7 @@ class WhatsAppQuestionWorkerV1:
             }:
                 preview = payload.get("result")
             if isinstance(preview, dict) and preview.get("token"):
-                from fyralis.product.staff_cases import StaffCasePreview
+                from fyralis.product import StaffCasePreview
 
                 StaffCasePreview.model_validate_json(json.dumps(preview))
                 outcome["pending_action"] = {
@@ -1454,7 +1457,10 @@ class WhatsAppQuestionWorkerV1:
                     != reply.reply_text
                 ):
                     raise PermissionError("Legacy Ask reply is no longer the authorized projection")
-        receipt = self.delivery.publish_reply(reply) if self.delivery is not None else self.publisher.publish_output_confirmed(
+        receipt = (
+            self.delivery.publish_reply(reply)
+            if self.delivery is not None
+            else self.publisher.publish_output_confirmed(
                 NormalizationOutputV1(
                     stream_name=WHATSAPP_ACK_TOPIC_V1,
                     kind=NormalizationOutputKindV1.CONTROL,
@@ -1463,6 +1469,7 @@ class WhatsAppQuestionWorkerV1:
                 ),
                 partition_key=_chat_partition_key(message),
             )
+        )
         self.store.record_published(reply, receipt)
 
 

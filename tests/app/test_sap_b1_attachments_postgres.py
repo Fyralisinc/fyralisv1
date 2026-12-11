@@ -14,7 +14,7 @@ from fyralis.connectors.runtime import PostgresAcquisitionState
 from fyralis.connectors.sap_b1.attachments import SapB1AttachmentContent
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
-from fyralis.ingestion.sap_b1 import sap_compartments
+from fyralis.ingestion import sap_compartments
 from tests.support import sap_b1_native as native
 
 

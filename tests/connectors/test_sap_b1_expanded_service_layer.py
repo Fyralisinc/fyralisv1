@@ -10,13 +10,13 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from fyralis.connectors import adapt_sap_b1_snapshot_v1
 from fyralis.connectors.runtime import deserialize_raw_capture_message
 from fyralis.connectors.sap_b1 import service_layer as sl
 from fyralis.connectors.sap_b1.attachments import attachment_content_url, read_attachment_content
 from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG, resource_record_key
 from fyralis.connectors.sap_b1.types import SapB1CredentialsV1, SapB1Failure
 from fyralis.ingestion import deserialize_normalized_envelope
-from fyralis.ingestion.sap_b1 import adapt_sap_b1_snapshot_v1
 from fyralis.ingestion.types import AdaptedEvidenceCommandV1
 from tests.connectors.test_sap_b1_normalization import authority_and_descriptor, setup
 from tests.connectors.test_sap_b1_service_layer import Response, config

@@ -30,14 +30,7 @@ from fyralis.app.sap_b1_ingestion_capability import (
 from fyralis.app.settings import load_role_settings
 from fyralis.app.worker import RoleProcess, compose_ingestion_role_process
 from fyralis.connectors import (
-    SapB1AlternateConfig,
-    SapB1CloudExecutorV1,
-    SapB1ConfigV1,
-    SapB1CredentialsV1,
-    SapB1PageV1,
-    SapB1RealConfigV2,
-)
-from fyralis.connectors.runtime import (
+    RESOURCE_CATALOG,
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
     NormalizationBroker,
@@ -46,10 +39,15 @@ from fyralis.connectors.runtime import (
     RawDeliveryV1,
     RawObjectReader,
     RawObjectStore,
+    SapB1AlternateConfig,
+    SapB1BoundsV1,
+    SapB1CloudExecutorV1,
+    SapB1ConfigV1,
+    SapB1CredentialsV1,
+    SapB1ExpandedConfigV3,
+    SapB1PageV1,
+    SapB1RealConfigV2,
 )
-from fyralis.connectors.sap_b1.real_types_v3 import SapB1ExpandedConfigV3
-from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
-from fyralis.connectors.sap_b1.types import SapB1BoundsV1
 
 
 def _no_cleanup() -> None:
@@ -323,7 +321,7 @@ def compose_configured_sap_b1_role_process(
         _kafka_configuration,
         _object_configuration,
     )
-    from fyralis.connectors.runtime import (
+    from fyralis.connectors import (
         KafkaConfirmedPublisher,
         KafkaManualConsumer,
         KafkaNormalizationBroker,

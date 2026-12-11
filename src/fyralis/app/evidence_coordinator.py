@@ -35,17 +35,17 @@ from fyralis.ingestion import (
     NormalizedRecordKindV1,
     PipelineDeliveryOutcomeV1,
     TrustedBoundedSourceAuthorityV1,
+    TrustedErpSyntheticAuthorityV1,
     TrustedGitHubAuthorityV1,
     TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
     TrustedNativeChatAuthorityV1,
+    TrustedSapB1AuthorityV1,
     TrustedSlackAuthorityV1,
     UnboundQuarantinedDeliveryV1,
     deserialize_normalized_envelope,
     normalized_wire_digest,
 )
-from fyralis.ingestion.erp_synthetic import TrustedErpSyntheticAuthorityV1
-from fyralis.ingestion.sap_b1 import TrustedSapB1AuthorityV1
 
 ConnectionFactory = Callable[[], Connection[Any]]
 type TrustedAuthorityV1 = (
@@ -503,7 +503,7 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             raise ValueError("invalid SAP control record")
         return schema
     if source == "erp_synthetic":
-        from fyralis.connectors.erp_synthetic.normalization import ErpNormalizationControlV1
+        from fyralis.connectors import ErpNormalizationControlV1
 
         ErpNormalizationControlV1.model_validate(value, strict=True)
         return schema

@@ -6,7 +6,7 @@ import pytest
 
 from fyralis.app.grounding import GroundingWorkLease
 from fyralis.app.sap_b1_grounding import SAP_GROUNDING_POLICY, sap_b1_primary_registration_v1
-from fyralis.ingestion.sap_b1 import (
+from fyralis.ingestion import (
     SAP_REFERENCE_NAMESPACE,
     SAP_RELATIONSHIP,
     sap_compartments,
