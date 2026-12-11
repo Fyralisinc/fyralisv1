@@ -1,6 +1,6 @@
 # Implementation journey
 
-## Current position — 2026-12-11 — Repair PR 30 CI without weakening gates
+## Current position — 2026-12-12 — Repair PR 30 CI without weakening gates
 
 The owner authorizes fixing the existing CI failures and checking the backend before canonical
 merge. Repair formatting, strict lint/types and the missing backend edge prerequisites; retain
@@ -13,7 +13,16 @@ release-workflow grammar error; relocate exact runner paths to their consuming s
 the stronger existing path regression to static CI, preserving tag-only release admission. GitHub
 then passes the 253-test preservation stage and exposes missing backend optional extras; select
 the existing ingestion/media dependencies without changing target commands or timeouts. Full
-backend and frontend closure remains open. No merge/deployment/readiness resumption;
+backend and frontend closure remains open. Native Work context and identity/retry recovery now
+pass after restoring explicit GET refresh and mapping consumers to the existing resource pages.
+The original full App journey passes its 30-second cap after a profiled, development-only JSDOM
+update. The full 827-case frontend run leaves two current-presentation failures, now fixed
+and covered by seven passing focused checks; nineteen reviewed baseline failures remain. CSS,
+assertions, deadlines and production dependencies stay intact. Final-head remote CI is the
+authoritative complete candidate result.
+The skipped managed receipt check now executes: preserve complete backup reads, ordinary
+tenant filtering, FORCE RLS and all write denials; no policy or migration change.
+No merge/deployment/readiness resumption;
 Think/route release disabled, worker 2 CPU/2 GiB, existing data and receipts preserved.
 [Requirement/path/proof/lifecycle report](../reports/pr30-ci-repair-20261211.md).
 
@@ -41708,3 +41717,41 @@ GitHub passes 253 preservation checks, then exposes missing Boto3 during workspa
 the local native media path additionally requires PyAV. Select the two existing locked
 ingestion/media extras in backend CI, preserving all target commands and timeouts. Frozen
 installation/imports pass; the complete backend result remains open pending final-head proof.
+
+
+## 2026-12-12 — Repair actual frontend consumers and profile the failing complete journey
+
+Preserve the accepted native Goal filter and brief/resource redesign while updating stale test
+selectors; retain exact counts, Goal/source return, private text, identity isolation and uncertain
+command custody. Restore explicit Work GET refresh and truthful read-only empty state: all three
+native context and nine Work recovery cases pass. The enabled-assignment failure fence remains
+covered by a new explicit-retry case. Two independently passing baseline rows are removed without
+accepting any new failure.
+
+The unchanged App journey times out under JSDOM 27.4.0; native action/V8 traces identify repeated
+computed-style cost. A helper-only experiment fails and is removed. JSDOM 29.1.1 preserves pinned
+Node, CSS/visibility/deadlines and production dependencies; the original full journey passes in
+13.482 seconds. The full frontend and remaining backend gates are still executing. No deployment,
+source/model call, allowance/resource change or human-pause resumption occurs.
+
+
+## 2026-12-12 — Bind managed receipt test to the accepted complete-backup contract
+
+Expose and run the workspace target's previously skipped opt-in role check. Its old backup
+0→1→0 expectation conflicts with the already-accepted complete SELECT-only backup policy.
+Preserve the native publication/FORCE-RLS prefix and all write denials; verify complete backup
+visibility and preserve ordinary 0→1→0 tenant filtering under an owned rollback-only role.
+The actual opt-in case passes and verifies role retirement. CI binds its existing administrator
+variable to the same disposable service; production policy, migrations and sources stay intact.
+The earlier full 253-case preservation receipt is reused locally; retain the graceful duplicate
+interruption and continue only the remaining native component targets.
+
+
+## 2026-12-12 — Finish current frontend consumer corrections without baseline expansion
+
+Execute all 827 frontend cases, then correct only the two new remaining presentation consumers: exact
+visible featured Goal text and the desktop Visibility limits region instead of a mobile-only
+jump link. Seven final consumer/Work recovery cases pass after a clean frozen npm installation.
+Four more exact full-run baseline resolutions shrink the original 25 rows to nineteen; preserve
+the original collection floor and pending case. All prior new timeout families are absent.
+Keep remaining baseline debt and the final-head CI result separate from production readiness.

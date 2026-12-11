@@ -55,8 +55,10 @@ it("keeps the real Work view recoverable across incomplete context, then opens t
     .setup()
     .click(screen.getByRole("button", { name: "Refresh work" }));
   const receipt = await screen.findByRole("region", { name: "Work progress" });
-  expect(within(receipt).getByText(native.work.request.outcome)).toBeVisible();
-  expect(within(receipt).getByRole("status")).toHaveTextContent("queued");
+  expect(
+    screen.getByRole("heading", { name: native.work.request.outcome }),
+  ).toBeVisible();
+  expect(within(receipt).getByRole("status")).toHaveTextContent(/queued/i);
   expect(
     fetch.mock.calls.every(
       ([, init]) =>
@@ -112,9 +114,11 @@ it("opens authorized saved Work without a capability provider on a read-only hos
     .click(screen.getByRole("button", { name: "Refresh work" }));
   const saved = await screen.findByRole("button", { name: /queued/i });
   await userEvent.setup().click(saved);
+  const progress = await screen.findByRole("region", { name: "Work progress" });
+  expect(within(progress).getByRole("status")).toHaveTextContent(/queued/i);
   expect(
-    await screen.findByRole("region", { name: "Work progress" }),
-  ).toHaveTextContent(native.work.request.outcome);
+    screen.getByRole("heading", { name: native.work.request.outcome }),
+  ).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "Start an assignment" }),
   ).not.toBeInTheDocument();

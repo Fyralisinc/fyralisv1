@@ -25,6 +25,7 @@ beforeEach(() => {
     homeFilter: "all",
     selectedGoalId: undefined,
     selectedWorkId: undefined,
+    workResource: undefined,
     inspectorOpen: false,
     askOpen: false,
     utility: undefined,
@@ -186,17 +187,24 @@ const teachingText = [
   ["What needs correcting?", "Keep its original date and scope"],
 ] as const;
 
+async function openResource(name: string) {
+  if (!screen.queryByRole("navigation", { name: "Work resources" }))
+    fireEvent.click(
+      await screen.findByRole("link", { name: "Work resources" }),
+    );
+  fireEvent.click(await screen.findByRole("link", { name }));
+}
+
+async function showTeaching() {
+  await openResource("Teach a method");
+  const summary = await screen.findByText("Import a walkthrough", {
+    exact: true,
+  });
+  if (!summary.closest("details")!.open) fireEvent.click(summary);
+}
+
 async function openTeaching() {
-  fireEvent.click(
-    await screen.findByText("Teach Fyralis or import a walkthrough", {
-      exact: true,
-    }),
-  );
-  fireEvent.click(
-    screen.getByText("Import an existing walkthrough (advanced)", {
-      exact: true,
-    }),
-  );
+  await showTeaching();
   fireEvent.click(screen.getByRole("button", { name: "Start teaching" }));
   fireEvent.click(screen.getByRole("button", { name: "Stop recording" }));
   await screen.findByRole("textbox", { name: "Explain the example" });
@@ -210,21 +218,12 @@ it("restores exact Work teaching, selected examples, comparison and tool writing
   fireEvent.click(
     screen.getByRole("checkbox", { name: "Include example.csv, revision 1" }),
   );
-  fireEvent.click(
-    screen.getByText("Advanced tools & comparisons", { exact: true }),
-  );
-  fireEvent.click(
-    screen.getByText("Compare methods and results", { exact: true }),
-  );
+  await openResource("Compare methods");
   fireEvent.change(screen.getByLabelText("Installed comparison"), {
     target: { value: "reviewed-evaluation" },
   });
-  fireEvent.click(
-    screen.getByText("Available tools and qualified functions", {
-      exact: true,
-    }),
-  );
-  fireEvent.change(screen.getByRole("combobox", { name: "Operation" }), {
+  await openResource("Run a tool");
+  fireEvent.change(await screen.findByRole("combobox", { name: "Operation" }), {
     target: { value: "artifact.list@1" },
   });
   fireEvent.change(screen.getByLabelText("Arguments"), {
@@ -232,6 +231,18 @@ it("restores exact Work teaching, selected examples, comparison and tool writing
   });
   await app.expire();
   await app.signIn("alice");
+  await openResource("Run a tool");
+  expect(await screen.findByLabelText("Arguments")).toHaveValue(
+    '{"resource_id":"company-files","note":"private"}',
+  );
+  expect(screen.getByRole("combobox", { name: "Operation" })).toHaveValue(
+    "artifact.list@1",
+  );
+  await openResource("Compare methods");
+  expect(await screen.findByLabelText("Installed comparison")).toHaveValue(
+    "reviewed-evaluation",
+  );
+  await showTeaching();
   await waitFor(() =>
     expect(screen.getByLabelText("Explain the example")).toHaveValue(
       teachingText[3][1],
@@ -239,15 +250,6 @@ it("restores exact Work teaching, selected examples, comparison and tool writing
   );
   for (const [label, value] of teachingText)
     expect(screen.getByLabelText(label)).toHaveValue(value);
-  expect(screen.getByLabelText("Installed comparison")).toHaveValue(
-    "reviewed-evaluation",
-  );
-  expect(screen.getByLabelText("Arguments")).toHaveValue(
-    '{"resource_id":"company-files","note":"private"}',
-  );
-  expect(screen.getByRole("combobox", { name: "Operation" })).toHaveValue(
-    "artifact.list@1",
-  );
   expect(
     screen.getByRole("checkbox", { name: "Include example.csv, revision 1" }),
   ).toBeChecked();
@@ -585,15 +587,8 @@ it("retains an uncertain tool's reconciliation mode across same-person reauthent
       },
     };
   });
-  fireEvent.click(
-    await screen.findByText("Advanced tools & comparisons", { exact: true }),
-  );
-  fireEvent.click(
-    screen.getByText("Available tools and qualified functions", {
-      exact: true,
-    }),
-  );
-  fireEvent.change(screen.getByRole("combobox", { name: "Operation" }), {
+  await openResource("Run a tool");
+  fireEvent.change(await screen.findByRole("combobox", { name: "Operation" }), {
     target: { value: "artifact.list@1" },
   });
   fireEvent.change(screen.getByLabelText("Arguments"), {

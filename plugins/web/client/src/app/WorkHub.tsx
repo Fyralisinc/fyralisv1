@@ -283,16 +283,15 @@ export function WorkHub({
   const resource = readOnly ? undefined : requestedResource;
   const openResource = useUI((state) => state.openWorkResource);
   const [selected, setSelected] = useState(selectedWorkId ?? "");
-  const assignments = useAssignments(
-    Boolean(
-      active &&
-      !readOnly &&
-      !selected &&
-      !resource &&
-      onOpenGoal &&
-      onOpenEvidence,
-    ),
+  const assignmentsEnabled = Boolean(
+    active &&
+    !readOnly &&
+    !selected &&
+    !resource &&
+    onOpenGoal &&
+    onOpenEvidence,
   );
+  const assignments = useAssignments(assignmentsEnabled);
   // The provider is above the authentication gate and is reset for a different identity.
   // Only private app-lifetime writing and exact retry references live here; no browser storage.
   const [writing, setWriting] = useGoalDraft<WorkHubWriting>(
@@ -1302,6 +1301,15 @@ export function WorkHub({
                 : "Work"}
           </h1>
         </div>
+        {!resource && (
+          <button
+            className="work-quiet"
+            disabled={busy || pageState === "loading"}
+            onClick={() => void refresh()}
+          >
+            Refresh work
+          </button>
+        )}
         {!resource &&
           onAsk &&
           (!readOnly || selectedWork) &&
@@ -1571,18 +1579,22 @@ export function WorkHub({
                   {!visibleWork.length &&
                     !assignmentItems.length &&
                     !moreWork &&
-                    (!onOpenGoal || assignments.isSuccess) &&
+                    (!assignmentsEnabled || assignments.isSuccess) &&
                     pageState === "ready" && (
                       <div className="work-empty">
                         <h2>
                           {filter
                             ? "No work with this status"
-                            : "Start with an outcome"}
+                            : readOnly
+                              ? "No saved work yet"
+                              : "Start with an outcome"}
                         </h2>
                         <p>
                           {filter
                             ? "Choose another status to see more of your work."
-                            : "Describe what you want Fyralis to deliver."}
+                            : readOnly
+                              ? "Your authorized saved work will appear here."
+                              : "Describe what you want Fyralis to deliver."}
                         </p>
                       </div>
                     )}

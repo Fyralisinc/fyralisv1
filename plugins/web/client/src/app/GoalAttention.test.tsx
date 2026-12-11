@@ -108,8 +108,10 @@ describe("attention uses saved facts and leads to action", () => {
       />,
     );
     const user = userEvent.setup();
-    await user.click(screen.getByText("More filters", { exact: true }));
-    await user.click(screen.getByRole("button", { name: "Blocked" }));
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Filter company goals" }),
+      "blocked",
+    );
     const cards = within(
       screen.getByRole("region", { name: "Company goal list" }),
     );
@@ -122,8 +124,9 @@ describe("attention uses saved facts and leads to action", () => {
       }),
     );
     expect(handlers.onOpenGoal).toHaveBeenCalledWith("atlas");
-    await user.click(
-      screen.getByRole("button", { name: "Needs verification" }),
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Filter company goals" }),
+      "verification",
     );
     expect(cards.getAllByRole("article")).toHaveLength(1);
     expect(screen.getByRole("status")).toHaveTextContent(

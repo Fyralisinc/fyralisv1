@@ -604,6 +604,23 @@ it("does not show an empty onboarding state before the saved-work read finishes"
   expect(screen.queryByText("Start with an outcome")).not.toBeInTheDocument();
 });
 
+it("keeps an enabled assignment read unknown until explicit recovery confirms it empty", async () => {
+  vi.mocked(workApi.assignments).mockRejectedValueOnce(
+    new Error("assignment read unavailable"),
+  );
+  render(<WorkHub onOpenGoal={vi.fn()} onOpenEvidence={vi.fn()} />);
+  const retry = await screen.findByRole("button", {
+    name: "Retry assignments",
+  });
+  expect(screen.getByText(/Goal assignments unavailable/)).toBeVisible();
+  expect(screen.queryByText("Start with an outcome")).not.toBeInTheDocument();
+  expect(screen.queryByText("No saved work yet")).not.toBeInTheDocument();
+  fireEvent.click(retry);
+  expect(await screen.findByText("Start with an outcome")).toBeVisible();
+  expect(workApi.assignments).toHaveBeenCalledTimes(2);
+  expect(workApi.invoke).not.toHaveBeenCalled();
+});
+
 it("keeps argument feedback beside its form across polling and completes explicit correction", async () => {
   vi.useFakeTimers();
   vi.mocked(workApi.tools).mockResolvedValue({

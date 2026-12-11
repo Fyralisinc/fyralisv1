@@ -771,10 +771,10 @@ it("identifies the exact yard and cutoff in the visible evidence gap", async () 
   );
   const user = userEvent.setup();
   const { onNavigate } = mount("signed-executive");
-  expect(
-    await screen.findByRole("link", { name: "Missing evidence" }),
-  ).toBeVisible();
-  const region = screen.getByRole("region", { name: "Visibility limits" });
+  const region = await screen.findByRole("region", {
+    name: "Visibility limits",
+  });
+  expect(region).toBeVisible();
   expect(
     await within(region).findByText("Rewa · D8 — Stock difference is unknown."),
   ).toBeVisible();

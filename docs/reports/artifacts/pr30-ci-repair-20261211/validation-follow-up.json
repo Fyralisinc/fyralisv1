@@ -1,0 +1,45 @@
+{
+  "source_baseline": "4b7f73a17980fc5ef1774dd9fb6d467fd037762b",
+  "full_frontend": {
+    "command": "make frontend-check",
+    "full_report_sha256": "7971405eb075b8bea44eed0a4ac221b111a0c6f04eb5bed31c71c0676f8c76c2",
+    "total": 827,
+    "passed": 805,
+    "failed": 21,
+    "preexisting_pending": 1,
+    "new_failures": [
+      "HomeCoverage current featured Goal text",
+      "MorningBrief current desktop visible region"
+    ],
+    "result": "Formatting/types pass; test wrapper fails on two new presentation consumers and four now-passing baseline entries. Both consumers are corrected afterward, all four exact baseline resolutions removed."
+  },
+  "focused_final_frontend": {
+    "report_sha256": "52522a5f502c9addf4e009a932322cbf6ca9d64fd192275fb541017d9296dc1d",
+    "passed": 7,
+    "failed": 0,
+    "cases": "Both final corrected consumers and all five affected exact Work resource/identity/retry consumers."
+  },
+  "baseline": {
+    "original_count": 25,
+    "current_count": 19,
+    "removed": [
+      "src/app/FounderDeepAudit.test.tsx :: recovers the exact 'goal' follow-up, preserving newer writing=false",
+      "src/app/FounderFindings.test.tsx :: identifies the follow-up question after Explain and retains the explanation in history",
+      "src/app/FounderFindings.test.tsx :: resumes the exact private follow-up directly from Unsent writing",
+      "src/app/GoalActionHierarchy.test.tsx :: ends an unassigned check with a named private draft action and retains writing on return",
+      "src/app/GoalToolsJourney.test.tsx :: keeps a single native next-action path beside requests and returns from optional tools without losing writing",
+      "src/app/MediaAttachments.test.tsx :: restores caption and exact command with blobs under StrictMode despite render-time UUIDs"
+    ],
+    "added": [],
+    "minimum_test_count": 675
+  },
+  "backend": {
+    "preservation": "253 passed; original completed receipt reused locally; GitHub still runs full target.",
+    "workspace": "88 passed, one existing opt-in skip.",
+    "managed_receipt_RLS": "Previously skipped case actually executed; failed stale backup expectation retained, corrected role-specific case passes.",
+    "gateway_boundaries": "80 passed in487.00 seconds.",
+    "remaining_components": "SAP, packaging, integrated, static and installed gateway checks in progress."
+  },
+  "final_complete_candidate": "Final-head GitHub result on PR30 remains authoritative; no inferred final full pass.",
+  "production": "No source/model/allowance/deployment/runtime-policy/resource changes; Think and route release held disabled; GitHub worker unchanged at2CPU/2GiB."
+}

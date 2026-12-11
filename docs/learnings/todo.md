@@ -5,9 +5,13 @@
 IMPLEMENTED the formatting/lint/type and backend prerequisite repairs; GitHub static, WhatsApp
 and simulated-cutoff checks pass on the first pushed candidate. Correct the additional inherited
 release-workflow parser failure without changing release admission; full backend/frontend runs
-remain in progress. Preserve the seven existing architecture baseline findings and the exact 25
-frontend failure entries as separate open product debt; this CI repair authorizes no baseline
-expansion or deletion of assertions. Final local/remote check results belong to the
+remain in progress. Preserve the seven existing architecture baseline findings. The full frontend run exposes
+stale current-control consumers and a profiled JSDOM timeout family; native Work recovery
+repairs pass; all 827 cases execute, two remaining new consumer failures are corrected and
+seven final scoped cases pass. Six exact resolutions shrink the baseline from 25 to nineteen.
+The final-head complete CI result is tracked on PR 30. Remove only exactly resolved frontend
+baseline rows with matching executed proof; no baseline expansion or deletion of semantic
+assertions is authorized. Final local/remote check results belong to the
 [CI repair report](../reports/pr30-ci-repair-20261211.md) and PR 30. Production readiness, live
 SAP/model/performance qualification, deployment and paused source campaigns remain held.
 

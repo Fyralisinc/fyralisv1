@@ -18216,3 +18216,23 @@ approval. Keep explicit reset controls reachable when the native conversation re
 limit, preserving original Work and history rather than weakening that limit.
 
 Selected business context needs the native typed selection receipt, not a similarly shaped result dictionary or conversation text. Bound the displayed native record separately from its full authorization receipt, then forward only its exact subscription/snapshot/selection scope through the shared native binder. Prove stale-source refusal and an explicit fresh-read correction, including saved-thread scope refresh.
+
+
+## 2026-12-12 — Trace the native test runtime before changing a journey deadline
+
+A complete App test can exceed its deadline because DOM emulation repeatedly computes styles
+for accessible-name queries. Preserve the actual workload, CSS, visibility, authority and recovery
+assertions while profiling it. A narrower helper that still fails the complete operation is an
+unsuccessful experiment, not qualification. Use a compatible upstream test-runtime correction
+when it addresses the measured cost, inventory its development-only dependency closure, and rerun
+the unchanged journey plus the full affected suite. Keep this separate from production latency
+or live-model claims. Stale UI selectors must map to current native controls while preserving
+counts and semantic assertions; private draft saves require explicit scope/payload proof rather
+than a blanket submission allowance.
+
+
+An opt-in skip can conceal a consolidation contract mismatch. Inventory the role-specific
+requirement before fixing the assertion: complete read-only backup visibility and ordinary
+tenant-filtered runtime visibility are distinct guarantees. Preserve the original denial
+controls and prove both owners through native SQL; do not weaken a complete-backup policy
+to satisfy an obsolete tenant-filter expectation on the designated backup role.
