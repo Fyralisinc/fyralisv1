@@ -28,7 +28,7 @@ from fyralis.connectors import (
     RecordMeasurementsResult,
 )
 from fyralis.connectors.operations.workflow_records import RecordProof, RecordVerification
-from fyralis.execution import WorkNotFound
+from fyralis.execution import WorkNotFound, completion_satisfied
 from fyralis.foundation import Contract
 
 
@@ -136,7 +136,14 @@ def _staff_summary(frame: Any) -> list[str] | None:
             and request is not None
             and measurement_request is not None
             and request.request == measurement_request.checks[0]
-            and result.command_id in frame.verified_checks.values()
+            and (
+                result.command_id in frame.verified_checks.values()
+                or (
+                    frame.status == "completed"
+                    and result.command_id in frame.completion_commands
+                    and completion_satisfied(frame, frame.completion_commands)
+                )
+            )
         ):
             verified = True
             lines.append(

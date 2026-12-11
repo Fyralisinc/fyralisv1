@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## 2026-12-11 — Live bindings and retained completion are distinct witnesses
+
+Raw-workspace fixtures missed a property absent on the actual installed WhatsApp
+wrapper. Exercise notifier construction through that wrapper, including installations
+without staff presets. Older completed Work can carry valid completion_commands
+without verified_checks; reuse the native completion gate instead of inferring
+unverified status from an empty optional map. Provider-confirmed self-chat output
+does not establish a phone-originated request: preserve append/notify admission
+and require a separate actual device for the approval journey.
+
 ## 2026-12-11 — Readable messages need the real producer-to-notification path
 
 A formatter unit test can pass while routine confirmations never acquire any

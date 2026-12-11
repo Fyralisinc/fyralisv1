@@ -1,5 +1,13 @@
 # Decision record
 
+## 2026-12-11 — Read notifier owners through the installed binding
+
+Expose the existing native preset owner on WhatsAppWorkspaceBinding beside Work;
+the live notifier must not assume a raw WorkspaceActions object. Recognize older
+report completion through native completion_satisfied and the exact included
+verification command, preserving proof/source/invalidation checks. Do not create
+another owner or rewrite historical Work to populate an optional credit map.
+
 ## 2026-12-11 — Keep staff message display separate from native approval
 
 Render business wording from validated staff plans rather than recursively printing

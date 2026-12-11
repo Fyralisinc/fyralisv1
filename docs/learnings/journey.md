@@ -1,5 +1,19 @@
 # Implementation journey
 
+## 2026-12-11 — Restart the readable WhatsApp pilot through its actual binding
+
+Current position: the bounded synthetic pilot is restarted with the same database,
+generation 2 pairing and 10/32-call ledger. Actual provider-sent completed outcomes
+cover all six routines. Phone-originated proposals and exact confirmations still
+require the owner's device; the gateway's own commands are not admitted as user
+requests, and no authenticated browser session is available.
+
+The live composition exposed a missing preset-owner property on its workspace
+binding and retained completion credit absent from the optional modern map.
+Preserve native owners, completion checks and delivery fences while repairing
+both. Twenty-eight focused checks and six actual native frame readbacks pass.
+[Restart evidence and limits](../reports/whatsapp-readable-live-20261211.md).
+
 ## 2026-12-11 — Explain all six staff routines in WhatsApp
 
 Current position: proposals and brief confirmations use validated reviewed plans

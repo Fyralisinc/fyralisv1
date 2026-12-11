@@ -23,7 +23,7 @@ from fyralis.connectors.operations.workflow_records import (
     RecordVerification,
     evaluate_records,
 )
-from fyralis.execution import WorkWait
+from fyralis.execution import CompletionCheck, WorkWait
 from fyralis.foundation import AccessLabel
 from fyralis.tools import ToolInvocation, ToolRef, ToolResult
 from tests.execution.test_runner import frame
@@ -209,6 +209,33 @@ def test_report_verification_is_never_inferred_from_completion(tmp_path, fault):
     assert "Report saved and checked" not in text
     if fault != "invalidated-measure":
         assert "report verification is not yet confirmed" in text
+
+
+@pytest.mark.parametrize("case", CASES, ids=[case["id"] for case in CASES])
+def test_retained_native_completion_receipts_verify_all_six_reports(tmp_path, case):
+    current, _ = staff_frame(tmp_path, case)
+    check = CompletionCheck(
+        key="verified-case-report",
+        description="Verify the saved report against its exact current originals.",
+        tool=ToolRef(tool_id="records.verify", version=1),
+        resource_ids=frozenset(),
+        pointer="/valid",
+        equals_json="true",
+    )
+    retained = current.model_copy(
+        update={
+            "request": current.request.model_copy(update={"checks": (check,)}),
+            "verified_checks": {},
+            "completion_commands": ("verify",),
+        }
+    )
+    assert "Report saved and checked" in WhatsAppWorkspaceOutcomeWorker._text(retained)
+    for changed in (
+        retained.model_copy(update={"completion_commands": ()}),
+        retained.model_copy(update={"invalidated_commands": ("verify",)}),
+        retained.model_copy(update={"status": "failed"}),
+    ):
+        assert "Report saved and checked" not in WhatsAppWorkspaceOutcomeWorker._text(changed)
 
 
 def test_actionable_decision_question_expiry_reply_and_full_review_are_preserved(tmp_path):
