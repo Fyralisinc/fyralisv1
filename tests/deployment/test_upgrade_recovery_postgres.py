@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
+import time
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -13,6 +15,7 @@ import psycopg
 import pytest
 from psycopg import sql
 
+import scripts.rehearse_deployment_recovery as recovery
 from fyralis.app.database_access import (
     DATABASE_ROLE_NAMES,
     apply_database_access_policy,
@@ -23,6 +26,7 @@ from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, TenantId
 from scripts.rehearse_deployment_recovery import (
     APPLICATION_SCHEMAS,
+    DATABASE_IMAGES_BY_VECTOR_VERSION,
     ArtifactEvidence,
     PostgresConnectionSettings,
     RecoveryReceipt,
@@ -63,6 +67,7 @@ def _recovery_databases() -> Iterator[
     target_database = f"fyralis_recovery_target_{suffix}"
     roles = {role: f"fyralis_{role.replace('-', '_')}_{suffix}" for role in DATABASE_ROLE_NAMES}
     passwords = {role: uuid.uuid4().hex for role in DATABASE_ROLE_NAMES}
+    owned_oids: dict[str, int] = {}
     with psycopg.connect(admin_url, autocommit=True) as admin:
         address = admin.info.host
         port = admin.info.port
@@ -75,6 +80,9 @@ def _recovery_databases() -> Iterator[
             )
         for database in (source_database, target_database):
             admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+            owned_oids[database] = admin.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+            ).fetchone()[0]
             database_url = f"{admin_url.rsplit('/', 1)[0]}/{database}"
             with psycopg.connect(database_url, autocommit=True) as connection:
                 connection.execute("CREATE EXTENSION vector")
@@ -90,8 +98,29 @@ def _recovery_databases() -> Iterator[
     finally:
         with psycopg.connect(admin_url, autocommit=True) as admin:
             for database in (source_database, target_database):
-                admin.execute(
-                    sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database))
+                current = admin.execute(
+                    "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+                ).fetchone()
+                if current != (owned_oids[database],):
+                    raise RuntimeError("Recovery database identity changed; preserve it")
+                for _ in range(40):
+                    clients = admin.execute(
+                        "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (current[0],)
+                    ).fetchone()[0]
+                    if not clients:
+                        break
+                    time.sleep(0.05)
+                if clients:
+                    raise RuntimeError("Recovery database has active clients; preserve it")
+                assert admin.execute(
+                    "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+                ).fetchone() == (owned_oids[database],)
+                admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
+                assert (
+                    admin.execute(
+                        "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+                    ).fetchone()
+                    is None
                 )
             for role in roles.values():
                 admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
@@ -122,7 +151,9 @@ def _artifact(
 
 
 @pytest.mark.postgres
-def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -> None:
+def test_snapshot_backup_fresh_restore_and_exact_state_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     pg_dump_path = shutil.which("pg_dump")
     pg_restore_path = shutil.which("pg_restore")
     if pg_dump_path is None or pg_restore_path is None:
@@ -185,12 +216,135 @@ def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -
             ),
             "recovery-command-1",
         )
+        other_tenant = TenantId("tenant-recovery-other")
+        ledger.register_source(source_descriptor(other_tenant, "recovery-other"))
+        other_append = ledger.append(
+            candidate(
+                other_tenant,
+                "recovery-other",
+                "issue-2",
+                "revision-2",
+                order=1,
+                content="Other tenant must also survive backup",
+            ),
+            "recovery-command-2",
+        )
 
         with psycopg.connect(source_url, autocommit=True) as admin:
             apply_database_access_policy(admin, roles)
+            apply_database_access_policy(admin, roles)
             assert inspect_database_access_policy(admin, roles) == ()
-            assert admin.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 1
-            assert admin.execute("SELECT count(*) FROM evidence.route_outbox").fetchone()[0] == 1
+            assert admin.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 2
+            assert admin.execute("SELECT count(*) FROM evidence.route_outbox").fetchone()[0] == 2
+            admin.execute(
+                "INSERT INTO tool_execution.staff_questions "
+                "(tenant_id,question_id,owner_id,recipient,case_id,question,required_compartments) "
+                "VALUES (%s,'q1','operator','recipient','case','Synthetic private question',ARRAY['restricted']),"
+                "(%s,'q2','operator','recipient','case','Other tenant private question',ARRAY['restricted'])",
+                (str(tenant), str(other_tenant)),
+            )
+
+        # FORCE RLS still filters the table owner; backup is the sole role exception.
+        with psycopg.connect(**migrator_source.connect_keywords()) as ordinary:
+            ordinary.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (str(tenant),))
+            ordinary.execute("SELECT set_config('fyralis.principal_id','operator',true)")
+            assert ordinary.execute(
+                "SELECT count(*) FROM tool_execution.staff_questions"
+            ).fetchone() == (0,)
+            ordinary.execute(
+                "SELECT set_config('fyralis.staff_compartments','[\"restricted\"]',true)"
+            )
+            assert ordinary.execute(
+                "SELECT tenant_id,question_id FROM tool_execution.staff_questions"
+            ).fetchall() == [(str(tenant), "q1")]
+            ordinary.execute("SELECT set_config('fyralis.principal_id','outsider',true)")
+            assert ordinary.execute(
+                "SELECT count(*) FROM tool_execution.staff_questions"
+            ).fetchone() == (0,)
+
+        # Ordinary sessions retain tenant isolation; the backup binding is never PUBLIC.
+        with psycopg.connect(
+            host=host,
+            port=port,
+            dbname=source_database,
+            user=roles["evidence-coordinator"],
+            password=passwords["evidence-coordinator"],
+        ) as runtime:
+            assert runtime.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 0
+            runtime.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (str(tenant),))
+            assert runtime.execute("SELECT tenant_id FROM evidence.items").fetchall() == [
+                (str(tenant),)
+            ]
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                runtime.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(roles["backup"])))
+
+        with psycopg.connect(**backup_source.connect_keywords(), autocommit=True) as backup:
+            assert backup.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 2
+            assert backup.execute(
+                "SELECT count(*) FROM tool_execution.staff_questions"
+            ).fetchone() == (2,)
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                backup.execute("DELETE FROM tool_execution.staff_questions")
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                backup.execute("DELETE FROM evidence.items")
+
+        mutations = (
+            ("missing", "DROP POLICY fyralis_backup_read_all ON evidence.items"),
+            ("filtered", "ALTER POLICY fyralis_backup_read_all ON evidence.items USING (false)"),
+            (
+                "audience-public",
+                "ALTER POLICY fyralis_staff_question_access ON tool_execution.staff_questions TO PUBLIC",
+            ),
+            ("public", "ALTER POLICY fyralis_backup_read_all ON evidence.items TO PUBLIC"),
+            (
+                "other-table",
+                "DROP POLICY fyralis_backup_read_all ON connector_runtime.current_gmail_mailbox_state",
+            ),
+            (
+                "restrictive",
+                sql.SQL(
+                    "CREATE POLICY backup_restrictive ON evidence.items AS RESTRICTIVE "
+                    "FOR SELECT TO {} USING (false)"
+                ).format(sql.Identifier(roles["backup"])),
+            ),
+        )
+        for name, mutation in mutations:
+            with psycopg.connect(source_url, autocommit=True) as admin:
+                baseline_schema = recovery.database_schema_digest(admin)
+                admin.execute(mutation)
+                assert recovery.database_schema_digest(admin) != baseline_schema
+                assert any(
+                    "row-security" in v for v in inspect_database_access_policy(admin, roles)
+                )
+            rejected = tmp_path / f"rejected-{name}.dump"
+            with pytest.raises(
+                RuntimeError, match="complete row-security visibility"
+            ) as rejected_request:
+                run_snapshot_backup(pg_dump=pg_dump, dump=rejected, source=backup_source)
+            assert "administrator" in str(rejected_request.value)
+            assert "inspect/reapply" in str(rejected_request.value)
+            assert not rejected.exists()
+            with psycopg.connect(source_url, autocommit=True) as admin:
+                if name == "restrictive":
+                    with pytest.raises(RuntimeError, match="row-security"):
+                        apply_database_access_policy(admin, roles)
+                    admin.execute("DROP POLICY backup_restrictive ON evidence.items")
+                apply_database_access_policy(admin, roles)
+                assert inspect_database_access_policy(admin, roles) == ()
+                assert recovery.database_schema_digest(admin) == baseline_schema
+
+        original_command = recovery.backup_command
+
+        def locked_command(*args, **kwargs):
+            with psycopg.connect(source_url, autocommit=True) as admin:
+                admin.execute("SET lock_timeout = '100ms'")
+                with pytest.raises(psycopg.errors.LockNotAvailable):
+                    admin.execute(
+                        "ALTER POLICY fyralis_backup_read_all ON evidence.items USING (false)"
+                    )
+            return original_command(*args, **kwargs)
+
+        monkeypatch.setattr(recovery, "backup_command", locked_command)
 
         dump = tmp_path / "backup.dump"
         source_snapshot, source_inventory, dump_digest = run_snapshot_backup(
@@ -200,11 +354,21 @@ def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -
         )
         toc = archive_toc(pg_restore, dump)
 
+        other_version = "0.8.6" if source_snapshot.vector_version == "0.8.7" else "0.8.7"
+        with pytest.raises(RuntimeError, match="fresh restore target does not provide"):
+            run_restore(
+                pg_restore=pg_restore,
+                dump=dump,
+                expected_archive_digest=dump_digest,
+                target=migrator_target,
+                expected_vector_version=other_version,
+            )
         run_restore(
             pg_restore=pg_restore,
             dump=dump,
             expected_archive_digest=dump_digest,
             target=migrator_target,
+            expected_vector_version=source_snapshot.vector_version,
         )
         with pytest.raises(RuntimeError, match="already contains"):
             run_restore(
@@ -225,13 +389,16 @@ def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -
             password=passwords["backup"],
         ) as restored_backup:
             restored_snapshot, restored_inventory = capture_database_snapshot(restored_backup)
-            row = restored_backup.execute(
+            rows = restored_backup.execute(
                 "SELECT evidence_id, content FROM evidence.items"
-            ).fetchone()
-            assert row == (str(append.evidence.evidence_id), "Sanitized recovery proof — café 東京")
+            ).fetchall()
+            assert set(rows) == {
+                (str(append.evidence.evidence_id), "Sanitized recovery proof — café 東京"),
+                (str(other_append.evidence.evidence_id), "Other tenant must also survive backup"),
+            }
             assert (
                 restored_backup.execute("SELECT count(*) FROM evidence.route_outbox").fetchone()[0]
-                == 1
+                == 2
             )
 
         assert (
@@ -267,10 +434,7 @@ def test_snapshot_backup_fresh_restore_and_exact_state_receipt(tmp_path: Path) -
             schemas=APPLICATION_SCHEMAS,
             pg_dump=pg_dump,
             pg_restore=pg_restore,
-            database_image=(
-                "pgvector/pgvector:0.8.6-pg16-bookworm@"
-                "sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067"
-            ),
+            database_image=DATABASE_IMAGES_BY_VECTOR_VERSION[source_snapshot.vector_version],
             access_policy=POLICY,
         )
         assert receipt.backup.pg_dump_version == pg_dump_version
@@ -379,3 +543,159 @@ def test_schema_digest_includes_sequence_definition() -> None:
 
         assert changed.schema_digest != original.schema_digest
         assert changed.logical_state_digest == original.logical_state_digest
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize("profile", ["github-228", "collaboration-245"])
+def test_deployed_migration_prefix_upgrades_and_restores_synthetic_evidence(
+    tmp_path: Path, profile: str
+) -> None:
+    """Rehearse verified SQL prefixes, not copies of live data or historical runtime images."""
+    spec = json.loads(
+        (ROOT / "tests/deployment/fixtures/ingestion-deployed-prefixes-20261203.json").read_text()
+    )["profiles"][profile]
+    current = load_migration_bundle()
+    baseline = tmp_path / "baseline-migrations"
+    baseline.mkdir()
+    manifest = []
+    inventory = []
+    for component in current.components:
+        paths = component.migrations[: spec["component_prefix_counts"][component.name]]
+        manifest.append({"name": component.name, "migrations": list(paths)})
+        for relative in paths:
+            data = current.root.joinpath(*relative.split("/")).read_bytes()
+            assert hashlib.sha256(data).hexdigest() == current.file_digests[relative]
+            target = baseline / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            inventory.append((component.name, relative, current.file_digests[relative]))
+    assert len(inventory) == spec["migration_count"]
+    assert migration_inventory_digest(tuple(sorted(inventory))) == spec["inventory_digest"]
+    (baseline / "manifest.json").write_text(json.dumps({"components": manifest}))
+    previous = load_migration_bundle(baseline)
+    with _recovery_databases() as (source_url, target_url, roles, passwords, host, port):
+        source = PostgresConnectionSettings(
+            host=host,
+            port=port,
+            database=source_url.rsplit("/", 1)[1],
+            user=roles["migrator"],
+            password=passwords["migrator"],
+        )
+        target = PostgresConnectionSettings(
+            host=host,
+            port=port,
+            database=target_url.rsplit("/", 1)[1],
+            user=roles["migrator"],
+            password=passwords["migrator"],
+        )
+        with psycopg.connect(**source.connect_keywords(), autocommit=True) as connection:
+            apply_migrations(connection, bundle=previous)
+        ledger = EvidenceLedger(
+            lambda: psycopg.connect(**source.connect_keywords()),
+            clock=FrozenClock(datetime(2026, 9, 3, 12, tzinfo=UTC)),
+        )
+        tenant = TenantId("tenant-prefix-proof")
+        ledger.register_source(source_descriptor(tenant, "prefix-source"))
+        append = ledger.append(
+            candidate(
+                tenant,
+                "prefix-source",
+                "item-1",
+                "revision-1",
+                order=1,
+                content="Synthetic pre-upgrade Evidence",
+            ),
+            "prefix-command",
+        )
+        with psycopg.connect(source_url, autocommit=True) as admin:
+            before = {
+                table: admin.execute(
+                    sql.SQL(
+                        "SELECT to_jsonb(snapshot_row)::text FROM {} AS snapshot_row ORDER BY to_jsonb(snapshot_row)::text"
+                    ).format(sql.Identifier("evidence", table))
+                ).fetchall()
+                for table in ("items", "route_outbox")
+            }
+            with pytest.raises(RuntimeError, match="inventory"):
+                apply_database_access_policy(admin, roles)
+        with psycopg.connect(**source.connect_keywords(), autocommit=True) as connection:
+            apply_migrations(connection, bundle=current)
+            apply_migrations(connection, bundle=current)
+        with psycopg.connect(source_url, autocommit=True) as admin:
+            for table, rows in before.items():
+                assert len(rows) == 1
+                after = admin.execute(
+                    sql.SQL(
+                        "SELECT to_jsonb(snapshot_row)::text FROM {} AS snapshot_row ORDER BY to_jsonb(snapshot_row)::text"
+                    ).format(sql.Identifier("evidence", table))
+                ).fetchall()
+                assert len(after) == len(rows)
+                for (old_json,), (new_json,) in zip(rows, after, strict=True):
+                    old, new = json.loads(old_json), json.loads(new_json)
+                    added = {"content_search_document"} if table == "items" else set()
+                    assert set(new) - set(old) == added
+                    assert {key: new[key] for key in old} == old
+            assert admin.execute(
+                "SELECT bool_and(content_search_document = to_tsvector('simple'::regconfig, content)) "
+                "FROM evidence.items"
+            ).fetchone() == (True,)
+            apply_database_access_policy(admin, roles)
+            assert inspect_database_access_policy(admin, roles) == ()
+        backup_source = PostgresConnectionSettings(
+            host=host,
+            port=port,
+            database=source.database,
+            user=roles["backup"],
+            password=passwords["backup"],
+        )
+        pg_dump, _, _ = verified_tool(
+            Path(shutil.which("pg_dump") or "/missing/pg_dump"), expected_name="pg_dump"
+        )
+        pg_restore, _, _ = verified_tool(
+            Path(shutil.which("pg_restore") or "/missing/pg_restore"), expected_name="pg_restore"
+        )
+        dump = tmp_path / "upgraded.dump"
+        snapshot, upgraded_inventory, digest = run_snapshot_backup(
+            pg_dump=pg_dump, dump=dump, source=backup_source
+        )
+        assert len(upgraded_inventory) == current.migration_count
+        run_restore(
+            pg_restore=pg_restore,
+            dump=dump,
+            expected_archive_digest=digest,
+            target=target,
+            expected_vector_version=snapshot.vector_version,
+        )
+        with psycopg.connect(target_url, autocommit=True) as admin:
+            apply_database_access_policy(admin, roles)
+            assert inspect_database_access_policy(admin, roles) == ()
+            assert admin.execute("SELECT evidence_id,content FROM evidence.items").fetchall() == [
+                (str(append.evidence.evidence_id), "Synthetic pre-upgrade Evidence")
+            ]
+        # Match the source's inspected observer/search_path for exact schema rendering.
+        with psycopg.connect(
+            host=host,
+            port=port,
+            dbname=target.database,
+            user=roles["backup"],
+            password=passwords["backup"],
+        ) as reader:
+            restored, restored_inventory = capture_database_snapshot(reader)
+            assert restored == snapshot and restored_inventory == upgraded_inventory
+        (tmp_path / "prefix-result.json").write_text(
+            json.dumps(
+                {
+                    "profile": profile,
+                    "baseline_inventory_digest": spec["inventory_digest"],
+                    "upgraded_migration_count": len(upgraded_inventory),
+                    "upgraded_migration_digest": snapshot.migration_inventory_digest,
+                    "archive_sha256": digest,
+                    "existing_evidence_and_outbox_fields_unchanged": True,
+                    "generated_search_document_verified": True,
+                    "restored_snapshot_equal": True,
+                    "scope": "synthetic prefix upgrade only; no live-data or old-runtime qualification",
+                },
+                indent=2,
+            )
+            + "\n"
+        )

@@ -195,7 +195,7 @@ def test_source_onboarding_is_one_tls_isolated_exact_secret_writer(tmp_path: Pat
             "replicas": 1,
             "configMapName": "source-onboarding",
             "databaseSecretName": "source-database",
-            "bootstrapSecretName": "source-bootstrap",
+            "passwordHashSecretName": "source-password",
             "tlsSecretName": "source-tls",
             "stateClaimName": "source-state",
             "credentialSecrets": [
@@ -238,6 +238,22 @@ def test_source_onboarding_is_one_tls_isolated_exact_secret_writer(tmp_path: Pat
     assert pod["automountServiceAccountToken"] is True
     container = pod["containers"][0]
     assert container["command"][0:2] == ["fyralis", "source-onboarding"]
+    auth = next(e for e in container["env"] if e["name"] == "FYRALIS_SOURCE_ADMIN_PASSWORD_HASH")
+    assert auth["valueFrom"]["secretKeyRef"] == {"name": "source-password", "key": "password-hash"}
+    assert not any(
+        e["name"] == "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN" for e in container["env"]
+    )
+    downgraded = deepcopy(documents)
+    downgraded_container = next(
+        d
+        for d in downgraded
+        if d["kind"] == "Deployment"
+        and d["metadata"]["labels"].get("fyralis.io/role") == "source-onboarding"
+    )["spec"]["template"]["spec"]["containers"][0]
+    next(
+        e for e in downgraded_container["env"] if e["name"] == "FYRALIS_SOURCE_ADMIN_PASSWORD_HASH"
+    )["name"] = "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN"
+    assert "source-onboarding environment is not exact" in validate_rendered_documents(downgraded)
     assert all(
         mount.get("readOnly") is True
         for mount in container["volumeMounts"]

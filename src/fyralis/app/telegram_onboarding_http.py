@@ -4,11 +4,15 @@ import html
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 from pydantic import SecretStr
 
+from fyralis.app.bounded_ingestion_http import (
+    BoundedIngestionHttpServer,
+    CompleteHeadersRequestHandler,
+)
 from fyralis.app.telegram_onboarding import (
     TelegramOnboardingError,
     TelegramOnboardingService,
@@ -196,8 +200,9 @@ def build_telegram_onboarding_server(
     if host != "127.0.0.1" or not 1 <= port <= 65_535:
         raise ValueError("Telegram onboarding must use loopback and a valid port")
 
-    class Handler(BaseHTTPRequestHandler):
+    class Handler(CompleteHeadersRequestHandler):
         def do_GET(self) -> None:
+            server.finish_admission()
             self._send(app.handle("GET", self.path))
 
         def do_POST(self) -> None:
@@ -210,7 +215,12 @@ def build_telegram_onboarding_server(
             if length < 0 or length > 1_048_576:
                 self.send_error(413)
                 return
-            self._send(app.handle("POST", self.path, self.rfile.read(length)))
+            body = self.rfile.read(length)
+            if len(body) != length:
+                self.send_error(400, "incomplete request body; resend the complete request")
+                return
+            server.finish_admission()
+            self._send(app.handle("POST", self.path, body))
 
         def _send(self, response: TelegramOnboardingHttpResponse) -> None:
             self.send_response(response.status)
@@ -230,7 +240,8 @@ def build_telegram_onboarding_server(
         def log_message(self, format: str, *args: object) -> None:
             del format, args
 
-    return ThreadingHTTPServer((host, port), Handler)
+    server = BoundedIngestionHttpServer((host, port), Handler, None)
+    return server
 
 
 __all__ = [

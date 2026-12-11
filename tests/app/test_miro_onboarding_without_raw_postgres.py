@@ -169,7 +169,7 @@ def test_native_top_factory_oauth_preview_activate_without_publication_authority
         login = app.handle("POST", "/session", headers, b"token=synthetic-bootstrap")
         cookie = login.headers["Set-Cookie"].split(";", 1)[0]
         headers["cookie"] = cookie
-        csrf = app._sessions[cookie.split("=", 1)[1]]
+        csrf = app._sessions[cookie.split("=", 1)[1]].csrf_token
         begun = app.handle("GET", prefix + "/oauth/start", headers, b"")
         assert begun.status == 303
         nonce = parse_qs(urlsplit(begun.headers["Location"]).query)["state"][0]

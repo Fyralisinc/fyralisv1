@@ -151,7 +151,13 @@ class S3CodeObjectStore:
         self._verify_head(head, expected_digest=expected_digest, expected_length=expected_length)
         try:
             response = self._client.get_object(Bucket=self._configuration.bucket, Key=key)
-            body = response["Body"].read(self._configuration.max_object_bytes + 1)
+            stream = response["Body"]
+            try:
+                body = stream.read(self._configuration.max_object_bytes + 1)
+            finally:
+                close = getattr(stream, "close", None)
+                if close is not None:
+                    close()
         except Exception as error:
             raise self._public_error(error) from error
         if type(body) is not bytes or len(body) > self._configuration.max_object_bytes:

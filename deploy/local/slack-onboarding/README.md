@@ -45,6 +45,7 @@ change. From the repo root run the infrastructure-only reconciler with a new rec
 ```sh
 .venv/bin/python scripts/recover_local_onboarding_transport.py \
   --namespace fyralis-slack-onboarding \
+  --object-store-identity /absolute/private/trusted-object-store-identity.json \
   --kubectl /home/sarthak/.local/share/fyralis-qualification/bin/kubectl \
   --kubeconfig /home/sarthak/.local/share/fyralis-qualification/kubeconfig \
   --receipt /home/sarthak/fyralis-live-qualification/slack-onboarding-20261119/resume-NEW.json \
@@ -75,3 +76,14 @@ and explicitly remove only this namespace, its named three containers/volumes an
 forward. Provider test-app cleanup is a separate administrator action. Preserve every old namespace,
 provider app, connection and historical failed-run artifact. Qualification evidence is under the
 protected directory above and `worker-recovery-20261119` alongside it.
+
+December 2 recovery safeguard: both dry runs and apply require a prior trusted private JSON
+receipt with `object_container_id` (the full Docker ID) and `mounts` (the original Docker Mounts
+array). Use retained healthy provisioning/recovery evidence; do not bless the current container
+solely to pass the check. Keep secret-bearing historical snapshots private. The reconciler checks
+ID, mounts and running state, authenticates a bounded read-only bucket HEAD using the existing
+storage credentials at the verified destination, and rechecks identity/address before mutation.
+A failed preflight changes no Secret or workload. Run without `--apply` first. An apply replaces
+workloads and may resume existing authorized work; it is not permission to resume paused work.
+It does not clear ACTION_REQUIRED: use native source verification/canary/review/activation after
+transport correction. A successful HEAD does not prove code publication or reboot-safe operation.

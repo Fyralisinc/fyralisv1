@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Annotated, Any, Literal, Protocol
 
 from pydantic import AwareDatetime, Field, SecretStr, model_validator
@@ -673,7 +674,14 @@ def _evidence_output(
     resource_bytes = _canonical(resource.model_dump(mode="json"))
     resource_digest = hashlib.sha256(resource_bytes).hexdigest()
     source_item_key = f"aws:tagged-resource:{resource.arn}"
-    revision_key = f"aws-tagged-resource-v1:{resource_digest}"
+    # Order observations by the timestamp sealed in raw custody, never by replay time.
+    # AWS supplies no resource change timestamp. Equal-time different observations conflict.
+    observed_at = message.captured_at.astimezone(UTC)
+    observed = observed_at - datetime(1970, 1, 1, tzinfo=UTC)
+    observation_order = (
+        observed.days * 86_400 + observed.seconds
+    ) * 1_000_000 + observed.microseconds
+    revision_key = f"aws-tagged-resource-v2:{observation_order}:{resource_digest}"
     command = derive_evidence_append_command_assertion_v1(
         installation,
         source_item_key=source_item_key,
@@ -707,7 +715,7 @@ def _evidence_output(
             producer_versions=ProducerVersionsV1(
                 connector_version="aws-native-v1",
                 parser_version="aws-tagged-resource-v1",
-                normalizer_version="aws-evidence-v1",
+                normalizer_version="aws-evidence-v2",
             ),
             command_domain=APPEND_COMMAND_DOMAIN_V1,
             command_id_assertion=str(command.command_id),
@@ -717,7 +725,7 @@ def _evidence_output(
                 source_item_key=source_item_key,
                 revision_key=revision_key,
                 predecessor_revision_key=None,
-                revision_order=None,
+                revision_order=observation_order,
                 revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
                 kind=DOCUMENT_EVIDENCE_KIND_V1,
                 content=content,
@@ -731,6 +739,8 @@ def _evidence_output(
                 ),
                 attributes=(
                     ("aws_account_id", authority.account_id),
+                    ("aws_revision_order_basis", "acquisition_observation_time"),
+                    ("aws_observed_at", observed_at.isoformat()),
                     ("aws_authority_digest", authority_digest(authority)),
                     ("aws_region", resource.arn.split(":", 5)[3]),
                     ("aws_resource_arn", resource.arn),

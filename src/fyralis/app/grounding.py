@@ -259,7 +259,9 @@ class ExactGroundingWorker:
         preparation_errors: dict[str, Exception] = {}
         for lease in leases:
             try:
-                if lease.source_grounding_policy_version == "grafana-occurrence-v1":
+                if lease.source_grounding_policy_version == "aws-resource-v1":
+                    self._provision_aws_resource(lease)
+                elif lease.source_grounding_policy_version == "grafana-occurrence-v1":
                     self._provision_grafana_occurrence(lease)
                 elif lease.source_grounding_policy_version in {"ashby-job-v1", "hibob-profile-v1"}:
                     self._provision_hr_record(lease)
@@ -417,6 +419,20 @@ class ExactGroundingWorker:
             ),
         )
 
+    def _provision_aws_resource(self, lease: GroundingWorkLease) -> None:
+        from fyralis.app.aws_authority import aws_primary_registration_v1
+
+        request = aws_primary_registration_v1(lease)
+        self._objects.register(
+            request,
+            _stable_id(
+                "aws-register-resource-v1",
+                lease.tenant_id,
+                lease.source_instance_id,
+                lease.captured_primary_reference,
+            ),
+        )
+
     def _provision_grafana_occurrence(self, lease: GroundingWorkLease) -> None:
         claim = SourceGroundedPrimaryObjectClaimV1.model_validate(
             lease.primary_object_claim, strict=True
@@ -546,6 +562,7 @@ class ExactGroundingWorker:
         )
         expected_claim_contracts = {
             "sap-b1-resource-v1": {("sap_b1.resource.identity.v1", "other")},
+            "aws-resource-v1": {("aws.resource.arn", "other")},
             "jira-project-v1": {("jira.project.id", "project")},
             "github-repository-v1": {("github.repository.id", "repository")},
             "slack-channel-v1": {("slack.channel.id", "other")},

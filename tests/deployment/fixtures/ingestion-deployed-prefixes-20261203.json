@@ -1,0 +1,39 @@
+{
+  "scope": "technical migration metadata only; no company data or legacy artifact claim",
+  "profiles": {
+    "github-228": {
+      "migration_count": 228,
+      "component_prefix_counts": {
+        "evidence": 13,
+        "objects": 16,
+        "ingestion": 7,
+        "connector_runtime": 32,
+        "memory": 5,
+        "retrieval": 14,
+        "semantic_runs": 100,
+        "workflow_assimilation": 8,
+        "workflow_reconciliation": 3,
+        "tool_execution": 9,
+        "security": 21
+      },
+      "inventory_digest": "df5df3dbce47bbf015be8674589e5aaf3fc7b3223b7ed99221396701a13ab861"
+    },
+    "collaboration-245": {
+      "migration_count": 245,
+      "component_prefix_counts": {
+        "evidence": 13,
+        "objects": 16,
+        "ingestion": 7,
+        "connector_runtime": 49,
+        "memory": 5,
+        "retrieval": 13,
+        "semantic_runs": 100,
+        "workflow_assimilation": 8,
+        "workflow_reconciliation": 3,
+        "tool_execution": 9,
+        "security": 22
+      },
+      "inventory_digest": "47be65e160ed064015ae1c4f17027f7686e8bfa105e53bce9a5a68d9e3872b0a"
+    }
+  }
+}

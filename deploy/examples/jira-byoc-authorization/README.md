@@ -109,6 +109,12 @@ restored grants/flows and advances active grant heads, requiring reviewed native
 refresh token after restore. Local tests prove this fence. A correct-key cold restart of current
 state preserves grants and revision ownership. Wrong/missing keys fail readiness without replacement.
 
+December 3 provider-free qualification exercises the real offline maintenance CLI with network
+connections/listeners blocked, then native HTTP successor authorization/refresh and reopened-store
+retry without another refresh. Old generations stay rejected. This uses a fake provider and does
+not qualify real Atlassian consent/revocation or coordinated source-database recovery; see the
+[proof and limits](../../../docs/reports/jira-restored-successor-20261203.md).
+
 Encryption-key rotation is operator maintenance: stop the writer, take a protected encrypted backup,
 decrypt the single stored state with the old key, encrypt it with a new Fernet key inside one SQLite
 transaction, update the managed key, then prove readiness before traffic. Do not overwrite ciphertext

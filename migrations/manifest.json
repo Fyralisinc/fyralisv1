@@ -125,7 +125,9 @@
         "connector_runtime/063_whatsapp_combined_media_modes.sql",
         "connector_runtime/064_sap_b1_resource_access_audit.sql",
         "connector_runtime/065_whatsapp_workspace_context.sql",
-        "connector_runtime/066_whatsapp_workspace_outcomes.sql"
+        "connector_runtime/066_whatsapp_workspace_outcomes.sql",
+        "connector_runtime/067_aws_sap_current_authority_convergence.sql",
+        "connector_runtime/057_aws_current_authority.sql"
       ]
     },
     {
@@ -335,7 +337,8 @@
         "tool_execution/030_record_follow_up_shares.sql",
         "tool_execution/031_staff_question_settlement.sql",
         "tool_execution/032_staff_question_access.sql",
-        "tool_execution/033_staff_activation_installation.sql"
+        "tool_execution/033_staff_activation_installation.sql",
+        "tool_execution/034_follow_up_policy_roundtrip.sql"
       ]
     },
     {

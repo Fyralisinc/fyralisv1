@@ -1,5 +1,14 @@
 # Current implementation context
 
+## 2026-12-11 — Ingestion foundation integration into canonical SAP
+
+The owner names `codex/fyralisv1-consolidated` as canonical and requests a PR carrying the older
+foundation improvements without shadowing independent SAP/gateway/workflow/UI work. An isolated
+integration preserves both histories, original SQL and111 preservation obligations. A native
+migration conflict requires one forward AWS/SAP/ERP guard convergence, preserving INVOKER and both
+early branches. Production-readiness remains held; no pilot/runtime promotion or model call.
+[Inventory, conflict proof, validation and remaining limits](../reports/foundation-consolidation-20261211.md).
+
 ## 2026-12-11 — Consolidated local work
 
 The requested integration combines the remote SAP workflow/Collections reads,

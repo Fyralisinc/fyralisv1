@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import socket
 import threading
 from contextlib import contextmanager
 
@@ -44,7 +45,7 @@ def serve(handler):
     thread.start()
     try:
 
-        def post(body, signature=None):
+        def post(body, signature=None, *, truncated=False):
             client = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
             try:
                 client.request(
@@ -53,9 +54,12 @@ def serve(handler):
                     body=body,
                     headers={
                         "Content-Type": "application/json",
+                        **({"Content-Length": str(len(body) + 1)} if truncated else {}),
                         "x-notion-signature": signature if signature is not None else signed(body),
                     },
                 )
+                if truncated:
+                    client.sock.shutdown(socket.SHUT_WR)
                 response = client.getresponse()
                 result = response.status, response.read()
                 return result
@@ -166,6 +170,11 @@ def test_configured_notion_http_custody_current_native_and_explicit_correction(t
             assert objects.write_count == 0
             source.resume_to_ready(installation_generation=generation)
             source.activate(installation_generation=generation)
+            assert post(raw, truncated=True) == (
+                400,
+                b"incomplete request body; resend the complete request\n",
+            )
+            assert objects.write_count == 0
             assert post(raw) == (200, b"")
             assert objects.write_count == 1
             assert post(raw) == (200, b"") and objects.write_count == 1

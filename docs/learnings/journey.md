@@ -1,5 +1,14 @@
 # Implementation journey
 
+## Current position — 2026-12-11 — Foundation/canonical SAP integration for PR
+
+Integrate foundation cda4a0db with canonical1ce464ad in an isolated worktree. Preserve current
+SAP/ERP/gateway/workflow/UI code, both independent source guard branches, all historical SQL and
+111 obligations. The first native migration check exposes a legacy AWS uniqueness assumption;
+add a forward-only convergence and a native failure/correction/idempotence witness. No live
+source/worker change or readiness resumption. Detailed dispositions and validation are in the
+[foundation integration report](../reports/foundation-consolidation-20261211.md).
+
 ## 2026-12-11 — Collect local Fyralis work on the requested destination
 
 Inventory all 50 source branches and ten worktrees before integrating. Start from
@@ -1272,6 +1281,465 @@ decision plus explicit provider-integration deferral. Modified no runtime, contr
 migration, configuration, test, proof artifact or deployment. Superseded and retired nothing.
 Preserved current source connectors, onboarding, canonical owners, historical migrations and
 receipts. Implementation and every qualification state remain open.
+## Current position — 2026-12-07 — Readiness halted; SAP carry-forward audit complete
+
+The human halted production-readiness and other-source work to prioritize SAP. Audited the clean
+foundation branch at e0873b6f against 3ae54d25: 33 commits, 24 runtime files plus shared tooling,
+qualification and records. Significant shared security/admission/custody/backup/restore hardening
+must survive a new repository; the underlying pipeline and model/product components largely
+predate this branch. No model-layer package changes in this branch. Recommend the complete audited
+snapshot as the preservation baseline, followed by explicit provider extraction; no new repository,
+SAP implementation, deployment, source disconnection or runtime shutdown performed. Last runtime
+facts remain December 4 historical observations. Readiness is unfinished and held, not certified.
+[Short report, concrete carry-forward packet and limits](../reports/production-readiness-carry-forward-20261207.md).
+
+## Current position — 2026-12-04 — Managed manifest transport and shared-service restart pass
+
+Actual Jira V3 polling/raw/Evidence compositions now use real PostgreSQL/S3/Kafka fixtures and
+fixed manifest topics. Missing custody durably parks in DLQ; explicit exact-version correction and
+native generation-fenced redrive publish/ground/read successfully without recommitting raw.
+Quiesced restart of all three owned shared services preserves exact SQL, object versions/bytes/
+metadata, log records/policies and commits; fresh clients, pause/resume and saved child continuation
+pass. Final exact candidate1 case/zero skips; failed expectation preserved. All nine owned services/
+volumes/private fixtures retire, original services/data/receipts remain. No live runtime change.
+At08:04:23 GitHub cache72,590/85,181,zero vectors; pinned2CPU/2GiB worker Ready,zero observed
+new-pod OOM/restarts,56 disabled Think/release flags and all24 deployments Ready. Abrupt fleet,
+all-store credential/current-authority, representative recovery and full indexing remain open.
+[Requirement, owners, executed proof and limits](../reports/managed-transport-service-restart-20261204.md).
+
+## Current position — 2026-12-04 — Real local transport and owned-process crash recovery pass
+
+Actual Kafka/S3/SQL proof now rejects missing raw custody without ACK, corrects it, observes a
+nonowner canonical commit independently, SIGKILLs only its owned worker before ACK and recovers
+in a fresh process. Same record/SQL outcome replays exactly; actual group next offset1 is read
+independently and complete target SQL stays unchanged. Original source SQL/raw/log remain exact.
+Both runs' owned DBs/roles/buckets/topics/groups/configs/processes retire. No live runtime change.
+At05:44:16 GitHub cache62,510/85,181,zero vectors; pinned2CPU/2GiB worker Ready,disabled Think/
+release,12 retired views denied and all24 approved Deployments Ready. SDK nonce topics isolate
+application data; full managed manifest transports, service restart/all-store/scale and full
+indexing remain open. [Native paths, exact proof and limits](../reports/real-transport-restart-recovery-20261204.md).
+
+## Current position — 2026-12-04 — Managed Jira polling/canonical SQL recovery passes
+
+Actual environment polling/raw/Evidence compositions now have two native direct-OAuth/BYOC
+profile witnesses through capture, normalization, canonical acknowledgment, grounding/READY,
+exact SQL restore, replay and saved child-checkpoint continuation. Cold and cached warm pollers,
+reads and both claim APIs deny pause while readiness stays READY; explicit resume restores access.
+Changed bytes at retained delivery position reject without ACK. Source SQL remains exact; all owned
+DBs/roles/private fixtures retire. Preserve first live-cutoff fixture rejection; no runtime change.
+At05:29:07 GitHub target cache61,526/85,181,zero vectors; unchanged2CPU/2GiB,disabled Think/release,
+12 retired views denied, all24 approved Deployments Ready. Real transports/refresh/process restart,
+all-store/representative production recovery and full indexing remain open.
+[Owners, executed proof, custody and limits](../reports/managed-poll-canonical-recovery-20261204.md).
+
+## Current position — 2026-12-04 — Managed Jira fenced restore and fresh-process recovery pass
+
+One isolated native gate now covers SQL/encrypted-broker/mount/artifact restore through explicit
+reconnect, consent, delayed-projection feedback/correction, reviewed activation and cold recovery.
+Managed writes use nonowner source-runtime; fresh-process recovery uses read-only SQL and blocked
+Secret writes. Wrong key/artifact/mount, old broker grant and predecessor bridge still reject;
+original SQL/ciphertext and receipt prefixes remain. Preserve grant-phase/config-dump fixture
+failures; final exact candidate passes. All owned DBs/roles/private fixtures retire. No live change.
+At04:56:30 GitHub cache59,230/85,181,zero vectors; pinned2CPU/2GiB worker Ready, disabled
+Think/release,12 retired views denied and all24 approved Deployments Ready. Unfenced rollback,
+copied bearer revocation, managed polling/canonical reads, all-store/other-source/production
+qualification and full indexing remain open.
+[Owners, exact native proof, custody and limits](../reports/managed-credential-recovery-20261204.md).
+
+## Current position — 2026-12-04 — Joint synthetic storage recovery and canonical replay pass
+
+Added one native SQL/S3/Kafka recovery witness using fictional Jira data and isolated owned
+resources. Exact SQL snapshot, raw object/normalized bytes, log fields/unset position and cold
+canonical outcome survive restore; acknowledgment advances only after durable replay. Changed
+bytes at the retained position still reject; source state remains exact. First native pass plus
+mount-order wrapper failure retained; strengthened final gate passes. Independent cleanup finds
+all owned DBs/roles/buckets/topics/groups absent. No live runtime/schema/image/source change.
+At04:21:54 UTC GitHub target cache56,942/85,181,zero vectors; pinned2CPU/2GiB worker Ready,
+zero new-pod OOM/restarts and all56 Think/release flags false. All24 approved Deployments Ready.
+Real composition, key/credential/stale-authority/representative-load/RPO/RTO and full indexing
+remain open. [Requirement, owners, exact proof and limits](../reports/joint-storage-recovery-20261204.md).
+
+## Current position — 2026-12-04 — Host restart endpoint recovery; native code lease reclaimed
+
+Original dependency identities/volumes match after reboot; native endpoint recovery corrects13
+fields across GitHub/Slack/Fresh and replaces only21 affected Deployments. Credential/source/
+receipt/image/resource preservation and post-apply no-op checks pass; original database stays
+stopped. New code pod Ready on exact v3,2CPU/2GiB,zero new-pod OOM/restarts; native lease
+reclaimed as attempt12. At03:58:18 UTC target cache55,654/85,181,zero published vectors;
+all56 Think/release flags false and12 retired views denied. Preserve old exit255/Unknown and
+missing-/tmp-observer failures; new observer is self-contained. All24 approved Deployments Ready
+at03:59:46; continued indexing/publication/restart and coordinated recovery remain open.
+[Requirement, paths, custody and proof](../reports/ingestion-host-restart-recovery-20261204.md).
+
+## Current position — 2026-12-03 — Runtime drift mapped; wheel staged and prefix upgrade/restore pass
+
+Actual deployed schemas have228 GitHub /245 Fresh+Slack migrations versus279 candidate, with
+zero unknown/changed checksums and no backup-only policies. No live migration/grant change.
+Wheel/locked requirements staged at clean fe34da3e using isolated pinned uv0.12.9;279 migrations,
+access policy and all864 packaged Python module bytes match. Not an image/scan/signed release.
+Two native synthetic prefix cases pass: forward migration/idempotence, all prior Evidence/outbox
+fields preserved plus exact generated search field, current backup policy and279→279 restore.
+All owned DBs/roles retire; first assertion failure and artifacts retained. At16:15:15 GitHub
+cache51,670/85,181, zero vectors; zero OOM/restarts observed16:15:07, fixed2CPU/2GiB and all56
+Think/release flags false. Real data/volume/runtime/coordinated recovery and full indexing stay open.
+[Requirement, inventories, artifacts and exact proof](../reports/runtime-alignment-and-prefix-upgrade-20261203.md).
+
+## Current position — 2026-12-03 — Object reader lifetime fixed; native raw/code restore passes
+
+Code S3 responses now close explicitly and raw GET header rejection stays inside the close scope.
+Six original regression failures become21 scoped passes; native original RustFS proof closes all
+8 real streams and preserves corrected raw/code copy, duplicates/conflicts and cold private code
+materialization. All native owned buckets/versions/workspaces retired; failed fixture guard receipt
+preserved. No source credentials/data/limits change or worker promotion: this is source/local
+qualification only. At15:31:38 GitHub cache49,318/85,181, zero vectors; zero OOM/restarts observed
+at15:31:29, unchanged2CPU/2GiB and all56 Think/release flags false. Exact promotion/full indexing,
+coordinated production recovery and RPO/RTO remain open.
+[Requirement, inventory, proof and lifecycle](../reports/object-stream-and-restore-20261203.md).
+
+## Current position — 2026-12-03 — Jira restored-grant successor and cold recovery qualified
+
+Existing broker recovery now has positive provider-free native proof: fresh-process offline CLI
+fencing with networking/listeners blocked, actionable old-generation denial, explicit generation-2
+HTTP authorization/refresh and reopened-store/server retry without another rotation. One scoped
+case passes; original enrollment/stale/refresh guards remain. No runtime code, source/grant or
+deployment changes; fake provider only. Compact proof retained and both owned SQLite/key/config
+fixtures retired. At15:15:42 GitHub cache is48,590/85,181, zero vectors; zero OOM/restarts observed
+at15:15:31, unchanged2CPU/2GiB and all56 Think/release flags false. Coordinated source/credential
+recovery, real provider lifecycle, full indexing and production/RPO/RTO gates remain open.
+[Requirement, actual native proof and limits](../reports/jira-restored-successor-20261203.md).
+
+## Current position — 2026-12-03 — Kafka restore admission and native correction pass
+
+Known archive/topology/group failures now reject before fresh-topic creation or publication.
+Twenty-seven scoped helper checks and the native synthetic SDK correction pass: real active-group/
+commit/encoding/order/identity denials, corrected three-record/two-partition replay, exact bytes/
+keys/headers/timestamps and unset-offset preservation with independent client readback. All owned
+synthetic topics/groups retire; fresh-process absence and original identities pass. Preserve the
+first incomplete-policy fixture failure and exact guard. No existing application topic/group,
+source state, runtime configuration or worker change. At 15:06:19 GitHub cache is 48,118/85,181
+with zero vectors; zero OOM/restarts observed at 15:06:08, unchanged 2 CPU/2 GiB and all 56 Think/
+release flags false. Coordinated production recovery/RPO/RTO and full indexing remain open.
+[Requirement, paths, proof and limits](../reports/kafka-restore-admission-20261203.md).
+
+## Current position — 2026-12-03 — RLS backup correction and complete native restore pass
+
+The non-owner backup principal now has administrator-bound SELECT-only RLS policies, exact
+inspection and pre-archive full-visibility admission. Ordinary tenant/write/role fences remain.
+Current dump/hash/TOC share the twelve-schema access inventory; old receipts remain readable.
+Seventeen recovery/eight access component cases and four matching native cases pass across the
+scoped serial runs. Full native two-tenant correction/dump/restore/canonical receipt and independent
+cold receipt read pass; all synthetic DBs/roles retire. Preserve earlier missing-schema/TOC and
+closing-client failures. No live permissions, migration/image/source or worker change. GitHub at
+14:36:44 has 46,406/85,181 target inputs cached, zero vectors; zero OOM/restarts observed at
+14:36:34, unchanged 2 CPU/2 GiB and all 56 Think/release flags false. Full indexing and coordinated
+production recovery/RPO/RTO remain open.
+[Requirement, all affected paths, native proof and limits](../reports/rls-backup-boundary-20261203.md).
+
+## Current position — 2026-12-03 — Recovery pin repaired; native backup blocked by RLS
+
+Recovery tooling now admits the exact observed 0.8.7 image while preserving 0.8.6 receipts and
+rejecting version/image mismatches. Sixteen scoped component checks pass. Actual synthetic
+PostgreSQL backup fails closed at RLS-protected Gmail state COPY before restore; no grant/RLS
+change or successful-native-recovery claim. Exact-OID/no-client cleanup and final catalog equality
+retire both synthetic DBs/roles; preserve partial archive/failure evidence. At 11:55:52 GitHub is
+35,494/85,181 target inputs cached, zero vectors; zero OOM/restarts observed at 11:55:42 with
+2 CPU/2 GiB and all 56 Think/release flags false. Fresh 9/9 Ready; native Jira v13 matches both
+mounts, Slack 19 complete/same 10 quarantines. Full indexing/recovery/production gates remain open.
+[Changed paths, executed failure and limits](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).
+
+## Current position — 2026-12-03 — Fresh historical dispositions accounted; native Jira refresh observed
+
+Read-only native reconstruction accounts for all 381 pre-December-3 captures / 383 outputs with
+zero unmatched terminal digests: 116 complete controls, 261 invalid-control quarantines, two
+source-authority quarantines and four canonical handoffs with existing READY_FOR_THINK work.
+All 49,049 raw bytes verify; actual raw producer rootfs/module hashes match the frozen audit.
+No publication, grant admission or broker restoration occurs. Native Jira version 12 matches
+both running mounts without restart; only its credential field rotates, all other Secret data,
+ConfigMaps/source states and pinned rows stay exact. Post-refresh Jira raw/control/native-ack
+chain passes; Fresh 9/9 Ready and pinned Evidence has zero restarts. No runtime change, copy,
+observer or deletion. At 11:21:08 GitHub target cache is 33,462/85,181, zero published vectors;
+zero OOM/restarts at 11:20:56, unchanged 2 CPU/2 GiB and all 56 Think/release flags false.
+Full historical restoration/source/capacity/release gates remain open.
+[Full-set proof, refresh attribution and limits](../reports/fresh-historical-disposition-and-refresh-20261203.md).
+
+## Current position — 2026-12-03 — Fresh Slack decoder promoted; live correction and cold chain pass
+
+Approved image-only Evidence promotion is active with exact native image/module pins. All nine
+Fresh deployments are Ready; new successor has zero role restarts. Scheduled Slack empty-page
+controls now complete through verified raw bytes/message/key, normalization/control digest, durable
+receipt and both native acknowledgments, before and after same-image cold restart. All pinned
+historical rows, Secret/ConfigMap data, source states, limits and other specs remain; old quarantines
+are not rewritten. Current scope has 2 Slack completes,
+10 retained quarantines and
+12 Jira completes at 10:28:47 UTC. No new repository app code,
+source consent/reconnection, receipt scope, schema/migration or resource change. No owned DB/copy/
+observer introduced. At 10:28:56 GitHub target cache is 30,294/85,181, zero published vectors;
+zero OOM/restarts at 10:28:44, unchanged 2 CPU/2 GiB and all 56 Think/release flags false.
+Historical/full-source/capacity/external release qualification remains open.
+[Requirement, paths, live/cold proof and remaining limits](../reports/fresh-slack-decoder-promotion-20261203.md).
+
+## Current position — 2026-12-03 — Fresh current-log recovery applied; Slack artifact gap isolated
+
+Approved single-field namespace change and six consumer rollouts preserve all pinned historical
+rows, Secret fields, ConfigMaps and source states. Fresh 9/9 Ready at 10:13:36; all 18 new control
+receipts match broker bytes (9 Jira complete, 9 Slack invalid-control quarantines). A cold Evidence
+successor is Ready with zero restarts and a new accepted Jira control after restart. Four retained
+pre-Think rows stay READY_FOR_THINK with Think/release disabled. Actual Slack empty_page control
+reproduces the deployed v53 decoder gap; a one-branch local candidate passes actual-image native
+correction/replay and all ten reason contracts, six malformed denials and immutable-position fence.
+Six missing component parameters pass. Candidate loaded, not deployed; single-Evidence promotion
+awaits approval. At 10:14:32 GitHub target cache is 29,534/85,181, zero vectors; zero OOM/restarts
+at 10:14:19, unchanged 2 CPU/2 GiB and all 56 Think/release flags false. Historical Kafka/canonical
+completeness and full production gates remain open.
+[Operation, exact candidate proof, lifecycle and proposal](../reports/fresh-current-log-recovery-20261203.md).
+
+## Current position — 2026-12-03 — Fresh raw custody verified; recovery-namespace core proved
+
+All 389 complete Fresh captures in the 09:50 snapshot pass native receipt/wire reconstruction and
+scoped S3 full-byte verification (49,821 bytes, zero failures). Eight raw positions hold distinct
+historical/current payloads; original broker startup already loaded offset 0 before endpoint repair.
+Cause/complete old log recovery remain unresolved. Two new native regressions plus the existing
+conflict case pass (3 distinct cases): scoped control correction/authority/acknowledgment and
+normalized canonical/handoff preservation across new coordinator instances. No live receipt scope,
+source state or offset changes. Exact one-field/six-consumer current-log recovery proposal awaits
+human choice; historical completeness is not implied. At 09:58:05 GitHub target cache is
+28,742/85,181, zero vectors; zero OOM/restarts at 09:57:52, 2 CPU/2 GiB, all 56 Think/release
+flags false. No retained test DB/copy/observer. See
+[requirement, proof, lifecycle and proposal](../reports/fresh-broker-reconciliation-20261203.md).
+
+## Current position — 2026-12-03 — Approved endpoints recovered; Fresh receipt conflict blocks closure
+
+Applied the human-approved nine Slack/Fresh endpoint fields per namespace and replaced eight/nine
+consumers. Both repeat dry-runs are no-op; original identities, source states and ConfigMaps remain.
+Fresh has exact field/spec preservation; Slack's empty-Secret verifier failure leaves a changed-
+Secret field-level proof gap, while retained ReplicaSets prove all eight specs changed only by the
+restart marker. At 09:39:23 Slack is 8/8 Ready, Fresh 8/9: Evidence restarts on retained receipt
+conflict. Read-only probe confirms different bytes at the same Jira control position on the original
+physical broker; no receipt/offset/fence is reset. Fresh raw captures rise 381→385, not full delivery.
+At 09:40:06 GitHub target cache is 27,854/85,181, zero vectors; zero OOM/restarts at 09:39:30, unchanged
+2 CPU/2 GiB and all 56 Think/release flags false. Full canonical/pre-Think/reconciliation, indexing
+and capacity/restore gates remain OPEN. Stopped local DB stays stopped. See
+[requirement, paths, executed proof and limitations](../reports/collaboration-transport-recovery-20261203.md).
+
+## Current position — 2026-12-03 — Collaboration recovery dry-run ready; approval pending
+
+The existing native CLI dry-runs original Slack/Fresh endpoint correction: nine fields per
+namespace, eight/nine affected deployments. Original dependency IDs/mounts and credential-bound
+local S3 HEAD pass; all Secret/ConfigMap data and deployment specs remain unchanged. Applying the
+prepared change could resume existing provider polling, outside prior GitHub-only recovery approval;
+no apply/restart/reconnection occurs. Stopped local database remains stopped. At 07:41:00 UTC GitHub
+target cache is 18,038/85,181, zero vectors; no OOM/restarts at 07:40:50, 2 CPU/2 GiB and Think/release
+disabled. Full indexing and capacity/restore gates remain open. See
+[exact proposal, proof and post-apply gates](../reports/collaboration-transport-preflight-20261203.md).
+
+## Current position — 2026-12-03 — Original storage mapped; capacity remains unqualified
+
+Read-only original-ID/mount-bound inventory identifies the stopped local-qualification PostgreSQL
+owner and measures current raw/code bytes, versions, policies and effective deployment consumers.
+Slack/Fresh endpoints are stale; no recovery/start/reconnection is performed. GitHub raw has no
+lifecycle rule despite its raw-30d marker; scoped Slack/Fresh policy reads deny and remain unknown.
+At 07:38:47 UTC current target cache is 17,862/85,181, zero vectors; unchanged managed v3 worker
+has zero OOM/restarts at 07:38:29, 2 CPU/2 GiB and all 56 Think/release flags false. Full publication/
+read/restart, sustained memory, representative history/retention and capacity/restore gates remain
+OPEN. No runtime/schema/migration/test/resource changes or deletion. See
+[identity, sizes, proof and gaps](../reports/ingestion-storage-inventory-20261203.md).
+
+## Current position — 2026-12-03 — Rendered env correction proved; indexing remains active
+
+Deployment validation now checks environment structure before cross-workload bundle normalization,
+returning content-free location/correction feedback instead of AttributeError/TypeError. The current
+Helm roles, optional onboarding/app profiles and migration Job are covered. 35 scoped checks pass
+with zero skips, including unchanged identity/selector guards, exact credential correction and real
+private-file publication/reuse/migration-digest rejection. Historical migration fixture remains
+untouched; the new current proof pins the installed bundle separately. Ruff/format/mypy/static
+preservation pass. Makefile/manifest, charts, schemas, runtime images and migrations are unchanged.
+At 07:18:49 UTC exact target cache is 16,382/85,181, 68,799 missing and zero vectors published.
+Same managed Pod/attempt 11 is Ready at 07:18:40, zero OOM/restarts with reclaim pressure; all 56
+Think/release flags false, 2 CPU/2 GiB unchanged, fresh authority/all 12 retired-view denials pass.
+Full indexing/publication/read/restart, signed release and external/load/restore gates remain OPEN.
+No owned DB/copy/observer remains. See
+[deployment admission proof](../reports/deployment-environment-admission-20261203.md).
+
+## Current position — 2026-12-03 — Complete native HTTP admission; indexing continues
+
+All six native ingestion builders now reject missing header termination through one shared handler.
+Health/trial/standalone Telegram reuse the existing 8-handler/10-second owner; partial forms cannot
+reach controller publication. Native trial bootstrap/body correction writes/replays disabled private
+configuration; Telegram correction preserves CSRF/protocol state and writes reference-only output.
+123 distinct successful socket/component cases and 4 native PostgreSQL custody/recovery cases
+execute; two unrelated TLS-import cases and the unchanged legacy private-DM fixture remain visible
+as failures, not passing proof. Static preservation, Ruff/format/mypy pass. No deployment or model
+image change. At 06:53:41 UTC exact current target cache is 15,038/85,181, with 70,143 missing and
+zero published vectors; same managed attempt 11/Pod is Ready at 06:54:45, zero restart/OOM with
+reclaim pressure. All 56 Think/release flags false, 2 CPU/2 GiB unchanged; all 12 retired views deny.
+Owned fixture databases/roles retire; no observer or compatibility path remains. Full publication/
+vector-read/restart, sustained memory and exact release remain OPEN. See
+[listener proof and gaps](../reports/ingestion-listener-admission-20261203.md).
+
+## Current position — 2026-12-03 — Indexing allocations bounded; managed candidate restored
+
+Native baseline fails before its first model checkpoint. Cache decode/rebind now share exact frozen
+node references, canonical text lives only for the eight-item model batch, and completed analysis
+releases raw inventory ownership. RED/positive component and native cold/cache/recovery/authority
+checks pass; 9 component and 15 affected native cases pass after the final change. Actual v3 model
+executes all eight largest inputs (max 925 tokens) and seven ordinary batches without OOM/restart.
+Cgroup max-pressure events persist; object release is not claimed as an immediate RSS reduction.
+One managed candidate is Ready at 2 CPU/2 GiB with exact source hashes and zero restarts/parent OOM
+counters at 06:11:46 UTC; scheduler model attempt 11 RUNNING. At 06:15:50 UTC exact target coverage
+is 12,302/85,181 cached inputs (72,879 missing), global cache 59,066, zero published vectors.
+Managed attempt 11 has saved new checkpoints; at 06:15:57 it remains Ready with zero OOM/restarts,
+global cache 59,082 and reclaim pressure visible. Fresh
+authority/all 12 retired-view denials pass; all 56 Think/release flags false. Six diagnostic Jobs/
+ConfigMaps retired, all evidence/private inputs preserved, no retained fixture database. Full
+publication/input-vector/current-read/restart and sustained qualification remain OPEN. See
+[the memory repair report](../reports/github-current-default-memory-20261203.md).
+
+## Current position — 2026-12-03 — Webhook admission proved; current-default OOM confirmed
+
+Shared webhook HTTP now rejects incomplete declared bodies before all eight provider route shapes
+and uses the unchanged bounded admission owner. 36 focused component/composition checks and 3 native
+nonowner Notion cases pass; exact-body correction, custody/wake, replay and denial controls remain.
+Gate selectors and full-Makefile witness inputs were reviewed additively; no candidate deployment.
+The current-default qualification refused a worker restart. Kernel/container-ID evidence confirms
+parent-pod cgroup OOM at 2 GiB; reset child counters had hidden it. At 04:51:14 UTC: 2 restarts,
+85,181 current chunks/0 vectors, cache 58,130; attempt 2 still recorded RUNNING after its physical
+termination. Active service/embedder bytes match checkout. Complete same-workload memory repair
+and vector/native-read/restart qualification remain open. All 56 Think/release flags false and
+2 CPU/2 GiB unchanged. See webhook-admission-current-default-20261203.md for proof and ownership.
+
+## Current position — 2026-12-03 — Current default target accepted and native preflight passed
+
+Human selected current default branch for final GitHub qualification. A new versioned private
+pin matches retained native capture and visible head; historical decision/evidence remain intact.
+Lexical attempt 2 completed, older model attempt 38 was natively superseded, and the new model
+attempt 1 is running. Head 85,181 chunks/0 published vectors, cache 58,130 at 04:37:12 UTC. Existing
+nonowner authority/strict resource/memory and all 12 retired-view denial checks pass. Full current
+input/vector/native-read audit and managed restart remain pending publication; no completion claim
+or restart. Same generation, 2 CPU/2 GiB, Think/release disabled. Documentation-only repository
+change; see github-current-default-target-20261203.md for exact custody and reused finalizer gates.
+
+## Current position — 2026-12-03 — Broker admission and identified transport recovery
+
+Native RED reproduced truncated Jira begin issuing durable state. Broker and operator now share
+one unchanged bounded admission owner; broker TLS runs inside workers and partial bodies return
+actionable 400 before issuance.50 focused checks,2 strengthened TLS cases and 1 native onboarding/
+refresh/cold-successor proof pass with zero skips. Named gate, static consolidation and scoped
+lint/format/whitespace pass; no candidate deployment. Original container endpoints moved after
+restart; reviewed tool restored only 4 endpoint fields, preserved all other Secret values and
+ConfigMaps, and a repeat dry run is no-op.7 replacement GitHub pods ready; cache 58,130/head 0 vectors.
+New default lexical attempt 2 is a different commit from the old pinned model attempt 37, whose
+lease is expired. Human qualification-target choice is pending; no silent repin. All 56 explicit
+Think/release flags remain false and 2 CPU/2 GiB unchanged. See jira-broker-admission-20261203.md.
+
+## Current position — 2026-12-02 — Provisional pilot targets accepted; partial inventory measured
+
+Human accepted 15-minute freshness, zero loss after durable acknowledgement and one-hour recovery
+as provisional qualification targets. Backfill time/retention remain open. Read-only exact counts
+measure retained Slack/Jira/GitHub qualification data; small fixtures are not company-scale proof.
+Several collaboration deployments/endpoints are unavailable; no restart or source mutation. One
+same-name local database mapping lacks ingestion schema and is excluded, not treated as empty.
+GitHub attempt 37 continues at 2 CPU/2 GiB with 51,866 cached inputs,56,735 chunks/0 publishedvectors at
+13:26:50 UTC. All 56 explicit Think/release flags remain false. No runtime change or application test;
+see pilot-workload-targets-20261202.md for custody/freshness/recovery definitions and remaining gaps.
+
+## Current position — 2026-12-02 — Bounded operator HTTP admission
+
+Native RED accepted a truncated bootstrap login. The server now rejects partial declared bodies,
+bounds8 active handlers and10-second absolute TLS/header/body admission, with corrected native
+login and released-capacity proof. CLI passes TLS into workers instead of wrapping the listener;
+provider operation budgets remain unchanged.33 admin checks and both CLI variants pass; no
+rollout or production claim. GitHub attempt37 progresses at2CPU/2GiB:51,266cached inputs,
+56,735chunks/0published vectors at13:18:35UTC; prior exit137 remains unclassified. Think/route
+release stay disabled. See operator-admission-readiness-20261202.md for lifecycle/proof/open gates.
+
+## Current position — 2026-12-02 — AWS native grounding and pre-Think readiness
+
+AWS now reaches exact ARN grounding, durable READY and current reads through existing owners,
+with immediate stopped-projector scope/pause and outbox fences. Shared current-authority helper
+replaces the inline Evidence loader; no second writer. Forward-only057 extends native SQL guards;
+bundle279 preserves all prior SQL.31 focused provider-free checks (including split nonowner roles)
+and7 migration/package checks pass. Current manifest/count witnesses explicitly reviewed; static
+consolidation, Ruff/format/whitespace pass. No live AWS, rollout, model or production claim. Historical
+unconfigured work remains unchanged. GitHub attempt36 healthy, cache44,050/0publishedvectors at
+11:19:57UTC. See aws-prethink-readiness-20261202.md for proof, lifecycle and remaining gates.
+
+## Current position — 2026-12-02 — AWS observation core and native Evidence registration
+
+Implemented the accepted latest-observed AWS tag semantics and missing native Evidence registration.
+Native RED exposed both missing composition and unordered total-order snapshots; an advancing-clock
+retry exposed changing prepared eligibility intent. The v2 writer uses retained observation time
+and observation/content revision identity; retries preserve prepared timing. Thirty focused checks
+pass, including actual PostgreSQL canonical correction/replay/reversion and fresh authority denial.
+No AWS/provider activation or deployment. AWS grounding/pre-Think, nonowner/live/release gates remain
+OPEN; all new work stays PENDING_GROUNDING/aws-unconfigured-v1. See aws-observation-core-20261202.md.
+
+## Current position — 2026-12-02 — Native GitHub recovery activated existing local campaign
+
+Human explicitly approved native source recovery and local indexing at2CPU/2GiB. The expired
+localhost certificate blocked login before credential delivery; renewed certificate with the same
+key/names, retained the expired certificate and replaced only onboarding. Verified-TLS authenticated
+HTTP recover/canary/review/activate succeeded for original generation2, selected scope, authority
+and secret references. Supervisor now HEALTHY; native attempt35→36 reclamation preserves history.
+Default is the sole running index job; source flags/default commit match the reviewed scope.
+All12 retired PR snapshot views still deny lexical/semantic reads before inference. Cache advanced
+40,242→40,250 at09:22:28UTC with fresh lease and zero published vectors. Full vectors,
+exact publication/current-read and final restart remain OPEN; this is recovery, not production
+qualification. See the dated native recovery section in ingestion-recovery-preflight-20261202.md.
+
+## Current position — 2026-12-02 — Live GitHub transport repaired; authority fence preserved
+
+Applied identity-checked recovery to original GitHub dependencies. Only the S3 endpoint and Kafka
+proxy address changed; five affected Deployments replaced. All seven GitHub Deployments Ready;
+second dry run is a no-op. Compared all Secret hashes/specs: only two transport fields and restart
+annotations differ. Source generation2 remains ACTION_REQUIRED, installation flags unchanged,
+code2CPU/2GiB and Think/routes off. Native code reconciliation hides the fenced head; retained
+56,735chunks/0vectors, cache40,242 and stale attempt35 unchanged. No provider/model calls or source
+activation. Native recovery approval is pending because activation resumes local embedding work.
+See ingestion-recovery-preflight-20261202 report for exact private before/apply/no-op/after receipts.
+
+## Current position — 2026-12-02 — Identity-checked transport recovery prepared
+
+Implemented the first takeover slice on fix/ingestion-production-foundation: local recovery now
+requires trusted original object-store ID/mount evidence, authenticates a bounded bucket HEAD at
+the verified destination, and rechecks identity/address before apply. Existing env/envFrom/init
+consumer inventory is retained. Eleven scoped checks pass, including rejected identity/mounts,
+credentials and address movement, explicit correction through CLI apply and second-run no-op.
+A real GitHub dry run passes and identifies five affected deployments plus S3/Kafka address drift;
+no live Secret, workload, source lifecycle or indexing state was changed. Full native source
+correction/publication/restart remains OPEN. See docs/reports/ingestion-recovery-preflight-20261202.md.
+
+## Current position — 2026-12-02 — Foundation checkpoint for focused readiness handoff
+
+Final operator HTTP rerun passes29 checks; earlier74 native/Helm/lease checks and corrected chart
+downgrade mutation pass. Preserve original canary/projection/activation/restart assertions in both
+authentication profiles. No cloud control-plane rollout is claimed. After host restart code pod
+again crash-loops, now with RawObjectPermissionDenied during readiness; recheck exact dependency
+identity before treating this as credential revocation. Cache40,242; job35 stale since December1
+15:20:43UTC. Host inotify128. No runtime changes in this handoff turn; Think remains disabled.
+Full embeddings and reboot-safe deployment recovery are open. See the foundation report's dated
+handoff observation; continue on fix/ingestion-production-foundation rather than losing its new
+work by starting again from consolidated.
+
+## Current position — 2026-12-01 — Production baseline, operator sessions and resumed code indexing
+
+Working from merged consolidated3ae54d25 on a short-lived foundation branch. Recorded the
+production profile/evidence inventory and ordered closure plan, preserving external Google/HR/
+cloud gates and Think-off. Implemented single-operator managed password-hash login, bounded
+attempts, idle/absolute session expiry, CSRF-protected logout and restart/rotation recovery.
+Production Helm uses only the password-hash Secret; local bootstrap remains a documented local
+profile. Native Jira correction/activation assertions survive and also execute in password mode.
+The74-check focused gate passes without skips; static consolidation preservation passes. Two
+broader Helm failures reproduce unchanged on the parent and remain separate release debt.
+
+Stale GitHub attempt34 was caused by unreachable old object-store addressing, not missing lease
+reclamation. Original MinIO identity/data verified; only its dependency endpoint changed and all
+envFrom/explicit-secret consumers replaced. Native attempt35 resumes at2CPU/2GiB; cache grows
+40,042→40,130, source flags match reviewed default-only scope, Think/routes remain false. Full
+vector publication is still open (current56,735 chunks/0vectors). Host inotify/proxy/DNS recovery
+needs the human sysctl action; existing local onboarding crash-loop remains unqualified. No source
+grant, provider credentials, migrations or job state were manually changed. See
+docs/reports/ingestion-production-foundation-20261201.md for affected paths, proof and limits.
+
 ## Current position — 2026-12-01 — Reconcile ingestion with the canonical CI baseline
 
 The user authorized resolving the six overlaps with consolidated e668d7cd, preserving both
@@ -40987,3 +41455,193 @@ The HANA IncomingPayments schema call was still active when its two-second
 parent deadline triggered cancellation. The schema phase now has a six-second
 cap and the page has a 40-second deadline. Identity, queries and cleanup keep
 their two-second limits, and the native lease remains 60 seconds.
+## 2026-12-03 — Profile native OOM and restore the bounded allocation candidate
+
+Preserved the failed complete operation, fixed measured graph-reference and canonical-text
+retention, then added raw-source lifetime gates after pressured largest-input proof. Native local
+model calls cross the original failure and all observed input maxima; full qualification remains
+open. Restored the managed owner with exact two-module image/source pins and preserved 936 new
+cached vectors at the exact-target progress snapshot. Retired only owned diagnostic runtime objects; source data and all failure/
+correction receipts stay. [Requirement, paths, proof and gaps](../reports/github-current-default-memory-20261203.md)
+
+## 2026-12-03 — Close native listener framing and retain bounded indexing progress
+
+Connection/body reuse exposed permissive header EOF dispatch. One shared header law now covers
+all six native ingestion builders, with actual corrected bootstrap/configuration/custody proof.
+Original failed approaches, unrelated test failures and skipped-then-corrected native setup stay
+visible. The live v3 model owner is unchanged and continues attempt 11 without OOM/restart in the
+observed interval; full publication/restart and production claims stay open.
+[Lifecycle, exact proof and remaining gaps](../reports/ingestion-listener-admission-20261203.md)
+
+## 2026-12-03 — Reject malformed env before normalization and prove corrected publication
+
+Closed the recorded deployment preflight crash with an early structural boundary shared by all
+current rendered environments. Corrected YAML reaches the existing private migration-document
+writer; exact identity, credential and no-overwrite denials remain. Preserve original failures,
+immutable fixture mismatch and stopped redundant matrix receipt. The current default campaign
+continues on the unchanged managed image; full release and indexing qualification stay open.
+[Requirement, lifecycle, proof and limits](../reports/deployment-environment-admission-20261203.md)
+
+## 2026-12-03 — Resolve original storage identity without resuming unavailable sources
+
+Bound metadata/SQL reads to historical container IDs and mounts, resolved every effective database
+consumer, measured object versions separately from current objects/physical bytes and retained
+policy-denied results as unknown. Stopped local owner remains stopped; stale collaboration endpoints
+are documented without reconnection. Indexing advances without publication; no capacity or recovery
+claim. [Executed proof and remaining gates](../reports/ingestion-storage-inventory-20261203.md)
+
+## 2026-12-03 — Prepare exact collaboration transport correction without applying it
+
+Existing native dry-run resolves all original dependencies and changed endpoint fields/consumers;
+before/after hashes prove no configuration mutation. Source-provider access, lifecycle correction
+and restart remain unapplied pending scoped approval. No runtime or compatibility path is added.
+[Requirement, proposed lifecycle and executed proof](../reports/collaboration-transport-preflight-20261203.md)
+
+## 2026-12-03 — Apply approved collaboration endpoints and preserve the Fresh conflict fence
+
+Native application/no-op and retained identity/state/spec checks restore original endpoints.
+Fresh captures resume, but a live durable-position mismatch prevents full Evidence recovery;
+metadata audit confirms different bytes rather than treating the fence as a false positive.
+Preserve all receipts/offsets/source states and the wrapper failures/proof gap. No broker reset or
+logical identity change. [Proof and unresolved reconciliation](../reports/collaboration-transport-recovery-20261203.md)
+
+## 2026-12-03 — Verify retained Fresh custody and qualify the existing recovery-scope contract
+
+Read-only owner/config/broker metadata and all-object native checks confirm raw custody while
+retaining incompatible position history. Added control and normalized native correction/replay
+regressions; preserve original denial, canonical handoff and raw recovery pointer. No live scope
+or durable state is changed; failed diagnostic/test setup and final proof remain separate.
+[Executed proof and unapplied recovery proposal](../reports/fresh-broker-reconciliation-20261203.md)
+
+## 2026-12-03 — Apply reviewed current-log scope and prepare exact Slack decoder promotion
+
+Atomic field-only application, row/credential/spec preservation and live broker/durable/cold checks
+restore current Jira control progress. Preserve Slack invalid-control failures; compare actual
+queued bytes with deployed and checkout validators. Prepare only the missing existing branch on
+exact active base; provider-free native artifact proof passes, no production image promotion.
+Preserve failed build and ID-representation checks; retire both owned synthetic databases.
+[Proof and remaining gates](../reports/fresh-current-log-recovery-20261203.md)
+
+## 2026-12-03 — Complete approved single-role Slack decoder deployment correction
+
+Promoted the prequalified narrow image with field/spec/source and historical-row preservation.
+Actual next scheduled capture completes the formerly rejected protocol; full custody/broker/ack
+chain repeats after a cold successor. Preserve original quarantines and all failed/pending proof.
+Unchanged component/artifact gates reused; no source writes or paused-run resumption.
+[Executed operation and remaining production gates](../reports/fresh-slack-decoder-promotion-20261203.md)
+
+## 2026-12-03 — Complete retained Fresh disposition audit and attribute expected OAuth drift
+
+Proved one native historical reconstruction before the full 381-capture/383-output audit; preserve
+all quarantines and current-authority fences. Verify actual producer pins, not just checkout code.
+An old frozen-Secret check catches the automatic Jira successor; durable version/mounted digest
+and post-refresh delivery attribute it without changing credentials or old proof. No runtime fix
+or historical redrive is made. [Executed checks and remaining scope](../reports/fresh-historical-disposition-and-refresh-20261203.md)
+
+## 2026-12-03 — Bind recovery tooling to the current pin and preserve native RLS failure
+
+Added exact 0.8.7 admission with historical 0.8.6 receipt support, target version checks, exact
+migration inventory assertions and safe synthetic cleanup. Component gate passes; native backup
+reveals RLS denial despite SELECT grants. No bypass or source/runtime change. Preserve the native
+partial archive and exact cleanup receipt; full backup/restore remains open. See the
+[requirement and proof report](../reports/recovery-runtime-pin-and-native-blocker-20261203.md).
+
+## 2026-12-03 — Close the local RLS backup boundary through actual restore
+
+Added narrowly scoped backup RLS bindings and shared inspection/admission; retained ordinary
+fences. Complete native proof exposed omitted schemas and archive descriptors, now gated through
+the single current access inventory and full retained TOC. Correction, two-tenant restore and
+fresh-process receipt decoding pass; all synthetic DBs/roles retired without force. Failed dumps,
+logs and cleanup receipts remain evidence. No production permission/image/schema rollout or
+RPO/RTO claim. [Proof and remaining work](../reports/rls-backup-boundary-20261203.md).
+
+## 2026-12-03 — Move full Kafka archive admission before the first target mutation
+
+Native recovery helper now rejects known unsafe groups, archive fields and fresh-log topology
+before creation/publication. Original regression fails, corrected native request completes with
+all record and offset semantics preserved. Complete native policy capture corrects the initial
+fixture; exact guards stay intact. All owned topics/groups absent, failed evidence retained. No
+source/runtime/resource change. [Executed scope and remaining recovery](../reports/kafka-restore-admission-20261203.md).
+
+## 2026-12-03 — Prove corrected Jira authorization after offline restore fencing
+
+Strengthened the existing restored-enrollment test through real CLI maintenance and full native
+HTTP successor/restart, using a fake provider. No runtime repair or new contract was needed.
+Compact receipt custody and owned synthetic-store/key retirement pass. No real reconnection or
+provider call. [Exact proof and remaining scope](../reports/jira-restored-successor-20261203.md).
+
+## 2026-12-03 — Close acquired S3 streams on all observed return/rejection paths
+
+Applied the existing raw-reader ownership pattern to code reads and widened raw finally to cover
+response-length validation. Shared API regression and real native stream/custody/materialization
+proof pass, with fault and authority controls retained. No new runtime architecture or deployment.
+Owned native buckets/workspaces retired after compact receipts. [Exact proof](../reports/object-stream-and-restore-20261203.md).
+
+## 2026-12-03 — Connect deployed schema prefixes to candidate migration mechanics
+
+Read original catalogs without company payload access; stage verified wheel/requirements without
+another model process. Reconstruct two metadata-bound SQL prefixes in owned synthetic DBs,
+preserve every prior Evidence/outbox field through the reviewed generated-column addition, then
+back up/restore exactly. No app/migration file or live runtime changed; no original data copy.
+[Proof, custody and unqualified real-volume rollout](../reports/runtime-alignment-and-prefix-upgrade-20261203.md).
+
+## 2026-12-04 — Recovered retained ingestion endpoints after host restart
+
+Reused native identity/credential/preservation/no-op gates under existing recovery approvals.
+Preserved interrupted attempt and all data/receipts; native attempt12 reclaims its lease. Replaced
+the vanished transient observer dependency with a versioned private self-contained read-only
+observer. No runtime/schema/image/limits or publication-policy changes. See the dated recovery
+report above; full indexing and production recovery remain unqualified.
+
+## 2026-12-04 — Proved the joint storage recovery core
+
+Reuse native SQL snapshot restore, versioned object read/write, Kafka archive replay and Jira
+normalization/canonical owners in one isolated witness. Prove lost-ack replay, correction of a
+missing raw dependency and exact post-replay acknowledgment without changing live runtime.
+Retain mount-order wrapper failure; full-field sorted identity custody and final absence pass.
+No model/provider calls or original data copies. Full production/managed credential recovery and
+indexing remain open. [Executed proof](../reports/joint-storage-recovery-20261204.md).
+
+## 2026-12-04 — Qualified selected managed credential recovery beyond the broker
+
+Reuse native SQL restore, versioned mounts, encrypted broker fence and actual Jira composition
+for explicit successor correction. Final proof includes actual nonowner managed writes and a
+fresh process with read-only SQL/Secret writes blocked. Keep both failed fixture assumptions and
+all original source data/receipts. All owned test stores retire; no live credential or runtime change.
+[Executed selected-profile proof and open production boundaries](../reports/managed-credential-recovery-20261204.md).
+
+## 2026-12-04 — Proved managed polling through recovered canonical reads
+
+Use actual composed nonowner polling/raw/Evidence/identity/assimilation owners, synthetic provider
+and transports, and exact native SQL recovery. Both credential branches preserve canonical replay
+and continue the saved child; cold/warm pause fences work without readiness demotion. Explicit
+resume and claim succeed, changed-position ACK rejects. All owned resources retire; live-cutoff
+fixture failure remains. [Qualified boundaries and open production gates](../reports/managed-poll-canonical-recovery-20261204.md).
+
+## 2026-12-04 — Proved real transport recovery across an abrupt process boundary
+
+Reuse actual local S3/Kafka/SQL and canonical writer with nonce-owned stores. Missing raw gets
+correction before publication; independently observed canonical commit precedes the owned SIGKILL.
+A fresh worker replays the same outcome and commits offset1 without changing target SQL. Preserve
+all compact receipts; retire only owned fixtures after custody. No shared service/source/worker
+changes. [Evidence and still-open managed/production boundaries](../reports/real-transport-restart-recovery-20261204.md).
+
+## 2026-12-04 — Managed transport/shared-service proof closeout
+
+Completed the exact opt-in native manifest integration and quiesced owned PostgreSQL/S3/Kafka
+restart witness. Native DLQ/redrive semantics replace a failed fixture assumption; no production
+implementation changed. Compact failure custody precedes all owned resource retirement. Detailed
+requirement/path/proof/gap accounting is in the managed service restart report above.
+
+## 2026-12-07 — Production-readiness hold and SAP repository audit
+
+Recorded the explicit human hold in TODO and the closure plan. Completed a source/history audit
+separating new shared hardening, inherited backbone guarantees, source-specific deltas and absent
+model-layer changes. Carry-forward report binds the recommendation to e0873b6f and preserves
+outstanding qualification limits. Documentation only; no runtime/provider/model calls or tests.
+
+## 2026-12-11 — Preserve foundation improvements alongside current canonical work
+
+The user requests a PR to the canonical consolidated branch. Preserve the original worktree and
+both histories, reconcile conflicts by behavior, and retain failure/correction evidence for the
+native authority migration interaction. See the integration report for executed checks and limits.

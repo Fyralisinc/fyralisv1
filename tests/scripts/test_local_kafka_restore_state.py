@@ -1,4 +1,6 @@
+import base64
 import hashlib
+import json
 from concurrent.futures import Future
 from copy import deepcopy
 from pathlib import Path
@@ -227,3 +229,61 @@ def test_corrupt_archive_or_excessive_range_fails_before_restoration(tmp_path: P
     with pytest.raises(ValueError, match="bound"):
         restore_records_archive(admin, None, None, state, path, hashlib.sha256(b"").hexdigest())
     assert admin.altered == []
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["active", "positions", "key", "headers", "timestamp", "order", "offset", "low", "partitions"],
+)
+def test_full_archive_admission_rejects_before_any_target_mutation(tmp_path, monkeypatch, fault):
+    import scripts.local_kafka_restore_state as recovery
+
+    state = snapshot()
+    state["topics"][TOPIC]["ranges"][0]["high"] = 2
+    state["groups"]["raw"][0]["next_offset"] = 1
+    records = [
+        {
+            "topic": TOPIC,
+            "partition": 0,
+            "offset": i,
+            "body": base64.b64encode(f"synthetic-{i}".encode()).decode(),
+            "sha256": hashlib.sha256(f"synthetic-{i}".encode()).hexdigest(),
+            "key": None,
+            "headers": [["duplicate", None], ["duplicate", ""]],
+            "timestamp_ms": 1700000000000 + i,
+        }
+        for i in range(2)
+    ]
+    admin = Admin()
+    if fault == "active":
+        admin.active.add("raw")
+    elif fault == "positions":
+        admin.offsets["raw"] = {(TOPIC, 0): 1}
+    elif fault == "key":
+        records[1]["key"] = "!!"
+    elif fault == "headers":
+        records[1]["headers"] = [["bad"]]
+    elif fault == "timestamp":
+        records[1]["timestamp_ms"] = "bad"
+    elif fault == "order":
+        records.reverse()
+    elif fault == "low":
+        state["topics"][TOPIC]["ranges"][0].update(low=1, high=3)
+        for record in records:
+            record["offset"] += 1
+    elif fault == "partitions":
+        state["topics"][TOPIC]["ranges"][0]["partition"] = 2
+        state["groups"]["raw"][0]["partition"] = 2
+        for record in records:
+            record["partition"] = 2
+    else:
+        state["groups"]["raw"][0]["next_offset"] = 3
+    path = tmp_path / "archive.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in records))
+    mutations = []
+    monkeypatch.setattr(recovery, "create_topics", lambda *args: mutations.append("create"))
+    with pytest.raises(ValueError):
+        restore_records_archive(
+            admin, None, None, state, path, hashlib.sha256(path.read_bytes()).hexdigest()
+        )
+    assert mutations == [] and admin.altered == []

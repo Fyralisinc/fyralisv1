@@ -190,6 +190,28 @@ def test_deployment_database_roles_are_non_owner_and_fail_closed() -> None:
     with _disposable_database() as (database_url, roles, passwords):  # noqa: SIM117
         with psycopg.connect(database_url, autocommit=True) as admin:
             assert inspect_database_access_policy(admin, roles) == ()
+            audience = admin.execute(
+                "SELECT pg_get_expr(polqual,polrelid) FROM pg_policy "
+                "WHERE polrelid='tool_execution.staff_questions'::regclass "
+                "AND polname='fyralis_staff_question_access'"
+            ).fetchone()[0]
+            admin.execute(
+                "ALTER POLICY fyralis_staff_question_access ON tool_execution.staff_questions USING (true)"
+            )
+            with pytest.raises(RuntimeError, match="audience policy differs"):
+                apply_database_access_policy(admin, roles)
+            assert admin.execute(
+                "SELECT pg_get_expr(polqual,polrelid) FROM pg_policy "
+                "WHERE polrelid='tool_execution.staff_questions'::regclass "
+                "AND polname='fyralis_staff_question_access'"
+            ).fetchone() == ("true",)
+            admin.execute(
+                sql.SQL(
+                    "ALTER POLICY fyralis_staff_question_access ON tool_execution.staff_questions USING ({})"
+                ).format(sql.SQL(audience))
+            )
+            apply_database_access_policy(admin, roles)
+            assert inspect_database_access_policy(admin, roles) == ()
 
             revision_attribute_security = admin.execute(
                 """

@@ -15,6 +15,11 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
 from fyralis.connectors import (
+    AcquisitionCaptureAttemptV1,
+    AcquisitionCaptureResultV1,
+    AcquisitionLaneV1,
+    AcquisitionResourceV1,
+    AcquisitionStateConflict,
     AwsBootstrapCredentialsV1,
     AwsCheckpointV1,
     AwsInstallationV1,
@@ -22,16 +27,6 @@ from fyralis.connectors import (
     AwsReadOnlyClientV1,
     AwsRejected,
     AwsSdkPort,
-    aws_authority_digest as authority_digest,
-    aws_capture_command_v1,
-    replay_control,
-)
-from fyralis.connectors import (
-    AcquisitionCaptureAttemptV1,
-    AcquisitionCaptureResultV1,
-    AcquisitionLaneV1,
-    AcquisitionResourceV1,
-    AcquisitionStateConflict,
     NormalizationOutputV1,
     PostgresAcquisitionState,
     RawBroker,
@@ -43,8 +38,13 @@ from fyralis.connectors import (
     RawObjectMissing,
     RawObjectReader,
     RawObjectStore,
+    aws_capture_command_v1,
     capture_and_advance_raw_page_v3,
     raw_object_key_v3,
+    replay_control,
+)
+from fyralis.connectors import (
+    aws_authority_digest as authority_digest,
 )
 from fyralis.foundation import Contract
 
@@ -195,7 +195,14 @@ class AwsGovernedAcquisitionWorkerV1:
                 page,
                 cursor_after=None if successor.done else successor.model_dump_json(),
                 cycle_complete=successor.done,
-                next_eligible_at=now + self.poll_interval if successor.done else now,
+                # A retry must reproduce the prepared cursor intent even after time advances.
+                next_eligible_at=(
+                    attempt.next_eligible_at
+                    if attempt is not None
+                    else now + self.poll_interval
+                    if successor.done
+                    else now
+                ),
                 objects=self.objects,
                 broker=self.broker,
                 now=now,

@@ -65,6 +65,7 @@ from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_w
 ConnectionFactory = Callable[[], Connection[Any]]
 _GROUNDING_POLICIES = {
     "sap_b1": SAP_GROUNDING_POLICY,
+    "aws": "aws-resource-v1",
     "jira": "jira-project-v1",
     "github": "github-repository-v1",
     "slack": "slack-channel-v1",
