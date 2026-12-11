@@ -160,7 +160,7 @@ it("filters Goal rows, keeps source and Goal return, and completes the same expl
     within(dialog).getByRole("button", { name: "Close decision workspace" }),
   );
   await waitFor(() => expect(review).toHaveFocus());
-  await user.click(screen.getByRole("button", { name: "Back to Home" }));
+  await user.click(screen.getByRole("button", { name: "Back to Today" }));
   expect(screen.getByRole("button", { name: "Decisions" })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -192,7 +192,7 @@ it("filters Goal rows, keeps source and Goal return, and completes the same expl
   expect(
     await screen.findByRole("status", { name: "Decision recorded" }),
   ).toHaveTextContent("No message was sent");
-  await user.click(screen.getByRole("button", { name: "Back to Home" }));
+  await user.click(screen.getByRole("button", { name: "Back to Today" }));
   await waitFor(() =>
     expect(within(home).getAllByRole("article")).toHaveLength(1),
   );

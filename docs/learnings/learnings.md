@@ -1,5 +1,27 @@
 # Engineering learnings
 
+## 2026-12-11 — A shared resource union does not expand every approved schema
+
+Consolidating workflow reads with V3 initially parameterized unsupported resources
+through the transport-wide catalog and admitted InventoryPostings to V3 config.
+Freeze the donor's complete 34-resource witness inventory and validate native
+configuration against its versioned manifest. The new regression first failed on
+both database/DI configs, then passed after explicit admission was restored.
+Normalize all three formatting variants before resolving apparent UI conflicts;
+a fresh three-way merge can preserve both independent behaviors without picking
+a snapshot. Keep interrupted test execution separate from a passing result and
+retire only its exact owned database after an OID/client check.
+[Failure/correction record](../reports/local-work-consolidation-20261211.md).
+
+## 2026-12-07 — Exercise the actual model packet through signed issuance
+
+A provider can return a schema-valid draft that the application cannot admit. Assert that the live packet contains the current work grant and the exact selectable subject, then exercise an invalid selection, bounded correction, signed delivery and withdrawal on that worker path. Retain the real no-hints trial as a separate semantic test. [Host worker regression](../../tests/providers/test_learning_operational_invariants.py)
+
+## 2026-12-07 — Qualify the action separately from the recipient
+
+A model can identify the right employee and still use the request on the wrong step. Test whether a current result is reused, whether authorized work can proceed while a separate approval stays open, and whether withholding permission prevents delivery. Compare the actual signed instruction against the approved scope. [Inquiry action regression](../../tests/capabilities/test_inquiry_next_action.py)
+
+
 ## 2026-12-11 — Live bindings and retained completion are distinct witnesses
 
 Raw-workspace fixtures missed a property absent on the actual installed WhatsApp

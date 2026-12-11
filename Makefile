@@ -1562,6 +1562,8 @@ test-human-inquiries:
 .PHONY: test-inquiry-precision
 test-inquiry-precision: consolidation-check architecture contracts
 	PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -x --tb=short \
+	  tests/semantic_loop/test_assimilation_inquiry_containment.py \
+	  tests/providers/test_codex_cli.py::test_inline_provider_only_offers_inquiry_opening_with_lookup \
 	  tests/providers/test_source_claim_precision.py \
 	  tests/providers/test_learning_instruction_owner.py \
 	  tests/semantic_loop/test_semantic_topology_prompt.py \

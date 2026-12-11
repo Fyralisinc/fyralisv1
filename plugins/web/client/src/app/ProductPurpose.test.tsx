@@ -140,7 +140,10 @@ it("separates original Goal sources from every recorded assessment source and op
       recorded_at: "2026-10-17T12:00:00Z",
     };
   start();
-  await user.click(await screen.findByRole("button", { name: "All goals" }));
+  await user.selectOptions(
+    await screen.findByRole("combobox", { name: "Filter company goals" }),
+    "all",
+  );
   await user.click(
     await screen.findByRole("button", {
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
@@ -210,7 +213,10 @@ it("keeps required Goal navigation once with its relationship meaning", async ()
   const { user, start } = app();
   useUI.setState({ section: "goals" });
   start();
-  await user.click(await screen.findByRole("button", { name: "All goals" }));
+  await user.selectOptions(
+    await screen.findByRole("combobox", { name: "Filter company goals" }),
+    "all",
+  );
   await user.click(
     await screen.findByRole("button", {
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
@@ -314,7 +320,7 @@ it("preserves a private work-request form across main-view navigation", async ()
     screen.getByRole("textbox", { name: "Requested outcome" }),
     "Prepare the private board packet.",
   );
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(screen.getByRole("button", { name: "Delivery requests" }));
   expect(
     screen.getByRole("textbox", { name: "Requested outcome" }),

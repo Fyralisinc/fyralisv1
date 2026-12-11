@@ -6,6 +6,7 @@ import hashlib
 import re
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
+from contextlib import nullcontext
 from datetime import date, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Literal, cast
@@ -36,8 +37,13 @@ from fyralis.app import (
     source_record_id,
     workflow_work_inputs_changed,
 )
-from fyralis.execution import StaffPresetName
+from fyralis.execution import CapabilityBindingRef, StaffPresetName
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
+from fyralis.product.dealer_order_journeys import (
+    DealerOrderJourney,
+    dealer_order_journeys,
+    has_dealer_order_candidates,
+)
 from fyralis.product.workflow_understanding import (
     CaseInquiryReply,
     CaseUnderstanding,
@@ -462,7 +468,9 @@ class WorkflowWorkspace:
         case_id: str | None = None,
         offset: int = 0,
     ) -> WorkflowWorkspaceDetail:
-        detail, _, _ = self._detail(principal, kind, subscription_id, case_id, offset)
+        service = self.cases
+        with service.workspace_read_authority(principal) if service is not None else nullcontext():
+            detail, _, _ = self._detail(principal, kind, subscription_id, case_id, offset)
         return detail
 
     def follow_up_records(
@@ -470,9 +478,10 @@ class WorkflowWorkspace:
         selectors: set[str],
     ) -> dict[str, tuple[DomainRecord, str]]:
         """Use one current source comparison to sign the requested exact record routes."""
-        _, _, records = self._detail(
-            principal, kind, subscription_id, None, follow_up_selectors=selectors,
-        )
+        with self._native().workspace_read_authority(principal):
+            _, _, records = self._detail(
+                principal, kind, subscription_id, None, follow_up_selectors=selectors,
+            )
         return records
 
     def visible_follow_up_sources(
@@ -560,6 +569,96 @@ class WorkflowWorkspace:
             ))
         return tuple(projected)
 
+    def _record_scope(
+        self, principal: PrincipalContext, subscription_id: str, pin: CapabilityBindingRef,
+    ) -> str:
+        return _digest(
+            self._native().host.connection_id, str(principal.tenant_id),
+            str(principal.principal_id), subscription_id, pin.model_dump(mode="json"),
+        )
+
+    def dealer_order_journeys(self, principal: PrincipalContext) -> tuple[DealerOrderJourney, ...]:
+        """Read the current cross-workflow record under the viewer's own source grants."""
+        service = self.cases
+        if service is None or service.presets is None:
+            return ()
+        required_workflows: tuple[StaffPresetName, ...] = ("orders", "collections")
+        if not set(required_workflows) <= service.presets.configs.keys():
+            return ()
+        index = self.index(principal)
+        workflows = {workflow.kind: workflow.subscriptions for workflow in index.workflows}
+        if not all(workflows.get(kind) for kind in required_workflows):
+            return ()
+
+        subscriptions: dict[str, str] = {}
+        originals: dict[EvidenceId, ArtifactRef] = {}
+        now = service.host.clock.now().astimezone(self.timezone)
+
+        def current_records(kind: StaffPresetName) -> tuple[DomainRecord, ...]:
+            # The company's reviewed preset pins one set of originals per workflow. A second
+            # accessible subscription over those same originals does not create a second order.
+            for subscription in workflows.get(kind, ()):
+                sid = subscription.subscription_id
+                try:
+                    spec, pin, _, _, read_only = self._selected(  # type: ignore[no-untyped-call]
+                        principal, kind, sid,
+                    )
+                    results = service._results(principal, spec, now=now)  # type: ignore[no-untyped-call]
+                    observations = read_preset_observations(
+                        service, principal, spec, (), results, workspace_shared_view=read_only,
+                    )
+                    as_of = (
+                        latest_collections_cutoff(now, spec.collections_cutoff)
+                        if spec.collections_cutoff is not None else now
+                    )
+                    scope_id = self._record_scope(principal, sid, pin)
+                    records = find_workflow_records(
+                        kind, observations,
+                        {source_record_id(scope_id, row.key) for row in observations
+                         if row.measures[0] is not None},
+                        as_of=as_of, scope_id=scope_id,
+                    )
+                except (ReviewPending, ToolRejected, LookupError, OSError, ValueError):
+                    continue
+                originals.update(
+                    (EvidenceId(ref.evidence_id), ref)
+                    for result in results for ref in result.sources
+                    if ref.evidence_id
+                )
+                subscriptions.update((record.id, sid) for record in records.values())
+                return tuple(records.values())
+            return ()
+
+        artifacts = service.host.artifacts
+        orders = current_records("orders")
+        if not has_dealer_order_candidates(artifacts, principal, orders, as_of=now):
+            return ()
+        collections = current_records("collections")
+        if not collections:
+            return ()
+        journeys = dealer_order_journeys(
+            artifacts, principal, orders=orders, collections=collections,
+            dispatch=current_records("dispatch"), subscription_ids=subscriptions, as_of=now,
+        )
+        source_ids = tuple(dict.fromkeys(
+            EvidenceId(source) for linked in journeys.values() for journey in linked
+            for source in journey.evidence_ids
+        ))
+        if not source_ids:
+            return ()
+        visible = self.visible_follow_up_sources(principal, source_ids)
+        current = set()
+        for source in visible & originals.keys():
+            try:
+                if artifacts.is_current(principal, originals[source]):
+                    current.add(source)
+            except (ToolRejected, LookupError, OSError):
+                continue
+        return tuple(
+            journey for linked in journeys.values() for journey in linked
+            if all(EvidenceId(source) in current for source in journey.evidence_ids)
+        )
+
     def _snapshot(
         self, principal, kind, sid, spec, pin, entries, case_id, overview, *,
         follow_up_selectors, ask_message, read_only,
@@ -608,10 +707,7 @@ class WorkflowWorkspace:
             row.status != "open", row.due_at is None, row.due_at, row.case_id,
         ))
 
-        scope_id = _digest(
-            service.host.connection_id, str(principal.tenant_id), str(principal.principal_id),
-            sid, pin.model_dump(mode="json"),
-        )
+        scope_id = self._record_scope(principal, sid, pin)
         domain = None
         if results is not None and not stale:
             try:

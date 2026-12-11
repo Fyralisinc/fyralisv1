@@ -8,10 +8,10 @@
   justify-content: space-between;
   gap: 16px;
   padding: 8px 28px;
-  background: #e9ece2;
-  border-bottom: 1px solid #d6ddce;
-  color: #56634e;
-  font-size: 11px;
+  background: #edf1fc;
+  border-bottom: 1px solid #d9e1f8;
+  color: #344d84;
+  font-size: 12px;
   flex: 0 0 auto;
   position: relative;
   z-index: 100;
@@ -69,7 +69,7 @@
   .synthetic-banner {
     padding: 7px 12px;
     align-items: start;
-    font-size: 11px;
+    font-size: 12px;
   }
   .synthetic-banner > div {
     display: grid;

@@ -33,8 +33,9 @@ Do not modify main, source worktrees, credentials, runtime data, pauses or PRs.
 Add a source/disposition inventory, conflict decisions, verification report and
 meaningful learning records. Modify existing owners only where independent inputs
 overlap; retain both sides' regression assertions, migration bytes and guarantees.
-No new architecture, source grant, migration, model call, deployment or data copy
-is planned. Historical failures/qualification holds remain evidence.
+No new architecture, source grant, model call, deployment or data copy is planned.
+No additional migration is authored here; the incoming signed-inquiry migration
+111 is retained exactly. Historical failures/qualification holds remain evidence.
 
 ## Acceptance
 

@@ -249,6 +249,7 @@ export function RecordFollowUpPanel({
             </time>
           </p>
         )}
+        {existing.dispatch_reconciled && <p>Reconciled from signed records</p>}
         <OriginalFollowUpInstruction
           record={existing}
           reportingTimezone={timezone}

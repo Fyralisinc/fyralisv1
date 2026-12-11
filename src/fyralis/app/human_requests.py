@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from psycopg import Connection
 
-from fyralis.foundation import Clock, PrincipalContext
+from fyralis.foundation import Clock, EvidenceId, ObjectId, PrincipalContext
 from fyralis.semantic_loop import ScientificLearningFrontierRequest, ScientificLearningSeedRequest
 
 if TYPE_CHECKING:
@@ -26,7 +26,7 @@ _WORKFLOW_NEED = "((r.frontier #>> '{human_need,workflow_evidence_need_key}') IS
 _OBSOLETE = """EXISTS (
     SELECT 1 FROM semantic_runs.investigations i
     WHERE i.tenant_id=r.tenant_id AND i.investigation_id=r.investigation_id
-      AND (i.status!='open' OR (NOT """ + _WORKFLOW_NEED + """ AND EXISTS (
+      AND (i.status!='open' OR (r.issued_action IS NULL AND NOT """ + _WORKFLOW_NEED + """ AND EXISTS (
           SELECT 1 FROM semantic_runs.attempts a
           WHERE a.tenant_id=r.tenant_id AND a.semantic_run_id=r.question_id
             AND a.status='completed'
@@ -51,6 +51,13 @@ class HumanInteraction(Contract):
     action: Literal["snooze", "decline", "referral"]
     hours: int = Field(default=8, ge=1, le=168)
     referral: str | None = Field(default=None, max_length=2000)
+
+
+class IssuedInquiryAction(Contract):
+    operation: Literal["count", "inspect", "finance_review"]
+    target_object_id: ObjectId
+    expected_result: str = Field(min_length=1, max_length=2000)
+    support_entry_version_ids: tuple[str, ...] = Field(min_length=1)
 
 
 class HumanRequestStore:
@@ -122,8 +129,9 @@ class HumanRequestStore:
             c.execute(
                 (
                     "INSERT INTO "
-                    "semantic_runs.human_requests(tenant_id,question_id,investigation_id,learning_run_id,recipient_object_id,frontier,seed_request,question_text,state,next_eligible_at,created_at)"
-                    " VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"
+                    "semantic_runs.human_requests(tenant_id,question_id,investigation_id,learning_run_id,"
+                    "recipient_object_id,frontier,seed_request,question_text,state,next_eligible_at,created_at,issued_action)"
+                    " VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"
                 ),
                 (
                     tenant,
@@ -137,6 +145,7 @@ class HumanRequestStore:
                     "superseded" if blocked else "open",
                     now,
                     now,
+                    Jsonb(question.action.model_dump(mode="json")) if question.action else None,
                 ),
             )
 
@@ -159,7 +168,8 @@ class HumanRequestStore:
             c.execute(
                 "UPDATE semantic_runs.human_requests r SET state='superseded',revision=revision+1 "
                 "WHERE tenant_id=%s AND investigation_id=%s AND state IN ('open','snoozed') "
-                "AND seed_request->'principal'=%s AND (%s OR NOT " + _WORKFLOW_NEED + ")",
+                "AND seed_request->'principal'=%s AND (%s OR (r.issued_action IS NULL AND NOT "
+                + _WORKFLOW_NEED + "))",
                 (
                     str(seed.tenant_id),
                     investigation_id,
@@ -167,6 +177,36 @@ class HumanRequestStore:
                     current[1] != "open",
                 ),
             )
+
+    def issued_action(self, tenant: str, question: str) -> tuple[str, str, IssuedInquiryAction] | None:
+        with self.connect() as c:
+            row = c.execute(
+                "SELECT investigation_id,question_text,issued_action::text FROM semantic_runs.human_requests "
+                "WHERE tenant_id=%s AND question_id=%s AND issued_action IS NOT NULL",
+                (tenant, question),
+            ).fetchone()
+        if row is None:
+            return None
+        return row[0], row[1], IssuedInquiryAction.model_validate_json(row[2])
+
+    def action_reply_evidence(
+        self, tenant: str, target: ObjectId, inquiries: tuple[str, ...],
+    ) -> dict[str, tuple[EvidenceId, ...]]:
+        if not inquiries:
+            return {}
+        with self.connect() as c:
+            rows = c.execute(
+                "SELECT r.investigation_id,e.evidence_id FROM semantic_runs.human_requests r "
+                "JOIN semantic_runs.human_request_events e USING(tenant_id,question_id) "
+                "WHERE r.tenant_id=%s AND r.investigation_id=ANY(%s) "
+                "AND r.issued_action->>'target_object_id'=%s AND e.action='answer' "
+                "ORDER BY e.created_at DESC,e.evidence_id DESC LIMIT 40",
+                (tenant, list(inquiries), target),
+            ).fetchall()
+        grouped: dict[str, list[EvidenceId]] = {}
+        for inquiry, evidence in rows:
+            grouped.setdefault(inquiry, []).append(EvidenceId(evidence))
+        return {inquiry: tuple(evidence) for inquiry, evidence in grouped.items()}
 
     def origin(self, tenant: str, run: str) -> Any:
         with self.connect() as c:

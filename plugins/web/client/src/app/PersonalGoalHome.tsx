@@ -315,6 +315,12 @@ export function PersonalGoalHome({
       }}
     >
       <div className="goal-home-inner">
+        {featured && (
+          <div className="home-brief-heading">
+            <span>Today</span>
+            <PrioritiesHelp />
+          </div>
+        )}
         {!featured && (
           <header className="home-focus-heading">
             <div>

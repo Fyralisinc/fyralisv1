@@ -1,0 +1,12 @@
+{
+  "3e23a6bb5397edffa85900ede48d5280a3b02036": "Complete Shaurya pilot follow-up workflows",
+  "3cd7973c54e5623d8ab09a949c246c18d333315e": "Preserve Shaurya findings and speed up the CEO brief",
+  "8eb814d96a26bbdc7f286c934a2308d0d330f868": "feat(ingest): expand bounded SAP B1 resource ingestion",
+  "b1dfa01f889def44dd2b4821247a13d900bf052b": "fix(ingest): pass SAP consolidation checks",
+  "38598d44413c83799e62e5e805d61296b09a8408": "feat(app): share WhatsApp workspace actions and outcome delivery",
+  "80743657eafefa5c25e8c9c71ca070bfe242743f": "docs(platform): lock gateway ports and phased implementation",
+  "e87e47980efe30a827bd5cfa1b36f9c74328e40d": "feat(web): redesign Fyralis around the personal brief",
+  "83d3e7e4137f56750277d03bfa1ceb631a451ce1": "feat(app): unify native channel and source gateway boundaries",
+  "dd794d8317941fd52872dd82fcdca1565ee0dc07": "fix(app): explain six staff workflows in WhatsApp",
+  "214e6341e7b459455ff29f4d6421d2cc8fecbfe3": "fix(app): restore live WhatsApp outcome wiring"
+}

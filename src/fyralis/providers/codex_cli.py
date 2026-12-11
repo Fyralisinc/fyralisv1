@@ -84,6 +84,8 @@ from fyralis.providers.learning_material import (
     selected_learning_references,
 )
 from fyralis.providers.learning_wire import (
+    assignment_offers,
+    compile_offered_assignment,
     decode_learning_effect,
     decode_learning_reference_patch,
     decode_learning_submission,
@@ -95,6 +97,7 @@ from fyralis.providers.learning_wire import (
     learning_effect_schema,
     learning_publication_review_schema,
     learning_reference_patch_schema,
+    offered_action_schema,
 )
 from fyralis.providers.learning_wire import (
     learning_hypothesis_schema as _learning_hypothesis_schema,
@@ -104,6 +107,7 @@ from fyralis.semantic_loop import LearningSourcePage as SourceReadPage
 from fyralis.semantic_loop import (
     GOAL_REVIEW_PROMPT,
     IDENTITY_REVIEW_PROMPT,
+    HUMAN_INQUIRY_GUIDANCE,
     INLINE_SEARCH_GUIDANCE,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     INQUIRY_SELECTION_GUIDANCE,
@@ -688,8 +692,27 @@ class CodexCliProvider:
                 "generic_proposal_validation_unsupported: use native reconciliation staging "
                 "or ordinary canonical final admission"
             )
+
+        def with_available_tools(turn: SemanticTurnRequest) -> SemanticTurnRequest:
+            if (
+                lookup_investigations is None
+                and turn.mode == RunMode.ASSIMILATE
+                and turn.phase != SemanticPhase.SEMANTIC_REPAIR
+                and SemanticToolName.OPEN_INVESTIGATION in turn.allowed_tools
+            ):
+                # This transport cannot complete the required novelty review.
+                # Use one projection for both the instructions and the response schema.
+                return turn.model_copy(update={
+                    "allowed_tools": tuple(
+                        tool for tool in turn.allowed_tools
+                        if tool != SemanticToolName.OPEN_INVESTIGATION
+                    ),
+                    "remaining_new_investigations": 0,
+                })
+            return turn
+
         with self._search_runner(
-            request,
+            with_available_tools(request),
             execute_search,
             code_search_enabled=True,
             lookup_investigations=lookup_investigations,
@@ -702,11 +725,11 @@ class CodexCliProvider:
             )
             if lookup_goals is not None
             else None,
-            refresh_context=(lambda: _provider_payload(current_turn()))
+            refresh_context=(lambda: _provider_payload(with_available_tools(current_turn())))
             if lookup_goals is not None
             else None,
         ) as runner:
-            return self._deliberate(request, runner)
+            return self._deliberate(with_available_tools(request), runner)
 
     def reconcile_with_identity(
         self,
@@ -5509,9 +5532,9 @@ treat an existing Object as new.
         def mark_delivered(value: Any) -> None:
             if isinstance(value, dict):
                 identifier, statement = value.get("entry_version_id"), value.get("statement")
-                complete_record = value.get("kind") in {"observed", "synthesized"} or (
-                    "learning_sequence" in value
-                )
+                # Delivered envelopes also contain schemas with a kind property.
+                kind = value.get("kind")
+                complete_record = "learning_sequence" in value or kind in ("observed", "synthesized")
                 if complete_record and isinstance(identifier, str) and isinstance(statement, str):
                     decoded = handles.decode({"entry_version_id": identifier})["entry_version_id"]
                     if material_delivery.known_statement(decoded) == statement:
@@ -5687,7 +5710,7 @@ treat an existing Object as new.
                         return decode_publication_review_submission(
                             envelope, question.publication_review
                         )
-                    return decode_learning_effect(envelope, question.current())
+                    return decode_learning_effect(envelope, question.current(), require_next_action=True)
 
                 def submit_effect(output: LearningHypothesisOutput) -> dict[str, object]:
                     if question.publication_review is None:
@@ -6048,7 +6071,9 @@ treat an existing Object as new.
             }
             return result
 
-        def submit(payload: dict[str, Any]) -> dict[str, object]:
+        def submit(
+            payload: dict[str, Any], offers: list[dict[str, Any]] | None = None,
+        ) -> dict[str, object]:
             seed_id = payload["seed_id"]
             if seed_id not in prepared:
                 raise ValueError("Prepare the selected question before submission")
@@ -6069,6 +6094,18 @@ treat an existing Object as new.
                         "input_schema": payload["input_schema"],
                     }
                 return handles.display(receipt)
+            effect = payload.get("result")
+            if offers is not None and isinstance(effect, dict):
+                authorize = prepared[seed_id].native.may_assign_work
+                try:
+                    compiled = compile_offered_assignment(
+                        effect, offers, authorized=authorize is not None and authorize(),
+                    )
+                except ValueError as error:
+                    return handles.display(prepared[seed_id].tools.reject(
+                        effect, [{"path": "/result/next_action", "message": str(error)}],
+                    ))
+                payload = {**payload, "result": compiled}
             if payload.get("explanation") is not None:
                 question = prepared[seed_id].native
                 if question.explain is None:
@@ -6797,6 +6834,7 @@ treat an existing Object as new.
                     else learning_effect_schema(
                         context=question.current(),
                         capability_choice=handles.capability_choice,
+                        require_next_action=True,
                     )
                 ),
             )
@@ -7059,6 +7097,15 @@ treat an existing Object as new.
             for identifier in (key for key in priority[6:] if key not in delivered):
                 if not add_state(identifier):
                     break
+            if (question.may_assign_work is not None and context.capability_need is None
+                    and not prepared[seed_id].tools.support_frozen()):
+                offers = handles.issue({"offers": assignment_offers(
+                    context, delivered, authorized=question.may_assign_work(),
+                )})["offers"]
+                result_contract = submission_contract({"seed_id": seed_id})
+                offered_action_schema(result_contract, offers)
+                packet["result_contract"] = compact_author_schema(result_contract)
+                packet["assignment_offers"] = offers
             if context.working_explanation:
                 packet["working_explanation"] = context.working_explanation
                 if len(encode_host_learning(packet)) > limit:
@@ -7074,6 +7121,14 @@ treat an existing Object as new.
             "this question's evidence need or contact condition in human_question.condition. "
             "Use next_needed for the broader inquiry. When assessing a capability request, "
             "match one assessed missing condition.\n"
+            + HUMAN_INQUIRY_GUIDANCE
+            + "\nWhen assignment_offers are supplied, use one listed operation and exact target "
+            "for a new bounded task. The offer means the issuer may make that assignment; a prior "
+            "assignment on this case is unnecessary. Use actual work history to choose a suitable "
+            "issued employee and preserve any specific site prerequisite. For a chosen offered "
+            "assignment submit chosen, evidence_needed and assignment only in next_action. Cite "
+            "current need in observations and the employee's relevant work in human_question. "
+            "If assignment_offers is empty, choose a different evidence step.\n"
         )
 
         def settle_host_owned_question(
@@ -7177,7 +7232,7 @@ treat an existing Object as new.
                 effect: dict[str, Any] = {"seed_id": seed_id, "result": payload}
                 if prepared[seed_id].tools.reference_repair() is None:
                     effect["explanation"] = account
-                feedback = submit(effect)
+                feedback = submit(effect, packet.get("assignment_offers"))
                 if question.outcome() is not None:
                     return True
                 if feedback.get("status") == "needs_inquiry_review" and not checked_inquiry:
@@ -7334,7 +7389,7 @@ treat an existing Object as new.
                         effect = {"seed_id": seed_id, "result": json.loads(answer["result_json"])}
                         if prepared[seed_id].tools.reference_repair() is None:
                             effect["explanation"] = answer["explanation"]
-                        receipt = submit(effect)
+                        receipt = submit(effect, packet.get("assignment_offers"))
                     else:
                         receipt = {"status": "needs_follow_up", "reason": answer["explanation"]}
                 if question.outcome() is None:

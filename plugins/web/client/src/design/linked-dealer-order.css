@@ -1,0 +1,87 @@
+.linked-dealer-orders {
+  margin-block: 20px;
+  min-width: 0;
+}
+
+.linked-dealer-orders > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linked-dealer-orders > ul > li {
+  border-bottom: 1px solid var(--line);
+  padding-block: 12px 16px;
+}
+
+.linked-dealer-order {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.linked-dealer-order > header,
+.linked-dealer-order__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.linked-dealer-order h3 {
+  margin: 0;
+  font-size: var(--type-subheading);
+}
+
+.linked-dealer-order__stage {
+  font-weight: 600;
+}
+
+.linked-dealer-order__meta,
+.linked-dealer-order dt {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+
+.linked-dealer-order dl {
+  display: grid;
+  gap: 8px 16px;
+  margin: 10px 0;
+}
+
+.linked-dealer-order__amounts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+
+.linked-dealer-order__amounts dd {
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.linked-dealer-order__details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.linked-dealer-order dd {
+  margin: 0;
+  font-size: var(--type-control);
+}
+
+.linked-dealer-order__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: var(--type-control);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .linked-dealer-order__details > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

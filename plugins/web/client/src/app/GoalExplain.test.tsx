@@ -368,7 +368,7 @@ it("keeps recovered assessment reading after the position when returning to a Go
   });
   await atlas(user);
   await user.click(screen.getByText("How we know", { exact: true }));
-  await user.click(screen.getByRole("button", { name: "Back to Home" }));
+  await user.click(screen.getByRole("button", { name: "Back to Today" }));
   await atlas(user);
   const summary = screen
     .getByRole("region", { name: "Where things stand" })

@@ -1,0 +1,128 @@
+{
+  "worktrees": [
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralisv1",
+      "head": "38598d44413c83799e62e5e805d61296b09a8408",
+      "branch": "refs/heads/feat/whatsapp-workspace-actions",
+      "status": [
+        " M web/package-lock.json"
+      ],
+      "dirty_count": 1
+    },
+    {
+      "path": "/home/prajwal-adhikari/.codex/worktrees/fyralis-ui-redesign/fyralis",
+      "head": "e87e47980efe30a827bd5cfa1b36f9c74328e40d",
+      "branch": "refs/heads/feat/fyralis-brief-led-ui",
+      "status": [],
+      "dirty_count": 0
+    },
+    {
+      "path": "/home/prajwal-adhikari/.codex/worktrees/latest-fyralis-ui/fyralis",
+      "head": "3cd7973c54e5623d8ab09a949c246c18d333315e",
+      "branch": "refs/heads/chore/latest-fyralis-ui-preview-20261210",
+      "status": [],
+      "dirty_count": 0
+    },
+    {
+      "path": "/home/prajwal-adhikari/.codex/worktrees/sap-b1-expansion/fyralis",
+      "head": "8eb814d96a26bbdc7f286c934a2308d0d330f868",
+      "branch": "refs/heads/feat/sap-b1-resource-expansion",
+      "status": [],
+      "dirty_count": 0
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-consolidated-merge-20261209",
+      "head": "b1dfa01f889def44dd2b4821247a13d900bf052b",
+      "branch": "refs/heads/codex/fyralisv1-consolidated",
+      "status": [],
+      "dirty_count": 0
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-gateway-core-20261207",
+      "head": "83d3e7e4137f56750277d03bfa1ceb631a451ce1",
+      "branch": "refs/heads/feat/gateway-core-v1",
+      "status": [],
+      "dirty_count": 0
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-gateway-plan-20261207",
+      "head": "80743657eafefa5c25e8c9c71ca070bfe242743f",
+      "branch": "refs/heads/docs/gateway-core-plan",
+      "status": [],
+      "dirty_count": 0
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-interactive-pilot-20261210",
+      "head": "214e6341e7b459455ff29f4d6421d2cc8fecbfe3",
+      "branch": "refs/heads/feat/interactive-sap-company-pilot-20261210",
+      "status": [],
+      "dirty_count": 0
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-sap-ceo-e2e-20261209",
+      "head": "52e30f9c4355c658e31f6ecfef1e31940d894be0",
+      "branch": "refs/heads/fix/sap-b1-ceo-e2e-20261209",
+      "status": [],
+      "dirty_count": 0
+    },
+    {
+      "path": "/home/prajwal-adhikari/Desktop/saurya fyralis/fyralis-six-workflow-pilot-20261209",
+      "head": "3ae656ed817fec46fd33abf244976a6650ff0e1e",
+      "branch": "refs/heads/test/sap-six-workflow-live-pilot-20261209",
+      "status": [],
+      "dirty_count": 0
+    }
+  ],
+  "branches": [
+    "chore/latest-fyralis-ui-preview-20261210|3cd7973c54e5623d8ab09a949c246c18d333315e|2026-12-08 13:13:54 -0800|Preserve Shaurya findings and speed up the CEO brief",
+    "codex/fyralis-saurya|2645a479de3f72569efe9ecfb954bdbedce178ef|2026-12-06 17:17:41 +0545|docs(sap-b1): close independently verified offline extension",
+    "codex/fyralisv1-consolidated|b1dfa01f889def44dd2b4821247a13d900bf052b|2026-12-10 15:02:29 +0545|fix(ingest): pass SAP consolidation checks",
+    "docs/gateway-core-plan|80743657eafefa5c25e8c9c71ca070bfe242743f|2026-12-07 17:40:35 +0545|docs(platform): lock gateway ports and phased implementation",
+    "feat/consolidate-all-branches-20261207|8af2bf75cfbeccd1cda88e95f50a96ca9c8ef049|2026-12-07 13:06:47 +0545|feat: consolidate latest branch and pull request work",
+    "feat/fyralis-brief-led-ui|e87e47980efe30a827bd5cfa1b36f9c74328e40d|2026-12-10 19:23:47 +0545|feat(web): redesign Fyralis around the personal brief",
+    "feat/gateway-consolidation-verified-20261209|83d3e7e4137f56750277d03bfa1ceb631a451ce1|2026-12-07 20:23:04 +0545|feat(app): unify native channel and source gateway boundaries",
+    "feat/gateway-core-v1|83d3e7e4137f56750277d03bfa1ceb631a451ce1|2026-12-07 20:23:04 +0545|feat(app): unify native channel and source gateway boundaries",
+    "feat/interactive-sap-company-pilot-20261210|214e6341e7b459455ff29f4d6421d2cc8fecbfe3|2026-12-11 12:57:08 +0545|fix(app): restore live WhatsApp outcome wiring",
+    "feat/sap-b1-alt-contracts-20261206|d025cde670794691a382c7cbe6357cc9a8bee295|2026-12-06 11:37:12 +0545|fix(ingest): require explicit DI database and SLD profiles",
+    "feat/sap-b1-alt-database-20261206|cee96a757d5ff39140fe01a7788160ce180111e5|2026-12-06 12:07:27 +0545|fix(ingest): validate database secrets and bridge before execution",
+    "feat/sap-b1-alt-di-20261206|afc64fc18131c88dce41d396d06a25435985b73d|2026-12-06 13:17:12 +0545|fix(ingest): classify invalid DI decimal tokens safely",
+    "feat/sap-b1-alt-mapping-20261206|ac4831e67b7661de1882fab07e1fb833170cd37d|2026-12-06 11:50:24 +0545|style(ingest): order only new SAP facade exports",
+    "feat/sap-b1-alt-native-20261206|c66361a7956a58978db71d45fb2c8614f979d93a|2026-12-06 12:00:11 +0545|test(ingest): prepare native SQL Items acceptance",
+    "feat/sap-b1-alt-native-a2-20261206|345f7d693d1191d55c0ac31c8efa03d4ca6533dc|2026-12-06 13:09:37 +0545|test(ingest): prepare native DI helper Items acceptance",
+    "feat/sap-b1-alt-runtime-20261206|ac4831e67b7661de1882fab07e1fb833170cd37d|2026-12-06 11:50:24 +0545|style(ingest): order only new SAP facade exports",
+    "feat/sap-b1-com-backend-20261206|bf8ec699938ee5a07e4694fd40f10bc8ea81549a|2026-12-06 15:59:28 +0545|fix(ingest): retain acknowledged DI pages on cleanup pipe loss",
+    "feat/sap-b1-coverage-lab-20261206|0dbefdb5236aa6a4dba284f873b6d7461d5d27a9|2026-12-06 10:10:15 +0545|feat(ingest): verify SAP coverage under declared controls",
+    "feat/sap-b1-hana-factory-20261206|3b3d80297ba1233a919ce599b22593e5681cbc97|2026-12-06 15:29:50 +0545|fix(ingest): retain pages when cleanup permit delivery fails",
+    "feat/sap-b1-lab-coverage|883e37e8fc275a5b6649f36a1487938a576c2153|2026-12-05 14:21:21 +0545|fix(ingest): resume SAP custody handoff under current resource fences",
+    "feat/sap-b1-lab-resource-access|883e37e8fc275a5b6649f36a1487938a576c2153|2026-12-05 14:21:21 +0545|fix(ingest): resume SAP custody handoff under current resource fences",
+    "feat/sap-b1-partner-onboarding|21a6700db7c13da2a69b19c4694d61399f3b2fb1|2026-12-05 13:43:18 +0545|fix(app): reuse SAP config through public connector facade",
+    "feat/sap-b1-real-contracts-20261206|050c4d7ad5092ed80385a3062590012259e98894|2026-12-06 14:21:28 +0545|fix(ingest): count DI child reads in source budget",
+    "feat/sap-b1-real-cutover-20261206|0cb852213968910e486e00847cdd80d702898af5|2026-12-06 16:56:07 +0545|test(sap-b1): cover pending audit boundaries and retained history refusal",
+    "feat/sap-b1-real-native-20261206|34a7f792a8c0fdbe0ee3a85c7d9a911b0f352a03|2026-12-06 15:51:27 +0545|feat(sap-b1): compare paused predecessor state before cutover registration",
+    "feat/sap-b1-real-profiles-20261206|ad010a5a5390c6910e4702a7de3c622e4bce03b8|2026-12-06 14:30:22 +0545|feat(ingest): compare SAP projections and gate field loss",
+    "feat/sap-b1-real-runtime-20261206|37530f9757c89f49477ba06ebad99bda14d602e7|2026-12-06 15:20:25 +0545|feat(app): compose explicit SAP acquisition methods lazily",
+    "feat/sap-b1-resource-access-lab-20261206|7927aaeaf95defca2754d212a63451c4a17e3906|2026-12-06 10:02:45 +0545|feat(app): audit SAP collection access withdrawal and restoration",
+    "feat/sap-b1-resource-expansion|8eb814d96a26bbdc7f286c934a2308d0d330f868|2026-12-10 12:43:07 +0545|feat(ingest): expand bounded SAP B1 resource ingestion",
+    "feat/sap-b1-runtime-package-20261206|eb79d7751994cceca47731bb28b0741c465024af|2026-12-06 16:09:51 +0545|build(app): package exact SAP helper sources for installed execution",
+    "feat/whatsapp-workspace-actions|38598d44413c83799e62e5e805d61296b09a8408|2026-12-07 15:58:54 +0545|feat(app): share WhatsApp workspace actions and outcome delivery",
+    "fix/sap-b1-alt-canonical-a3-20261206|8e3da3f676ef0cf9d9f70ecc1bed28a6f486af0b|2026-12-06 13:29:18 +0545|fix(ingest): bind observer identity to decoded alternate key",
+    "fix/sap-b1-alt-native-a3-20261206|7052f68050a5500272084e2b0ed58478420eab00|2026-12-06 13:17:41 +0545|fix(ingest): bind alternate resources and validate typed records",
+    "fix/sap-b1-ceo-e2e-20261209|52e30f9c4355c658e31f6ecfef1e31940d894be0|2026-12-09 19:43:07 +0545|fix(sap-b1): restore leased State refresh and fixture recovery",
+    "fix/sap-b1-consolidation-checks-20261210|b1dfa01f889def44dd2b4821247a13d900bf052b|2026-12-10 15:02:29 +0545|fix(ingest): pass SAP consolidation checks",
+    "fix/sap-b1-lab-recovery|49f8a840f51191db6d7d6d32e330f18af4c1baf9|2026-12-05 14:20:37 +0545|fix(ingest): resume SAP custody handoff under current resource fences",
+    "main|bf56e806814b49310a1dad0f80a8b99b549cfc1f|2026-12-01 17:24:38 +0545|Merge pull request #24 from Fyralisinc/codex/fyralisv1-consolidated",
+    "test/sap-b1-alt-qa-20261206|d306ad9c3978cb380b9190f7301081dca06f658f|2026-12-06 13:43:09 +0545|docs: accept independently verified SAP offline Items core",
+    "test/sap-b1-alt-qa-db-20261206|6b79d1473dfd0606417966a9556c77b2f108a7a9|2026-12-06 11:25:43 +0545|test(ingest): format independent SAP DB contract probes",
+    "test/sap-b1-alt-qa-db-reader-20261206|ab71a53b8014f8dc0831da95a114e89830cb2bdf|2026-12-06 12:21:15 +0545|test(ingest): independently probe SAP database reader",
+    "test/sap-b1-alt-qa-di-20261206|50791b393eeafcaf5f718fe49d80de56266c2d87|2026-12-06 12:57:27 +0545|test(ingest): make DI QA runtime path explicit",
+    "test/sap-b1-alt-qa-native-20261206|1dbcecf6b1c047db50eb9203eeac5ecb4059df8c|2026-12-06 13:40:26 +0545|test(ingest): cover SAP withdrawal during worker handoffs",
+    "test/sap-b1-extension-qa-20261206|8adcc296634d6ab33c1ca6dc0f49367cd8fe30ec|2026-12-06 17:08:08 +0545|docs: accept independently verified SAP offline extension profile",
+    "test/sap-b1-extension-qa-database-20261206|91db3a5c11e8b9d565eeb8f0bef4c84ad182959c|2026-12-06 15:55:39 +0545|test(ingest): independently verify SAP V2 database boundaries",
+    "test/sap-b1-extension-qa-di-20261206|9d69e3820cd49de42ca03a2d0851c0be177c9b3f|2026-12-06 16:09:38 +0545|test(ingest): independently qualify production COM kernel IPC",
+    "test/sap-b1-extension-qa-native-20261206|f24090b13db9b61d0249117407d9b89a9064303d|2026-12-06 17:03:23 +0545|test(ingest): qualify alternate four-resource native cutover",
+    "test/sap-b1-g123-lab|bb9a0d065b08cf39494ca5949952fbe16d1dc5a5|2026-12-05 13:51:08 +0545|docs(ingest): record offline SAP onboarding acceptance",
+    "test/sap-b1-g123-lab-20261206|0b9be09fc17faba99e7d5493b3e15cec6b86bd68|2026-12-06 10:27:21 +0545|test(ingest): qualify independent SAP coverage and reliability",
+    "test/sap-b1-partner-onboarding|ca3c745566109ec09483d30b9b41cfe919ec5e31|2026-12-05 13:45:57 +0545|test(app): verify offline SAP partner onboarding independently",
+    "test/sap-six-workflow-live-pilot-20261209|3ae656ed817fec46fd33abf244976a6650ff0e1e|2026-12-09 20:54:42 +0545|test(app): add synthetic SAP six-workflow channel pilot"
+  ]
+}

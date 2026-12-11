@@ -109,6 +109,7 @@ class GoalDeclarationGrant(Contract):
 
     actor_object_id: ObjectId
     required_compartments: frozenset[str] = frozenset()
+    may_assign_field_observation: bool = Field(default=False, exclude_if=lambda value: not value)
 
 
 GoalDeclarationAuthorizer = Callable[[PrincipalContext, ObjectId], GoalDeclarationGrant | None]

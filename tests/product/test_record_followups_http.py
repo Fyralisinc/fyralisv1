@@ -9,31 +9,32 @@ from psycopg_pool import ConnectionPool
 
 from fyralis.app.database_scope import reset_pool_connection
 from fyralis.app.staff_preset_runtime import StaffPresetInputs
+from fyralis.connectors.operations import workflow_records
 from fyralis.connectors.operations.workflow_records import RECORDS_CHECK
 from fyralis.foundation import FrozenClock
 from fyralis.tools import PostgresToolAuthority
 from tests.product.test_staff_workflow_presets import _CASES, NoModel, _start
+from tests.support.shaurya_dispatch_rehearsal import activate_dispatch
 from tests.support.staff_workflow_host import IMPORTER, mount_staff_workflow_host
 from tests.support.staff_workflow_qualification_journey import records
 
 
-def _host(connect, tmp_path, examples, *, clock=None):
+def _host(connect, tmp_path, examples, *, clock=None, ask_model=None):
     model = NoModel()
+    staff = tuple(sorted({role for example in examples.values() for role in example["staff"]}))
+    labels = {"sales": "Rina Karki · Sales", "finance": "Rina Karki · Finance",
+              "receiving": "Puja Lama", "operator": "Asha Pande · CEO"}
     return mount_staff_workflow_host(
         connect,
         tmp_path,
         clock=clock or FrozenClock(datetime(2026, 12, 7, 10, tzinfo=UTC)),
-        ask_model=model,
+        ask_model=ask_model if ask_model is not None else model,
         work_model=model,
         author_model=model,
         sources=("company-records",),
-        staff=tuple(sorted({role for example in examples.values() for role in example["staff"]})),
+        staff=staff,
         staff_channel="web",
-        staff_display_names={
-            "operator": "Asha Pande · CEO",
-            "sales": "Rina Karki · Sales",
-            "finance": "Rina Karki · Finance",
-        },
+        staff_display_names={role: labels[role] for role in (*staff, "operator") if role in labels},
         staff_workflow_presets={
             kind: StaffPresetInputs.model_validate(
                 {
@@ -468,3 +469,113 @@ def test_signed_evidence_requests_follow_row_status_across_workflows(
     ) as pool:
         pool.wait(timeout=15)
         asyncio.run(journey(pool.connection))
+
+
+async def dispatch_overage_journey(connect, tmp_path, *, ask_model=None, comparison_count=None):
+    host = _host(connect, tmp_path, {"dispatch": _CASES["dispatch"]}, ask_model=ask_model)
+    ceo = await host.session(host.owner, shaurya_workspace=True, shaurya_follow_up_issuer=True)
+    puja = await host.session("receiving", shaurya_workspace=True)
+    importer = await host.session(IMPORTER, shaurya_workspace=True)
+    gate, notes = "gate-loads.csv", "receiver-notes.csv"
+    resource = "company-records"
+    lines = ("WT-1207", "WT-1208")
+    payloads = {
+        gate: [dict(shipment=line, product_line="3", carrier="Himal Fleet",
+                    shipped="480", unit="bags") for line in lines],
+        notes: [dict(shipment=line, product_line="3", note=f"BRG-{line}",
+                     unloaded="484", accepted="484", unit="bags") for line in lines],
+    }
+    for file, payload in payloads.items():
+        upload = host.source_payload(resource, file, payload)
+        await importer("POST", "/api/artifacts", upload.model_dump(mode="json"), status=201)
+    sid = await activate_dispatch(ceo)
+    path = f"/api/work/staff-cases/workspace/dispatch?subscription_id={sid}"
+    request_path = "/api/workspace/follow-ups/record"
+    attention_path = "/api/workspace/attention"
+    listing, _ = await ceo("GET", path)
+    by_line = {row["key"][0]: row for row in listing["domain"]["records"]}
+    receipts = {}
+    for line in lines:
+        row = by_line[line]
+        assert row["status"] == "mismatch" and row["reason"] is None
+        cells = {cell["id"]: cell["value"] for cell in row["cells"]}
+        assert cells["signed_variance"] == "4"
+        scope = {"workflow": "dispatch", "subscription_id": sid, "case_id": row["id"]}
+        context, _ = await ceo("GET", request_path + "?" + urlencode(scope))
+        assert context["eligible"]
+        receipt, _ = await ceo("POST", request_path, {
+            **scope, "snapshot_id": context["snapshot_id"], "owner_id": "receiving",
+            "due_date": "2026-12-09", "command_id": f"review-{line}",
+            "instruction": "Compare the signed receipt against the gate log.",
+        })
+        followup = f"/api/workspace/follow-ups/{receipt['id']}"
+        assert receipt["status"] == "requested"
+        await ceo("POST", followup + "/accept", {}, status=403)
+        accepted, _ = await puja("POST", followup + "/accept", {})
+        assert accepted["owner_id"] == "receiving" and accepted["accepted_at"]
+        note = (
+            f"{line}: I checked the physical count and confirmed a duplicated four-bag entry. "
+            "I submitted the correction for review."
+            if line == lines[0] else
+            f"{line}: I counted 484 against 480 at the gate. Four extra bags remain unexplained. "
+            "I will compare the loading sheet and receiving log next."
+        )
+        await puja("POST", followup + "/updates", {"command_id": f"reply-{line}", "text": note})
+        receipts[line] = (receipt["id"], scope, note)
+
+    def statuses(response):
+        return {item["target"]["follow_up_id"]: item["follow_up"]
+                for item in response["items"] if item["target"].get("follow_up_id")}
+
+    before = statuses((await ceo("GET", attention_path))[0])
+    for followup_id, _, note in receipts.values():
+        assert before[followup_id]["latest_update"]["text"] == note
+        assert not before[followup_id].get("dispatch_reconciled")
+    if comparison_count is not None:
+        already_compared = comparison_count()
+        detail, _ = await ceo("GET", path)
+        assert detail["selected_record"] is None and detail["domain"] is not None
+        reread = statuses((await ceo("GET", attention_path))[0])
+        assert reread == before
+        assert comparison_count() == already_compared, "Repeated signed reads rebuilt an unchanged comparison"
+    corrected = [
+        payloads[notes][0] | {"unloaded": "480", "accepted": "480"},
+        payloads[notes][1],
+    ]
+    revision = host.source_payload(resource, notes, corrected, expected_revision=1)
+    await importer("POST", "/api/artifacts", revision.model_dump(mode="json"), status=201)
+    after = statuses((await ceo("GET", attention_path))[0])
+    resolved_id, resolved_scope, _ = receipts[lines[0]]
+    open_id, open_scope, note = receipts[lines[1]]
+    assert after[resolved_id]["dispatch_reconciled"]
+    assert not after[open_id].get("dispatch_reconciled")
+    assert after[open_id]["latest_update"]["text"] == note
+    for case_scope, expected in ((resolved_scope, "reconciled"), (open_scope, "mismatch")):
+        detail, _ = await ceo("GET", path + "&" + urlencode({"case_id": case_scope["case_id"]}))
+        assert detail["selected_record"]["status"] == expected
+    resolved, _ = await ceo("GET", request_path + "?" + urlencode(resolved_scope))
+    assert resolved["follow_up"]["id"] == resolved_id
+    assert resolved["follow_up"]["dispatch_reconciled"]
+    assert not resolved["eligible"]
+    return host, ceo, receipts, after
+
+
+def test_dispatch_overage_followups_track_signed_reconciliation(
+    postgres_database_url, tmp_path, monkeypatch,
+):
+    comparisons = 0
+    index = workflow_records._index
+
+    def count_index(*args, **kwargs):
+        nonlocal comparisons
+        comparisons += 1
+        return index(*args, **kwargs)
+
+    monkeypatch.setattr(workflow_records, "_index", count_index)
+    with ConnectionPool(
+        postgres_database_url, min_size=1, max_size=6, reset=reset_pool_connection,
+    ) as pool:
+        pool.wait(timeout=15)
+        asyncio.run(dispatch_overage_journey(
+            pool.connection, tmp_path, comparison_count=lambda: comparisons,
+        ))

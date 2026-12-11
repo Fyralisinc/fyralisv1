@@ -232,6 +232,7 @@ def mount_staff_workflow_host(
     human_processing_authorized: bool = False,
     owner_compartments: frozenset[str] = frozenset(),
     staff_compartments: frozenset[str] = frozenset(),
+    field_observations_authorized: bool = False,
 ) -> StaffWorkflowHost:
     """Compose the same reviewed team host over a fresh or persisted synthetic installation."""
     if not sources or not staff or IMPORTER in (*staff, owner) or REPORTS_RESOURCE in sources:
@@ -283,6 +284,11 @@ def mount_staff_workflow_host(
             capability_provider_object_id=company.object_id if name == owner else None,
             company_name=company.canonical_name,
             human_report_owner_object_ids=frozenset({company.object_id}) if name in human_reporters else frozenset(),
+            field_observation_owner_object_ids=(
+                frozenset({company.object_id})
+                if name == owner and field_observations_authorized
+                else frozenset()
+            ),
             product_goal_owner_object_ids=frozenset({company.object_id}) if name in understanding_readers else frozenset(),
         )
         for name, p in principals.items()

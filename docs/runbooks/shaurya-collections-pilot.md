@@ -145,3 +145,20 @@ Give the CEO one meeting question without navigation directions. **Who owns this
 At the next agreed cutoff, exercise a partial or corrected posting from an approved export. Confirm the outstanding balance, the cited row, and the accepted handoff. If a cited original changed, Finance reviews it and renews the status share. If an expected export is missing, IT receives the alert and Finance marks the period unverified. A successful worker poll alone cannot establish that a new ERP export arrived.
 
 Open routine use to the three pilot participants once Finance has reconciled both cutoffs, the CEO can answer the meeting question, and IT has verified sign-in, alert delivery, recovery and access withdrawal. If figures disagree, pause new Collections admissions, preserve the originals and compare the mapping and cutoffs with Finance. Reconcile outstanding assignments separately. The workflow's pause control and staff access withdrawal have distinct effects. [Monitor and source contracts](../plans/shaurya-workspace.md)
+
+## Follow a held dealer order
+
+Use the approved Collections, Dealer orders and Dispatch source bindings. Readers need their own source grants. Link a confirmed order line to the exact original invoice and retain both that invoice and any new invoice in the reviewed Finance export until the order journey closes. A missing or stale input can remove the dependent result from the brief.
+
+| Accepted export | Fields for the linked order |
+| --- | --- |
+| Dealer demand | The existing `dealer`, `request` and `line`, with `credit_hold_bill`, `credit_state`, `credit_reason`, `credit_owner` and a timezone-aware `credit_decided_at`. Use `held`, `released`, `evidence_requested` or `cancelled`. Finance can record a retained hold as `held` with its new decision time and reason. Optional fields are `credit_due_date`, `fulfilment_owner` and `delivery_due_date`. |
+| Invoice aging | The existing exact `account` and `bill`. Add `disputed_rupees` when Finance can confirm the open disputed part. For the new invoice, add the originating order `request` and `order_line`. The first pilot covers one resulting invoice per order line. |
+| Bank allocations | Use the approved NPR allocations with the same reporting cutoff. `posted_at` and `reporting_cutoff` need timezones. A positive net posted to the held invoice after Finance's last decision marks it ready for another review. |
+| Dispatch | Add `dealer`, `request` and `order_line` to the shipment gate record. Use the same signed receiving reference and quantity in Dealer orders and Dispatch. |
+
+Finance signs its decision in the approved order source. The morning brief shows it alongside the Collections balance and links to the exact records. A signed staff report stays in its existing follow-up or inquiry. Finance verifies the posted balance independently and releases the order under its existing credit policy.
+
+When Finance approves a credit adjustment, publish the reviewed revised invoice amount and disputed component. Apply the approved payments once, using the same gross basis checked during setup.
+
+Run the [signed simulation](../../tests/product/test_shaurya_linked_dealer_order.py) before inviting participants. For the actual pilot, record the exact invoice, order, staff and expected balances in the private ticket. Compare the elapsed time to settle disputes, receive allocated cash and clear valid holds against similar cases in Shaurya's usual process.

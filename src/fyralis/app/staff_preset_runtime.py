@@ -367,10 +367,9 @@ class StaffPresetRuntime:
                 ),
                 resource_ids=self.cases.authoring.policy.resource_ids,
             )
-        return tuple(
-            (label, evaluate_records(self.host.artifacts, p, rule))
-            for label, rule in checks
-        )
+        if for_workspace:
+            return tuple((label, self.cases._compare_records(p, rule)) for label, rule in checks)
+        return tuple((label, evaluate_records(self.host.artifacts, p, rule)) for label, rule in checks)
 
     def recipe(self, p: PrincipalContext, command: PreparationCommand) -> PreparationRecipe:
         pin = command.selection

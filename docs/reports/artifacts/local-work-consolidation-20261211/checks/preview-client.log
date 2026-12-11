@@ -1,0 +1,20 @@
+
+> fyralis-web@0.1.0 check:preview:ux
+> node scripts/check-preview-ux.mjs
+
+{
+  "status": "passed",
+  "checks": [
+    "Nine native goal reads and their cited sources; only four actionable personal goals",
+    "Pin and unpin survive native rereads",
+    "Personal Ask includes decision-only goals; bounded search/context; precise outcomes; admitted clarification and action observations use actual client commands; route comparison is available",
+    "Stale decision -> refresh -> explicit corrected commit -> saved receipt; no invented goal completion",
+    "Recommendation acknowledgement rereads without claiming execution",
+    "Failed personal read -> explicit restore -> successful read; incomplete coverage is controllable",
+    "Authored Ask answer has resolvable citations; unsupported question is explicit",
+    "Later cited resolution removes personal action and obsolete recommendation",
+    "No network fallback or model refresh; synthetic sign-out/in; fresh session resets scenario"
+  ],
+  "model_calls": 0,
+  "real_data_writes": 0
+}

@@ -190,7 +190,7 @@ it("keeps an explicit navigation choice while the saved answer finishes", async 
       ),
     ).toBe(true),
   );
-  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  await user.click(screen.getByRole("button", { name: "Company" }));
   release();
   await screen.findByRole("button", { name: /Return to answer/ });
   expect(

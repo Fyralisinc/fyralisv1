@@ -1,5 +1,16 @@
 # Explicitly deferred work
 
+## 2026-12-11 — Existing source quality debts remain outside local collection
+
+The local-work collection preserves the source revisions and their unresolved
+checks: 78 inherited architecture imports, 15 style/export-placement findings,
+and the existing UI failure families mapped in the consolidation report. No
+baseline/allowlist is widened. Retire each finding only after its current owner
+is corrected and its original assertions pass; the source reports retain real
+SAP/SDK, live-model and performance qualification holds. This Git integration
+does not authorize those qualifications, deployments or paused-run continuation.
+[Executed checks and exact source comparisons](../reports/local-work-consolidation-20261211.md).
+
 ## 2026-12-10 — Named SAP resource expansion implemented offline
 
 The current request resumes the earlier A8 additional-resource engineering for the

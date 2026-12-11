@@ -13,8 +13,9 @@
   max-width: 760px;
   margin-inline: auto;
   background: var(--surface);
-  border-radius: 16px;
-  box-shadow: 0 4px 24px #173b2b14;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  box-shadow: none;
   overflow: hidden;
 }
 .ask-launcher {
@@ -26,7 +27,7 @@
   padding: 0 20px;
   overflow: hidden;
   border: 0;
-  border-radius: 16px;
+  border-radius: 8px;
   background: transparent;
   color: var(--muted);
   font-size: 15px;
@@ -113,7 +114,7 @@
   margin: 0;
   padding: 12px 20px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 8px;
   background: transparent;
   box-shadow: none;
   animation: none;

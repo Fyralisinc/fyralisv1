@@ -1,0 +1,304 @@
+[
+  {
+    "report": "frontend-tests.json",
+    "passed": 254,
+    "failed": 55,
+    "skipped": 0,
+    "failures": [
+      {
+        "name": "Fyralis product state handling keeps a failed focus hidden until its explicit retry succeeds",
+        "reason": "TestingLibraryElementError: Found multiple elements with the role \"button\" and name \"Try again\""
+      },
+      {
+        "name": "Fyralis product state handling retains a deep-linked goal when returning to a catalog that has not reached it yet",
+        "reason": "Error: Unable to find role=\"button\" and name \"Atlas is live for enterprise customers\""
+      },
+      {
+        "name": "Fyralis product state handling keeps searched goals while reading, withdraws them on 403 and recovers by explicit retry",
+        "reason": "Error: expect(element).toHaveTextContent()"
+      },
+      {
+        "name": "Fyralis product state handling keeps searched goals while reading, withdraws them on 503 and recovers by explicit retry",
+        "reason": "Error: expect(element).toHaveTextContent()"
+      },
+      {
+        "name": "Fyralis product state handling reports a failed pin beside the control and preserves other attention on successful retry",
+        "reason": "Error: Found multiple elements with the role \"alert\""
+      },
+      {
+        "name": "Fyralis product shell starts with Goals, opens a connected finding, and lets the leader inspect its sources",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell connects a recorded goal update to its Goal through the feed without claiming progress",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell returns from a Goal to the same search and expanded goal context",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell renders the current Goal projection and Waiting-on-You",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell pins a Goal from its contextual view",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell opens the expanded Goal view from company cards",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell does not offer commitment against an earlier assessment",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell opens the Goal source and the decision that blocks it",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell filters company cards and restores search and keyboard focus after reading a goal",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell commits a Waiting-on-You decision and removes it from the queue",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell opens a decision through the Home filter without another workspace",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell accepts a route scenario from its contextual workspace",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell accepts delegated authority without inventing revocation rights",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell acknowledges a material change and updates its unread count",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell asks a grounded company question in context",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell does not use an unrelated mock source to answer a new question",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell renders an authorized visual Ask result as Goal controls",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell automatically selects a bounded visual Ask mode from free text",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell requires confirmation before applying an Ask pin proposal",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "Fyralis product shell does not offer a Next refresh shortcut for an earlier assessment",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "starts with finding goals and recorded grouping while keeping specialist filters behind disclosure",
+        "reason": "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"All goals\""
+      },
+      {
+        "name": "UX22 returns visibly to the same answer after a Home and Updates detour",
+        "reason": "Error: STACK_TRACE_ERROR"
+      },
+      {
+        "name": "UX06 explains unavailable work deep links and returns Home",
+        "reason": "Error: expect(element).toBeVisible()"
+      },
+      {
+        "name": "returns an unsent source question to its exact source before its private draft via Close",
+        "reason": "AssertionError: expected [ [ \u2026(2) ] ] to have a length of +0 but got 1"
+      },
+      {
+        "name": "returns an unsent source question to its exact source before its private draft via Escape",
+        "reason": "AssertionError: expected [ [ \u2026(2) ] ] to have a length of +0 but got 1"
+      },
+      {
+        "name": "keeps company-scoped Ask explicit when opened from updates over a Goal",
+        "reason": "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"\u2726 Ask about this\""
+      },
+      {
+        "name": "recovers the exact 'goal' follow-up, preserving newer writing=false",
+        "reason": "Error: STACK_TRACE_ERROR"
+      },
+      {
+        "name": "recovers the exact 'company' follow-up, preserving newer writing=false",
+        "reason": "Error: STACK_TRACE_ERROR"
+      },
+      {
+        "name": "recovers the exact 'goal' follow-up, preserving newer writing=true",
+        "reason": "Error: STACK_TRACE_ERROR"
+      },
+      {
+        "name": "shows the saved consequence beside the exact Home request without creating another action",
+        "reason": "AssertionError: expected [ <button \u2026(5)>\u2026(2)</button>, \u2026(1) ] to have a length of 1 but got 2"
+      },
+      {
+        "name": "identifies the follow-up question after Explain and retains the explanation in history",
+        "reason": "Error: Unable to find an element with the text: /Explain where this goal stands/, which matches selector '.conversation-question'. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+      },
+      {
+        "name": "resumes the exact private follow-up directly from Unsent writing",
+        "reason": "AssertionError: expected [ [ \u2026(2) ] ] to have a length of +0 but got 1"
+      },
+      {
+        "name": "retains a follow-up for a replaced assessment without retargeting the draft",
+        "reason": "AssertionError: expected [ [ \u2026(2) ] ] to have a length of +0 but got 1"
+      },
+      {
+        "name": "presents restricted requests as awareness and keeps decision commitments disabled",
+        "reason": "Error: expect(element).toBeVisible()"
+      },
+      {
+        "name": "founder orientation, intervention and closure restores an unfinished personal request after returning through the company list",
+        "reason": "AssertionError: expected [ [ \u2026(2) ] ] to have a length of +0 but got 1"
+      },
+      {
+        "name": "explains the exact item in one read-only Ask and keeps the Goal draft and every request",
+        "reason": "Error: STACK_TRACE_ERROR"
+      },
+      {
+        "name": "separates original Goal sources from every recorded assessment source and opens the fourth brief source",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "keeps required Goal navigation once with its relationship meaning",
+        "reason": "Error: Unable to find role=\"button\" and name \"All goals\""
+      },
+      {
+        "name": "preserves a private work-request form across main-view navigation",
+        "reason": "Error: Unable to find role=\"button\" and name \"Delivery requests\""
+      },
+      {
+        "name": "shows one foreground Ask answer and returns to the work-request draft",
+        "reason": "Error: Unable to find role=\"button\" and name \"Delivery requests\""
+      },
+      {
+        "name": "keeps private writing visible and focused while background access is checked",
+        "reason": "Error: Unable to find role=\"button\" and name \"Delivery requests\""
+      },
+      {
+        "name": "names provider agreements Delivery requests and keeps them available without Work execution",
+        "reason": "Error: Unable to find role=\"button\" and name \"Delivery requests\""
+      },
+      {
+        "name": "protects private Work-request writing from refresh and sign-out while keeping it usable",
+        "reason": "Error: Unable to find role=\"button\" and name \"Delivery requests\""
+      },
+      {
+        "name": "keeps request writing when a provider switch is corrected, then allows explicit discard",
+        "reason": "Error: Unable to find role=\"button\" and name \"Delivery requests\""
+      },
+      {
+        "name": "fences request editing while saving and clears protection only after successful native acknowledgement",
+        "reason": "Error: Unable to find role=\"button\" and name \"Delivery requests\""
+      },
+      {
+        "name": "restores exact Work teaching, selected examples, comparison and tool writing after same-person expiry without dispatch",
+        "reason": "Error: Unable to find an element with the text: Teach Fyralis or import a walkthrough. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+      },
+      {
+        "name": "guards sign-out and resumes the exact Work field from Home without sending it",
+        "reason": "Error: Unable to find an element with the text: Teach Fyralis or import a walkthrough. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+      },
+      {
+        "name": "keeps Work writing private across a different-person sign-in and discards only on explicit agreement",
+        "reason": "Error: Unable to find an element with the text: Teach Fyralis or import a walkthrough. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+      },
+      {
+        "name": "retains an uncertain teaching capture for an explicit same-command retry after sign-in",
+        "reason": "Error: Unable to find an element with the text: Teach Fyralis or import a walkthrough. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+      },
+      {
+        "name": "retains an uncertain tool's reconciliation mode across same-person reauthentication",
+        "reason": "Error: Unable to find an element with the text: Advanced tools & comparisons. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+      }
+    ]
+  },
+  {
+    "report": "frontend-catalog-correction.json",
+    "passed": 43,
+    "failed": 3,
+    "skipped": 0,
+    "failures": [
+      {
+        "name": "Fyralis product shell opens the Goal source and the decision that blocks it",
+        "reason": "Error: expect(element).toHaveAttribute(\"placeholder\", \"Ask a question or share what changed\u2026\") // element.getAttribute(\"placeholder\") === \"Ask a question or share what changed\u2026\""
+      },
+      {
+        "name": "Fyralis product shell filters company cards and restores search and keyboard focus after reading a goal",
+        "reason": "TestingLibraryElementError: Unable to find an element with the text: More filters. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+      },
+      {
+        "name": "Fyralis product shell asks a grounded company question in context",
+        "reason": "TestingLibraryElementError: Unable to find an accessible element with the role \"button\" and name \"Atlas launch review \u2197\""
+      }
+    ]
+  },
+  {
+    "report": "frontend-catalog-fixture-correction.json",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 36,
+    "failures": []
+  },
+  {
+    "report": "frontend-filter-focus.json",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 19,
+    "failures": []
+  },
+  {
+    "report": "frontend-remote-work-recovery.json",
+    "passed": 0,
+    "failed": 1,
+    "skipped": 8,
+    "failures": [
+      {
+        "name": "restores exact Work teaching, selected examples, comparison and tool writing after same-person expiry without dispatch",
+        "reason": "Error: Unable to find an element with the text: Teach Fyralis or import a walkthrough. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible."
+      }
+    ]
+  },
+  {
+    "report": "frontend-ui-source-baseline.json",
+    "passed": 2,
+    "failed": 5,
+    "skipped": 75,
+    "failures": [
+      {
+        "name": "UX22 returns visibly to the same answer after a Home and Updates detour",
+        "reason": "Error: STACK_TRACE_ERROR"
+      },
+      {
+        "name": "recovers the exact 'company' follow-up, preserving newer writing=false",
+        "reason": "Error: STACK_TRACE_ERROR"
+      },
+      {
+        "name": "shows the saved consequence beside the exact Home request without creating another action",
+        "reason": "AssertionError: expected [ <button \u2026(5)>\u2026(2)</button>, \u2026(1) ] to have a length of 1 but got 2"
+      },
+      {
+        "name": "presents restricted requests as awareness and keeps decision commitments disabled",
+        "reason": "Error: expect(element).toBeVisible()"
+      },
+      {
+        "name": "explains the exact item in one read-only Ask and keeps the Goal draft and every request",
+        "reason": "Error: STACK_TRACE_ERROR"
+      }
+    ]
+  }
+]

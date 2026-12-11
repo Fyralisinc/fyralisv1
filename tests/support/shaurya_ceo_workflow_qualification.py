@@ -26,8 +26,11 @@ from fyralis.connectors.operations.workflow_records import RECORDS_CHECK
 from fyralis.execution import AskTurnIntent
 from fyralis.foundation import FrozenClock
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     AnswerCall,
     AnswerSegment,
+    InlineSearchQuestions,
     RunMode,
     SearchCall,
     SemanticExecutionConfig,
@@ -54,6 +57,8 @@ SEMANTIC_CONFIG = SemanticExecutionConfig(
     provider_id="shaurya-six-workflow",
     model_version="gpt-6-sol",
     product_question=True,
+    prompt_version=INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
+    protocol_version=INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
 )
 ASSIMILATION_CALLS_PER_RUN = (
     1
@@ -372,6 +377,16 @@ class ExpectedWorkspaceSelection(NoModel):
         self.turns = []
         self.executive_turns = {}
 
+    def supports_inline_search(self, request):
+        return True
+
+    def deliberate_with_search(self, request, execute_search, current_turn, **callbacks):
+        if request.mode == RunMode.QUESTION and not request.search_results:
+            (search,) = self._answer_executive(request).calls
+            execute_search(InlineSearchQuestions(questions=search.questions))
+            request = current_turn()
+        return self.deliberate(request)
+
     def expect(self, message, selected):
         self.checks[message] = selected
 
@@ -468,7 +483,7 @@ def _resource(filename: str) -> str:
 def mount(connect, directory: Path, ask_model, cases):
     """Compose a new or retained installation under the same signed CEO policy."""
     filenames = tuple(name for case in cases for name in case["fresh"])
-    staff = {role for case in cases for role in case["staff"]} | {SENIOR}
+    staff = {role for case in cases for role in case["staff"]} | {SENIOR, "sales"}
     names = {role: name for role, name in DEMO_STAFF_NAMES.items() if role in staff}
     names[CEO] = "Anil Karki (CEO)"
     names[SENIOR] = "Maya Bhandari (Executive oversight)"
@@ -502,9 +517,9 @@ def mount(connect, directory: Path, ask_model, cases):
     )
 
 
-async def seed(connect, directory: Path, ask_model, *, reopen=False):
+async def seed(connect, directory: Path, ask_model, *, reopen=False, case_kinds=tuple(COMMANDS)):
     """Provision independent source resources and confirm routines through the signed setup API."""
-    cases = json.loads(EXPORTS.read_text())
+    cases = [case for case in json.loads(EXPORTS.read_text()) if case["id"] in case_kinds]
     exports = {name: table for case in cases for name, table in case["fresh"].items()}
     host = mount(connect, directory, ask_model, cases)
     ceo = await host.session(CEO, shaurya_workspace=True)
@@ -557,7 +572,7 @@ async def seed(connect, directory: Path, ask_model, *, reopen=False):
     for filename in exports:
         await publish(filename)
     subscriptions = {}
-    for kind in COMMANDS:
+    for kind in case_kinds:
         path = "/api/work/staff-cases/setup/" + kind
         setup, _ = await ceo("GET", path)
         review, _ = await ceo(
@@ -584,8 +599,9 @@ async def seed(connect, directory: Path, ask_model, *, reopen=False):
 async def changed_morning(exports, publish):
     """Apply the same changed-morning source rows as the signed demonstration."""
     for filename, table in changed_morning_exports().items():
-        exports[filename] = table
-        await publish(filename)
+        if filename in exports:
+            exports[filename] = table
+            await publish(filename)
 
 
 async def employee_workflows(host, ceo, originals, subscriptions):
@@ -787,7 +803,8 @@ async def morning_records(ceo, sales, originals, subscriptions):
 
 
 async def run_assimilation(
-    host, connect, ceo, sales, originals, subscriptions, model, admitted=None
+    host, connect, ceo, sales, originals, subscriptions, model, admitted=None,
+    *, targets=ASSIMILATION_TARGETS,
 ):
     from fyralis.app.staff_workflow_evidence import (
         STAFF_WORKFLOW_RECORD_SOURCE,
@@ -799,7 +816,7 @@ async def run_assimilation(
     tenant = owner.tenant_id
     source = STAFF_WORKFLOW_RECORD_SOURCE
     result = {}
-    for expected in ASSIMILATION_TARGETS:
+    for expected in targets:
         kind = expected.kind
         keys = set.intersection(
             *(
@@ -1287,21 +1304,15 @@ async def live_meeting(connect, directory, ask_model, admitted):
     host.work.staff_cases.poll(host.principals[CEO])
     native = await morning_records(ceo, sales, originals, subscriptions)
     failures = {}
-    try:
-        assimilation = await run_assimilation(
-            host,
-            connect,
-            ceo,
-            sales,
-            originals,
-            subscriptions,
-            ask_model,
-            admitted=admitted,
-        )
-    except AssertionError as error:
-        # Keep the completed domain receipts. The native batch may require its own recovery.
-        failures["assimilation"] = str(error)
-        assimilation = {}
+    assimilation = {}
+    for target in ASSIMILATION_TARGETS:
+        try:
+            assimilation.update(await run_assimilation(
+                host, connect, ceo, sales, originals, subscriptions, ask_model,
+                admitted=admitted, targets=(target,),
+            ))
+        except AssertionError as error:
+            failures[f"assimilation-{target.kind}"] = str(error)
     prior_work, _ = await ceo("GET", "/api/work")
     prior_inbox, _ = await sales("GET", "/api/work/web-staff-questions")
 

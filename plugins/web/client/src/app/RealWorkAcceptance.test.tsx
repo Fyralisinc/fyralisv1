@@ -255,7 +255,7 @@ it.each(["bookmark", "pending", "retry"] as const)(
     fireEvent.change(input, {
       target: { value: "Which readiness gates still need signoff?" },
     });
-    await user.click(screen.getByRole("button", { name: "Company goals" }));
+    await user.click(screen.getByRole("button", { name: "Company" }));
     await user.click(
       await screen.findByRole("button", {
         name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,

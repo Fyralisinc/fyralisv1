@@ -219,7 +219,7 @@ it("resumes the exact private follow-up directly from Unsent writing", async () 
     target: { value: "Keep this exact allocation draft. 東京" },
   });
   await user.click(screen.getByRole("button", { name: "Done" }));
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(screen.getByRole("button", { name: "Unsent writing" }));
   await user.click(screen.getByRole("button", { name: "Resume follow-up" }));
   expect(
@@ -247,7 +247,7 @@ it("retains a follow-up for a replaced assessment without retargeting the draft"
     target: { value: "Private original allocation draft. 東京" },
   });
   await user.click(screen.getByRole("button", { name: "Done" }));
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   preview.data.focuses.atlas.gap.assessment_id = "replacement-assessment";
   await client.invalidateQueries({ queryKey: ["focus", "atlas"] });
   await user.click(screen.getByRole("button", { name: "Unsent writing" }));
@@ -434,7 +434,7 @@ it("keeps search pending until the remote match arrives instead of declaring abs
       })();
   });
   await user.click(
-    await screen.findByRole("button", { name: "Company goals" }),
+    await screen.findByRole("button", { name: "Company" }),
   );
   await screen.findByRole("button", {
     name: /^Open (?:goal: )?Keep Acme’s renewal on track$/,
@@ -503,7 +503,7 @@ it("opens an independently authorized goal while progress loads, then withdraws 
       })();
   });
   await user.click(
-    await screen.findByRole("button", { name: "Company goals" }),
+    await screen.findByRole("button", { name: "Company" }),
   );
   const catalog = await screen.findByRole("main", {
     name: "Your company goals",
@@ -603,7 +603,7 @@ it("presents restricted requests as awareness and keeps decision commitments dis
 it("lets the founder leave an all-checks-met goal without marking the goal achieved", async () => {
   const { user, fetch, preview } = setup();
   await user.click(
-    await screen.findByRole("button", { name: "Company goals" }),
+    await screen.findByRole("button", { name: "Company" }),
   );
   await user.click(
     await screen.findByRole("button", {

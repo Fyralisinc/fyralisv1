@@ -220,17 +220,15 @@ it("opens Updates as a reading destination with source return and normal navigat
   await user.click(screen.getByRole("button", { name: "Close source" }));
   expect(feed).toBeVisible();
   expect(window.location.search).toContain("panel=updates");
-  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  await user.click(screen.getByRole("button", { name: "Company" }));
   expect(
     screen.queryByRole("main", { name: "Company updates" }),
   ).not.toBeInTheDocument();
   expect(window.location.search).not.toContain("panel=updates");
 });
-it("starts with finding goals and recorded grouping while keeping specialist filters behind disclosure", async () => {
+it("starts with finding goals and recorded grouping while keeping specialist filters in the view selector", async () => {
   const { user } = setup();
-  await user.click(
-    await screen.findByRole("button", { name: "Company goals" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "Company" }));
   const catalog = await screen.findByRole("main", {
     name: "Your company goals",
   });
@@ -240,22 +238,19 @@ it("starts with finding goals and recorded grouping while keeping specialist fil
   expect(
     within(catalog).queryByRole("button", { name: "Zoom in Goals" }),
   ).not.toBeInTheDocument();
+  const filter = within(catalog).getByRole("combobox", {
+    name: "Filter company goals",
+  });
+  expect(filter).toBeVisible();
+  for (const name of ["All goals", "Pinned", "Grouped", "Needs your decision"])
+    expect(within(filter).getByRole("option", { name })).toBeInTheDocument();
   expect(
-    within(catalog).getByRole("button", { name: "All goals" }),
-  ).toBeVisible();
-  expect(within(catalog).getByRole("button", { name: "Pinned" })).toBeVisible();
-  expect(
-    await within(catalog).findByRole("button", { name: "Grouped" }),
-  ).toBeVisible();
-  await user.click(within(catalog).getByText("More filters", { exact: true }));
-  expect(
-    within(catalog).getAllByRole("button", { name: "Grouped" }),
+    within(filter).getAllByRole("option", { name: "Grouped" }),
   ).toHaveLength(1);
-  for (const name of ["Blocked", "Needs verification"])
-    expect(within(catalog).getByRole("button", { name })).toBeVisible();
-  expect(
-    within(catalog).getByRole("button", { name: "Needs your decision" }),
-  ).toBeVisible();
+  for (const name of [/^Blocked/, /^Needs verification/])
+    expect(within(filter).getByRole("option", { name })).toBeInTheDocument();
+  await user.selectOptions(filter, "grouped");
+  expect(filter).toHaveValue("grouped");
 });
 it("formats source headings and code without executing source markup", () => {
   const source = {

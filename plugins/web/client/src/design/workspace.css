@@ -1,13 +1,15 @@
 /* Shared visual composition for the founder's four primary surfaces. */
 .app-shell > .topbar {
-  height: 68px;
-  min-height: 68px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 24px;
+  height: 112px;
+  min-height: 112px;
+  grid-template: "brand actions" 62px "nav nav" 49px / minmax(0, 1fr) auto;
+  gap: 0 24px;
   background: var(--surface);
 }
 .topbar .brand {
-  gap: 10px;
+  grid-area: brand;
+  gap: 12px;
+  min-width: 0;
 }
 .topbar .brand > strong {
   font-size: 18px;
@@ -16,15 +18,18 @@
 .topbar .brand-mark {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 5px;
 }
 .topbar .company-name {
   font-size: var(--type-meta);
   color: var(--muted);
 }
 .topbar .home-nav {
-  justify-content: center;
-  gap: 4px;
+  grid-area: nav;
+  align-self: stretch;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 20px;
 }
 .topbar .home-nav :is(button, a) {
   display: inline-flex;
@@ -32,8 +37,14 @@
   gap: 8px;
   min-height: 44px;
   font-size: 14px;
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: 8px 2px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.topbar .home-nav [aria-current="page"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: transparent;
 }
 .product-icon,
 .fyralis-mark {
@@ -104,6 +115,7 @@
   }
 }
 .topbar .top-actions {
+  grid-area: actions;
   gap: 8px;
 }
 .topbar .top-actions > button,
@@ -112,8 +124,8 @@
 }
 .app-shell .goal-home-inner,
 .app-shell .founder-home .goal-home-inner {
-  max-width: 816px;
-  padding: 40px 28px 32px;
+  max-width: 1040px;
+  padding: 40px 44px 32px;
 }
 .app-shell .home-focus-heading {
   margin-bottom: 22px;
@@ -132,19 +144,21 @@
 }
 .app-shell .home-filters {
   border: 0;
-  background: var(--paper-2);
-  border-radius: 9px;
-  padding: 3px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
 }
 .app-shell .home-filters button {
   min-height: 44px;
   padding: 7px 14px;
   font-size: 13px;
-  border-radius: 7px;
+  border-radius: 0;
 }
 .app-shell .home-filters button[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--ink);
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
 }
 .app-shell .founder-home .home-action-grid {
   border: 0;

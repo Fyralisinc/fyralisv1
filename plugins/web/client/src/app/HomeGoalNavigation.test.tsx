@@ -101,7 +101,7 @@ it("uses one Goal entry and arrives at its exact blocker before any review or wr
     await screen.findByRole("dialog", { name: "Review details" }),
   ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Close follow-up" }));
-  await user.click(screen.getByRole("button", { name: "Back to Home" }));
+  await user.click(screen.getByRole("button", { name: "Back to Today" }));
   expect(row).toBeVisible();
   expect(
     within(row).getByRole("button", {
@@ -140,7 +140,7 @@ it("uses Goal rows in the Decisions filter and retains independent requests insi
       name: /Review details: Confirm the release engineer/,
     }),
   ).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Back to Home" }));
+  await user.click(screen.getByRole("button", { name: "Back to Today" }));
   expect(screen.getByRole("button", { name: /^Decisions/ })).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -469,7 +469,7 @@ it("keeps confirmation writing and saves it against the exact request after Home
     { target: { value: "The date is still unknown; Maya is checking." } },
   );
   await user.click(screen.getByRole("button", { name: "Close follow-up" }));
-  await user.click(screen.getByRole("button", { name: "Back to Home" }));
+  await user.click(screen.getByRole("button", { name: "Back to Today" }));
   await user.click(
     screen.getByRole("button", {
       name: /^Open (?:goal: )?Get new customers to value in seven days$/,
@@ -602,7 +602,7 @@ it.each(["matches-home", "changed"] as const)(
         screen.getByRole("button", { name: /Review blocker: Review Maya/ }),
       ).toHaveFocus(),
     );
-    await user.click(screen.getByRole("button", { name: "Back to Home" }));
+    await user.click(screen.getByRole("button", { name: "Back to Today" }));
     preview.data.focuses.acme.gap.assessment_id = "acme-a2";
     const updatedAction = "Review Maya’s updated recovery commitments.";
     preview.data.focuses.acme.gap.conditions.find(

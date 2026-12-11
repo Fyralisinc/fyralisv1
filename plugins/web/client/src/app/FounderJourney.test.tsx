@@ -126,11 +126,11 @@ describe("founder orientation, intervention and closure", () => {
       "Could you confirm the next update?",
     );
     await user.click(screen.getByRole("button", { name: "Done" }));
-    await user.click(screen.getByRole("button", { name: "Company goals" }));
+    await user.click(screen.getByRole("button", { name: "Company" }));
     expect(
       await screen.findByRole("main", { name: "Your company goals" }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     await user.click(
       await screen.findByRole("button", {
         name: /^Open (?:goal: )?Keep Acme’s renewal on track$/,
@@ -175,7 +175,7 @@ describe("founder orientation, intervention and closure", () => {
     expect(
       await screen.findByRole("main", { name: "Ask result" }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     expect(
       screen.queryByRole("main", { name: "Ask result" }),
     ).not.toBeInTheDocument();

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { DealerOrderJourney } from "../api/dealerOrderJourneys";
 import type { SharedFollowUp } from "../api/recordFollowUps";
 import { fixtureEvidence } from "../data/executiveFixture";
 import { fixtureDecision } from "../data/fixture";
@@ -26,14 +27,17 @@ async function traverseHistory(delta: -1 | 1, search: string) {
 
 function openApp(workspace = true, attentionAvailable = true, workflowHome = false,
   fetchWorkflows?: () => Response | Promise<Response>,
-  { morningBrief = false, sessionReady, addressedDecision = false, followUp = false, sharedFollowUps }: {
+  { morningBrief = false, sessionReady, addressedDecision = false, followUp = false, sharedFollowUps, routeResponse }: {
     morningBrief?: boolean; sessionReady?: Promise<void>; addressedDecision?: boolean;
     followUp?: boolean;
     sharedFollowUps?: () => SharedFollowUp[];
+    routeResponse?: (url: string) => Response | undefined;
   } = {}) {
   const preview = createPreviewApi();
   preview.delay(0);
   const fetch = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    const overridden = routeResponse?.(String(url));
+    if (overridden) return overridden;
     const response = await preview.fetch(url, init);
     if (workspace && String(url).endsWith("/session")) {
       await sessionReady;
@@ -189,7 +193,7 @@ it("signs into the executive front door without flashing a legacy page, and retu
   const sessionReady = new Promise<void>((resolve) => { resolveSession = resolve; });
   const { user, fetch } = openApp(true, true, true, undefined, { morningBrief: true, sessionReady });
   expect(screen.getByText("Opening Fyralis…")).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Home" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Today" })).toBeNull();
   expect(screen.queryByRole("main", { name: "Work" })).toBeNull();
   expect(screen.queryByRole("main", { name: "Morning brief" })).toBeNull();
   resolveSession();
@@ -197,7 +201,7 @@ it("signs into the executive front door without flashing a legacy page, and retu
   expect(screen.queryByRole("main", { name: "Workflows" })).toBeNull();
   await user.click(screen.getByRole("button", { name: "Workspace menu" }));
   const navigation = within(screen.getByRole("navigation", { name: "Main views" }));
-  const brief = navigation.getByRole("link", { name: "Morning brief" });
+  const brief = navigation.getByRole("link", { name: "Today" });
   expect(brief).toHaveAttribute("aria-current", "page");
   expect(brief.getAttribute("href")).toMatch(/\?view=morning-brief$/);
   await user.click(await navigation.findByRole("link", { name: "Payment collections" }));
@@ -229,6 +233,78 @@ it("opens Ask directly from the executive brief and sends without opening the me
   await user.click(screen.getByRole("link", { name: "Fyralis home" }));
   expect(window.location.search).toBe("?view=morning-brief");
   expect(await screen.findByRole("main", { name: "Morning brief" })).toBeVisible();
+});
+
+it("gives signed Finance staff an exact linked order review from Dealer Orders without a morning brief", async () => {
+  window.history.replaceState({}, "", "/?view=workflow&workflow=orders");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  const subscription = { subscription_id: "finance-orders", status: "active" };
+  const orders = { kind: "orders", label: "Dealer orders", status: "available", setup_available: false,
+    subscriptions: [subscription] };
+  const review: DealerOrderJourney = {
+    dealer: "Amber Cement Store",
+    order_number: "SO-53",
+    order_line: "1",
+    status: "ready_for_finance",
+    hold_reason: "Overdue invoice INV-42",
+    owner_label: "Finance desk",
+    due_date: null,
+    next_action: "Review the held order with the posted partial payment.",
+    origin_invoice_number: "INV-42",
+    origin_invoice_balance: "500000",
+    origin_invoice_net_posted: "1500000",
+    disputed_balance: "300000",
+    undisputed_balance: "200000",
+    signed_delivery_reference: null,
+    issued_invoice_number: null,
+    issued_invoice_balance: null,
+    currency: "NPR",
+    evidence_ids: ["approved-order-register"],
+    origin_invoice_record: { subscription_id: "finance-collections", case_id: "invoice-case" },
+    order_record: { subscription_id: "finance-orders", case_id: "order-case" },
+  };
+  const { user } = openApp(true, true, true, () => Response.json({ workflows: [orders] }), {
+    routeResponse: (url) => {
+      if (url.endsWith("/workspace/attention")) return Response.json({ items: [], dealer_order_journeys: [
+        review,
+        { ...review, order_number: "SO-54", status: "evidence_requested" },
+        { ...review, order_number: "SO-55", status: "released" },
+        { ...review, order_number: "SO-56", order_record: { subscription_id: "other-installation", case_id: "order-case" } },
+      ] });
+      const path = new URL(url, "http://localhost");
+      if (path.pathname.endsWith("/work/staff-cases/workspace/orders")) {
+        const selected = path.searchParams.get("case_id");
+        if (selected && (selected !== "order-case" || path.searchParams.get("subscription_id") !== subscription.subscription_id)) {
+          return Response.json({}, { status: 403 });
+        }
+        return Response.json({
+          ...orders,
+          scope_label: "My workflow subscriptions", management_delegation_available: false,
+          subscription_id: subscription.subscription_id, snapshot_id: "orders-head", as_of: null,
+          source_revision: "rev-1", stale: false, coverage: "current", sources: [], active_case_ids: [],
+          selected_case: selected ? {
+            case_id: selected, key: ["Amber Cement Store", "SO-53", "1"], status: "open", due_at: null,
+            work_ids: [], work_links: [], evidence: [], reports: [], measures: [], next_actor: "Finance desk",
+            reply_review_available: false, reply_waiting_for_source_refresh: false, understanding: null,
+          } : null,
+          cases: [], selected_record: null, selection_id: selected, offset: 0, next_offset: null,
+          domain: null, reporting_timezone: "Asia/Kathmandu", local_date: null,
+          monitor: null, analytics: null,
+        });
+      }
+    },
+  });
+  const section = await screen.findByRole("region", { name: "Orders in Finance review" });
+  expect(screen.queryByRole("main", { name: "Morning brief" })).toBeNull();
+  expect(within(section).getByText("Ready for Finance review")).toBeVisible();
+  expect(within(section).getByText("Waiting for more evidence")).toBeVisible();
+  expect(within(section).queryByText(/SO-55|SO-56/)).toBeNull();
+  await user.click(within(section).getByRole("link", { name: "Open order SO-53" }));
+  const current = new URLSearchParams(window.location.search);
+  expect(current.get("workflow")).toBe("orders");
+  expect(current.get("subscription")).toBe("finance-orders");
+  expect(current.get("case")).toBe("order-case");
+  expect(await screen.findByRole("region", { name: "Amber Cement Store · SO-53 · 1" })).toBeVisible();
 });
 
 it("keeps the default executive brief under its original bank evidence and returns to the opener", async () => {
@@ -307,7 +383,7 @@ it("denies an executive bookmark for an ordinary workspace account and keeps its
   const { user } = openApp(true, true, true);
   expect(await screen.findByText("Morning brief is unavailable for this account.")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Workspace menu" }));
-  expect(screen.queryByRole("link", { name: "Morning brief" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Today" })).toBeNull();
   await user.click(screen.getByRole("link", { name: "Workflows" }));
   expect(await screen.findByRole("main", { name: "Workflows" })).toBeVisible();
 });
@@ -381,7 +457,7 @@ it("opens a native Ask composer for the opted-in session without submitting a qu
 
 it("keeps a signed session without the workspace option in the legacy shell", async () => {
   const { fetch } = openApp(false);
-  expect(await screen.findByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  expect(await screen.findByRole("button", { name: "Today" })).toHaveAttribute("aria-current", "page");
   expect(screen.queryByRole("link", { name: "Payment collections" })).toBeNull();
   expect(fetch.mock.calls.some(([url]) => /workspace(\/attention)?$/.test(String(url)))).toBe(false);
 });

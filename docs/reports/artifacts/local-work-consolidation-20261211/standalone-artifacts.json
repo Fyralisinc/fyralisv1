@@ -1,0 +1,66 @@
+[
+  {
+    "source": "/home/prajwal-adhikari/Desktop/saurya fyralis/.claude/docs/ai/fyralis-frontend-proposal/api-handoff.md",
+    "archived_path": "docs/reports/artifacts/local-work-consolidation-20261211/frontend-proposal/api-handoff.md",
+    "bytes": 20835,
+    "sha256": "410e1cc4fd9874e8524f4784e1a12777510dbf5c223b6f70fba07bbbc95bbcc9",
+    "source_unchanged": true
+  },
+  {
+    "source": "/home/prajwal-adhikari/Desktop/saurya fyralis/.claude/docs/ai/fyralis-frontend-proposal/design-proposal.md",
+    "archived_path": "docs/reports/artifacts/local-work-consolidation-20261211/frontend-proposal/design-proposal.md",
+    "bytes": 15773,
+    "sha256": "fd8c9da6784f1d03dccc1bd136cbcdcae425c4e2d43f11d01d677579dcd7f820",
+    "source_unchanged": true
+  },
+  {
+    "source": "/home/prajwal-adhikari/Desktop/saurya fyralis/.claude/docs/ai/fyralis-frontend-proposal/investigation-receipt.json",
+    "archived_path": "docs/reports/artifacts/local-work-consolidation-20261211/frontend-proposal/investigation-receipt.json",
+    "bytes": 7123,
+    "sha256": "f23f5916c0137bc636565219f72ca8891207b3ebf15c4ae9b75f127901a3f429",
+    "source_unchanged": true
+  },
+  {
+    "source": "/home/prajwal-adhikari/Desktop/saurya fyralis/.claude/docs/ai/fyralis-ui-redesign/operations-desktop.jpg",
+    "archived_path": "docs/reports/artifacts/local-work-consolidation-20261211/ui-review/operations-desktop.jpg",
+    "bytes": 126726,
+    "sha256": "99265ece5a4fa092933b929dbfdeada0a72746743f4cc7f53a8f7167507e05ee",
+    "source_unchanged": true
+  },
+  {
+    "source": "/home/prajwal-adhikari/Desktop/saurya fyralis/.claude/docs/ai/fyralis-ui-redesign/operations-phone.jpg",
+    "archived_path": "docs/reports/artifacts/local-work-consolidation-20261211/ui-review/operations-phone.jpg",
+    "bytes": 43270,
+    "sha256": "90a1ac4cc9f703c34fdbe7385eb1b5a778560696e827b9a71d39b0a06b9a9906",
+    "source_unchanged": true
+  },
+  {
+    "source": "/home/prajwal-adhikari/Desktop/saurya fyralis/.claude/docs/ai/fyralis-ui-redesign/source-phone.jpg",
+    "archived_path": "docs/reports/artifacts/local-work-consolidation-20261211/ui-review/source-phone.jpg",
+    "bytes": 25142,
+    "sha256": "d10f5a130eb6dc3b7c853722e96e346ea584cf39c544d1a4daab87124d758675",
+    "source_unchanged": true
+  },
+  {
+    "source": "/home/prajwal-adhikari/Desktop/saurya fyralis/.claude/docs/ai/fyralis-ui-redesign/today-desktop.jpg",
+    "archived_path": "docs/reports/artifacts/local-work-consolidation-20261211/ui-review/today-desktop.jpg",
+    "bytes": 80695,
+    "sha256": "318fc9a6d1d07a6b1e7769f1440226cfdedfd7c0b8df7079c5b4ebf2bda833d7",
+    "source_unchanged": true
+  },
+  {
+    "source": "/home/prajwal-adhikari/Desktop/saurya fyralis/.claude/docs/ai/fyralis-ui-redesign/today-phone.jpg",
+    "archived_path": "docs/reports/artifacts/local-work-consolidation-20261211/ui-review/today-phone.jpg",
+    "bytes": 40904,
+    "sha256": "25273392a9503c2234b4d440cdecb9fd1c8e1b23662d471090dd3042d310e226",
+    "source_unchanged": true
+  },
+  {
+    "source": "fyralisv1/web/package-lock.json pending diff",
+    "archived_path": "docs/reports/artifacts/local-work-consolidation-20261211/npm-peer-metadata.patch",
+    "bytes": 5328,
+    "sha256": "6403e24ed7dc103bd742a2591d5a5d31b8235a355f7c7dba23df9e5a88adc827",
+    "source_unchanged": true,
+    "applied": false
+  }
+]

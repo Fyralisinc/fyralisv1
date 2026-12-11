@@ -94,6 +94,65 @@ function mount(callbacks: Partial<WorkflowWorkspaceProps> = {}) {
 
 afterEach(() => vi.unstubAllGlobals());
 
+it("shows only the dealer order whose source selector belongs to this exact invoice", async () => {
+  const linked: NonNullable<WorkflowWorkspaceProps["dealerOrderJourneys"]>[number] = {
+    dealer: "Amber Metals",
+    origin_invoice_number: "INV-032",
+    origin_invoice_balance: "500000",
+    origin_invoice_net_posted: "1500000",
+    disputed_balance: "300000",
+    undisputed_balance: "200000",
+    order_number: "SO-32",
+    order_line: "4",
+    status: "ready_for_finance",
+    hold_reason: "Overdue invoice INV-032",
+    owner_label: "Finance desk",
+    due_date: null,
+    next_action: "Review the credit hold.",
+    signed_delivery_reference: null,
+    issued_invoice_number: null,
+    issued_invoice_balance: null,
+    currency: "NPR",
+    evidence_ids: ["finance-original"],
+    origin_invoice_record: { subscription_id: page.subscription_id, case_id: entry.case_id },
+    order_record: { subscription_id: "orders-flow", case_id: "order-case-32" },
+  };
+  let stale = false;
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+    ...page,
+    stale,
+    selection_id: entry.case_id,
+    selected_case: entry,
+  })));
+  const onNavigateLinkedRecord = vi.fn();
+  const user = userEvent.setup();
+  mount({
+    subscriptionId: page.subscription_id,
+    caseId: entry.case_id,
+    dealerOrderJourneys: [linked, {
+      ...linked,
+      order_number: "SO-39",
+      origin_invoice_record: { subscription_id: page.subscription_id, case_id: "different-invoice" },
+    }, {
+      ...linked,
+      order_number: "SO-67",
+      origin_invoice_record: { subscription_id: "different-installation", case_id: entry.case_id },
+    }],
+    onNavigateLinkedRecord,
+  });
+  const linkedOrders = await screen.findByRole("region", { name: "Linked dealer orders" });
+  expect(within(linkedOrders).getByText("Ready for Finance review")).toBeVisible();
+  expect(within(linkedOrders).queryByText("Order SO-39")).toBeNull();
+  expect(within(linkedOrders).queryByText("Order SO-67")).toBeNull();
+  await user.click(within(linkedOrders).getByRole("link", { name: "Open order SO-32" }));
+  expect(onNavigateLinkedRecord).toHaveBeenCalledWith({ section: "workflow", workflow: "orders", subscriptionId: "orders-flow", caseId: "order-case-32" });
+
+  stale = true;
+  await user.click(screen.getByRole("button", { name: "Refresh" }));
+  expect(await screen.findByText(/These figures may be out of date/)).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Linked dealer orders" })).toBeNull();
+});
+
 it("reads the exact workflow through same-origin transport and recovers from a transient failure", async () => {
   let attempts = 0;
   const fetch = vi.fn(async (_url: string, _init: RequestInit) =>

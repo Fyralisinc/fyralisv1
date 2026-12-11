@@ -1,0 +1,1006 @@
+[
+  {
+    "branch": "chore/latest-fyralis-ui-preview-20261210",
+    "source_head": "3cd7973c54e5623d8ab09a949c246c18d333315e",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "3e23a6bb5397edffa85900ede48d5280a3b02036",
+        "disposition": "merge current donor with independent regression coverage"
+      },
+      {
+        "sha": "3cd7973c54e5623d8ab09a949c246c18d333315e",
+        "disposition": "merge current donor with independent regression coverage"
+      }
+    ]
+  },
+  {
+    "branch": "codex/fyralis-saurya",
+    "source_head": "2645a479de3f72569efe9ecfb954bdbedce178ef",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  },
+  {
+    "branch": "codex/fyralisv1-consolidated",
+    "source_head": "b1dfa01f889def44dd2b4821247a13d900bf052b",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "8eb814d96a26bbdc7f286c934a2308d0d330f868",
+        "disposition": "merge current donor with independent regression coverage"
+      },
+      {
+        "sha": "b1dfa01f889def44dd2b4821247a13d900bf052b",
+        "disposition": "merge current donor with independent regression coverage"
+      }
+    ]
+  },
+  {
+    "branch": "docs/gateway-core-plan",
+    "source_head": "80743657eafefa5c25e8c9c71ca070bfe242743f",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "38598d44413c83799e62e5e805d61296b09a8408",
+        "disposition": "corrected gateway owner ec66b92b; gateway-core-native-channel-source-parity guarantee, plugin channel/source wiring and docs/plans/gateway-core-v1-20261207.md"
+      },
+      {
+        "sha": "80743657eafefa5c25e8c9c71ca070bfe242743f",
+        "disposition": "corrected gateway owner ec66b92b; gateway-core-native-channel-source-parity guarantee, plugin channel/source wiring and docs/plans/gateway-core-v1-20261207.md"
+      }
+    ]
+  },
+  {
+    "branch": "feat/consolidate-all-branches-20261207",
+    "source_head": "8af2bf75cfbeccd1cda88e95f50a96ca9c8ef049",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  },
+  {
+    "branch": "feat/fyralis-brief-led-ui",
+    "source_head": "e87e47980efe30a827bd5cfa1b36f9c74328e40d",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "3e23a6bb5397edffa85900ede48d5280a3b02036",
+        "disposition": "merge current donor with independent regression coverage"
+      },
+      {
+        "sha": "3cd7973c54e5623d8ab09a949c246c18d333315e",
+        "disposition": "merge current donor with independent regression coverage"
+      },
+      {
+        "sha": "e87e47980efe30a827bd5cfa1b36f9c74328e40d",
+        "disposition": "merge current donor with independent regression coverage"
+      }
+    ]
+  },
+  {
+    "branch": "feat/gateway-consolidation-verified-20261209",
+    "source_head": "83d3e7e4137f56750277d03bfa1ceb631a451ce1",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "38598d44413c83799e62e5e805d61296b09a8408",
+        "disposition": "corrected gateway owner ec66b92b; gateway-core-native-channel-source-parity guarantee, plugin channel/source wiring and docs/plans/gateway-core-v1-20261207.md"
+      },
+      {
+        "sha": "80743657eafefa5c25e8c9c71ca070bfe242743f",
+        "disposition": "corrected gateway owner ec66b92b; gateway-core-native-channel-source-parity guarantee, plugin channel/source wiring and docs/plans/gateway-core-v1-20261207.md"
+      },
+      {
+        "sha": "83d3e7e4137f56750277d03bfa1ceb631a451ce1",
+        "disposition": "corrected gateway owner ec66b92b; gateway-core-native-channel-source-parity guarantee, plugin channel/source wiring and docs/plans/gateway-core-v1-20261207.md"
+      }
+    ]
+  },
+  {
+    "branch": "feat/gateway-core-v1",
+    "source_head": "83d3e7e4137f56750277d03bfa1ceb631a451ce1",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "38598d44413c83799e62e5e805d61296b09a8408",
+        "disposition": "corrected gateway owner ec66b92b; gateway-core-native-channel-source-parity guarantee, plugin channel/source wiring and docs/plans/gateway-core-v1-20261207.md"
+      },
+      {
+        "sha": "80743657eafefa5c25e8c9c71ca070bfe242743f",
+        "disposition": "corrected gateway owner ec66b92b; gateway-core-native-channel-source-parity guarantee, plugin channel/source wiring and docs/plans/gateway-core-v1-20261207.md"
+      },
+      {
+        "sha": "83d3e7e4137f56750277d03bfa1ceb631a451ce1",
+        "disposition": "corrected gateway owner ec66b92b; gateway-core-native-channel-source-parity guarantee, plugin channel/source wiring and docs/plans/gateway-core-v1-20261207.md"
+      }
+    ]
+  },
+  {
+    "branch": "feat/interactive-sap-company-pilot-20261210",
+    "source_head": "214e6341e7b459455ff29f4d6421d2cc8fecbfe3",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "dd794d8317941fd52872dd82fcdca1565ee0dc07",
+        "disposition": "merge current donor with independent regression coverage"
+      },
+      {
+        "sha": "214e6341e7b459455ff29f4d6421d2cc8fecbfe3",
+        "disposition": "merge current donor with independent regression coverage"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-alt-contracts-20261206",
+    "source_head": "d025cde670794691a382c7cbe6357cc9a8bee295",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "0b1c1dff3f25611f58c22374f83592be994556b3",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "91090a9b414a15d5f17297073b3280b84d5035e7",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "d025cde670794691a382c7cbe6357cc9a8bee295",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#d025cde670794691a382c7cbe6357cc9a8bee295"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-alt-database-20261206",
+    "source_head": "cee96a757d5ff39140fe01a7788160ce180111e5",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "c2dc6d224dbcf4f495bb2b225bdbc06370c3139c",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "d002afbfeb2874e2b227c5275b0c659c636d9804",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "cee96a757d5ff39140fe01a7788160ce180111e5",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-alt-di-20261206",
+    "source_head": "afc64fc18131c88dce41d396d06a25435985b73d",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "a8e7886fcad8c90dc603b6734964c1ab066b2b3b",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "ab7d397d14d0348ef163c0ffca6923b58211d4eb",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "7dbecf125ec40e4f83552eff6c8173427ef0a164",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "6d72dec9b375e7e16bcdfcf0ed9ff2c6293f0ff3",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "1e01115bf2767c72b2342884d891031f356be757",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "afc64fc18131c88dce41d396d06a25435985b73d",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-alt-mapping-20261206",
+    "source_head": "ac4831e67b7661de1882fab07e1fb833170cd37d",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  },
+  {
+    "branch": "feat/sap-b1-alt-native-20261206",
+    "source_head": "c66361a7956a58978db71d45fb2c8614f979d93a",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "82100040a88a1ccc1b1df35eae6f038e245cd32c",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "b43ebe67ec025782ed0d2aeacb9c2930b73afa89",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "c570664acc2248914590d60ac32af19c31e01249",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "14068400e3c518cf4fffe7b7dc57c3fbc55b0116",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "6b6d66e88e52b5bf0584c7f9d26eaec3da62160f",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "4890c68fee9d2f15210e63040711bd76c27af06a",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "02634976ba3dfc60758c05835ffcada25c572618",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#02634976ba3dfc60758c05835ffcada25c572618"
+      },
+      {
+        "sha": "ed012107adb3f13f8752390cf78269137bedde34",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#ed012107adb3f13f8752390cf78269137bedde34"
+      },
+      {
+        "sha": "32f1b21a55a44b09a5b2c2f394fc06be090d3b4f",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "3cf4a2bca5acb42fe4c1a1f3c192040017a9c522",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "c66361a7956a58978db71d45fb2c8614f979d93a",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-alt-native-a2-20261206",
+    "source_head": "345f7d693d1191d55c0ac31c8efa03d4ca6533dc",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "345f7d693d1191d55c0ac31c8efa03d4ca6533dc",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-alt-runtime-20261206",
+    "source_head": "ac4831e67b7661de1882fab07e1fb833170cd37d",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  },
+  {
+    "branch": "feat/sap-b1-com-backend-20261206",
+    "source_head": "bf8ec699938ee5a07e4694fd40f10bc8ea81549a",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "b93f39428a36d3ae74c0726bab9b0881a5200bb8",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "9dd91728738958e3a00f18234f64132efc35426b",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "ad3907d9a00b8f422f0d3f524e273d814f41cc33",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "1cd77d98069f4b3629f9a2cddad5da7bed881ca1",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "a7cced21db31e692a226fb6f07083e254a33a3a0",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#a7cced21db31e692a226fb6f07083e254a33a3a0"
+      },
+      {
+        "sha": "34cd9c773de7bf1457793e0b416cf7e78830264a",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "407b4115594b9e4e9a26b533e8c7680ac32ab698",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "37bfbf2ce16868f4fa42accf741f2a7e1f01b5cc",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "34cfcdb69d69f8515cc88ba481cc45a333f3974e",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "a277ecd470f2252fead4e772303b7f930ff84e0a",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "b7a8331a2056c547725ffcbd0a079c1d2b7b3666",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "38f53d00aae353173a9c9e9eb3908bcb6498fa36",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "04287fcc61e8ee27a76518442941742d8eaf4cda",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "73fc2106bb0e295f29a93f2e0e4b5e9df42b8c4e",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "32303916246ee34cdec2e8402da9b06ee5e354c6",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "3e31ef9d1ca93462bfc07a0e3a55a43e3073ad66",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "bf8ec699938ee5a07e4694fd40f10bc8ea81549a",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-coverage-lab-20261206",
+    "source_head": "0dbefdb5236aa6a4dba284f873b6d7461d5d27a9",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "3ea7f39f9c5031c2cf8a2718607e7a98fd3e2af1",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "0dbefdb5236aa6a4dba284f873b6d7461d5d27a9",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-hana-factory-20261206",
+    "source_head": "3b3d80297ba1233a919ce599b22593e5681cbc97",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "a1e80fc727d12bd7af5ed06f082db2af4f9a7909",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "f054138b8e712260f2501df40fda9538efec59ac",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "b8417d208c0c5f80c46701750f1a213cb47ce4de",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "7bfb8dd3e3315841900d074bb3c02e130f801e9a",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "0acdc65c3b0644f6302ba2a09833b730ce74afb9",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "836c8571e5d9c2037f535ec5cbf9b92d2fe4e685",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "d7bbdbae085ffe07a608bd679647ff3f00771b44",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "b11110a63e8cb2cf9f0abaa8dde3d31a79ebdae4",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#b11110a63e8cb2cf9f0abaa8dde3d31a79ebdae4"
+      },
+      {
+        "sha": "b7d6acbfea76a447d592e860bfe1612263429138",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "474e04d82c698d4ffe8a2e17b1d93741e2e12874",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#474e04d82c698d4ffe8a2e17b1d93741e2e12874"
+      },
+      {
+        "sha": "47e3a0dcdeeaa1d920adedff9d3af211d8fba82b",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "03a241d360de1b7a102587a0e832ea1571967821",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "63820ec692509ae6a3955692af6adce71df990a6",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "4e7a3f39faf28558ab95a244d2be99edf56bde96",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "536f1fbac6c765ed3198b46f741612e94048d0ae",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "3b3d80297ba1233a919ce599b22593e5681cbc97",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-lab-coverage",
+    "source_head": "883e37e8fc275a5b6649f36a1487938a576c2153",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  },
+  {
+    "branch": "feat/sap-b1-lab-resource-access",
+    "source_head": "883e37e8fc275a5b6649f36a1487938a576c2153",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  },
+  {
+    "branch": "feat/sap-b1-partner-onboarding",
+    "source_head": "21a6700db7c13da2a69b19c4694d61399f3b2fb1",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "649795c612a326a8e4a0a482500963e48110a11f",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#649795c612a326a8e4a0a482500963e48110a11f"
+      },
+      {
+        "sha": "4eb8b932d6d7070967ceba60f2ccb893aa312e42",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#4eb8b932d6d7070967ceba60f2ccb893aa312e42"
+      },
+      {
+        "sha": "21a6700db7c13da2a69b19c4694d61399f3b2fb1",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#21a6700db7c13da2a69b19c4694d61399f3b2fb1"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-real-contracts-20261206",
+    "source_head": "050c4d7ad5092ed80385a3062590012259e98894",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "daeddd083f96eb4e91550f1183df822ff5dd7286",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "050c4d7ad5092ed80385a3062590012259e98894",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-real-cutover-20261206",
+    "source_head": "0cb852213968910e486e00847cdd80d702898af5",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "8cf4f7c1b8460754899ccb199c004f9e73b1b334",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#8cf4f7c1b8460754899ccb199c004f9e73b1b334"
+      },
+      {
+        "sha": "32535e462e6b4ae855c5cbed619c96d3835ef4f8",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#32535e462e6b4ae855c5cbed619c96d3835ef4f8"
+      },
+      {
+        "sha": "c9d1151e1edd3c590548612d4d7c835d9bcb22b3",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#c9d1151e1edd3c590548612d4d7c835d9bcb22b3"
+      },
+      {
+        "sha": "f4c0430191f58439691a8588ed9e20bfe11a9c59",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#f4c0430191f58439691a8588ed9e20bfe11a9c59"
+      },
+      {
+        "sha": "3830a32334074351ba5cac4212431b0f0f40fdf9",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#3830a32334074351ba5cac4212431b0f0f40fdf9"
+      },
+      {
+        "sha": "1c948818715055b8e76bb1ed8b8700ff3d4c3276",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#1c948818715055b8e76bb1ed8b8700ff3d4c3276"
+      },
+      {
+        "sha": "76be48e2d0a21c2e27852418eccbda89bdcfb10c",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#76be48e2d0a21c2e27852418eccbda89bdcfb10c"
+      },
+      {
+        "sha": "86542633d90c75b1ce78e00f355fc33d28353a9e",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#86542633d90c75b1ce78e00f355fc33d28353a9e"
+      },
+      {
+        "sha": "e6f2e0f8f26d946ea7eafcb9ad1522f8da7bd0fe",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#e6f2e0f8f26d946ea7eafcb9ad1522f8da7bd0fe"
+      },
+      {
+        "sha": "1c3a55e4afafe06ed285f92497ccfe6bdadb02ff",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#1c3a55e4afafe06ed285f92497ccfe6bdadb02ff"
+      },
+      {
+        "sha": "9ef90cb1485168630cce70cd2dd08cba1d5f3166",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "0cb852213968910e486e00847cdd80d702898af5",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-real-native-20261206",
+    "source_head": "34a7f792a8c0fdbe0ee3a85c7d9a911b0f352a03",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "0e38dc88432a0c933d2b3e20e33ff6cac1df5dc3",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "9e2ad47df73c3d98f0d9d76404981af5a4f3ffc1",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "5fa4faddb74aed03ebdacccc968d292f0551e727",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "fd5eb4e0d06ba5b3b841ad927730af3993185e3f",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "e815055c2ce523c116b3abc8b38d05040554d2bf",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "14ae0ddef85f390d257c334b60d4651505019fb5",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#14ae0ddef85f390d257c334b60d4651505019fb5"
+      },
+      {
+        "sha": "a4e6d8c6e83d5b247855e1b2548f35ae277a9f1b",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "319403757777de79fd4742dbce73847becbda1c4",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "0be3e01a868e6cf67cb054d1aabeee74a0c99ce7",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#0be3e01a868e6cf67cb054d1aabeee74a0c99ce7"
+      },
+      {
+        "sha": "d0aeaaf3c39f3a12baf81de824264adde11aee49",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#d0aeaaf3c39f3a12baf81de824264adde11aee49"
+      },
+      {
+        "sha": "e56236b31e50092d70fade30c2ddcbf90e32ce8a",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "0408867d1236a9719fd74960cdebfef3816df784",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#0408867d1236a9719fd74960cdebfef3816df784"
+      },
+      {
+        "sha": "28a47dfc6ee908eba84c9cf53759c5812ae43062",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#28a47dfc6ee908eba84c9cf53759c5812ae43062"
+      },
+      {
+        "sha": "c70002313b057ea91300d5eedc976c3eacc1fe27",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#c70002313b057ea91300d5eedc976c3eacc1fe27"
+      },
+      {
+        "sha": "b8b2771fd1a6cc2e462dfc591a63c3cc0d59ed0b",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "6e993a190c7ef975f04dbe1dcebbb8016907f4a4",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "156602aaff43305ed60f2fd4007aad47527dfab9",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "34a7f792a8c0fdbe0ee3a85c7d9a911b0f352a03",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-real-profiles-20261206",
+    "source_head": "ad010a5a5390c6910e4702a7de3c622e4bce03b8",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "69b971afcb79368bf40f32428adc14506dabdab7",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "ad010a5a5390c6910e4702a7de3c622e4bce03b8",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-real-runtime-20261206",
+    "source_head": "37530f9757c89f49477ba06ebad99bda14d602e7",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "a487541077b2e1e108e93c1d70cac4e38bb5f971",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "5f938f89bd93c2317562a7d905cc90f63baf3355",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "0a83bfb007619e26fbd2dbc13bae02a4fdba67cb",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "ba79a5fe02aaf3ddadb6e6d49d10a0310a2fcdfc",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "37530f9757c89f49477ba06ebad99bda14d602e7",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#37530f9757c89f49477ba06ebad99bda14d602e7"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-resource-access-lab-20261206",
+    "source_head": "7927aaeaf95defca2754d212a63451c4a17e3906",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "7927aaeaf95defca2754d212a63451c4a17e3906",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-resource-expansion",
+    "source_head": "8eb814d96a26bbdc7f286c934a2308d0d330f868",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "8eb814d96a26bbdc7f286c934a2308d0d330f868",
+        "disposition": "merge current donor with independent regression coverage"
+      }
+    ]
+  },
+  {
+    "branch": "feat/sap-b1-runtime-package-20261206",
+    "source_head": "eb79d7751994cceca47731bb28b0741c465024af",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "8c2910b7dbc724c4d0e7abd0aa776c99411e4251",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#8c2910b7dbc724c4d0e7abd0aa776c99411e4251"
+      },
+      {
+        "sha": "ebb31ee2343014584c2268ecc1b9787a48d9b221",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#ebb31ee2343014584c2268ecc1b9787a48d9b221"
+      },
+      {
+        "sha": "eb79d7751994cceca47731bb28b0741c465024af",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "feat/whatsapp-workspace-actions",
+    "source_head": "38598d44413c83799e62e5e805d61296b09a8408",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "38598d44413c83799e62e5e805d61296b09a8408",
+        "disposition": "corrected gateway owner ec66b92b; gateway-core-native-channel-source-parity guarantee, plugin channel/source wiring and docs/plans/gateway-core-v1-20261207.md"
+      }
+    ]
+  },
+  {
+    "branch": "fix/sap-b1-alt-canonical-a3-20261206",
+    "source_head": "8e3da3f676ef0cf9d9f70ecc1bed28a6f486af0b",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "ecb0dcc704bde2bb0d2ae7a1cfe789eaa8a1bd6d",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "8e3da3f676ef0cf9d9f70ecc1bed28a6f486af0b",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "fix/sap-b1-alt-native-a3-20261206",
+    "source_head": "7052f68050a5500272084e2b0ed58478420eab00",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "7052f68050a5500272084e2b0ed58478420eab00",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "fix/sap-b1-ceo-e2e-20261209",
+    "source_head": "52e30f9c4355c658e31f6ecfef1e31940d894be0",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  },
+  {
+    "branch": "fix/sap-b1-consolidation-checks-20261210",
+    "source_head": "b1dfa01f889def44dd2b4821247a13d900bf052b",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "8eb814d96a26bbdc7f286c934a2308d0d330f868",
+        "disposition": "merge current donor with independent regression coverage"
+      },
+      {
+        "sha": "b1dfa01f889def44dd2b4821247a13d900bf052b",
+        "disposition": "merge current donor with independent regression coverage"
+      }
+    ]
+  },
+  {
+    "branch": "fix/sap-b1-lab-recovery",
+    "source_head": "49f8a840f51191db6d7d6d32e330f18af4c1baf9",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "49f8a840f51191db6d7d6d32e330f18af4c1baf9",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "main",
+    "source_head": "bf56e806814b49310a1dad0f80a8b99b549cfc1f",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-20261206",
+    "source_head": "d306ad9c3978cb380b9190f7301081dca06f658f",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "eb94fac5acbf0e5ffb7e58595d3a6ca9d0fd7b23",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "48fc6de4da4d11933cf0b47db21f16a31e9f71e7",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "159a2c129f38aba3ea52ba00f68ad63260d2df08",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "3ef9fe97fbe99a304ae3f9b1ee8fd1a889cc7c5c",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "c50c15fc61ebec7b1c759f57aa8e478333e36f6f",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "bb5ac6b65cddf8d352a89e96b2dd1a8374603f41",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "f0822ead24dc8e9b8a04c125c416877810161a75",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "3e80a9a3af89b916130696bedd773806236abe60",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#3e80a9a3af89b916130696bedd773806236abe60"
+      },
+      {
+        "sha": "ea44d241bf3b36c50630b659e20a467da9117c53",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#ea44d241bf3b36c50630b659e20a467da9117c53"
+      },
+      {
+        "sha": "5443d979892479373310891b4714a434655d5e74",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#5443d979892479373310891b4714a434655d5e74"
+      },
+      {
+        "sha": "ebed0aa6cd967f49a36147aec3879398d9e4dab0",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "0a013766bd1d401db60bb3d8e4ea5d491eacd159",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "e1b796408e2d545e8e78585ccec00ea2befb9b8d",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "281ef99fad99278ef59750634f7effc5e23dae7e",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "67b24ea97152938f51d654d349c929186f59b93c",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "d306ad9c3978cb380b9190f7301081dca06f658f",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-db-20261206",
+    "source_head": "6b79d1473dfd0606417966a9556c77b2f108a7a9",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "14307dde86d93ce99b434cafda998156cbb97f1b",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "6b79d1473dfd0606417966a9556c77b2f108a7a9",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-db-reader-20261206",
+    "source_head": "ab71a53b8014f8dc0831da95a114e89830cb2bdf",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "ab71a53b8014f8dc0831da95a114e89830cb2bdf",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-di-20261206",
+    "source_head": "50791b393eeafcaf5f718fe49d80de56266c2d87",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "c6eba0ffd472583a9477ed37783836a55010dc8f",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "242d791aeddec7cb63c2b72c1b602708e7ce4c30",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "50791b393eeafcaf5f718fe49d80de56266c2d87",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-native-20261206",
+    "source_head": "1dbcecf6b1c047db50eb9203eeac5ecb4059df8c",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "80c8bf5bd9635e4096858e13cb4d736b193f004f",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "1dbcecf6b1c047db50eb9203eeac5ecb4059df8c",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-extension-qa-20261206",
+    "source_head": "8adcc296634d6ab33c1ca6dc0f49367cd8fe30ec",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "4be93f1c06881e5dd840916abd3f3b561644a2b4",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#4be93f1c06881e5dd840916abd3f3b561644a2b4"
+      },
+      {
+        "sha": "9d5e202ceb982d6bdac8e3086ddd134f3c8dcc7d",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#9d5e202ceb982d6bdac8e3086ddd134f3c8dcc7d"
+      },
+      {
+        "sha": "8adcc296634d6ab33c1ca6dc0f49367cd8fe30ec",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-extension-qa-database-20261206",
+    "source_head": "91db3a5c11e8b9d565eeb8f0bef4c84ad182959c",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "91db3a5c11e8b9d565eeb8f0bef4c84ad182959c",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-extension-qa-di-20261206",
+    "source_head": "9d69e3820cd49de42ca03a2d0851c0be177c9b3f",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "9d69e3820cd49de42ca03a2d0851c0be177c9b3f",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-extension-qa-native-20261206",
+    "source_head": "f24090b13db9b61d0249117407d9b89a9064303d",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "f24090b13db9b61d0249117407d9b89a9064303d",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-g123-lab",
+    "source_head": "bb9a0d065b08cf39494ca5949952fbe16d1dc5a5",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  },
+  {
+    "branch": "test/sap-b1-g123-lab-20261206",
+    "source_head": "0b9be09fc17faba99e7d5493b3e15cec6b86bd68",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "75f731c6833454488acf0bed42cc45d265d0b450",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "d862bcf09195a23775ebc1f506e44b221fe9fdaa",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "bcd33e56eeedcdc6e69ae8920590d3121ab714e2",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "3f2fefe1fa39c2a8332c03458c0df67c930bc251",
+        "disposition": "patch equivalent to fetched destination"
+      },
+      {
+        "sha": "0b9be09fc17faba99e7d5493b3e15cec6b86bd68",
+        "disposition": "patch equivalent to fetched destination"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-b1-partner-onboarding",
+    "source_head": "ca3c745566109ec09483d30b9b41cfe919ec5e31",
+    "already_ancestor": false,
+    "unmerged_commits": [
+      {
+        "sha": "ca3c745566109ec09483d30b9b41cfe919ec5e31",
+        "disposition": "reviewed corrected owner; historical-donor-dispositions.json#ca3c745566109ec09483d30b9b41cfe919ec5e31"
+      }
+    ]
+  },
+  {
+    "branch": "test/sap-six-workflow-live-pilot-20261209",
+    "source_head": "3ae656ed817fec46fd33abf244976a6650ff0e1e",
+    "already_ancestor": true,
+    "unmerged_commits": []
+  }
+]

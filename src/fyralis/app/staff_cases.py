@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from collections import OrderedDict
 from collections.abc import Callable
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
@@ -12,6 +13,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from decimal import Decimal, localcontext
 from string import Formatter
+from threading import Lock
 from typing import TYPE_CHECKING, Annotated, Literal
 
 from psycopg.types.json import Jsonb
@@ -28,6 +30,7 @@ from fyralis.app.staff_collection_cutoff import (
 from fyralis.connectors import (
     RECORDS_CHECK,
     RecordCheck,
+    RecordResult,
     RecordRow,
     evaluate_records,
     parse_record_decimal,
@@ -43,7 +46,9 @@ from fyralis.execution import (
 )
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext, PrincipalId
 from fyralis.semantic_loop import CapabilityReference
-from fyralis.tools import ArtifactOutput, ArtifactRef, ToolInvocation, ToolRejected, canonical_json
+from fyralis.tools import (
+    ArtifactOutput, ArtifactRef, ArtifactStore, ToolInvocation, ToolRejected, canonical_json,
+)
 
 if TYPE_CHECKING:
     from fyralis.app.staff_preset_runtime import StaffPresetRuntime
@@ -54,6 +59,30 @@ CaseStatus = Literal["open", "verified", "unknown"]
 _ACTIVE_WORK = {"queued", "running", "waiting"}
 _WORK_PREFIX = "staff-case:"
 STAFF_PRESET_PREFIX = "jagadamba-staff:"
+_WORKSPACE_COMPARISONS = 96
+_WORKSPACE_COMPARISON_ROWS = 2048
+_WORKSPACE_ORIGINAL_BYTES = 32 * 1024 * 1024
+
+
+class _WorkspaceOriginals:
+    """Keep verified bytes for the duration of one signed workspace read."""
+
+    def __init__(self, store: ArtifactStore, principal: PrincipalContext):
+        self.store = store
+        self.principal = principal
+        self._originals: dict[ArtifactRef, bytes] = {}
+        self._bytes = 0
+
+    def read(self, principal: PrincipalContext, ref: ArtifactRef) -> bytes:
+        if principal != self.principal:
+            raise PermissionError("A workspace read belongs to its signed principal.")
+        raw = self._originals.get(ref)
+        if raw is None:
+            raw = self.store.read(principal, ref)
+            if self._bytes + len(raw) <= _WORKSPACE_ORIGINAL_BYTES:
+                self._originals[ref] = raw
+                self._bytes += len(raw)
+        return raw
 
 
 @dataclass(frozen=True)
@@ -396,8 +425,12 @@ class StaffCaseService:
         self.collection_evidence = None
         self.workflow_evidence = None
         self._workspace_read_authorizer: ContextVar[
-            tuple[PrincipalContext, Callable[[str, bool], None]] | None
+            tuple[_WorkspaceOriginals, Callable[[str, bool], None]] | None
         ] = ContextVar("staff_case_workspace_read_authorizer", default=None)
+        self._workspace_comparisons: OrderedDict[tuple[PrincipalContext, str], RecordResult] = (
+            OrderedDict()
+        )
+        self._comparison_lock = Lock()
         self._issuing: ContextVar[PreparationCommand | None] = ContextVar(
             "staff_case_issuing", default=None
         )
@@ -419,12 +452,13 @@ class StaffCaseService:
 
     @contextmanager
     def workspace_read_authority(self, p: PrincipalContext):
-        """Share current preset references within one synchronous signed read."""
+        """Share current preset references and verified originals in one signed read."""
         presets = self.presets
-        if presets is None:
+        if presets is None or self._current_workspace_authorizer(p) is not None:
             yield
             return
-        token = self._workspace_read_authorizer.set((p, presets.read_authorizer(p)))
+        originals = _WorkspaceOriginals(self.host.artifacts, p)
+        token = self._workspace_read_authorizer.set((originals, presets.read_authorizer(p)))
         try:
             yield
         finally:
@@ -432,7 +466,34 @@ class StaffCaseService:
 
     def _current_workspace_authorizer(self, p: PrincipalContext):
         scope = self._workspace_read_authorizer.get()
-        return scope[1] if scope is not None and scope[0] == p else None
+        return scope[1] if scope is not None and scope[0].principal == p else None
+
+    def _compare_records(self, p: PrincipalContext, rule: RecordCheck) -> RecordResult:
+        scope = self._workspace_read_authorizer.get()
+        if scope is None or scope[0].principal != p:
+            return evaluate_records(self.host.artifacts, p, rule)
+        originals = scope[0]
+        refs = tuple(dict.fromkeys(source.source for source in rule.sources))
+        if sum(ref.byte_count for ref in refs) > _WORKSPACE_ORIGINAL_BYTES:
+            return evaluate_records(originals, p, rule)
+        # Reauthorize and verify the exact immutable bytes in each signed read. The
+        # cache holds arithmetic only. Callers still check current heads and cutoffs.
+        for ref in refs:
+            originals.read(p, ref)
+        key = p, rule.model_dump_json()
+        with self._comparison_lock:
+            result = self._workspace_comparisons.get(key)
+            if result is not None:
+                self._workspace_comparisons.move_to_end(key)
+                return result
+        result = evaluate_records(originals, p, rule)
+        if len(result.rows) <= _WORKSPACE_COMPARISON_ROWS:
+            with self._comparison_lock:
+                self._workspace_comparisons[key] = result
+                self._workspace_comparisons.move_to_end(key)
+                if len(self._workspace_comparisons) > _WORKSPACE_COMPARISONS:
+                    self._workspace_comparisons.popitem(last=False)
+        return result
 
     def _workspace_binding(self, p, spec, expected, *, require_sales_report=True):
         authorize = self._current_workspace_authorizer(p)
@@ -939,9 +1000,7 @@ class StaffCaseService:
                         raise PermissionError("A subscribed original is no longer available.")
                     heads[key] = self._accepted(p, head)
                 selectors.append(selector.model_copy(update={"source": heads[key]}))
-            result = evaluate_records(
-                self.host.artifacts, p, rule.model_copy(update={"sources": tuple(selectors)})
-            )
+            result = self._compare_records(p, rule.model_copy(update={"sources": tuple(selectors)}))
             results.append(result)
         if spec.collections_cutoff is not None:
             approved_collections_cutoff(

@@ -57,6 +57,7 @@ class InquiryEmployeeSource(Contract):
     evidence_id: EvidenceId
     author: str | None
     reported_at: datetime
+    question_id: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class WorkUnderstanding(Contract):
@@ -78,6 +79,7 @@ def _employee_sources(
     app: "RuntimeApplication",
     principal: PrincipalContext,
     inquiry_id: str,
+    subject_id: ObjectId,
     evidence_ids: tuple[EvidenceId, ...],
 ) -> tuple[InquiryEmployeeSource, ...]:
     sources = []
@@ -93,6 +95,7 @@ def _employee_sources(
         attributes = dict(candidate.attributes)
         if (
             attributes.get("investigation_id") != inquiry_id
+            or attributes.get("action_target_object_id", str(subject_id)) != str(subject_id)
             or not attributes.get("authenticated_principal_id")
             or not attributes.get("question_id")
             or not (actor_id := attributes.get("actor_object_id"))
@@ -106,6 +109,7 @@ def _employee_sources(
                 evidence_id=evidence_id,
                 author=actor.canonical_name if actor is not None else None,
                 reported_at=candidate.source_created_at or evidence.recorded_at,
+                question_id=attributes["question_id"],
             )
         )
     return tuple(
@@ -166,10 +170,16 @@ def read_understanding(
         )
         if inquiry.status != "unavailable"
     )
+    action_replies = app.human_inquiries.requests.action_reply_evidence(
+        principal.tenant_id, subject_id, tuple(inquiry.investigation_id for inquiry, _ in current),
+    )
     inquiry_sources = {
         inquiry.investigation_id: sources
         for inquiry, evidence_ids in current
-        if (sources := _employee_sources(app, principal, inquiry.investigation_id, evidence_ids))
+        if (sources := _employee_sources(
+            app, principal, inquiry.investigation_id, subject_id,
+            tuple(dict.fromkeys((*evidence_ids, *action_replies.get(inquiry.investigation_id, ())))),
+        ))
     }
     practices = tuple(
         OperatingKnowledge(

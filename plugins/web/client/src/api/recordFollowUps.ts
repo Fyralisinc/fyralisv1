@@ -33,6 +33,7 @@ const receipt = z
     accepted_at: timestamp.nullable(),
     accepted_local_date: z.iso.date().nullable().optional(),
     status,
+    dispatch_reconciled: z.boolean().optional(),
     instruction: z.string().max(500).nullable(),
     can_accept: z.boolean(),
     can_update: z.boolean().default(false),

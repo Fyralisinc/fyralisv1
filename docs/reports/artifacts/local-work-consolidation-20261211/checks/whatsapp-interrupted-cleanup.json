@@ -1,0 +1,10 @@
+{
+  "execution": "interrupted with 54 successful case markers; no final pytest result",
+  "retired_test_database": {
+    "name": "fyralis_test_4b0ea7e81e28",
+    "oid": 10950306
+  },
+  "no_clients_before_drop": true,
+  "catalog_restored_to_before": true,
+  "owned_cluster_smart_stop_exit": 0
+}

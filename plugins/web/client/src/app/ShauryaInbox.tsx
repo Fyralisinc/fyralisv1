@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { ApiError, request } from "../api/client";
+import { dealerOrderJourneySchema } from "../api/dealerOrderJourneys";
 import {
   workflowWorkspaceKind,
   type WorkflowWorkspaceKind,
@@ -33,6 +34,7 @@ const sentFollowUpSchema = z.object({
   days_overdue: z.int().nonnegative(),
   accepted_at: instant.nullable(),
   accepted_local_date: z.iso.date().nullable(),
+  dispatch_reconciled: z.boolean().optional(),
   reporting_timezone: id,
   latest_update: z
     .object({
@@ -48,6 +50,7 @@ const sentFollowUpSchema = z.object({
       currency: z.literal("NPR"),
       overdue_balance: amount,
       net_posted_since_request: z.string().regex(/^-?\d+(?:\.\d+)?$/).nullable(),
+      remaining_promise: amount.nullish(),
       bank_source: original,
       balance_source: original,
     })
@@ -77,6 +80,7 @@ const targetSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 const attentionSchema = z.object({
+  dealer_order_journeys: z.array(dealerOrderJourneySchema).optional(),
   items: z.array(
     z.object({
       item_id: id,

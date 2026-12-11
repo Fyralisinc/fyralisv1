@@ -8,7 +8,7 @@ from fractions import Fraction
 from io import StringIO
 from math import prod
 from operator import eq, ge, gt, le, lt
-from typing import Annotated, Literal, cast
+from typing import Annotated, Literal, Protocol, cast
 
 from pydantic import Field, field_validator, model_validator
 
@@ -51,6 +51,10 @@ _COMPARE: dict[Compare, Callable[[Decimal | Fraction, Decimal | Fraction], bool]
     "gt": gt,
     "ge": ge,
 }
+
+
+class _OriginalReader(Protocol):
+    def read(self, principal: PrincipalContext, ref: ArtifactRef) -> bytes: ...
 
 
 def _decimal(value: str) -> Decimal:
@@ -277,7 +281,7 @@ def _number(value: str, column: str, number: int) -> Decimal:
 
 
 def _index(
-    store: ArtifactStore, principal: PrincipalContext, source: RecordSource
+    store: _OriginalReader, principal: PrincipalContext, source: RecordSource
 ) -> dict[tuple[str, ...], _Operand]:
     records = read_table_with_rows(
         store.read(principal, source.source), source.source.media_type, source.sheet
@@ -360,7 +364,7 @@ def _text(value: Fraction, *, ratio: bool = False) -> str:
 
 
 def evaluate_records(
-    store: ArtifactStore, principal: PrincipalContext, request: RecordCheck
+    store: _OriginalReader, principal: PrincipalContext, request: RecordCheck
 ) -> RecordResult:
     """Use the first source's selected keys; a missing or ambiguous operand cannot pass."""
     with localcontext() as arithmetic:

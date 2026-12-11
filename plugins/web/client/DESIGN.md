@@ -1,5 +1,26 @@
 # Fyralis workspace
 
+## Brief-led Swiss direction — 2026-12-10
+
+This branch supersedes the forest/Instrument Sans identity described below with the user-requested
+Swiss direction: Helvetica Neue/Helvetica/Arial, white surfaces, neutral `#F7F7F8`, ink `#17181C`,
+secondary text `#62656D`, lines `#DFE0E4` and one action blue `#002FA7`. Keep existing business warning,
+error and success meanings. Flat actions and 1px rules replace competing gradients and colored controls.
+The retained November records describe the earlier system; they do not override this direction.
+
+Today leads with the exact personal request. Company, Work and Ask remain distinct destinations.
+The operating morning brief puts personal decisions and requested follow-ups before the agenda;
+when decisions are empty, keep that state compact. Reading order and tab order agree. Preserve the
+native workflow navigation, subscription/snapshot-bound originals, unknown coverage, signed acceptance,
+Finance posting, request acceptance and Work outcomes as separate facts. No invented KPI or universal Done.
+
+Use owning stylesheets rather than an added override layer. Main controls retain 44px targets,
+editable text 16px, visible keyboard focus and reduced-motion behavior. System fonts avoid a new font
+request; existing licensed font assets remain in the repository. The real production entry is unchanged.
+The separate synthetic entry now imports the same shared styles and offers `?preview=operations` for
+three fictional records without a backend or model. See the [brief](../docs/plans/fyralis-brief-led-ui-20261210.md)
+and [verification report](../docs/reports/fyralis-brief-led-ui-20261210.md).
+
 ## Visual role ownership — 2026-11-11
 
 Repeated content must keep the same importance across routes. Use the existing token ramp:

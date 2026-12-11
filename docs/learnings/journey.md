@@ -1,5 +1,54 @@
 # Implementation journey
 
+## 2026-12-11 — Collect local Fyralis work on the requested destination
+
+Inventory all 50 source branches and ten worktrees before integrating. Start from
+fetched `edc79a3e`, merge the independent SAP expansion, readable WhatsApp and
+brief-led UI histories, and preserve the remote Collections/workflow profiles.
+Keep each native profile's own resource/key contract; the combined transport
+catalog must not implicitly expand V3 admission. Preserve original migration SQL,
+compartment controls, approval/replay boundaries and all 111 preservation laws.
+The new source/ref dispositions also retain the standalone frontend proposal,
+five fictional UI screenshots and the exact unapplied npm peer-metadata patch.
+The owner's explicit request authorizes the normal named-branch push; source
+worktrees, runtime data and paused/live pilot state remain unchanged.
+[Integration decisions, executed checks and limits](../reports/local-work-consolidation-20261211.md).
+
+## 2026-12-10 — Redesign the backend-informed brief
+
+Used the user-selected Brief-led proposal with the supplied Anthropic/Ilm-Alan Frontend Design, UI UX Pro Max and Design Handoff Brief references. Changed the owning token/shell/reading styles, navigation labels and morning-brief composition. Retained actual content and native controls, and used the existing App in a closed fictional preview. Checked draft continuity, record/source return and phone layout. [Verification and limits](../reports/fyralis-brief-led-ui-20261210.md)
+
+## 2026-12-07 — Review a signed reply on its existing inquiry
+
+Learning selects the reviewed question from the authorized signed reply before the provider runs. The first model call receives the saved inquiry and reply. The regression proves bounded correction at settlement, replay safety, and that an exhausted allowance leaves the reply pending. The CEO qualification uses the hosted native investigation lookup, with independent Assimilation results per workflow. [Signed reply regression](../../tests/providers/test_learning_operational_invariants.py) · [Management and Stock checks](../../tests/product/test_shaurya_assimilation_lookup.py)
+
+## 2026-12-07 — Exercise the signed-reply decision at the provider boundary
+
+The scripted Shaurya tests supplied the correct review selection. The real Dispatch run instead spent its three reply-review contacts on discovery and left Puja’s signed count pending. The provider contract regression now reproduces exhaustion through the live transport’s prompt and validation path. Its separate recovery case rejects an empty selection, processes the signed result within three contacts, and verifies that the same inquiry cites the reply. A pending result demonstrates containment. Qualification still requires a fresh real-model signed reply to complete and appear in the next CEO brief. [Signed reply regression](../../tests/providers/test_learning_operational_invariants.py)
+
+## 2026-12-07 — Bind live Learning's choices to the actions the host can issue
+
+The Seti drafts passed the schemas in the recorded model packets and failed the shared action validator. Added a host-issued assignment selection at the live single and batched settlement boundary, with the same verified contract on correction and recovery. Historical canonical decisions and existing signed requests continue to decode through their original path. The linked order reaches the invoice through an approved native observation. [Host settlement regression](../../tests/providers/test_learning_operational_invariants.py) · [Order evidence regression](../../tests/product/test_shaurya_linked_dealer_order.py)
+
+## 2026-12-07 — Link Shaurya Collections to dealer fulfilment
+
+Added the joined order view using accepted workflow records and the existing signed inspection. The regression exercises a same-amount posting on the wrong invoice, partial payment, retaining and releasing a hold, signed receiving, the new invoice and exact allocation, and revocation and restoration of the order source. [Signed journey](../../tests/product/test_shaurya_linked_dealer_order.py)
+
+## 2026-12-07 — Preserve the assignment through the signed reply
+
+The issued request carries the work target and operation after Learning settles. The inbox reads that stored request, the reply stays on its original ID, and the authorized case view includes the signed result while review is pending. Closing the inquiry still retires open requests. A changed research summary alone leaves issued work available. [Signed acceptance check](../../tests/capabilities/test_inquiry_next_action.py)
+
+## 2026-12-07 — Route a case inspection through the existing inquiry
+
+Added a field-observation assignment to the signed inquiry. It names the result to document, checks a separate permission before issuance and delivery, and saves the result on the same inquiry. Historical work supplies the basis for choosing the recipient. [Assignment contract](../../src/fyralis/semantic_loop/capability_inquiries.py)
+
+## 2026-12-07 — Rehearse the Himalayan Suppliers damaged-bag dispute
+
+Imported the linked order, dispatch and invoice originals, and assigned the dispute through the existing signed follow-up. The invoice already computed NPR 1,000,000 remaining on the promise after Finance allocated NPR 2,000,000. The brief now carries that amount beside the separately verified NPR 2,500,000 overdue and the Logistics owner's signed update. [Rehearsal](../../tests/support/test_shaurya_damaged_bag_collections.py)
+
+In a separate blind trial, Learning opened an inquiry on invoice HS-104 and cited the 100 damaged bags and Logistics duty register. It looked for invoice-specific handoff records and omitted the staff question. The provider-free run exercised the signed reply on the same inquiry and showed both balances in the following brief. [Brief regression](../../web/src/app/MorningBrief.test.tsx)
+
+
 ## 2026-12-11 — Restart the readable WhatsApp pilot through its actual binding
 
 Current position: the bounded synthetic pilot is restarted with the same database,
@@ -40907,6 +40956,22 @@ A fresh blind run with the corrected signed-reply profile kept the Tamarind bank
 ## 2026-12-05 — Shared inquiry for missing workflow evidence
 
 Collections and Dispatch now admit evidence needs from reviewed source rows and use the native inquiry and inbox. A signed answer augments the same inquiry. The workflow resolves it on the matching bank export or receiving record. The signed provider-free gates check a single delivery, the reported reply, the distinct source resolution and read permissions.
+
+## 2026-12-07 — Keep staff work moving through Learning checkpoints
+
+Dispatch selected the right warehouse employee but withheld the completed request when a second research question reached its call limit. Tamarind reached the right bank employee, whose signed result then consumed its allowance in generic intake. Deliver each request from its own settled and authorized receipt. Review the signed result with its original task and keep the reply available through a bounded review pause. [Checkpoint regressions](../../tests/capabilities/test_signed_work_results.py)
+
+## 2026-12-07 — Separate the evidence action from final approval
+
+The blind W90 run found Puja and prioritized asking who could sign the receiving note. The current permit allowed her to count first. Tamarind's Finance task also asked Kiran to sign a revised export. Ordinary native Learning now evaluates the immediate options in a typed decision. A ready record is reused, separate approval can stay open while bounded work proceeds, and the approved operation determines the signed instruction. [Provider-free acceptance cases](../../tests/capabilities/test_inquiry_next_action.py)
+
+## 2026-12-07 — Exercise the action decision in single and batched settlement
+
+The full Learning audit caught older simulated settlement responses that omitted the new action choice. The fixtures now submit the required comparison through the same single and batch interfaces. They retain the checks for grounded recipients, corrections, superseded questions and signed reply continuity. Invalid action evidence and invalid question wording retain their own correction paths.
+
+## 2026-12-07 — Bind employee assignments to the case
+
+The real Dispatch run selected Puja and a count. The inbox quoted the permit and omitted the shipment. The real Tamarind run selected Kiran and a Finance review, then spent a correction on repeating the assignment quote in the readiness evidence. Fyralis now links the instruction to an issued case or work subject supported by the inquiry and uses that subject's registered name in the signed inbox. Evidence for proceeding stays in the decision without a second copy of the quote. [Signed assignment regression](../../tests/capabilities/test_inquiry_next_action.py)
 
 ## 2026-12-10 — Bound SAP HANA V2 connection setup
 

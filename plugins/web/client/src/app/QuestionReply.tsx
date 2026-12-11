@@ -8,7 +8,11 @@ export type Question = {
   question: string;
   resolution_need: string;
   revision: number;
-  human_question: { routing_reason: string };
+  human_question: {
+    routing_reason: string;
+    observation_to_record?: string;
+    work_kind?: "field_observation" | "finance_review";
+  };
 };
 type Receipt = { evidence_id: string; status: string } | MediaStatus;
 type Understanding = {
@@ -66,6 +70,7 @@ export function QuestionReply({
   );
   const [revision, setRevision] = useState(item.revision);
   const [understanding, setUnderstanding] = useState<Understanding[]>([]);
+  const observation = item.human_question.observation_to_record;
   async function send() {
     if (
       busy ||
@@ -109,7 +114,9 @@ export function QuestionReply({
       media.update([]);
       setDraft({ text: "", command: crypto.randomUUID() });
       setMessage(
-        "Your answer is saved. Fyralis will review it when processing is available.",
+        observation
+          ? "Your result is saved. Fyralis will review it when processing is available."
+          : "Your answer is saved. Fyralis will review it when processing is available.",
       );
     } catch {
       setMessage(
@@ -145,12 +152,16 @@ export function QuestionReply({
   }
   return (
     <article>
+      {observation && <p>{item.human_question.work_kind === "finance_review" ? "Finance task" : "Field assignment"}</p>}
       <h3>{item.question}</h3>
       <p>{item.human_question.routing_reason}</p>
+      {observation && (
+        <p><strong>Result to record</strong> {observation}</p>
+      )}
       {!receipt && (
         <>
           <label>
-            Your answer
+            {observation ? "Your result" : "Your answer"}
             <textarea
               value={draft.text}
               maxLength={20000}
@@ -181,7 +192,7 @@ export function QuestionReply({
               }
               aria-busy={busy}
             >
-              Save answer
+              {observation ? "Save result" : "Save answer"}
             </button>{" "}
             <button
               disabled={busy}

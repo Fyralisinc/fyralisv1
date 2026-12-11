@@ -39,6 +39,7 @@ const server = createServer(async (req, res) => {
   res.writeHead(200, { "Content-Type": route[1], "Cache-Control": "no-store" });
   res.end(await readFile(resolve(out, route[0])));
 });
-server.listen(5187, "127.0.0.1", () =>
-  console.log("Synthetic founder preview: http://127.0.0.1:5187/"),
+const port = Number(process.env.FYRALIS_PREVIEW_PORT ?? 5187);
+server.listen(port, "127.0.0.1", () =>
+  console.log(`Synthetic UI preview: http://127.0.0.1:${port}/`),
 );

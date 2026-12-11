@@ -30,7 +30,6 @@ from fyralis.connectors.sap_b1.real_types_v3 import (
     sap_b1_expanded_authority_digest,
 )
 from fyralis.connectors.sap_b1.resource_catalog import RESOURCE_CATALOG
-from fyralis.connectors.sap_b1.types import SapB1Resource
 from fyralis.ingestion.sap_b1 import (
     SAP_REFERENCE_NAMESPACE,
     SAP_RESOURCES,

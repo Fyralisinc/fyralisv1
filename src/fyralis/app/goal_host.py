@@ -6,7 +6,7 @@ import secrets
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, cast
 
-from pydantic import SecretStr, model_validator
+from pydantic import Field, SecretStr, model_validator
 
 from fyralis.app.capability_request_http import CapabilityRequestHttpApp
 from fyralis.app.capability_requests import CapabilityOperationGrant
@@ -38,6 +38,9 @@ class GoalHostPolicy(Contract):
     declaration_owner_object_ids: frozenset[ObjectId] = frozenset()
     clarification_owner_object_ids: frozenset[ObjectId] = frozenset()
     human_report_owner_object_ids: frozenset[ObjectId] = frozenset()
+    field_observation_owner_object_ids: frozenset[ObjectId] = Field(
+        default=frozenset(), exclude_if=lambda value: not value
+    )
     human_contact_policy: ContactPolicy | None = None
     refresh_owner_object_ids: frozenset[ObjectId] = frozenset()
     review_owner_object_ids: frozenset[ObjectId] = frozenset()
@@ -60,6 +63,7 @@ class GoalHostPolicy(Contract):
             or self.declaration_owner_object_ids
             or self.clarification_owner_object_ids
             or self.human_report_owner_object_ids
+            or self.field_observation_owner_object_ids
             or self.outcome_observation_owner_object_ids
             or self.graph_owner_object_ids
             or self.authority_binding_owner_object_ids
@@ -72,6 +76,8 @@ class GoalHostPolicy(Contract):
             self.capability_roles or self.capability_resource_object_ids
         ):
             raise ValueError("Capability permissions require an explicit provider")
+        if not self.field_observation_owner_object_ids <= self.human_report_owner_object_ids:
+            raise ValueError("Field observation assignments require the existing inquiry grant")
         return self
 
     def capability_operation_authorizer(
@@ -111,7 +117,10 @@ class GoalHostPolicy(Contract):
     def human_inquiry_authorizer(
         self, principal: PrincipalContext, owner: ObjectId
     ) -> GoalDeclarationGrant | None:
-        return self._grant(principal, owner, self.human_report_owner_object_ids)
+        grant = self._grant(principal, owner, self.human_report_owner_object_ids)
+        if grant and owner in self.field_observation_owner_object_ids:
+            return grant.model_copy(update={"may_assign_field_observation": True})
+        return grant
 
     def clarification_authorizer(
         self, principal: PrincipalContext, owner: ObjectId

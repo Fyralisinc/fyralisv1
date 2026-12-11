@@ -274,7 +274,8 @@
         "semantic_runs/107_ask_history_index.sql",
         "semantic_runs/108_ask_control_requests.sql",
         "semantic_runs/109_ask_draft_context.sql",
-        "semantic_runs/110_private_goal_writing.sql"
+        "semantic_runs/110_private_goal_writing.sql",
+        "semantic_runs/111_issued_inquiry_actions.sql"
       ]
     },
     {

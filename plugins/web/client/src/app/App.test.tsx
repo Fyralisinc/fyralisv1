@@ -20,7 +20,10 @@ async function renderApp() {
   );
   await userEvent
     .setup()
-    .click(await screen.findByRole("button", { name: "All goals" }));
+    .selectOptions(
+      await screen.findByRole("combobox", { name: "Filter company goals" }),
+      "all",
+    );
   return { ...result, client };
 }
 
@@ -161,9 +164,10 @@ describe("Fyralis product shell", () => {
   it("renders the current Goal projection and Waiting-on-You", async () => {
     const user = userEvent.setup();
     await renderApp();
-    expect(
-      screen.getByRole("button", { name: "Company goals" }),
-    ).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Company" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     expect(
       await screen.findByRole("button", {
         name: /Open (?:goal: )?Atlas is live for enterprise customers/i,
@@ -385,9 +389,9 @@ describe("Fyralis product shell", () => {
         name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     ).toBeVisible();
-    await user.click(screen.getByText("More filters", { exact: true }));
-    await user.click(
-      screen.getByRole("button", { name: "With an assessment" }),
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Filter company goals" }),
+      "assessed",
     );
     expect(
       screen
@@ -399,7 +403,10 @@ describe("Fyralis product shell", () => {
         name: /^Open (?:goal: )?SOC2 readiness is established$/,
       }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Pinned" }));
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Filter company goals" }),
+      "pinned",
+    );
     expect(screen.getByRole("status")).toHaveTextContent("No pinned goals yet");
   });
 
@@ -440,7 +447,7 @@ describe("Fyralis product shell", () => {
     expect(
       screen.queryByRole("dialog", { name: "Decision workspace" }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     // Known-empty Home removes the empty filter, rather than adding another step.
     expect(screen.queryByRole("button", { name: "Decisions" })).toBeNull();
     expect(
@@ -454,7 +461,7 @@ describe("Fyralis product shell", () => {
   it("opens a decision through the Home filter without another workspace", async () => {
     const user = userEvent.setup();
     await renderApp();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     await user.click(screen.getByRole("button", { name: "Decisions" }));
     expect(
       screen.queryByRole("dialog", { name: "waiting workspace" }),

@@ -1,5 +1,34 @@
 # Decision record
 
+## 2026-12-11 — Preserve independent versioned profiles during local consolidation
+
+Use the shared SAP catalog for transport keys and use each approved native
+manifest for admission and native keys. InventoryPostings remains available in
+the workflow V1 profile without entering V3. Keep the reviewed lossless core
+V2-to-V3 upgrade and refuse other unqualified profile changes. Keep all 111
+preservation obligations and review changed input pins explicitly. Do not widen
+the architecture debt baseline to make the consolidated tree appear green.
+Archive the original lockfile's metadata-only delta as an unapplied patch, keeping
+both active dependencies and the original dirty source bytes intact.
+[Source dispositions and proof](../reports/local-work-consolidation-20261211.md).
+
+## 2026-12-10 — Adopt one Swiss system while retaining native workflow custody
+
+The user requested a redesign using the supplied skills after selecting Brief-led. Choose Ilm-Alan’s Swiss anchor (white, Helvetica/system sans, `#002FA7`) consistently across app surfaces, superseding forest/cream/teal/vermilion styling. UI UX Pro Max supplies scan/detail and accessibility guidance rather than a second palette. Keep requests before meeting material and compact empty decision states. Retain separate general Goals and signed operational routes, exact source selectors and authority; this visual branch does not promote or consolidate the backend. [Design brief](../plans/fyralis-brief-led-ui-20261210.md)
+
+## 2026-12-07 — Offer work before Learning selects a staff action
+
+The host issues finite operation and subject pairs from the current inquiry under the existing issuer grant. The model selects an offered pair and an issued employee with relevant work evidence. The host compiles the canonical action and rechecks permission; the signed request continues to own identity, reply and attribution. The invoice's linked-order observation requires both the accepted demand and aging originals. Preserve existing decision receipts and independent question semantics. [Wire contract](../../src/fyralis/providers/learning_wire.py) · [Issuance](../../src/fyralis/app/capability_inquiries.py)
+
+## 2026-12-07 — Read credit decisions from the approved order source
+
+Use the exact held invoice number and native dealer/order/line keys to link the reviewed Collections, Orders and Dispatch records. Keep staff reports on the existing signed request, Finance decisions in the accepted order revision, and approved allocations on the exact invoice. An authorized report can explain the case while an approved adjustment establishes the balance. Read source grants again when the CEO or Finance opens the projection. [Signed journey](../../tests/product/test_shaurya_linked_dealer_order.py)
+
+## 2026-12-07 — Store evidence actions with their inquiry
+
+Use the existing Learning effect receipt to store the selected next action, its evidence and the options considered. Require the decision for current ordinary native investigations with employee candidates or an issued inquiry need. Count, inspect and review financial records use host-rendered work instructions under the existing assignment grant. An unmet authorization requirement stays visible in the inquiry. Historical receipts decodable without an action and reviewed workflow or capability policies retain their existing paths. [Action contract](../../src/fyralis/semantic_loop/capability_inquiries.py)
+
+
 ## 2026-12-11 — Read notifier owners through the installed binding
 
 Expose the existing native preset owner on WhatsAppWorkspaceBinding beside Work;

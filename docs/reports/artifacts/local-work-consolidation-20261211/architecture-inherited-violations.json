@@ -1,0 +1,712 @@
+[
+  {
+    "path": "src/fyralis/ingestion/sap_b1.py",
+    "message": "ingestion cannot import later/unapproved component connectors",
+    "import": "fyralis.connectors",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/ingestion/sap_b1.py",
+    "message": "ingestion cannot import later/unapproved component connectors",
+    "import": "fyralis.connectors.sap_b1.extraction_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/ingestion/sap_b1.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.extraction_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/ingestion/sap_b1.py",
+    "message": "ingestion cannot import later/unapproved component connectors",
+    "import": "fyralis.connectors.sap_b1.mapping_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/ingestion/sap_b1.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.mapping_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/ingestion/sap_b1.py",
+    "message": "ingestion cannot import later/unapproved component connectors",
+    "import": "fyralis.connectors.sap_b1.real_types_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/ingestion/sap_b1.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.real_types_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/ingestion/sap_b1.py",
+    "message": "ingestion cannot import later/unapproved component connectors",
+    "import": "fyralis.connectors.sap_b1.resource_catalog",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/ingestion/sap_b1.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.resource_catalog",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.runtime",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.runtime.kafka",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.normalization",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.real_types_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.coordinator",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.outcomes",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.sap_b1",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/whatsapp_staff_messages.py",
+    "message": "cross-component import must use public package fyralis.product",
+    "import": "fyralis.product.staff_cases",
+    "inherited_from": [
+      "214e6341"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/whatsapp_workspace_outcomes.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.operations.workflow_records",
+    "inherited_from": [
+      "214e6341"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_cutover.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.extraction_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_cutover.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.mapping",
+    "inherited_from": [
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_cutover.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.mapping_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_cutover.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.real_types_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_cutover.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.resource_catalog",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/whatsapp_questions.py",
+    "message": "cross-component import must use public package fyralis.product",
+    "import": "fyralis.product.ask",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/whatsapp_questions.py",
+    "message": "cross-component import must use public package fyralis.product",
+    "import": "fyralis.product.staff_cases",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/evidence_coordinator.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.erp_synthetic",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/evidence_coordinator.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.sap_b1",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/evidence_coordinator.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.erp_synthetic.normalization",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_sync.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.resource_catalog",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_attachments.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.runtime",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_attachments.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.acquisition",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_attachments.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.attachments",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_attachments.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.resource_catalog",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_attachments.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.types",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_attachments.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.sap_b1",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.erp_synthetic.normalization",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.runtime.acquisition",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.runtime.kafka",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.runtime.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.coordinator",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.erp_synthetic",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.outcomes",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_ingestion_capability.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_authority.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.erp_synthetic.normalization",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_authority.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.erp_synthetic.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_authority.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.runtime.acquisition",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_authority.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.erp_synthetic",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/erp_synthetic_authority.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_grounding.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.sap_b1",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_grounding.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.sap_b1",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_source_composition.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.real_types_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_source_composition.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.di_api_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_source_composition.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.di_api_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_source_composition.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.database_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/whatsapp_media_runtime.py",
+    "message": "cross-component import must use public package fyralis.providers",
+    "import": "fyralis.providers.codex_transport",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_runtime.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.runtime",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_runtime.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.real_types_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_runtime.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.resource_catalog",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_runtime.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_runtime.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.runtime",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_authority.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.real_types_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_authority.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.resource_catalog",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_authority.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.sap_b1",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_authority.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_partner_onboarding.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.resource_catalog",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_projection_upgrade.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.mapping",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_projection_upgrade.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.mapping_v3",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/app/sap_b1_projection_upgrade.py",
+    "message": "cross-component import must use public package fyralis.connectors",
+    "import": "fyralis.connectors.sap_b1.types",
+    "inherited_from": [
+      "b1dfa01f"
+    ]
+  },
+  {
+    "path": "src/fyralis/connectors/erp_synthetic/normalization.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.commands",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/connectors/erp_synthetic/normalization.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.erp_synthetic",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/connectors/erp_synthetic/normalization.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/connectors/erp_synthetic/normalization.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.wire",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/connectors/sap_b1/normalization.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.commands",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/connectors/sap_b1/normalization.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.sap_b1",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/connectors/sap_b1/normalization.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.types",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  },
+  {
+    "path": "src/fyralis/connectors/sap_b1/normalization.py",
+    "message": "cross-component import must use public package fyralis.ingestion",
+    "import": "fyralis.ingestion.wire",
+    "inherited_from": [
+      "214e6341",
+      "b1dfa01f",
+      "edc79a3e"
+    ]
+  }
+]

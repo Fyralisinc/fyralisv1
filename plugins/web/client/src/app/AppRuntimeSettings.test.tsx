@@ -62,7 +62,10 @@ it.each([true, false])(
       </QueryClientProvider>,
     );
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "All goals" }));
+    await user.selectOptions(
+      await screen.findByRole("combobox", { name: "Filter company goals" }),
+      "all",
+    );
     await user.click(screen.getByText("Account", { exact: true }));
     expect(
       Boolean(screen.queryByRole("button", { name: "Pilot settings" })),

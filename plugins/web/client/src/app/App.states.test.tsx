@@ -560,6 +560,15 @@ describe("Fyralis product state handling", () => {
     });
     let pages = 0;
     installApi((path, method, init) => {
+      // Both catalog reads must describe the same deliberately incomplete page.
+      if (path === "/api/goals" && method === "GET")
+        return json(200, {
+          ...fixtureCompany.goal_index,
+          goals: fixtureCompany.goal_index.goals.filter(
+            (goal) => goal.goal_id !== "atlas",
+          ),
+          next_cursor: "next",
+        });
       if (path !== "/api/company/cards")
         return defaultRoute(path, method, init);
       if (++pages === 1)
@@ -817,7 +826,7 @@ describe("Fyralis product state handling", () => {
         "No Goals are visible yet. Add or authorize a Goal to begin.",
       ),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     expect(screen.queryByRole("button", { name: "Decisions" })).toBeNull();
     expect(
       screen.getByRole("button", { name: "Browse company goals" }),
@@ -911,7 +920,7 @@ describe("Fyralis product state handling", () => {
         name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Home" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     await user.click(screen.getByRole("button", { name: "Decisions" }));
     expect(
       screen.getByRole("region", { name: "Decisions to review" }),
@@ -1391,7 +1400,7 @@ describe("Fyralis product state handling", () => {
     expect(sessionReads).toBe(before);
     await userEvent
       .setup()
-      .click(screen.getByRole("button", { name: "Company goals" }));
+      .click(screen.getByRole("button", { name: "Company" }));
     expect(
       await screen.findByRole("main", { name: "Your company goals" }),
     ).toBeVisible();

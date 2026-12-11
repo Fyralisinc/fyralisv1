@@ -1,12 +1,5 @@
-@font-face {
-  font-family: "Instrument Sans";
-  src: url("./fonts/instrument-sans-latin.woff2") format("woff2");
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
 :root {
-  --font-body: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: var(--font-body);
   --type-page-title: 1.75rem;
   --type-page-title-compact: 1.5rem;
@@ -18,28 +11,28 @@
   font-synthesis: none;
   color: var(--ink);
   background: var(--paper);
-  --paper: #f8f9fa;
-  --paper-2: #f0f2f3;
+  --paper: #f7f7f8;
+  --paper-2: #efeff1;
   --surface: #ffffff;
-  --surface-soft: #f2f5f3;
-  --line: #e3e8e5;
-  --muted: #59665f;
-  --ink: #1e2c26;
-  --accent: #294f43;
-  --accent-hover: #1e3f34;
-  --accent-soft: #eaf0e7;
-  --green: #36674a;
-  --amber: #8c542c;
-  --amber-soft: #f8efe3;
-  --blue: #475c72;
-  --blue-soft: #edf1f6;
-  --red: #a33c3e;
-  --shadow-card: 0 2px 4px #243b2d03, 0 8px 24px #243b2d04;
-  --shadow-dialog: 0 24px 80px #14251c28, 0 4px 16px #14251c12;
+  --surface-soft: #f4f4f6;
+  --line: #dfe0e4;
+  --muted: #62656d;
+  --ink: #17181c;
+  --accent: #002fa7;
+  --accent-hover: #002588;
+  --accent-soft: #edf1fc;
+  --green: #23704b;
+  --amber: #87511c;
+  --amber-soft: #fbf2e7;
+  --blue: #002fa7;
+  --blue-soft: #edf1fc;
+  --red: #ac3239;
+  --shadow-card: 0 2px 4px #17181c03, 0 8px 24px #17181c04;
+  --shadow-dialog: 0 24px 80px #17181c28, 0 4px 16px #17181c12;
   --type-dialog-title: 1.5rem;
   --type-subheading: 1rem;
   --type-leading-reading: 1.65;
-  --overlay: #14251c3d;
+  --overlay: #17181c3d;
 }
 * {
   box-sizing: border-box;
@@ -87,8 +80,8 @@ select {
   outline-offset: 4px;
 }
 ::selection {
-  background: #d7e4d4;
-  color: #1b3828;
+  background: #dce5ff;
+  color: #002588;
 }
 @media (forced-colors: active) {
   :where(button, summary, a, input, textarea, select):focus-visible {

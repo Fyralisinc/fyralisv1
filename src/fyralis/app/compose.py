@@ -624,6 +624,8 @@ def compose_runtime(
         authorizer=capability_inquiry_authorizer or capability_operation_authorizer,
         clock=clock,
     )
+    if capability_inquiry_authorizer is not None:
+        scientific_learning_reader.work_assignment_authorizer = capability_inquiries.may_assign_work
     capability_requests = CapabilityRequestService(
         connect,
         inquiries=capability_inquiries,

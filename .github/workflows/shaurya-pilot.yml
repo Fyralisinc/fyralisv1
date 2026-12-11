@@ -39,6 +39,11 @@ jobs:
         run: |
           npm --prefix plugins/web/client test -- src/app/WorkflowWorkspace.test.tsx src/app/ShauryaInbox.test.tsx src/app/StaffQuestions.test.tsx src/app/MorningBrief.test.tsx src/app/ShauryaShell.test.tsx src/app/AskConversationContext.test.tsx src/state/ui.test.ts
           VITE_FYRALIS_RELEASE_ID="$GITHUB_SHA" npm --prefix plugins/web/client run build
+      - name: Preserve findings when an inquiry is unavailable
+        run: |
+          uv run --frozen pytest -q \
+            tests/semantic_loop/test_assimilation_inquiry_containment.py \
+            tests/providers/test_codex_cli.py::test_inline_provider_only_offers_inquiry_opening_with_lookup
       - name: Exercise signed roles, handoffs and renewed questions
         run: |
           uv run --frozen pytest -q \
@@ -49,6 +54,8 @@ jobs:
             tests/product/test_collections_ask_cutoff.py \
             tests/product/test_staff_collections_evidence.py \
             tests/product/test_staff_workflow_evidence.py \
+            tests/product/test_staff_dealer_order.py \
+            tests/product/test_shaurya_linked_dealer_order.py \
             tests/product/test_daily_ask_evidence.py \
             tests/product/test_shaurya_tamarind_inquiry_recovery.py \
             tests/product/test_shaurya_tamarind_model_gate.py \

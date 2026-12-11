@@ -359,6 +359,7 @@ class _AdmittedFinalization:
     has_frontier_effects: bool
     investigation_evidence_ids: frozenset[EvidenceId]
     keep_only: bool
+    rejected_openings: tuple[RejectedNoncanonicalCall, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -3292,10 +3293,14 @@ class SemanticLoop:
     ) -> SemanticRunOutcome | None:
         if response.goal_rejection is not None:
             state.goal_wire_rejection = response.goal_rejection
+        defer_unavailable_opening = (
+            state.pending_repair is None and _independent_state_write(request, response.calls)
+        )
         illegal = tuple(
             ordinal
             for ordinal, call in enumerate(response.calls, start=1)
             if SemanticToolName(call.tool) not in set(turn.allowed_tools)
+            and not (defer_unavailable_opening and isinstance(call, InvestigateCall))
             and not (
                 isinstance(call, GoalLookupCall)
                 and RunCapability.GOAL in request.capabilities
@@ -3501,6 +3506,19 @@ class SemanticLoop:
         else:
             plan = self._prepare_finalization(request, state, turn, calls)
             prepared_goals = None
+        if plan.rejected_openings:
+            # A previous repair may already have removed a sibling. Keep every
+            # rejection indexed to its position in the original response.
+            removed = {item.ordinal for item in rejected_noncanonical_calls}
+            kept_ordinals = tuple(
+                ordinal for ordinal in range(1, len(calls) + len(removed) + 1)
+                if ordinal not in removed
+            )
+            rejected_noncanonical_calls = tuple(sorted((
+                *rejected_noncanonical_calls,
+                *(item.model_copy(update={"ordinal": kept_ordinals[item.ordinal - 1]})
+                  for item in plan.rejected_openings),
+            ), key=lambda item: item.ordinal))
         goal_calls = tuple(call for call in calls if isinstance(call, GoalUpdateCall))
         for receipt in state.goal_lookups:
             assert self._goal_store is not None
@@ -3615,6 +3633,12 @@ class SemanticLoop:
         turn: SemanticTurnRequest,
         calls: tuple[SemanticCall, ...],
     ) -> _AdmittedFinalization:
+        from .inquiry_lookup import (
+            InquiryReviewRequired,
+            InvestigationLookupItem,
+            inquiry_review_coverage,
+        )
+
         repair_tools = _repair_tools(request, state)
         activated = state.investigation_activation.records
         activated_by_token = {item.handle.token: item for item in activated}
@@ -3658,38 +3682,15 @@ class SemanticLoop:
                 "investigation_decision_duplicated",
                 repair_tools,
             )
-        has_frontier_effects = not aborting and bool(
-            indexed_openings
-            or indexed_decisions
+        existing_frontier_effects = not aborting and bool(
+            indexed_decisions
             or activated
             or state.investigation_activation.expired_investigation_ids
         )
-        if has_frontier_effects and (
+        if existing_frontier_effects and (
             request.mode != RunMode.ASSIMILATE or self._investigation_store is None
         ):
             raise _StructuralResponse("investigation_capability_missing")
-        if len(indexed_openings) > request.config.max_new_investigations_per_run:
-            raise _repair_needed(
-                calls,
-                tuple(item[0] for item in indexed_openings),
-                "investigation_creation_budget_exhausted",
-                repair_tools,
-            )
-        if any(
-            len(item.seed_evidence_handles) > request.config.max_seed_evidence_per_investigation
-            for _, item in indexed_openings
-        ):
-            raise _repair_needed(
-                calls,
-                tuple(
-                    ordinal
-                    for ordinal, item in indexed_openings
-                    if len(item.seed_evidence_handles)
-                    > request.config.max_seed_evidence_per_investigation
-                ),
-                "investigation_seed_budget_exhausted",
-                repair_tools,
-            )
         context = _admission_context(request, state, turn.model_evidence_handles)
         proposition_by_handle = {item.handle: item for item in context.propositions}
         repair_issues: list[tuple[int, str]] = []
@@ -3753,12 +3754,52 @@ class SemanticLoop:
                     )
                     continue
         openings = []
+        rejected_openings: list[RejectedNoncanonicalCall] = []
+        save_independent_state = (
+            _independent_state_write(request, calls) and bool(state_effects or state_supports)
+            and not repair_issues
+        )
+
+        def reject_opening(ordinal: int, call: InvestigateCall, code: str) -> None:
+            rejected_openings.append(RejectedNoncanonicalCall(
+                ordinal=ordinal, tool=SemanticToolName.OPEN_INVESTIGATION,
+                error_code=code, call_digest=digest(call),
+            ))
+
+        if indexed_openings and (
+            self._investigation_store is None or request.mode != RunMode.ASSIMILATE
+            or SemanticToolName.OPEN_INVESTIGATION not in repair_tools
+        ):
+            code = (
+                "investigation_capability_missing" if self._investigation_store is None
+                else "semantic_tool_not_allowed"
+            )
+            if save_independent_state:
+                for ordinal, call in indexed_openings:
+                    reject_opening(ordinal, call, code)
+                indexed_openings = ()
+            elif repair_issues:
+                repair_issues.extend((ordinal, code) for ordinal, _ in indexed_openings)
+                indexed_openings = ()
+            else:
+                raise _StructuralResponse(code)
+        if len(indexed_openings) > request.config.max_new_investigations_per_run:
+            raise _repair_needed(
+                calls,
+                tuple(ordinal for ordinal, _ in indexed_openings),
+                "investigation_creation_budget_exhausted",
+                repair_tools,
+            )
+        too_many_seeds = tuple(
+            ordinal for ordinal, call in indexed_openings
+            if len(call.seed_evidence_handles) > request.config.max_seed_evidence_per_investigation
+        )
+        if too_many_seeds:
+            raise _repair_needed(calls, too_many_seeds, "investigation_seed_budget_exhausted", repair_tools)
         for ordinal, opening_call in indexed_openings:
             try:
                 opening = self._admission.bind_investigations((opening_call,), context)[0]
                 assert self._investigation_store is not None
-                from .inquiry_lookup import InvestigationLookupItem, inquiry_review_coverage
-
                 candidates: list[InvestigationLookupItem] = []
                 offset = 0
                 while True:
@@ -3792,6 +3833,13 @@ class SemanticLoop:
                     evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
                     snapshot=request.context.snapshot,
                 )
+            except InquiryReviewRequired as error:
+                code = _validation_error_code("invalid_investigation_request", error)
+                if save_independent_state:
+                    reject_opening(ordinal, opening_call, code)
+                else:
+                    repair_issues.append((ordinal, code))
+                continue
             except GroundingAdmissionError as error:
                 if error.code == "object_registry_changed":
                     raise _RetryableResponse(error.code) from error
@@ -3983,13 +4031,14 @@ class SemanticLoop:
             state_supports=tuple(state_supports),
             openings=tuple(openings),
             decisions=tuple(decision_effects),
-            has_frontier_effects=has_frontier_effects,
+            has_frontier_effects=existing_frontier_effects or bool(openings),
             investigation_evidence_ids=frozenset(investigation_evidence_ids),
             keep_only=bool(indexed_object_states)
             and all(
                 not call.add and not call.revise and not call.close and not call.support
                 for _, call in indexed_object_states
             ),
+            rejected_openings=tuple(rejected_openings),
         )
 
     def _apply_finalization(
@@ -7372,6 +7421,20 @@ def _state_only_request(request: SemanticRunRequest) -> bool:
     return (
         RunCapability.OBJECT_STATE in request.capabilities
         and RunCapability.MEMORY_EDIT not in request.capabilities
+    )
+
+
+def _independent_state_write(
+    request: SemanticRunRequest, calls: tuple[SemanticCall, ...]
+) -> bool:
+    return (
+        request.mode == RunMode.ASSIMILATE
+        and _state_only_request(request)
+        and any(
+            isinstance(call, UpdateObjectStateCall)
+            and (call.add or call.revise or call.close or call.support)
+            for call in calls
+        )
     )
 
 

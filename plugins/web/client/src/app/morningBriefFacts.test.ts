@@ -114,6 +114,19 @@ function workspace(
 }
 
 describe("the signed morning brief facts", () => {
+  it("flags a signed Dispatch overage with the dispatched and received quantities", () => {
+    const overage = record(["WT-1207", "3"], "mismatch", {
+      shipped: ["480", "bags"], unloaded: ["484", "bags"], accepted: ["484", "bags"],
+      signed_variance: ["4", "bags"],
+    }, false);
+    const brief = buildMorningBrief([workspace("dispatch", [overage])]);
+    expect(brief.agenda[0]).toMatchObject({
+      headline: "4 bags over dispatch",
+      comparison: "480 bags dispatched · 484 bags unloaded · 484 bags signed for",
+    });
+    expect(brief.outcomes).toEqual([]);
+  });
+
   it("keeps a verified signed Dispatch result visible without a scheduled Work case", () => {
     const dispatch = record(["W90", "2"], "reconciled", {
       shipped: ["800", "bags"],

@@ -1,28 +1,28 @@
 /* The same reading surface and action colors follow the reader from Home. */
 .app-shell {
-  --paper: #f1f5f6;
-  --surface: #fbfdfe;
-  --paper-2: #dce7ec;
-  --surface-soft: #e9f0f3;
-  --ink: #153946;
-  --muted: #4f6571;
-  --line: #c4d2d9;
-  --accent: #386374;
-  --accent-hover: #234a59;
-  --accent-soft: #e3edf1;
-  --focus-ink: #216484;
-  --receipt-ink: #386374;
-  --decision-ink: #923723;
+  --paper: #f7f7f8;
+  --surface: #ffffff;
+  --paper-2: #efeff1;
+  --surface-soft: #f4f4f6;
+  --ink: #17181c;
+  --muted: #62656d;
+  --line: #dfe0e4;
+  --accent: #002fa7;
+  --accent-hover: #002588;
+  --accent-soft: #edf1fc;
+  --focus-ink: #002fa7;
+  --receipt-ink: #002fa7;
+  --decision-ink: #87511c;
   --reading-edge: clamp(1rem, 3.5vw, 3.25rem);
   --reading-width: 54rem;
 }
 .app-shell > .topbar {
-  background-color: var(--paper);
+  background-color: var(--surface);
 }
 .app-shell .topbar .home-nav [aria-current="page"] {
   color: var(--ink);
-  background: linear-gradient(#a53e2c, #a53e2c) center bottom 3px / 15px 2px
-    no-repeat;
+  background: transparent;
+  border-bottom-color: var(--accent);
 }
 .app-shell :is(.work-hub, .capability-workspace, .goal-catalog, .updates-page) {
   background: var(--paper);
@@ -501,7 +501,7 @@
 }
 .app-shell .updates-page .feed-meta .feed-kind {
   color: #345663;
-  background: #e3edf1;
+  background: #edf1fc;
 }
 .app-shell .ask-result-content .ask-goal-action {
   display: flex;

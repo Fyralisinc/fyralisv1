@@ -158,7 +158,7 @@ it("UX22 returns visibly to the same answer after a Home and Updates detour", as
   await openRecentConversation(user);
   expect(await findAskSurface()).toBeVisible();
   // A real Home navigation establishes the saved-answer exploration state.
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   expect(
     await screen.findByRole("button", { name: "Conversations" }),
   ).toBeVisible();
@@ -222,9 +222,11 @@ it.each(["work", "requests"])(
     await userEvent
       .setup()
       .click(within(main).getByRole("button", { name: "Go to Home" }));
-    expect(
-      await screen.findByRole("main", { name: "Your relevant goals" }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("main", { name: "Your relevant goals" }),
+      ).toBeVisible(),
+    );
     expect(useUI.getState().section).toBe("home");
   },
 );

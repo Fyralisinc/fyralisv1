@@ -46,6 +46,36 @@ function setup() {
   );
   return { user: userEvent.setup(), fetch, preview };
 }
+it("opens Ask from primary navigation and retains an unsent company question through a Company detour", async () => {
+  const { user, fetch } = setup();
+  const navigation = await screen.findByRole("navigation", {
+    name: "Main views",
+  });
+  await user.click(within(navigation).getByRole("button", { name: "Ask" }));
+  fireEvent.change(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+    {
+      target: { value: "Keep this unsent question exactly — 東京" },
+    },
+  );
+  expect(
+    within(navigation).getByRole("button", { name: "Ask" }),
+  ).toHaveAttribute("aria-current", "page");
+  expect(
+    within(navigation).getByRole("button", { name: "Today" }),
+  ).not.toHaveAttribute("aria-current");
+  await user.click(within(navigation).getByRole("button", { name: "Company" }));
+  expect(queryAskSurface()).toBeNull();
+  await user.click(within(navigation).getByRole("button", { name: "Ask" }));
+  expect(
+    await screen.findByRole("textbox", { name: "Ask Fyralis" }),
+  ).toHaveValue("Keep this unsent question exactly — 東京");
+  expect(
+    fetch.mock.calls.some(
+      ([url, init]) => String(url).endsWith("/ask") && init?.method === "POST",
+    ),
+  ).toBe(false);
+});
 it("opens Ask at the workspace edge without a modal or focus trap and preserves writing on fold/reopen", async () => {
   const { user } = setup();
   const trigger = await screen.findByRole("button", {
@@ -78,7 +108,7 @@ it("opens Ask at the workspace edge without a modal or focus trap and preserves 
   expect(within(await findAskSurface()).getByRole("textbox")).toHaveValue(
     "My exact thought — 東京 / مرحبا",
   );
-  await user.click(screen.getByRole("button", { name: "Company goals" }));
+  await user.click(screen.getByRole("button", { name: "Company" }));
   expect(queryAskSurface()).toBeNull();
   await user.click(
     screen.getByRole("button", { name: /Ask about your company/ }),
@@ -117,7 +147,7 @@ it("folds on a direct Goal link and returns each subject's exact writing without
   fireEvent.change(goalInput, {
     target: { value: "Atlas question — separate writing." },
   });
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(
     screen.getByRole("button", { name: /Ask about your company/ }),
   );
@@ -134,7 +164,7 @@ it("folds on a direct Goal link and returns each subject's exact writing without
   const sent = JSON.parse(String(post?.[1]?.body));
   expect(sent.goal_id).toBeUndefined();
   expect(sent.question).toBe("Company question — keep this exact wording.");
-  await user.click(screen.getByRole("button", { name: "Home" }));
+  await user.click(screen.getByRole("button", { name: "Today" }));
   await user.click(
     screen.getByRole("button", {
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,

@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-10",
+  "task": "Backend investigation and frontend proposal only",
+  "revisions": {
+    "C": "b1dfa01f889def44dd2b4821247a13d900bf052b",
+    "R": "edc79a3ea51bf6d2bdde822f35c3b3977b37e815",
+    "S": "3cd7973c54e5623d8ab09a949c246c18d333315e"
+  },
+  "source_evidence": [
+    {
+      "checkout": "C",
+      "path": "src/fyralis/product/session.py",
+      "sha256": "fa020a57da477d0d8312fe36ab9e98aa276e3ca1c9e7d3eb3225c3e381ed3af2"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/product/goals.py",
+      "sha256": "f942bd190ce7b9875131371533efc72146b33fb4c537534b4d9d178f8b6273ed"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/product/ask.py",
+      "sha256": "4c6886740f02875e0ef04bd7fe44d7d3798524dea2d8ef61169d6cd89af3ae0a"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/product/work.py",
+      "sha256": "845fd99d88f21a5e10f3735c3ffcd41fe185ccac634538670ce951bed7beb716"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/product/workflow_workspace.py",
+      "sha256": "87b0f6b21442d1753d8eea34391f1857866e9ad7ff104ef2d20d056ef9db232e"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/product/staff_cases.py",
+      "sha256": "9e34a441c948d8d689554cab084b7854b397a068350be30760a96bb8eaac3a08"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/product/staff_questions.py",
+      "sha256": "caaa185615b93c1b387b8764f72605a236c0572a0b073fc150592ac571acf457"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/product/workflow_authoring.py",
+      "sha256": "fcdd9a241b0e0742333535c4a63d6be2b8e105b0a5c4914b6728b2e498080efb"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/product/workspace_actions.py",
+      "sha256": "6ec641da9d3a9778babdc23c4dde96e546ac5c1465490b29468263ce351a9f91"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/app/staff_case_monitor.py",
+      "sha256": "53103108a96cc820bb0cce47999e0afb68cce1ac03d398013205485247e643f2"
+    },
+    {
+      "checkout": "C",
+      "path": "src/fyralis/execution/contracts.py",
+      "sha256": "c6bcca7d76505787cbebea2431c3e5f9cd48de6ffb9004a769406ae78a4fa859"
+    },
+    {
+      "checkout": "C",
+      "path": "plugins/web/client/PRODUCT.md",
+      "sha256": "2c851c1d43b08fd87a65a0f668b3795d90a61b978faa4e381b62d146b3405bd2"
+    },
+    {
+      "checkout": "C",
+      "path": "plugins/web/client/DESIGN.md",
+      "sha256": "25ea40b63fceb07d110a79f88136fb43c84ca08b81713a849d98f88c3bb4ab8e"
+    },
+    {
+      "checkout": "C",
+      "path": "plugins/web/client/src/api/session.ts",
+      "sha256": "6a95a165ed0b6141f2d1edaf6accd9a45c7b7d85d6218993687dbf6143c9d0b7"
+    },
+    {
+      "checkout": "C",
+      "path": "plugins/web/client/src/design/tokens.css",
+      "sha256": "efd3829335cc274ccb33cd78eb7d4b1e2b9c56aa681dd90ade7df664e5e15add"
+    },
+    {
+      "checkout": "C",
+      "path": "scripts/serve_sap_company_pilot.py",
+      "sha256": "ce5b02125ae0d46941836d8333091aa9413c897bf6b2d65fb48efd6f7b17d806"
+    },
+    {
+      "checkout": "S",
+      "path": "src/fyralis/product/record_followups.py",
+      "sha256": "be019a919a83be46509a384e935c0abb83cdea1b8f46f88d879dac089e6f7e1c"
+    },
+    {
+      "checkout": "S",
+      "path": "src/fyralis/app/record_followups.py",
+      "sha256": "1bf62c346aa8644cf22d4ecd7d7de2a52aa47f4a88a6e7de45404a360042ba97"
+    },
+    {
+      "checkout": "S",
+      "path": "src/fyralis/product/workflow_workspace.py",
+      "sha256": "8f5ef04e797d3306ef996d19cf1cc8520ddead414eb8f36636eb45030657282f"
+    },
+    {
+      "checkout": "S",
+      "path": "src/fyralis/product/workspace_attention.py",
+      "sha256": "473f8279e7a3d22d175939e760750f93fc2d4cf13e2b0f3d80f4705e8a1b8b79"
+    },
+    {
+      "checkout": "S",
+      "path": "src/fyralis/product/dealer_order_journeys.py",
+      "sha256": "205056d6acfe88e9606e06d99e8a896790d27994866e9df3e37b43dc1fee6972"
+    },
+    {
+      "checkout": "S",
+      "path": "web/src/app/MorningBrief.tsx",
+      "sha256": "89aa593ae40c9f1c816a28a968f849e1fa04289816ae3119bbb17b614579e6d4"
+    },
+    {
+      "checkout": "S",
+      "path": "web/src/app/morningBriefFacts.ts",
+      "sha256": "8c4b9f4bc573c0dbabb70a1fafca895d59b699e00eb4d66e616a84e25d3faef6"
+    },
+    {
+      "checkout": "S",
+      "path": "web/src/app/ShauryaInbox.tsx",
+      "sha256": "de58a74e2a3c38de3ddf29ea3a9ea568955b21c9eef9357509bb2343575245b8"
+    },
+    {
+      "checkout": "S",
+      "path": "tests/product/test_record_followups_http.py",
+      "sha256": "f4aae6da8f0639ce94cff8401b8d8c3c31fc54982089a0c8aa6bf90f25a77c02"
+    },
+    {
+      "checkout": "S",
+      "path": "tests/product/test_shaurya_linked_dealer_order.py",
+      "sha256": "f80d35f5c1244a88726f329508fd6615217de5af4904ccfef4fc61f460924b21"
+    },
+    {
+      "checkout": "S",
+      "path": "tests/product/test_workflow_workspace_projection.py",
+      "sha256": "b8a211db35731d0388c1a7ff0ad01c8ad5dfd01481eb6bc38396942a6455660f"
+    },
+    {
+      "checkout": "S",
+      "path": "docs/plans/shaurya-workspace.md",
+      "sha256": "ead1e243041e0d67f7ce60d3da769510f95f8b8d12dbd7889284ef069d8a0230"
+    },
+    {
+      "checkout": "S",
+      "path": "docs/plans/shaurya-ceo-morning-brief.md",
+      "sha256": "059e6f140f7d3dfb9aa1469dc42f60e00366a43c67331ca64296cefda514f878"
+    }
+  ],
+  "checks": {
+    "local_document_links": {
+      "result": "pass",
+      "count": 21
+    },
+    "source_references_exist": "pass",
+    "consolidated_product_remote_comparison": "no diff",
+    "git_checkouts": "both clean; no changes made",
+    "prototype": {
+      "artifact": "/home/prajwal-adhikari/.codex/visualizations/2026/12/10/01a25f87-368f-7690-8209-374338c2c7c5/fyralis-design-proposal.html",
+      "sha256": "7462988526250246ddc196c8f4cabd814eaf5f2edfe63c65ec27e94612210626",
+      "browser_observed": [
+        "Brief-led and Ask-led rendered",
+        "Invoice -> Finance posting -> record return",
+        "Unknown stock variance -> request form -> review -> simulated receipt",
+        "Employee acceptance -> attributed sample update",
+        "Staff header and Needs me selection",
+        "320px browser viewport: 273px inner stage, no overflowing controls after correction",
+        "390px browser viewport: 343px inner stage, source coverage remains visible",
+        "1024px desktop layout inspected",
+        "Browser console: no error entries in final check"
+      ],
+      "execution_boundary": "Fictional local UI interactions; no API calls, model calls, sends or business writes",
+      "corrected_during_prototype_review": [
+        "Narrow navigation clipping",
+        "Staff identity and selected Work tab",
+        "Role-specific Company navigation",
+        "Mockup scene stability",
+        "Source coverage visibility on phone"
+      ]
+    }
+  },
+  "not_run": [
+    "Backend behavioral suites: no application behavior changed",
+    "Real-model inference and external channel calls",
+    "Signed live-company backend journeys",
+    "Actual customer usability and production readiness"
+  ],
+  "application_changes": [],
+  "commits": [],
+  "pushes": [],
+  "pull_requests": []
+}

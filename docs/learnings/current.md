@@ -1,5 +1,53 @@
 # Current implementation context
 
+## 2026-12-11 — Consolidated local work
+
+The requested integration combines the remote SAP workflow/Collections reads,
+local versioned V3 expansion, readable six-workflow WhatsApp messages, signed
+inquiry/linked-order improvements and brief-led UI in the canonical plugin client.
+All 111 preservation laws and original migration SQL are retained. This is Git
+integration, with no pilot restart or runtime promotion in this task.
+[Inventory, decisions, verification and limits](../reports/local-work-consolidation-20261211.md).
+
+## 2026-12-10 — Brief-led UI review branch
+
+The isolated `feat/fyralis-brief-led-ui` branch starts at remote preflight `3cd7973c`, preserving its linked order and signed follow-up features. Today/Company/Work/Ask and the Swiss white/blue system replace the prior visual treatment. Personal decisions and follow-ups precede the operating agenda; empty decisions stay compact. API, authority, sources and workers are unchanged. The frontend-only operations preview is fictional and does not qualify a live pilot. [Brief](../plans/fyralis-brief-led-ui-20261210.md) · [Proof and known inherited failure](../reports/fyralis-brief-led-ui-20261210.md)
+
+## 2026-12-08 — Preserve confirmed State when a new inquiry needs review
+
+The signed W90 rerun saved its attributed Dispatch finding and continued the same inquiry with one real model call. The provider-free replay separately forces a blocked opening alongside the valid finding and checks the persisted Evidence basis and durable replay. The new regression is required for the Shaurya pilot and source-bound inquiry qualification. [Incident and release proof](../reports/shaurya-dispatch-assimilation-containment-20261208.md)
+
+## 2026-12-07 — Offer authorized evidence work to Learning
+
+The host-owned Learning worker issues available operations against exact work subjects in the current evidence. Learning chooses a subject, operation and person. The host compiles the same signed request as before and checks permission again at submission, issuance and delivery. The Orders worker publishes the accepted credit decision on its exact linked invoice as a separate observation under both source permissions. [Host settlement regression](../../tests/providers/test_learning_operational_invariants.py) · [Signed dealer order](../../tests/product/test_shaurya_linked_dealer_order.py)
+
+## 2026-12-07 — Bring approved Collections evidence into a held dealer order
+
+The signed workspace links the original invoice, held order line, signed delivery and resulting invoice through reviewed ERP keys. A net approved payment posted after the hold brings the case to Finance for review. The accepted order source records Finance's decision. The brief shows an issued invoice while its allocation balance is still unknown. [Pilot source mapping](../runbooks/shaurya-collections-pilot.md#follow-a-held-dealer-order) · [Signed journey](../../tests/product/test_shaurya_linked_dealer_order.py)
+
+## 2026-12-07 — Keep one signed request for an assigned action
+
+Learning's bounded assignments save the operation, exact subject, requested result, and supporting references on the existing signed request. Its ID links the inbox, signed evidence, and case reply in the morning brief. An authorized reader can see the attributed report while Learning reviews it. A separate accepted source still establishes the business outcome. [Signed assignment check](../../tests/capabilities/test_inquiry_next_action.py)
+
+## 2026-12-07 — Choose the next evidence action before contacting staff
+
+Ordinary native Learning investigates one immediate evidence need at a time. It evaluates available records, a question, bounded work or a hold and saves the choice with the inquiry. It reuses a ready record and prefers ready work that supplies the missing evidence over a question. Existing assignment grants still control delivery. Fyralis renders questions from the chosen evidence topic. For count, inspection and Finance assignments, it uses the approved operation and the supported subject's registered name. Evidence for proceeding is recorded separately. The signed reply returns to the same inquiry. [Decision regression](../../tests/capabilities/test_inquiry_next_action.py)
+
+## 2026-12-07 — Deliver signed work independently of unrelated research
+
+A settled Learning question can reach its authorized recipient while other questions are paused. A signed work report can go straight to the inquiry that requested it. Learning resumes an interrupted review from the saved report and uses its existing allowance. The inbox labels a bank-record check as a Finance task. [Signed work regressions](../../tests/capabilities/test_signed_work_results.py)
+
+## 2026-12-07 — Assign a bounded field observation through the signed inquiry
+
+Learning can propose one inspection or observation, with an explicit result for the recipient to record. The issuer needs the separate company field-observation grant. The signed inbox carries the assignment, and the result follows the existing attributed reply and source-access path. [Assignment issuance](../../src/fyralis/app/capability_inquiries.py) · [Inbox regression](../../web/src/app/HumanQuestions.test.tsx)
+
+## 2026-12-07 — Show the remaining payment promise beside the dispute owner
+
+A sent Collections follow-up in the CEO brief can show the authorized remaining promise alongside the overdue invoice balance and the owner's latest signed report. Both amounts come from the existing invoice comparison. The damaged-bag rehearsal ties the invoice to the order and receiving note using reviewed references in the sample exports. [Signed rehearsal](../../tests/support/test_shaurya_damaged_bag_collections.py)
+
+The brief also shows the reviewed promise balance beside a signed Learning reply. The provider-free signed journey verified both amounts after a partial payment. The blind model run opened a damage investigation and left the staff inbox empty.
+
+
 ## 2026-12-07 — Consolidate latest local, remote and PR work
 
 The active integration carries current Saurya SAP work and four newer preflight commits into the requested consolidated branch. All 109 preservation guarantees and the independent local donor fixes are retained. Local proof and qualification limits are recorded in [the consolidation report](../reports/fyralis-all-branch-consolidation-20261207.md); CI, held performance/model work and real SAP qualification remain separate.

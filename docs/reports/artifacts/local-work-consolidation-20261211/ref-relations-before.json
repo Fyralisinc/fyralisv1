@@ -1,0 +1,302 @@
+[
+  {
+    "branch": "chore/latest-fyralis-ui-preview-20261210",
+    "ahead": 2,
+    "behind": 835,
+    "ancestor": false
+  },
+  {
+    "branch": "codex/fyralis-saurya",
+    "ahead": 0,
+    "behind": 16,
+    "ancestor": true
+  },
+  {
+    "branch": "codex/fyralisv1-consolidated",
+    "ahead": 2,
+    "behind": 1,
+    "ancestor": false
+  },
+  {
+    "branch": "docs/gateway-core-plan",
+    "ahead": 2,
+    "behind": 6,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/consolidate-all-branches-20261207",
+    "ahead": 0,
+    "behind": 6,
+    "ancestor": true
+  },
+  {
+    "branch": "feat/fyralis-brief-led-ui",
+    "ahead": 3,
+    "behind": 835,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/gateway-consolidation-verified-20261209",
+    "ahead": 3,
+    "behind": 6,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/gateway-core-v1",
+    "ahead": 3,
+    "behind": 6,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/interactive-sap-company-pilot-20261210",
+    "ahead": 2,
+    "behind": 1,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-alt-contracts-20261206",
+    "ahead": 3,
+    "behind": 128,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-alt-database-20261206",
+    "ahead": 3,
+    "behind": 116,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-alt-di-20261206",
+    "ahead": 6,
+    "behind": 111,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-alt-mapping-20261206",
+    "ahead": 0,
+    "behind": 115,
+    "ancestor": true
+  },
+  {
+    "branch": "feat/sap-b1-alt-native-20261206",
+    "ahead": 11,
+    "behind": 126,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-alt-native-a2-20261206",
+    "ahead": 1,
+    "behind": 98,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-alt-runtime-20261206",
+    "ahead": 0,
+    "behind": 115,
+    "ancestor": true
+  },
+  {
+    "branch": "feat/sap-b1-com-backend-20261206",
+    "ahead": 17,
+    "behind": 83,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-coverage-lab-20261206",
+    "ahead": 2,
+    "behind": 139,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-hana-factory-20261206",
+    "ahead": 16,
+    "behind": 83,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-lab-coverage",
+    "ahead": 0,
+    "behind": 139,
+    "ancestor": true
+  },
+  {
+    "branch": "feat/sap-b1-lab-resource-access",
+    "ahead": 0,
+    "behind": 139,
+    "ancestor": true
+  },
+  {
+    "branch": "feat/sap-b1-partner-onboarding",
+    "ahead": 3,
+    "behind": 143,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-real-contracts-20261206",
+    "ahead": 2,
+    "behind": 83,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-real-cutover-20261206",
+    "ahead": 12,
+    "behind": 41,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-real-native-20261206",
+    "ahead": 18,
+    "behind": 72,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-real-profiles-20261206",
+    "ahead": 2,
+    "behind": 83,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-real-runtime-20261206",
+    "ahead": 5,
+    "behind": 60,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-resource-access-lab-20261206",
+    "ahead": 1,
+    "behind": 139,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-resource-expansion",
+    "ahead": 1,
+    "behind": 1,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/sap-b1-runtime-package-20261206",
+    "ahead": 3,
+    "behind": 35,
+    "ancestor": false
+  },
+  {
+    "branch": "feat/whatsapp-workspace-actions",
+    "ahead": 1,
+    "behind": 6,
+    "ancestor": false
+  },
+  {
+    "branch": "fix/sap-b1-alt-canonical-a3-20261206",
+    "ahead": 2,
+    "behind": 92,
+    "ancestor": false
+  },
+  {
+    "branch": "fix/sap-b1-alt-native-a3-20261206",
+    "ahead": 1,
+    "behind": 96,
+    "ancestor": false
+  },
+  {
+    "branch": "fix/sap-b1-ceo-e2e-20261209",
+    "ahead": 0,
+    "behind": 3,
+    "ancestor": true
+  },
+  {
+    "branch": "fix/sap-b1-consolidation-checks-20261210",
+    "ahead": 2,
+    "behind": 1,
+    "ancestor": false
+  },
+  {
+    "branch": "fix/sap-b1-lab-recovery",
+    "ahead": 1,
+    "behind": 140,
+    "ancestor": false
+  },
+  {
+    "branch": "main",
+    "ahead": 0,
+    "behind": 247,
+    "ancestor": true
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-20261206",
+    "ahead": 16,
+    "behind": 128,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-db-20261206",
+    "ahead": 2,
+    "behind": 123,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-db-reader-20261206",
+    "ahead": 1,
+    "behind": 111,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-di-20261206",
+    "ahead": 3,
+    "behind": 105,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-alt-qa-native-20261206",
+    "ahead": 2,
+    "behind": 88,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-extension-qa-20261206",
+    "ahead": 3,
+    "behind": 46,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-extension-qa-database-20261206",
+    "ahead": 1,
+    "behind": 46,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-extension-qa-di-20261206",
+    "ahead": 1,
+    "behind": 35,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-extension-qa-native-20261206",
+    "ahead": 1,
+    "behind": 22,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-g123-lab",
+    "ahead": 0,
+    "behind": 140,
+    "ancestor": true
+  },
+  {
+    "branch": "test/sap-b1-g123-lab-20261206",
+    "ahead": 5,
+    "behind": 139,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-b1-partner-onboarding",
+    "ahead": 1,
+    "behind": 143,
+    "ancestor": false
+  },
+  {
+    "branch": "test/sap-six-workflow-live-pilot-20261209",
+    "ahead": 0,
+    "behind": 2,
+    "ancestor": true
+  }
+]

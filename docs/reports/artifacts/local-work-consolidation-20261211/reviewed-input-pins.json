@@ -1,0 +1,57 @@
+[
+  {
+    "path": "tests/providers/test_learning_operational_invariants.py",
+    "before": "8d0293ea943306fbaed26eb4d2899699a178641a2d081927dc4344ecf3ed809d",
+    "after": "09bb18275baf0147581b0857d8dab14022fa62304bbdd3c904d16cdd23da28c1"
+  },
+  {
+    "path": "src/fyralis/providers/codex_cli.py",
+    "before": "d329becf1e15f6685876855abdb40ccda2c74f5ba4a898344cc89157dfdc7237",
+    "after": "aa6694d132ef31d3bc693cffd3f127df6115cdfeb0d198dea8a78203e64ebd67"
+  },
+  {
+    "path": "src/fyralis/providers/learning_wire.py",
+    "before": "ed96a575697fd29d420c2cceab8dd70a0c46d7772d42dfdbd3c7ca88e509a70a",
+    "after": "bc300f3e503a5c026e3744dfa48a4e23c5c4416e5224616a3b7f31442df1a8a1"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+    "before": "03a030f5ebe25c9de8fa732d69325ff8b547b3bb82d6bb09db174992832e0dd3",
+    "after": "15e6ed3afaf65f5a63edf2bc4c58bcf4964ca7d43ab46656327f2adf17482046"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/scientific_learning.py",
+    "before": "985df69b3cef3486f1838aeaf64e3bacdc95171cb3e22549688fe05ea54211b9",
+    "after": "59190190141cc4a149c4adb80c43f338c7cd2f62c01dd29b7aa0ccdc694eb2d8"
+  },
+  {
+    "path": "src/fyralis/app/compose.py",
+    "before": "67ae266bce608cd9a6473644dc7282d60056360a4d081bbe20fddf43c650fde6",
+    "after": "244cf7c24de2bcc29afc7f7e3ba9c19bbe9f83c92ad5968f07843b8b7cb446bf"
+  },
+  {
+    "path": "src/fyralis/app/capability_inquiries.py",
+    "before": "65de977c78a1879e6bf334a32d7b333e2e43a07126eaff768368ff0185a8abb8",
+    "after": "cee3ebf25a940ce9ae3e9a36f3bba8fb1d3a874ca0eac14c2e4ac80cf9d14d79"
+  },
+  {
+    "path": "migrations/manifest.json",
+    "before": "81c075c3813e0697dec3a4ee51f69f288e99aac1ce0970f5a924040ae51f0bde",
+    "after": "f66ce5a75a98636fbcf2ee375d5269d1d630cadee2cd54328e2fa7f7c05eb488"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/__init__.py",
+    "before": "7438547c459cd3e3a1c45a713bed8f7671248161f829a86bad7c471747de552f",
+    "after": "f1a84d25c2cf4bd4cc03d97c9d255025b99ef831fb3a78784a33738faf4326c0"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/runtime.py",
+    "before": "a4e36a955cb184eeed07e36369c9669e5f7ff490a454c0e1db5ad5ff17551c9f",
+    "after": "ce37462e6beb8cfaa061eadadf3d4ce90f4da576c8abbd457302f882a139541a"
+  },
+  {
+    "path": "Makefile",
+    "before": "a29fde2819cb92989bded9d9252fd3b8c91e098a77f0a8feedceba3e68c05412",
+    "after": "2af4e6137642ff6af52db5d73433e26bf2bc106c3a541f70744651b000642693"
+  }
+]

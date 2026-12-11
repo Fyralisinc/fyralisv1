@@ -1,0 +1,275 @@
+[
+  {
+    "path": "fyralis.connectors.sap_b1.alternate_types.SapB1ServiceLayerMethodV1/$defs/SapB1ConfigV1/properties/resource/enum",
+    "before": [
+      "Items",
+      "BusinessPartners",
+      "Orders",
+      "Invoices"
+    ],
+    "after": [
+      "Items",
+      "BusinessPartners",
+      "Orders",
+      "Invoices",
+      "IncomingPayments",
+      "CreditNotes",
+      "InternalReconciliations",
+      "DeliveryNotes",
+      "Returns",
+      "PickLists",
+      "PurchaseOrders",
+      "PurchaseDeliveryNotes",
+      "PurchaseInvoices",
+      "VendorPayments",
+      "Warehouses",
+      "StockTransfers",
+      "InventoryGenEntries",
+      "InventoryGenExits",
+      "InventoryCountings",
+      "InventoryPostings",
+      "ProductionOrders",
+      "ProductTrees",
+      "Resources",
+      "JournalEntries",
+      "ChartOfAccounts",
+      "BankStatements",
+      "Quotations",
+      "SalesOpportunities",
+      "PriceLists",
+      "SpecialPrices",
+      "EmployeesInfo",
+      "SalesPersons",
+      "Activities",
+      "ServiceCalls",
+      "Attachments2"
+    ]
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DiApiConfigV2/properties/enumeration_version/enum",
+    "before": null,
+    "after": [
+      "sap-b1-four-resource-select-v2",
+      "sap-b1-collections-select-v1",
+      "sap-b1-workflows-select-v1"
+    ]
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DiApiConfigV2/properties/enumeration_version/const",
+    "before": "sap-b1-four-resource-select-v2",
+    "after": null
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DiApiConfigV2/properties/resource/enum",
+    "before": [
+      "Items",
+      "BusinessPartners",
+      "Orders",
+      "Invoices"
+    ],
+    "after": [
+      "Items",
+      "BusinessPartners",
+      "Orders",
+      "Invoices",
+      "IncomingPayments",
+      "CreditNotes",
+      "InternalReconciliations",
+      "DeliveryNotes",
+      "Returns",
+      "PickLists",
+      "PurchaseOrders",
+      "PurchaseDeliveryNotes",
+      "PurchaseInvoices",
+      "VendorPayments",
+      "Warehouses",
+      "StockTransfers",
+      "InventoryGenEntries",
+      "InventoryGenExits",
+      "InventoryCountings",
+      "InventoryPostings",
+      "ProductionOrders",
+      "ProductTrees",
+      "Resources",
+      "JournalEntries",
+      "ChartOfAccounts",
+      "BankStatements",
+      "Quotations",
+      "SalesOpportunities",
+      "PriceLists",
+      "SpecialPrices",
+      "EmployeesInfo",
+      "SalesPersons",
+      "Activities",
+      "ServiceCalls",
+      "Attachments2"
+    ]
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DiApiConfigV2/properties/profile_version/enum",
+    "before": null,
+    "after": [
+      "sap-b1-real-schema-v2",
+      "sap-b1-real-schema-collections-v1",
+      "sap-b1-real-schema-workflows-v1"
+    ]
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DiApiConfigV2/properties/profile_version/const",
+    "before": "sap-b1-real-schema-v2",
+    "after": null
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DiApiConfigV2/properties/projection_version/enum",
+    "before": null,
+    "after": [
+      "sap-b1-four-resource-core-v2",
+      "sap-b1-collections-core-v1",
+      "sap-b1-workflows-core-v1"
+    ]
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DiApiConfigV2/properties/projection_version/const",
+    "before": "sap-b1-four-resource-core-v2",
+    "after": null
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DatabaseConfigV2/$defs/SapB1DatabaseBoundsV2/description",
+    "before": null,
+    "after": "Canonical baseline limits bound into existing authority and custody artifacts."
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DatabaseConfigV2/properties/resource/enum",
+    "before": [
+      "Items",
+      "BusinessPartners",
+      "Orders",
+      "Invoices"
+    ],
+    "after": [
+      "Items",
+      "BusinessPartners",
+      "Orders",
+      "Invoices",
+      "IncomingPayments",
+      "CreditNotes",
+      "InternalReconciliations",
+      "DeliveryNotes",
+      "Returns",
+      "PickLists",
+      "PurchaseOrders",
+      "PurchaseDeliveryNotes",
+      "PurchaseInvoices",
+      "VendorPayments",
+      "Warehouses",
+      "StockTransfers",
+      "InventoryGenEntries",
+      "InventoryGenExits",
+      "InventoryCountings",
+      "InventoryPostings",
+      "ProductionOrders",
+      "ProductTrees",
+      "Resources",
+      "JournalEntries",
+      "ChartOfAccounts",
+      "BankStatements",
+      "Quotations",
+      "SalesOpportunities",
+      "PriceLists",
+      "SpecialPrices",
+      "EmployeesInfo",
+      "SalesPersons",
+      "Activities",
+      "ServiceCalls",
+      "Attachments2"
+    ]
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DatabaseConfigV2/properties/profile_version/enum",
+    "before": null,
+    "after": [
+      "sap-b1-real-schema-v2",
+      "sap-b1-real-schema-collections-v1",
+      "sap-b1-real-schema-workflows-v1"
+    ]
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DatabaseConfigV2/properties/profile_version/const",
+    "before": "sap-b1-real-schema-v2",
+    "after": null
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DatabaseConfigV2/properties/query_set_version/enum",
+    "before": null,
+    "after": [
+      "sap-b1-four-resource-select-v2",
+      "sap-b1-collections-select-v1",
+      "sap-b1-workflows-select-v1"
+    ]
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DatabaseConfigV2/properties/query_set_version/const",
+    "before": "sap-b1-four-resource-select-v2",
+    "after": null
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DatabaseConfigV2/properties/projection_version/enum",
+    "before": null,
+    "after": [
+      "sap-b1-four-resource-core-v2",
+      "sap-b1-collections-core-v1",
+      "sap-b1-workflows-core-v1"
+    ]
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.real_types.SapB1DatabaseConfigV2/properties/projection_version/const",
+    "before": "sap-b1-four-resource-core-v2",
+    "after": null
+  },
+  {
+    "path": "fyralis.connectors.sap_b1.types.SapB1ConfigV1/properties/resource/enum",
+    "before": [
+      "Items",
+      "BusinessPartners",
+      "Orders",
+      "Invoices"
+    ],
+    "after": [
+      "Items",
+      "BusinessPartners",
+      "Orders",
+      "Invoices",
+      "IncomingPayments",
+      "CreditNotes",
+      "InternalReconciliations",
+      "DeliveryNotes",
+      "Returns",
+      "PickLists",
+      "PurchaseOrders",
+      "PurchaseDeliveryNotes",
+      "PurchaseInvoices",
+      "VendorPayments",
+      "Warehouses",
+      "StockTransfers",
+      "InventoryGenEntries",
+      "InventoryGenExits",
+      "InventoryCountings",
+      "InventoryPostings",
+      "ProductionOrders",
+      "ProductTrees",
+      "Resources",
+      "JournalEntries",
+      "ChartOfAccounts",
+      "BankStatements",
+      "Quotations",
+      "SalesOpportunities",
+      "PriceLists",
+      "SpecialPrices",
+      "EmployeesInfo",
+      "SalesPersons",
+      "Activities",
+      "ServiceCalls",
+      "Attachments2"
+    ]
+  }
+]

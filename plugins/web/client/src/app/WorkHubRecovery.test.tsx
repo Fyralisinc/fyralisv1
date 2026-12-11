@@ -279,7 +279,7 @@ it("guards sign-out and resumes the exact Work field from Home without sending i
   expect(screen.getByLabelText("Explain the example")).toHaveValue(
     teachingText[3][1],
   );
-  await app.user.click(screen.getByRole("button", { name: "Home" }));
+  await app.user.click(screen.getByRole("button", { name: "Today" }));
   await app.user.click(screen.getByRole("button", { name: "Unsent writing" }));
   const recovery = await screen.findByRole("dialog", {
     name: "Unsent writing",
@@ -338,7 +338,7 @@ it("rereads fresh-cached Home attention immediately after an acknowledged Work r
       return { body: { work: owned } };
     }
   }, 60000);
-  await app.user.click(await screen.findByRole("button", { name: "Home" }));
+  await app.user.click(await screen.findByRole("button", { name: "Today" }));
   const attention = await screen.findByRole("region", {
     name: "Work needing your input",
   });
@@ -364,7 +364,7 @@ it("rereads fresh-cached Home attention immediately after an acknowledged Work r
     within(selected).getByRole("button", { name: "Send reply" }),
   );
   await within(selected).findByText("completed");
-  await app.user.click(screen.getByRole("button", { name: "Home" }));
+  await app.user.click(screen.getByRole("button", { name: "Today" }));
   const returned = await screen.findByRole("region", {
     name: "Work needing your input",
   });
@@ -418,7 +418,7 @@ it("rereads active Home attention when a Work reply is acknowledged after return
       return { body: { work: owned } };
     }
   }, 60000);
-  await app.user.click(await screen.findByRole("button", { name: "Home" }));
+  await app.user.click(await screen.findByRole("button", { name: "Today" }));
   const attention = await screen.findByRole("region", {
     name: "Work needing your input",
   });
@@ -441,7 +441,7 @@ it("rereads active Home attention when a Work reply is acknowledged after return
       ),
     ).toBe(true),
   );
-  await app.user.click(screen.getByRole("button", { name: "Home" }));
+  await app.user.click(screen.getByRole("button", { name: "Today" }));
   const returned = await screen.findByRole("region", {
     name: "Work needing your input",
   });
